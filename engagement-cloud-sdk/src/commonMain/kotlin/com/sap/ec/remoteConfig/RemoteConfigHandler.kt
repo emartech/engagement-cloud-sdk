@@ -7,6 +7,7 @@ import com.sap.ec.context.Features.MobileEngage
 import com.sap.ec.context.Features.Recommendation
 import com.sap.ec.context.SdkContextApi
 import com.sap.ec.context.ServiceUrls
+import com.sap.ec.context.ServiceUrlsState
 import com.sap.ec.core.device.DeviceInfoCollectorApi
 import com.sap.ec.core.log.LogConfigHolderApi
 import com.sap.ec.core.log.LogLevel
@@ -39,6 +40,7 @@ internal class RemoteConfigHandler(
     private suspend fun handleDefault(remoteConfig: RemoteConfig.Default) {
         sdkContext.serviceUrls.globalServiceUrls = null
         sdkContext.serviceUrls.appCodeBasedServiceUrls = null
+        sdkContext.setServiceUrlsState(ServiceUrlsState.Initialized)
 
         applyLogLevel(remoteConfig.logLevel, remoteConfig.luckyLogger)
         applyFeatures(remoteConfig.features)
@@ -88,6 +90,7 @@ internal class RemoteConfigHandler(
             jsBridgeUrl = globalServiceUrls.jsBridgeUrl.toNormalizedServiceUrl(),
             jsBridgeSignatureUrl = globalServiceUrls.jsBridgeSignatureUrl.toNormalizedServiceUrl()
         )
+        sdkContext.setServiceUrlsState(ServiceUrlsState.Global)
     }
 
     private suspend fun applyAppCodeBasedServiceUrls(appCodeBasedServiceUrls: RemoteConfigServiceUrls.AppCodeBased, override: RemoteConfigServiceUrls.Optional?) {
@@ -99,6 +102,7 @@ internal class RemoteConfigHandler(
             recommendationBaseUrl = (override?.recommendationService ?: appCodeBasedServiceUrls.recommendationService).toNormalizedServiceUrl(),
             loggingUrl = (override?.loggingService ?: appCodeBasedServiceUrls.loggingService).toNormalizedServiceUrl()
         )
+        sdkContext.setServiceUrlsState(ServiceUrlsState.AppCodeBased)
     }
 
     private suspend fun applyLogLevel(logLevel: LogLevel?, luckyLogger: LuckyLogger?, override: LogLevel? = null) {

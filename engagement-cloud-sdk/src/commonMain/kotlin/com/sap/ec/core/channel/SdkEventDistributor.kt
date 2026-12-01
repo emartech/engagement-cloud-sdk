@@ -8,6 +8,7 @@ import com.sap.ec.core.log.LogEventRegistryApi
 import com.sap.ec.core.log.Logger
 import com.sap.ec.event.OnlineSdkEvent
 import com.sap.ec.api.event.model.EngagementCloudEvent
+import com.sap.ec.context.ServiceUrlsState
 import com.sap.ec.event.SdkEvent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -85,9 +86,8 @@ internal class SdkEventDistributor(
 
     override val logEvents = _sdkEventFlow
         .filterIsInstance<SdkEvent.Internal.LogEvent>()
-        .onEach {
-            connectionStatus.first { it }
-        }
+        .onEach { connectionStatus.first { it } }
+        .onEach { sdkContext.currentServiceUrlsState.first { it == ServiceUrlsState.AppCodeBased } }
 
     override suspend fun register() {
         applicationScope.launch(start = CoroutineStart.UNDISPATCHED) {

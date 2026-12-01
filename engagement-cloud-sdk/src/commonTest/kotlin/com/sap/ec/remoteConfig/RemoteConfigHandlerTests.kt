@@ -6,6 +6,7 @@ import com.sap.ec.context.Features.MobileEngage
 import com.sap.ec.context.Features.Recommendation
 import com.sap.ec.context.SdkContextApi
 import com.sap.ec.context.ServiceUrls
+import com.sap.ec.context.ServiceUrlsState
 import com.sap.ec.core.device.DeviceInfoCollectorApi
 import com.sap.ec.core.exceptions.SdkException
 import com.sap.ec.core.log.LogConfigHolderApi
@@ -24,6 +25,7 @@ import dev.mokkery.matcher.capture.get
 import dev.mokkery.mock
 import dev.mokkery.verify
 import dev.mokkery.verify.VerifyMode
+import dev.mokkery.verifySuspend
 import io.kotest.matchers.collections.shouldContainAll
 import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.shouldBe
@@ -106,6 +108,7 @@ class RemoteConfigHandlerTests {
 
         mockSdkContext.serviceUrls.globalServiceUrls shouldBe null
         mockSdkContext.serviceUrls.appCodeBasedServiceUrls shouldBe null
+        verifySuspend { mockSdkContext.setServiceUrlsState(ServiceUrlsState.Initialized) }
         verify { mockLogConfigHolder.remoteLogLevel = LogLevel.Info }
         mockSdkContext.features shouldBe listOf(MobileEngage, EmbeddedMessaging)
         verify { mockEmbeddedMessagingContext.tagUpdateBatchSize = 111 }
@@ -152,6 +155,7 @@ class RemoteConfigHandlerTests {
             recommendationBaseUrl = recommendationServiceUrl,
             loggingUrl = loggingServiceUrl
         )
+        verifySuspend { mockSdkContext.setServiceUrlsState(ServiceUrlsState.AppCodeBased) }
         verify { mockLogConfigHolder.remoteLogLevel = LogLevel.Error }
         mockSdkContext.features.size shouldBe 3
         mockSdkContext.features shouldContainAll listOf(
@@ -211,6 +215,7 @@ class RemoteConfigHandlerTests {
             jsBridgeUrl = jsBridgeUrl,
             jsBridgeSignatureUrl = jsBridgeSignatureUrl
         )
+        verifySuspend { mockSdkContext.setServiceUrlsState(ServiceUrlsState.Global) }
         verify { mockLogConfigHolder.remoteLogLevel = LogLevel.Error }
         mockSdkContext.features shouldBe listOf(MobileEngage)
     }
