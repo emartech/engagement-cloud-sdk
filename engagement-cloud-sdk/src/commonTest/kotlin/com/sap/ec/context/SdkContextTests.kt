@@ -104,4 +104,18 @@ class SdkContextTests {
     fun testSdkManagementApplicationCodeValidationRegex_shouldBeNullByDefault() {
         sdkContext.globalRemoteConfigApplicationCodeValidationRegex shouldBe null
     }
+
+    @Test
+    fun testCurrentServiceUrlsState_shouldBeInitialized() = runTest {
+        sdkContext.currentServiceUrlsState.value shouldBe ServiceUrlsState.Initialized
+    }
+
+    @Test
+    fun testSetServiceUrlsState_shouldUpdateCurrentServiceUrlsState() = runTest {
+        sdkContext.currentServiceUrlsState.value shouldBe ServiceUrlsState.Initialized
+
+        sdkContext.setServiceUrlsState(ServiceUrlsState.Global)
+
+        sdkContext.currentServiceUrlsState.value shouldBe ServiceUrlsState.Global
+    }
 }

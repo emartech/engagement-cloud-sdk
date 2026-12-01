@@ -42,5 +42,11 @@ internal class SdkContext(
         _cachedConfig = null
         sdkConfigStore.clear()
     }
+
+    override val currentServiceUrlsState = MutableStateFlow(ServiceUrlsState.Initialized)
+
+    override suspend fun setServiceUrlsState(serviceUrlsState: ServiceUrlsState) {
+        currentServiceUrlsState.value = serviceUrlsState
+    }
 }
 

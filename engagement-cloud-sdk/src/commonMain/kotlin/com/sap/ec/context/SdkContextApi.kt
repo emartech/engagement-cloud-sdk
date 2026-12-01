@@ -12,6 +12,7 @@ internal interface SdkContextApi {
     val mainDispatcher: CoroutineDispatcher
     var onContactLinkingFailed: (suspend () -> LinkContactData?)?
     val serviceUrls: ServiceUrls
+    val currentServiceUrlsState: StateFlow<ServiceUrlsState>
     val features: MutableSet<Features>
     var globalRemoteConfigApplicationCodeValidationRegex: Regex?
 
@@ -22,4 +23,6 @@ internal interface SdkContextApi {
     suspend fun setSdkConfig(config: SdkConfig?)
 
     suspend fun setSdkState(sdkState: SdkState)
+
+    suspend fun setServiceUrlsState(serviceUrlsState: ServiceUrlsState)
 }
