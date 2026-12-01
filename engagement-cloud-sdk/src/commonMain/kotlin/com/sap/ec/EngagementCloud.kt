@@ -24,7 +24,7 @@ import kotlin.native.HiddenFromObjC
 @OptIn(ExperimentalObjCRefinement::class)
 object EngagementCloud {
     init {
-        if (currentPlatform == KotlinPlatform.IOS) {
+        if (currentPlatform == KotlinPlatform.IOS || currentPlatform == KotlinPlatform.JS) {
             SdkKoinIsolationContext.init()
         }
     }
