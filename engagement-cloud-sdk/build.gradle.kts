@@ -204,6 +204,12 @@ kotlin {
                 implementation(libs.compose.ui.backhandler)
             }
         }
+        val commonComposeTest by creating {
+            dependencies {
+                implementation(libs.kotlin.test)
+                implementation(libs.compose.ui.test)
+            }
+        }
         val androidMain by getting {
             dependsOn(commonComposeMain)
             dependencies {
@@ -232,7 +238,9 @@ kotlin {
             }
         }
         val androidDeviceTest by getting {
+            dependsOn(commonComposeTest)
             dependencies {
+                implementation(libs.compose.ui.test.manifest)
                 implementation(libs.kotlin.test)
                 implementation(libs.koin.test)
                 implementation(libs.mockk.android)
@@ -254,6 +262,7 @@ kotlin {
                 }
             }
             val iosTest by getting {
+                dependsOn(commonComposeTest)
                 dependencies {
                     implementation(libs.kotlin.test)
                     implementation(libs.kotest.assertions.table)

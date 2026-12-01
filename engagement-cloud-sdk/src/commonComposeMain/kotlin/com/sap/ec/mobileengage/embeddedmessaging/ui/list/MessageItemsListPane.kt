@@ -36,9 +36,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SwipeToDismissBox
-import androidx.compose.material3.SwipeToDismissBoxState
-import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -47,8 +44,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -67,20 +62,20 @@ import com.sap.ec.mobileengage.embeddedmessaging.ui.EmbeddedMessagingUiConstants
 import com.sap.ec.mobileengage.embeddedmessaging.ui.EmbeddedMessagingUiConstants.Dimensions.BUTTON_LABEL_FONT_WEIGHT
 import com.sap.ec.mobileengage.embeddedmessaging.ui.EmbeddedMessagingUiConstants.Dimensions.DEFAULT_PADDING
 import com.sap.ec.mobileengage.embeddedmessaging.ui.EmbeddedMessagingUiConstants.Dimensions.FLOATING_ACTION_BUTTON_SIZE
-import com.sap.ec.mobileengage.embeddedmessaging.ui.EmbeddedMessagingUiConstants.Dimensions.MESSAGE_ITEM_IMAGE_SIZE
 import com.sap.ec.mobileengage.embeddedmessaging.ui.EmbeddedMessagingUiConstants.Dimensions.LARGE_FONT_WEIGHT
+import com.sap.ec.mobileengage.embeddedmessaging.ui.EmbeddedMessagingUiConstants.Dimensions.MESSAGE_ITEM_IMAGE_SIZE
 import com.sap.ec.mobileengage.embeddedmessaging.ui.EmbeddedMessagingUiConstants.Dimensions.ZERO_PADDING
 import com.sap.ec.mobileengage.embeddedmessaging.ui.category.CategorySelectorButton
 import com.sap.ec.mobileengage.embeddedmessaging.ui.item.CustomMessageItemViewModelApi
 import com.sap.ec.mobileengage.embeddedmessaging.ui.item.DeleteMessageItemConfirmationDialog
 import com.sap.ec.mobileengage.embeddedmessaging.ui.item.MessageItemView
 import com.sap.ec.mobileengage.embeddedmessaging.ui.item.MessageItemViewModelApi
+import com.sap.ec.mobileengage.embeddedmessaging.ui.item.SwipeToDeleteBox
 import com.sap.ec.mobileengage.embeddedmessaging.ui.list.placeholders.PlaceholderMessageList
 import com.sap.ec.mobileengage.embeddedmessaging.ui.tab.FilterByReadStateTabs
 import com.sap.ec.mobileengage.embeddedmessaging.ui.theme.EmbeddedMessagingTheme
 import com.sap.ec.mobileengage.embeddedmessaging.ui.theme.LocalDesignValues
 import com.sap.ec.mobileengage.embeddedmessaging.ui.translation.LocalStringResources
-import kotlinx.coroutines.launch
 
 private fun LazyPagingItems<MessageItemViewModelApi>.shouldShowErrorStateNoConnection(hasConnection: Boolean): Boolean =
     !hasConnection && this.itemCount == 0
@@ -94,7 +89,7 @@ internal fun MessageItemsListPane(
     withSwipeGestures: Boolean,
     onRefresh: () -> Unit,
     onMessageClick: (MessageItemViewModelApi) -> Unit,
-    onMessageDelete: suspend (String) -> Result<Unit>,
+    onMessageDelete: (String) -> Unit,
     onClearFilters: () -> Unit,
     snackbarHostState: SnackbarHostState,
     lazyListState: LazyListState = rememberLazyListState(),
@@ -112,12 +107,7 @@ internal fun MessageItemsListPane(
     val refreshErrorMessage = LocalStringResources.current.refreshErrorMessageText
     val failedToLoadMoreMessagesErrorMessage =
         LocalStringResources.current.failedToLoadMoreMessagesText
-    val failedToDeleteMessageErrorMessage = LocalStringResources.current.failedToDeleteMessageText
-
     var messageIdToDelete by rememberSaveable { mutableStateOf<String?>(null) }
-    var dismissStateToReset by remember { mutableStateOf<SwipeToDismissBoxState?>(null) }
-
-    val scope = rememberCoroutineScope()
 
     EmbeddedMessagingTheme {
         LaunchedEffect(refreshOrInitialLoadError) {
@@ -198,36 +188,8 @@ internal fun MessageItemsListPane(
                                         }
 
                                         if (withSwipeGestures) {
-                                            val swipeToDismissPositionalThreshold =
-                                                { totalDistance: Float -> totalDistance * 0.3f }
-                                            val dismissState = rememberSaveable(
-                                                saver = Saver(
-                                                    save = { it.currentValue },
-                                                    restore = {
-                                                        SwipeToDismissBoxState(
-                                                            if (messageIdToDelete != null) it else SwipeToDismissBoxValue.Settled,
-                                                            positionalThreshold = swipeToDismissPositionalThreshold
-                                                        )
-                                                    },
-                                                )
-                                            ) {
-                                                SwipeToDismissBoxState(
-                                                    SwipeToDismissBoxValue.Settled,
-                                                    positionalThreshold = swipeToDismissPositionalThreshold
-                                                )
-                                            }
-
-                                            LaunchedEffect(dismissState.currentValue) {
-                                                if (dismissState.currentValue != SwipeToDismissBoxValue.Settled) {
-                                                    messageIdToDelete = messageViewModel.id
-                                                    dismissStateToReset = dismissState
-                                                }
-                                            }
-
-                                            SwipeToDismissBox(
-                                                state = dismissState,
-                                                enableDismissFromStartToEnd = false,
-                                                enableDismissFromEndToStart = true,
+                                            SwipeToDeleteBox(
+                                                onDelete = { messageIdToDelete = messageViewModel.id },
                                                 backgroundContent = {
                                                     DeleteMessageOnSwipeBox()
                                                 }
@@ -269,33 +231,15 @@ internal fun MessageItemsListPane(
         }
     }
 
-
-
-    messageIdToDelete?.let {
+    messageIdToDelete?.let { messageId ->
         DeleteMessageItemConfirmationDialog(
             onDismiss = {
                 messageIdToDelete = null
-                scope.launch {
-                    dismissStateToReset?.snapTo(SwipeToDismissBoxValue.Settled)
-                    dismissStateToReset = null
-                }
             },
             onConfirm = {
-                scope.launch {
-                    messageIdToDelete?.let {
-                        onMessageDelete(it)
-                            .onFailure {
-                                scope.launch {
-                                    snackbarHostState.showSnackbar(
-                                        message = failedToDeleteMessageErrorMessage,
-                                        duration = SnackbarDuration.Short
-                                    )
-                                }
-                            }
-                    }
-                    dismissStateToReset?.snapTo(SwipeToDismissBoxValue.Settled)
-                    dismissStateToReset = null
+                if (messageIdToDelete == messageId) {
                     messageIdToDelete = null
+                    onMessageDelete(messageId)
                 }
             }
         )

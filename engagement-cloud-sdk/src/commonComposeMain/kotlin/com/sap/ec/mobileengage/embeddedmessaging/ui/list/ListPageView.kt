@@ -45,6 +45,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.backhandler.BackHandler
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.window.core.layout.WindowSizeClass
 import com.sap.ec.di.SdkKoinIsolationContext.koin
@@ -121,6 +123,7 @@ private fun MessageList(
     val snackbarNoConnectionButtonLabel =
         LocalStringResources.current.errorStateNoConnectionRetryButtonLabel
     val snackbarConnectionRestoredMessage = LocalStringResources.current.snackbarConnectionRestored
+    val failedToDeleteMessageErrorMessage = LocalStringResources.current.failedToDeleteMessageText
 
     val navigator = rememberListDetailPaneScaffoldNavigator<String>()
     val scope = rememberCoroutineScope()
@@ -193,8 +196,8 @@ private fun MessageList(
                     directive = navigator.scaffoldDirective,
                     value = navigator.scaffoldValue,
                     listPane = {
-                        AdaptiveCardContainer(isTabletScale = isTabletScale) {
-                            AnimatedPane {
+                        AnimatedPane {
+                            AdaptiveCardContainer(isTabletScale = isTabletScale) {
                                 MessageItemsListPane(
                                     lazyListState = listState,
                                     lazyPagingMessageItems = lazyPagingMessageItems,
@@ -211,8 +214,15 @@ private fun MessageList(
                                     onMessageDelete = { messageId ->
                                         lazyPagingMessageItems.itemSnapshotList.find { it?.id == messageId }
                                             ?.let { messageViewModel ->
-                                                viewModel.deleteMessage(messageViewModel)
-                                            } ?: Result.success(Unit)
+                                                scope.launch {
+                                                    viewModel.deleteMessage(messageViewModel).onFailure {
+                                                        snackbarHostState.showSnackbar(
+                                                            message = failedToDeleteMessageErrorMessage,
+                                                            duration = SnackbarDuration.Short
+                                                        )
+                                                    }
+                                                }
+                                            }
                                     },
                                     onClearFilters = {
                                         viewModel.setFilterUnopenedOnly(false)
@@ -294,19 +304,14 @@ private fun navigateToListPane(
 @Composable
 internal fun AdaptiveCardContainer(isTabletScale: Boolean, content: @Composable () -> Unit) {
     MaterialTheme {
-        if (isTabletScale) {
-            Card(
-                shape = MaterialTheme.shapes.medium,
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    contentColor = MaterialTheme.colorScheme.onSurface
-                ),
-                modifier = Modifier
-                    .fillMaxSize()
-            ) {
-                content()
-            }
-        } else {
+        Card(
+            shape = if (isTabletScale) MaterialTheme.shapes.medium else RectangleShape,
+            colors = CardDefaults.cardColors(
+                containerColor = if (isTabletScale) MaterialTheme.colorScheme.surface else Color.Transparent,
+                contentColor = MaterialTheme.colorScheme.onSurface
+            ),
+            modifier = Modifier.fillMaxSize()
+        ) {
             content()
         }
     }
