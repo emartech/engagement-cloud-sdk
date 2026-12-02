@@ -9,6 +9,7 @@ import com.sap.ec.mobileengage.session.SessionApi
 
 internal class DisableOrganizer(
     override val mobileEngageDisableStateMachine: StateMachineApi,
+    override val resetRemoteConfigStateMachine: StateMachineApi,
     override val sdkContext: SdkContextApi,
     private val ecSdkSession: SessionApi,
     private val sdkLogger: Logger
@@ -17,7 +18,13 @@ internal class DisableOrganizer(
     override suspend fun disable() {
         sdkContext.setSdkState(SdkState.Initialized)
         sdkLogger.debug("SDK disabled")
-        mobileEngageDisableStateMachine.activate().getOrThrow()
+        mobileEngageDisableStateMachine.activate()
+            .also {
+                resetRemoteConfigStateMachine.activate()
+                    .onFailure { exception ->
+                        sdkLogger.info("ResetRemoteConfigStateMachine activation failed: ${exception.message}")
+                    }
+            }.getOrThrow()
         ecSdkSession.endSession()
     }
 
