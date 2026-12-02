@@ -22,6 +22,7 @@ class DisableOrganizerTests {
 
     private lateinit var disableOrganizer: DisableOrganizer
     private lateinit var mockMEDisableStateMachine: StateMachineApi
+    private lateinit var mockResetRemoteConfigStateMachine: StateMachineApi
     private lateinit var mockSession: SessionApi
     private lateinit var mockSdkContext: SdkContextApi
     private lateinit var mockSdkLogger: Logger
@@ -31,12 +32,16 @@ class DisableOrganizerTests {
         mockMEDisableStateMachine = mock {
             everySuspend { activate() } returns Result.success(Unit)
         }
+        mockResetRemoteConfigStateMachine = mock {
+            everySuspend { activate() } returns Result.success(Unit)
+        }
         mockSession = mock(MockMode.autofill)
         mockSdkContext = mock(MockMode.autofill)
         mockSdkLogger = mock(MockMode.autofill)
 
         disableOrganizer = DisableOrganizer(
             mobileEngageDisableStateMachine = mockMEDisableStateMachine,
+            resetRemoteConfigStateMachine = mockResetRemoteConfigStateMachine,
             sdkContext = mockSdkContext,
             mockSession,
             sdkLogger = mockSdkLogger
@@ -49,6 +54,7 @@ class DisableOrganizerTests {
 
         verifySuspend { mockSdkContext.setSdkState(SdkState.Initialized) }
         verifySuspend { mockMEDisableStateMachine.activate() }
+        verifySuspend { mockResetRemoteConfigStateMachine.activate() }
         verifySuspend { mockSession.endSession() }
     }
 
@@ -60,6 +66,7 @@ class DisableOrganizerTests {
 
         verifySuspend { mockSdkContext.setSdkState(SdkState.Initialized) }
         verifySuspend { mockMEDisableStateMachine.activate() }
+        verifySuspend { mockResetRemoteConfigStateMachine.activate() }
         verifySuspend(VerifyMode.exactly(0)) { mockSession.endSession() }
     }
 
@@ -71,6 +78,7 @@ class DisableOrganizerTests {
 
         verifySuspend { mockSdkContext.setSdkState(SdkState.Initialized) }
         verifySuspend { mockMEDisableStateMachine.activate() }
+        verifySuspend { mockResetRemoteConfigStateMachine.activate() }
         verifySuspend { mockSession.endSession() }
     }
 
@@ -97,6 +105,7 @@ class DisableOrganizerTests {
 
         verifySuspend { mockSdkContext.setSdkState(SdkState.Initialized) }
         verifySuspend { mockMEDisableStateMachine.activate() }
+        verifySuspend { mockResetRemoteConfigStateMachine.activate() }
         verifySuspend(VerifyMode.exactly(0)) { mockSession.endSession() }
     }
 }

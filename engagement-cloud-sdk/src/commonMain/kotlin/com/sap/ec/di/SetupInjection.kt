@@ -171,15 +171,17 @@ internal object SetupInjection {
                 logger = get { parametersOf(StateMachineTypes.MobileEngageReregistration.name) }
             )
         }
-        single<StateMachineApi>(named(StateMachineTypes.FollowUpChangeAppCodeStateMachine)) {
+        single<StateMachineApi>(named(StateMachineTypes.FollowUpChangeAppCode)) {
             StateMachine(
                 states = listOf(
+                    get<State>(named(InitStateTypes.ApplySDKDefaultRemoteConfig)),
+                    get<State>(named(InitStateTypes.ApplyGlobalRemoteConfig)),
                     get<State>(named(StateTypes.ApplyAppCodeBasedRemoteConfig)),
                     get<State>(named(StateTypes.ClearLinkedContact)),
                     get<State>(named(StateTypes.FetchEmbeddedMessagingMetaState)),
                 ),
-                name = StateMachineTypes.FollowUpChangeAppCodeStateMachine.name,
-                logger = get { parametersOf(StateMachineTypes.FollowUpChangeAppCodeStateMachine.name) }
+                name = StateMachineTypes.FollowUpChangeAppCode.name,
+                logger = get { parametersOf(StateMachineTypes.FollowUpChangeAppCode.name) }
             )
         }
         single<StateMachineApi>(named(StateMachineTypes.MobileEngageDisable)) {
@@ -190,15 +192,26 @@ internal object SetupInjection {
                     get<State>(named(StateTypes.ClearEvents)),
                     get<State>(named(StateTypes.ClearStoredConfig)),
                     get<State>(named(StateTypes.ClearDeviceInfo)),
-                    get<State>(named(StateTypes.ClearRecommendationCart))
+                    get<State>(named(StateTypes.ClearRecommendationCart)),
                 ),
                 name = StateMachineTypes.MobileEngageDisable.name,
                 logger = get { parametersOf(StateMachineTypes.MobileEngageDisable.name) }
             )
         }
+        single<StateMachineApi>(named(StateMachineTypes.ResetRemoteConfig)) {
+            StateMachine(
+                states = listOf(
+                    get<State>(named(InitStateTypes.ApplySDKDefaultRemoteConfig)),
+                    get<State>(named(InitStateTypes.ApplyGlobalRemoteConfig)),
+                ),
+                name = StateMachineTypes.ResetRemoteConfig.name,
+                logger = get { parametersOf(StateMachineTypes.ResetRemoteConfig.name) }
+            )
+        }
         single<EnableOrganizerApi> {
             EnableOrganizer(
-                meStateMachine = get(named(StateMachineTypes.MobileEngageEnable)),
+                mobileEngageEnableStateMachine = get(named(StateMachineTypes.MobileEngageEnable)),
+                resetRemoteConfigStateMachine = get(named(StateMachineTypes.ResetRemoteConfig)),
                 sdkContext = get(),
                 ecSdkSession = get(),
                 sdkLogger = get { parametersOf(EnableOrganizer::class.simpleName) }
@@ -207,6 +220,7 @@ internal object SetupInjection {
         single<DisableOrganizerApi> {
             DisableOrganizer(
                 mobileEngageDisableStateMachine = get(named(StateMachineTypes.MobileEngageDisable)),
+                resetRemoteConfigStateMachine = get(named(StateMachineTypes.ResetRemoteConfig)),
                 sdkContext = get(),
                 ecSdkSession = get(),
                 sdkLogger = get { parametersOf(DisableOrganizer::class.simpleName) },
@@ -214,7 +228,8 @@ internal object SetupInjection {
         }
         single<FollowUpChangeAppCodeOrganizerApi> {
             FollowUpChangeAppCodeOrganizer(
-                followUpChangeAppCodeStateMachine = get(named(StateMachineTypes.FollowUpChangeAppCodeStateMachine)),
+                followUpChangeAppCodeStateMachine = get(named(StateMachineTypes.FollowUpChangeAppCode)),
+                resetRemoteConfigStateMachine = get(named(StateMachineTypes.ResetRemoteConfig)),
                 sdkContext = get(),
                 logger = get { parametersOf(FollowUpChangeAppCodeOrganizer::class.simpleName) }
             )
@@ -231,7 +246,7 @@ internal object SetupInjection {
 }
 
 internal enum class StateMachineTypes {
-    MobileEngageEnable, MobileEngageDisable, Init, MobileEngageReregistration, FollowUpChangeAppCodeStateMachine
+    MobileEngageEnable, MobileEngageDisable, Init, MobileEngageReregistration, FollowUpChangeAppCode, ResetRemoteConfig
 }
 
 internal enum class StateTypes {

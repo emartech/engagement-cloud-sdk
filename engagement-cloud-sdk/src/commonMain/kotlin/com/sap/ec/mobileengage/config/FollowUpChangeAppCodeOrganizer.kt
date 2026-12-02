@@ -7,6 +7,7 @@ import com.sap.ec.core.state.StateMachineApi
 
 internal class FollowUpChangeAppCodeOrganizer(
     override val followUpChangeAppCodeStateMachine: StateMachineApi,
+    override val resetRemoteConfigStateMachine: StateMachineApi,
     override val sdkContext: SdkContextApi,
     val logger: Logger
 ) : FollowUpChangeAppCodeOrganizerApi {
@@ -15,11 +16,17 @@ internal class FollowUpChangeAppCodeOrganizer(
         sdkContext.setSdkState(SdkState.OnHold)
         followUpChangeAppCodeStateMachine.activate()
             .onFailure {
+                sdkContext.setSdkConfig(null)
+                sdkContext.setSdkState(SdkState.Initialized)
                 logger.error(
                     "Failed to activate ChangeAppCodeStateMachine during app code change",
                     it
                 )
-            }
+                resetRemoteConfigStateMachine.activate()
+                    .onFailure { exception ->
+                        logger.info("ResetRemoteConfigStateMachine activation failed: ${exception.message}")
+                    }
+            }.getOrThrow()
         sdkContext.setSdkState(SdkState.Active)
     }
 }

@@ -25,10 +25,8 @@ class SdkContextTests {
         val TEST_CONFIG = TestEngagementCloudSDKConfig("testAppCode")
     }
 
-    private var features: MutableSet<Features> = mutableSetOf()
     private lateinit var sdkDispatcher: CoroutineDispatcher
     private lateinit var mainDispatcher: CoroutineDispatcher
-    private lateinit var mockDefaultUrls: DefaultUrlsApi
     private lateinit var mockSdkConfigStore: SdkConfigStoreApi<SdkConfig>
     private lateinit var sdkContext: SdkContextApi
 
@@ -38,15 +36,14 @@ class SdkContextTests {
         sdkDispatcher = StandardTestDispatcher()
         mainDispatcher = StandardTestDispatcher()
         Dispatchers.setMain(mainDispatcher)
-        mockDefaultUrls = mock(MockMode.autofill)
         mockSdkConfigStore = mock(MockMode.autofill)
 
         sdkContext = SdkContext(
             sdkDispatcher = sdkDispatcher,
             mainDispatcher = mainDispatcher,
             onContactLinkingFailed = null,
-            defaultUrls = mockDefaultUrls,
-            features = features,
+            serviceUrls = ServiceUrls(remoteConfigBaseUrl = ""),
+            features = mutableSetOf(),
             sdkConfigStore = mockSdkConfigStore
         )
     }
@@ -106,5 +103,19 @@ class SdkContextTests {
     @Test
     fun testSdkManagementApplicationCodeValidationRegex_shouldBeNullByDefault() {
         sdkContext.globalRemoteConfigApplicationCodeValidationRegex shouldBe null
+    }
+
+    @Test
+    fun testCurrentServiceUrlsState_shouldBeInitialized() = runTest {
+        sdkContext.currentServiceUrlsState.value shouldBe ServiceUrlsState.Initialized
+    }
+
+    @Test
+    fun testSetServiceUrlsState_shouldUpdateCurrentServiceUrlsState() = runTest {
+        sdkContext.currentServiceUrlsState.value shouldBe ServiceUrlsState.Initialized
+
+        sdkContext.setServiceUrlsState(ServiceUrlsState.Global)
+
+        sdkContext.currentServiceUrlsState.value shouldBe ServiceUrlsState.Global
     }
 }
