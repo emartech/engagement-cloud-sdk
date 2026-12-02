@@ -63,6 +63,14 @@ internal fun ListPageView(
     viewModel: ListPageViewModelApi = koin.get()
 ) {
     EmbeddedMessagingTheme {
+        DisposableEffect(Unit) {
+            val listener: (Event) -> Unit = { viewModel.clearAllFilters() }
+            window.addEventListener("pagehide", listener)
+            onDispose {
+                window.removeEventListener("pagehide", listener)
+                viewModel.clearAllFilters()
+            }
+        }
         Div({
             classes(EmbeddedMessagingStyleSheet.listPageContainer)
         }) {

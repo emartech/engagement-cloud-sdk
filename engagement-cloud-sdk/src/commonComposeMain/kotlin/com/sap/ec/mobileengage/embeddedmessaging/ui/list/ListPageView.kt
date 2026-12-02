@@ -33,6 +33,7 @@ import androidx.compose.material3.adaptive.layout.PaneAdaptedValue
 import androidx.compose.material3.adaptive.navigation.ThreePaneScaffoldNavigator
 import androidx.compose.material3.adaptive.navigation.rememberListDetailPaneScaffoldNavigator
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -83,6 +84,9 @@ internal fun InternalListPageView(
     customMessageItem: (@Composable (viewModel: CustomMessageItemViewModelApi, isSelected: Boolean) -> Unit)? = null
 ) {
     EmbeddedMessagingTheme {
+        DisposableEffect(Unit) {
+            onDispose { viewModel.clearAllFilters() }
+        }
         Column(modifier = Modifier.background(MaterialTheme.colorScheme.surface)) {
             MessageList(
                 showFilters,

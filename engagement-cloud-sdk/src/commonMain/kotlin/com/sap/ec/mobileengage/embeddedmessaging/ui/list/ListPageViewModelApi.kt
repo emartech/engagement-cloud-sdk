@@ -39,4 +39,6 @@ internal interface ListPageViewModelApi {
     fun applyCategorySelection(categoryIds: Set<String>)
 
     fun refreshMessagesWithThrottling(shouldCallRefresh: () -> Unit)
+
+    fun clearAllFilters()
 }

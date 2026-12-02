@@ -49,6 +49,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.ExperimentalTime
 
@@ -481,7 +482,7 @@ class ListPageViewModelTests {
             every { mockMessageA.isNotOpened } returns true
             every { mockMessageA.hasRichContent() } returns false
             everySuspend { mockMessageA.tagMessageOpened() } calls {
-                delay(1000)
+                delay(1000.milliseconds)
                 Result.success(Unit)
             }
 
@@ -509,7 +510,7 @@ class ListPageViewModelTests {
             every { mockMessageA.isNotOpened } returns true
             every { mockMessageA.hasRichContent() } returns false
             everySuspend { mockMessageA.tagMessageOpened() } calls {
-                delay(1000)
+                delay(1000.milliseconds)
                 Result.success(Unit)
             }
 
@@ -530,7 +531,7 @@ class ListPageViewModelTests {
             every { mockMessageA.isNotOpened } returns true
             every { mockMessageA.hasRichContent() } returns true
             everySuspend { mockMessageA.tagMessageOpened() } calls {
-                delay(1000)
+                delay(1000.milliseconds)
                 Result.success(Unit)
             }
 
@@ -559,7 +560,7 @@ class ListPageViewModelTests {
             every { mockMessageA.id } returns "msg-a"
             every { mockMessageA.isNotOpened } returns false
             every { mockMessageA.hasRichContent() } returns false
-            everySuspend { mockMessageA.handleDefaultAction() } calls { delay(500) }
+            everySuspend { mockMessageA.handleDefaultAction() } calls { delay(500.milliseconds) }
 
             val mockMessageB = mock<MessageItemViewModelApi>(MockMode.autofill)
             every { mockMessageB.id } returns "msg-b"
@@ -686,6 +687,67 @@ class ListPageViewModelTests {
 
         viewModel.hasFiltersApplied.value shouldBe false
     }
+
+    @Test
+    fun testClearAllFilters_shouldResetFilterUnopenedOnly_whenItWasTrue() = runTest {
+        viewModel.setFilterUnopenedOnly(true)
+        viewModel.filterUnopenedOnly.value shouldBe true
+
+        viewModel.clearAllFilters()
+
+        viewModel.filterUnopenedOnly.value shouldBe false
+    }
+
+    @Test
+    fun testClearAllFilters_shouldResetSelectedCategoryIds_whenCategoriesWereSelected() = runTest {
+        viewModel.setSelectedCategoryIds(setOf(TEST_ID))
+        viewModel.selectedCategoryIds.value shouldBe setOf(TEST_ID)
+
+        viewModel.clearAllFilters()
+
+        viewModel.selectedCategoryIds.value shouldBe emptySet()
+    }
+
+    @Test
+    fun testClearAllFilters_shouldResetBothFilters_whenBothWereActive() = runTest {
+        viewModel.setFilterUnopenedOnly(true)
+        viewModel.setSelectedCategoryIds(setOf(TEST_ID))
+        viewModel.filterUnopenedOnly.value shouldBe true
+        viewModel.selectedCategoryIds.value shouldBe setOf(TEST_ID)
+
+        viewModel.clearAllFilters()
+
+        viewModel.filterUnopenedOnly.value shouldBe false
+        viewModel.selectedCategoryIds.value shouldBe emptySet()
+    }
+
+    @Test
+    fun testClearAllFilters_shouldNotClearSelectedMessage() = runTest {
+        val mockMessageViewModel = mock<MessageItemViewModelApi>(MockMode.autofill)
+        every { mockMessageViewModel.id } returns TEST_MESSAGE_ID
+        every { mockMessageViewModel.hasRichContent() } returns false
+        viewModel.selectMessage(mockMessageViewModel) {}
+        testDispatcher.scheduler.advanceUntilIdle()
+        viewModel.selectedMessage.value shouldBe mockMessageViewModel
+
+        viewModel.clearAllFilters()
+
+        viewModel.selectedMessage.value shouldBe mockMessageViewModel
+    }
+
+    @Test
+    fun testHasFiltersApplied_shouldEmitFalse_afterClearAllFilters_whenBothFiltersWereActive() =
+        runTest {
+            viewModel.setFilterUnopenedOnly(true)
+            viewModel.setSelectedCategoryIds(setOf(TEST_ID))
+            testDispatcher.scheduler.advanceUntilIdle()
+            viewModel.hasFiltersApplied.value shouldBe true
+
+            viewModel.clearAllFilters()
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            viewModel.hasFiltersApplied.value shouldBe false
+        }
 
     @Test
     fun platformCategory_shouldReturn_platformCategory_fromProvider() {

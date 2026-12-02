@@ -54,14 +54,16 @@
 <hr/>
 <div class="embedded-messaging-demo">
     <p>Embedded Messaging Demo</p>
+    <a id="em-navigate" href="tab1.html">Navigate</a>
+    <button id="toggle-detail-view">Toggle detail</button>
     <div class="embedded-messaging-demo-container">
         <div class="compact-view-display">
             <button type="button" id="button-render-compact-view">Open Compact View</button>
             <div id="example-compact-view-container" style="height:400px; width:300px"></div>
         </div>
-        <div class="detail-view-display">
+        <div id="detailed-view-container" class="detail-view-display">
             <p>Detail view</p>
-<!--            <ec-embedded-messaging custom-message-item-element-name="custom-message-item"></ec-embedded-messaging>-->
+            <!--            <ec-embedded-messaging custom-message-item-element-name="custom-message-item"></ec-embedded-messaging>-->
             <ec-embedded-messaging></ec-embedded-messaging>
         </div>
     </div>
@@ -113,6 +115,10 @@
 
     document.getElementById("button-disable-sdk").onclick = async () => {
         await engagementCloud.setup.disable();
+    }
+
+    document.getElementById("toggle-detail-view").onclick = async () => {
+        document.getElementById("detailed-view-container").classList.toggle("hidden");
     }
 
     document.getElementById("button-render-compact-view").onclick = () => {
@@ -240,6 +246,10 @@
 <style>
     body {
         padding: 8px;
+    }
+
+    .hidden {
+        display: none;
     }
 
     .embedded-messaging-demo {

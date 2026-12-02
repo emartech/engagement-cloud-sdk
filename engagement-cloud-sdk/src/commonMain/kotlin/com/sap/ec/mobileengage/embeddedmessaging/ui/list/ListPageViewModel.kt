@@ -234,6 +234,11 @@ internal class ListPageViewModel(
         closeCategorySelector()
     }
 
+    override fun clearAllFilters() {
+        _filterUnopenedOnly.value = false
+        _selectedCategoryIds.value = emptySet()
+    }
+
     override fun refreshMessagesWithThrottling(shouldCallRefresh: () -> Unit) {
         if (!isTooFrequentFetch()) {
             shouldCallRefresh.invoke()
