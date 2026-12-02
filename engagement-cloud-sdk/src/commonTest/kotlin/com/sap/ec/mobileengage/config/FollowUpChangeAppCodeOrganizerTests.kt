@@ -16,18 +16,22 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 
 class FollowUpChangeAppCodeOrganizerTests {
-    private lateinit var changeAppCodeStateMachine: StateMachineApi
+    private lateinit var followUpChangeAppCodeStateMachine: StateMachineApi
+    private lateinit var resetRemoteConfigStateMachine: StateMachineApi
     private lateinit var sdkContext: SdkContextApi
     private lateinit var logger: Logger
     private lateinit var followUpChangeAppCodeOrganizer: FollowUpChangeAppCodeOrganizer
 
     @BeforeTest
     fun setUp() {
-        changeAppCodeStateMachine = mock(MockMode.autofill)
+        followUpChangeAppCodeStateMachine = mock(MockMode.autofill)
+        resetRemoteConfigStateMachine = mock(MockMode.autofill)
+        everySuspend { resetRemoteConfigStateMachine.activate() } returns Result.success(Unit)
         sdkContext = mock(MockMode.autofill)
         logger = mock(MockMode.autofill)
         followUpChangeAppCodeOrganizer = FollowUpChangeAppCodeOrganizer(
-            changeAppCodeStateMachine,
+            followUpChangeAppCodeStateMachine,
+            resetRemoteConfigStateMachine,
             sdkContext,
             logger
         )
@@ -36,14 +40,14 @@ class FollowUpChangeAppCodeOrganizerTests {
     @Test
     fun testOrganize_should_setSdkToOnHold_active_ChangeAppCodeStateMachine_thenReactivateSdk() = runTest {
         everySuspend {
-            changeAppCodeStateMachine.activate()
+            followUpChangeAppCodeStateMachine.activate()
         } returns Result.success(Unit)
 
         followUpChangeAppCodeOrganizer.organize()
 
         verifySuspend(VerifyMode.order) {
             sdkContext.setSdkState(SdkState.OnHold)
-            changeAppCodeStateMachine.activate()
+            followUpChangeAppCodeStateMachine.activate()
             sdkContext.setSdkState(SdkState.Active)
         }
     }
@@ -52,17 +56,18 @@ class FollowUpChangeAppCodeOrganizerTests {
     fun testOrganize_should_setSdkToOnHold_active_ChangeAppCodeStateMachine_thenRollbackStateToInitializedAndLogFailure() = runTest {
         val exception = Exception("Activation failed")
         everySuspend {
-            changeAppCodeStateMachine.activate()
+            followUpChangeAppCodeStateMachine.activate()
         } returns Result.failure(exception)
 
         shouldThrow<Exception> { followUpChangeAppCodeOrganizer.organize() }
 
         verifySuspend(VerifyMode.order) {
             sdkContext.setSdkState(SdkState.OnHold)
-            changeAppCodeStateMachine.activate()
+            followUpChangeAppCodeStateMachine.activate()
             sdkContext.setSdkConfig(null)
             sdkContext.setSdkState(SdkState.Initialized)
             logger.error("Failed to activate ChangeAppCodeStateMachine during app code change", exception)
+            resetRemoteConfigStateMachine.activate()
         }
     }
 
