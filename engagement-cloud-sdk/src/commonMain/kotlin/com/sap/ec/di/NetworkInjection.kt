@@ -102,7 +102,8 @@ internal object NetworkInjection {
                 ecNetworkClient = get(named(NetworkClientTypes.EC)),
                 eventsDao = get(),
                 clientExceptionHandler = get(),
-                embeddedMessagingContext = get()
+                embeddedMessagingContext = get(),
+                sdkContext = get()
             )
         }
         single<EventBasedClientApi>(named(EventBasedClientTypes.Recommendation)) {

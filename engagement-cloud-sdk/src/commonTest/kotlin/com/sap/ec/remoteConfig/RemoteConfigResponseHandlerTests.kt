@@ -2,10 +2,10 @@ package com.sap.ec.remoteConfig
 
 import com.sap.ec.context.DefaultUrls
 import com.sap.ec.context.DefaultUrlsApi
-import com.sap.ec.context.Features.Recommendation
 import com.sap.ec.context.Features.EmbeddedMessaging
 import com.sap.ec.context.Features.JsBridgeSignatureCheck
 import com.sap.ec.context.Features.MobileEngage
+import com.sap.ec.context.Features.Recommendation
 import com.sap.ec.context.SdkContextApi
 import com.sap.ec.core.device.DeviceInfoCollectorApi
 import com.sap.ec.core.exceptions.SdkException
@@ -77,12 +77,12 @@ class RemoteConfigResponseHandlerTests {
     @Test
     fun testHandleAppCodeBasedConfigs() = runTest {
         val defaultUrlSlot = slot<DefaultUrlsApi>()
-        val clientServiceUrl = "testClientServiceUrl"
-        val eventServiceUrl = "testEventServiceUrl"
-        val deeplinkServiceUrl = "testDeepLinkServiceUrl"
-        val jsBridgeUrl = "testJsBridgeUrl"
-        val embeddedMessagingServiceUrl = "testEmbeddedMessagingServiceUrl"
-        val recommendationServiceUrl = "testRecommendationServiceUrl"
+        val clientServiceUrl = "https://testClientServiceUrl"
+        val eventServiceUrl = "https://testEventServiceUrl"
+        val deeplinkServiceUrl = "https://testDeepLinkServiceUrl"
+        val jsBridgeUrl = "https://testJsBridgeUrl"
+        val embeddedMessagingServiceUrl = "https://testEmbeddedMessagingServiceUrl"
+        val recommendationServiceUrl = "https://testRecommendationServiceUrl"
         val clientId = "testClientId"
         val configResponse = RemoteConfigResponse(
             ServiceUrls(
@@ -152,7 +152,7 @@ class RemoteConfigResponseHandlerTests {
     @Test
     fun testHandleGlobalConfig() = runTest {
         val defaultUrlSlot = slot<DefaultUrlsApi>()
-        val clientServiceUrl = "testClientServiceUrl"
+        val clientServiceUrl = "https://testClientServiceUrl"
         val clientId = "testClientId"
         val configResponse = RemoteConfigResponse(
             ServiceUrls(
@@ -177,6 +177,25 @@ class RemoteConfigResponseHandlerTests {
         defaultUrlSlot.get().clientServiceBaseUrl shouldBe clientServiceUrl
         verify { mockLogConfigHolder.remoteLogLevel = LogLevel.Error }
         mockSdkContext.features shouldBe listOf(MobileEngage)
+    }
+
+    @Test
+    fun testHandle_shouldNormalizeMalformedServiceUrls() = runTest {
+        val defaultUrlSlot = slot<DefaultUrlsApi>()
+        val configResponse = RemoteConfigResponse(
+            ServiceUrls(
+                clientService = "https://https://me-client.emarsys.com",
+                embeddedMessagingService = "https://https://us1-01.embedded-messaging.emarsys.com",
+                eventService = "us1-01.me-device-event.emarsys.com"
+            )
+        )
+        every { mockSdkContext.defaultUrls = capture(defaultUrlSlot) } returns Unit
+
+        remoteConfigResponseHandler.handle(configResponse)
+
+        defaultUrlSlot.get().clientServiceBaseUrl shouldBe "https://me-client.emarsys.com"
+        defaultUrlSlot.get().embeddedMessagingBaseUrl shouldBe "https://us1-01.embedded-messaging.emarsys.com"
+        defaultUrlSlot.get().eventServiceBaseUrl shouldBe "https://us1-01.me-device-event.emarsys.com"
     }
 
     @Test

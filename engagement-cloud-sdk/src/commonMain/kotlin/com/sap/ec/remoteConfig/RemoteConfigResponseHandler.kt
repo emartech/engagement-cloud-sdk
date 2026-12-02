@@ -8,14 +8,15 @@ import com.sap.ec.context.Features.Recommendation
 import com.sap.ec.context.SdkContextApi
 import com.sap.ec.context.copyWith
 import com.sap.ec.core.device.DeviceInfoCollectorApi
+import com.sap.ec.core.exceptions.SdkException.SdkDisabledException
 import com.sap.ec.core.log.LogConfigHolderApi
 import com.sap.ec.core.log.LogLevel
 import com.sap.ec.core.log.Logger
 import com.sap.ec.core.providers.DoubleProvider
+import com.sap.ec.core.url.toNormalizedServiceUrl
 import com.sap.ec.mobileengage.embeddedmessaging.EmbeddedMessagingContextApi
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
-import com.sap.ec.core.exceptions.SdkException.SdkDisabledException
 
 internal class RemoteConfigResponseHandler(
     private val deviceInfoCollector: DeviceInfoCollectorApi,
@@ -74,13 +75,13 @@ internal class RemoteConfigResponseHandler(
     private fun applyServiceUrls(serviceUrls: ServiceUrls?) {
         serviceUrls?.let {
             sdkContext.defaultUrls = sdkContext.defaultUrls.copyWith(
-                clientServiceBaseUrl = it.clientService,
-                eventServiceBaseUrl = it.eventService,
-                deepLinkBaseUrl = it.deepLinkService,
-                embeddedMessagingBaseUrl = it.embeddedMessagingService,
-                jsBridgeUrl = it.jsBridgeUrl,
-                jsBridgeSignatureUrl = it.jsBridgeSignatureUrl,
-                recommendationBaseUrl = it.recommendationService
+                clientServiceBaseUrl = it.clientService?.toNormalizedServiceUrl(),
+                eventServiceBaseUrl = it.eventService?.toNormalizedServiceUrl(),
+                deepLinkBaseUrl = it.deepLinkService?.toNormalizedServiceUrl(),
+                embeddedMessagingBaseUrl = it.embeddedMessagingService?.toNormalizedServiceUrl(),
+                jsBridgeUrl = it.jsBridgeUrl?.toNormalizedServiceUrl(),
+                jsBridgeSignatureUrl = it.jsBridgeSignatureUrl?.toNormalizedServiceUrl(),
+                recommendationBaseUrl = it.recommendationService?.toNormalizedServiceUrl()
             )
         }
     }

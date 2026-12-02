@@ -1,9 +1,11 @@
 package com.sap.ec.mobileengage.embeddedmessaging.ui.item
 
 import com.sap.ec.context.DefaultUrlsApi
+import com.sap.ec.context.Features
 import com.sap.ec.context.SdkContextApi
 import com.sap.ec.core.channel.SdkEventDistributorApi
 import com.sap.ec.core.channel.SdkEventWaiterApi
+import com.sap.ec.core.exceptions.SdkException
 import com.sap.ec.core.log.Logger
 import com.sap.ec.core.networking.model.Response
 import com.sap.ec.core.networking.model.UrlRequest
@@ -106,6 +108,7 @@ class MessageItemModelTests {
         every { mockDefaultUrls.embeddedMessagingBaseUrl } returns EMBEDDED_MESSAGING_BASE_URL
         mockSdkContext = mock(MockMode.autofill)
         every { mockSdkContext.defaultUrls } returns mockDefaultUrls
+        every { mockSdkContext.features } returns mutableSetOf(Features.EmbeddedMessaging)
         mockSdkEventDistributor = mock(MockMode.autofill)
         mockSdkEventWaiter = mock(MockMode.autofill)
         mockActionFactory = mock(MockMode.autofill)
@@ -198,6 +201,18 @@ class MessageItemModelTests {
             }
         }
     }
+
+    @Test
+    fun messageTagging_shouldReturnFailure_andNotRegisterEvent_whenEmbeddedMessagingDisabled() =
+        runTest {
+            every { mockSdkContext.features } returns mutableSetOf()
+
+            val result = messageItemModel.deleteMessage()
+
+            result.isFailure shouldBe true
+            (result.exceptionOrNull() is SdkException.PreconditionFailedException) shouldBe true
+            verifySuspend(VerifyMode.exactly(0)) { mockSdkEventDistributor.registerEvent(any()) }
+        }
 
     @Test
     fun tagMessageOpened_shouldPropagateCancellationException() = runTest {

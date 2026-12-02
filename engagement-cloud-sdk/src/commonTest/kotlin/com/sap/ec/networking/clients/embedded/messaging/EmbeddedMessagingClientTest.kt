@@ -1,5 +1,7 @@
 package com.sap.ec.networking.clients.embedded.messaging
 
+import com.sap.ec.context.Features
+import com.sap.ec.context.SdkContextApi
 import com.sap.ec.core.channel.SdkEventManagerApi
 import com.sap.ec.core.db.events.EventsDaoApi
 import com.sap.ec.core.exceptions.SdkException
@@ -22,8 +24,12 @@ import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.answering.sequentiallyReturns
 import dev.mokkery.answering.throws
+import dev.mokkery.every
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
+import dev.mokkery.matcher.capture.Capture.Companion.slot
+import dev.mokkery.matcher.capture.capture
+import dev.mokkery.matcher.capture.get
 import dev.mokkery.mock
 import dev.mokkery.resetAnswers
 import dev.mokkery.resetCalls
@@ -69,6 +75,7 @@ class EmbeddedMessagingClientTest {
     private lateinit var mockEmbeddedMessagesRequestFactory: EmbeddedMessagingRequestFactoryApi
     private lateinit var mockECNetworkClient: NetworkClientApi
     private lateinit var embeddedMessagingContext: EmbeddedMessagingContextApi
+    private lateinit var mockSdkContext: SdkContextApi
 
     @BeforeTest
     fun setup() = runTest {
@@ -80,6 +87,8 @@ class EmbeddedMessagingClientTest {
         mockClientExceptionHandler = mock(MockMode.autofill)
         mockECNetworkClient = mock(MockMode.autofill)
         embeddedMessagingContext = EmbeddedMessagingContext()
+        mockSdkContext = mock(MockMode.autofill)
+        every { mockSdkContext.features } returns mutableSetOf(Features.EmbeddedMessaging)
 
         onlineEvents = MutableSharedFlow(replay = 100, extraBufferCapacity = Channel.UNLIMITED)
 
@@ -108,7 +117,8 @@ class EmbeddedMessagingClientTest {
             ecNetworkClient = mockECNetworkClient,
             eventsDao = mockEventsDao,
             clientExceptionHandler = mockClientExceptionHandler,
-            embeddedMessagingContext = embeddedMessagingContext
+            embeddedMessagingContext = embeddedMessagingContext,
+            sdkContext = mockSdkContext
         )
     }
 
@@ -380,6 +390,33 @@ class EmbeddedMessagingClientTest {
         }
 
     @Test
+    fun testConsumer_shouldSettleFetchMeta_andAckEvent_andNotReEmit_whenRequestFails() =
+        runTest {
+            createEmbeddedMessagingClient(backgroundScope).register()
+            val event = SdkEvent.Internal.EmbeddedMessaging.FetchMeta(nackCount = 0)
+            val request = UrlRequest(url = Url("https://test.com"), method = HttpMethod.Get)
+            val settledEvent = slot<SdkEvent>()
+
+            everySuspend { mockEmbeddedMessagesRequestFactory.create(event) } returns request
+            everySuspend { mockECNetworkClient.send(request) } returns Result.failure(
+                SdkException.NetworkIOException("Network error")
+            )
+            everySuspend { mockSdkEventManager.emitEvent(capture(settledEvent)) } returns Unit
+            val consumed = backgroundScope.async { onlineEvents.take(1).toList() }
+
+            onlineEvents.emit(event)
+            advanceUntilIdle()
+            consumed.await()
+
+            verifySuspend { mockEventsDao.removeEvent(event) }
+            verifySuspend(VerifyMode.exactly(0)) { mockSdkEventManager.emitEvent(event) }
+
+            val response = settledEvent.get() as SdkEvent.Internal.Sdk.Answer.Response<*>
+            response.originId shouldBe event.id
+            response.result.isFailure shouldBe true
+        }
+
+    @Test
     fun testConsumer_shouldPropagateCancellationException_whenCoroutineIsCancelled() = runTest {
         val clientJob = Job()
         val clientScope = CoroutineScope(StandardTestDispatcher(testScheduler) + clientJob)
@@ -619,6 +656,55 @@ class EmbeddedMessagingClientTest {
 
             verifySuspend(VerifyMode.exactly(0)) { mockEmbeddedMessagesRequestFactory.create(any()) }
             verifySuspend { mockEmbeddedMessagesRequestFactory.createBatched(listOf(event)) }
+        }
+
+    @Test
+    fun testConsumer_shouldNotSendRequest_andSettleFailure_andAckEvent_whenEmbeddedMessagingDisabled() =
+        runTest {
+            every { mockSdkContext.features } returns mutableSetOf()
+            createEmbeddedMessagingClient(backgroundScope).register()
+            val event = SdkEvent.Internal.EmbeddedMessaging.FetchMeta(nackCount = 0)
+            val settledEvent = slot<SdkEvent>()
+            everySuspend { mockSdkEventManager.emitEvent(capture(settledEvent)) } returns Unit
+            val consumed = backgroundScope.async { onlineEvents.take(1).toList() }
+
+            onlineEvents.emit(event)
+            advanceUntilIdle()
+            consumed.await()
+
+            verifySuspend(VerifyMode.exactly(0)) { mockEmbeddedMessagesRequestFactory.create(any()) }
+            verifySuspend(VerifyMode.exactly(0)) { mockECNetworkClient.send(any()) }
+            verifySuspend { mockEventsDao.removeEvent(event) }
+
+            val response = settledEvent.get() as SdkEvent.Internal.Sdk.Answer.Response<*>
+            response.originId shouldBe event.id
+            (response.result.exceptionOrNull() is SdkException.PreconditionFailedException) shouldBe true
+        }
+
+    @Test
+    fun testBatchConsumer_shouldNotSendRequest_andSettleEachEvent_whenEmbeddedMessagingDisabled() =
+        runTest {
+            every { mockSdkContext.features } returns mutableSetOf()
+            createEmbeddedMessagingClient(backgroundScope).register()
+            val event1 = SdkEvent.Internal.EmbeddedMessaging.UpdateTagsForMessages(
+                nackCount = 0,
+                updateData = MessageTagUpdate("id1", TagOperation.Add, "read", "trackingInfo1")
+            )
+            val event2 = SdkEvent.Internal.EmbeddedMessaging.UpdateTagsForMessages(
+                nackCount = 0,
+                updateData = MessageTagUpdate("id2", TagOperation.Add, "opened", "trackingInfo2")
+            )
+
+            onlineEvents.emit(event1)
+            onlineEvents.emit(event2)
+            advanceTimeBy(ADVANCE_TIME_FOR_BATCHING)
+            advanceUntilIdle()
+
+            verifySuspend(VerifyMode.exactly(0)) { mockEmbeddedMessagesRequestFactory.createBatched(any()) }
+            verifySuspend(VerifyMode.exactly(0)) { mockECNetworkClient.send(any()) }
+            verifySuspend { mockEventsDao.removeEvent(event1) }
+            verifySuspend { mockEventsDao.removeEvent(event2) }
+            verifySuspend(VerifyMode.exactly(2)) { mockSdkEventManager.emitEvent(any()) }
         }
 
     private fun createMetaDataResponseString(): String {

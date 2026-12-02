@@ -1,7 +1,9 @@
 package com.sap.ec.mobileengage.embeddedmessaging.ui.item
 
+import com.sap.ec.context.Features
 import com.sap.ec.context.SdkContextApi
 import com.sap.ec.core.channel.SdkEventDistributorApi
+import com.sap.ec.core.exceptions.SdkException.PreconditionFailedException
 import com.sap.ec.core.log.Logger
 import com.sap.ec.core.util.DownloaderApi
 import com.sap.ec.event.SdkEvent
@@ -57,6 +59,10 @@ internal class MessageItemModel(
         tag: String,
         operation: TagOperation
     ): Result<Unit> {
+        if (!sdkContext.features.contains(Features.EmbeddedMessaging)) {
+            logger.debug("Embedded Messaging feature is disabled, skipping tag update for message id '${message.id}'")
+            return Result.failure(PreconditionFailedException("Embedded Messaging feature is disabled"))
+        }
         logger.debug("Updating tag '$tag' with operation '$operation' for message id '${message.id}'")
         return try {
             val updateData = MessageTagUpdate(

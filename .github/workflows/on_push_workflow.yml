@@ -33,6 +33,7 @@ env:
   SLACK_ICON: https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Kotlin_Icon.svg/1200px-Kotlin_Icon.svg.png
   SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK }}
   SPM_BUILD: ${{ vars.SPM_BUILD }}
+  GH_RELEASE_TOKEN: ${{ secrets.GH_RELEASE_TOKEN }}
 
 jobs:
   derive-version:
@@ -420,7 +421,7 @@ jobs:
             EngagementCloudSDK.xcframework.zip \
             EngagementCloudSDKNotificationService.xcframework.zip
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ env.GH_RELEASE_TOKEN }}
 
       - name: Generate snapshot Package.swift
         run: |

@@ -1,9 +1,12 @@
 package com.sap.ec.networking.clients.embedded.messaging
 
+import com.sap.ec.context.Features
+import com.sap.ec.context.SdkContextApi
 import com.sap.ec.core.channel.SdkEventManagerApi
 import com.sap.ec.core.channel.batched
 import com.sap.ec.core.db.events.EventsDaoApi
 import com.sap.ec.core.exceptions.SdkException.NetworkIOException
+import com.sap.ec.core.exceptions.SdkException.PreconditionFailedException
 import com.sap.ec.core.log.Logger
 import com.sap.ec.core.networking.clients.NetworkClientApi
 import com.sap.ec.core.networking.model.Response
@@ -20,6 +23,7 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.launch
 import kotlin.time.ExperimentalTime
 
@@ -33,6 +37,7 @@ internal class EmbeddedMessagingClient(
     private val eventsDao: EventsDaoApi,
     private val clientExceptionHandler: ClientExceptionHandler,
     private val embeddedMessagingContext: EmbeddedMessagingContextApi,
+    private val sdkContext: SdkContextApi,
 ) : EventBasedClientApi {
 
     override suspend fun register() {
@@ -54,6 +59,10 @@ internal class EmbeddedMessagingClient(
                 .collect {
                     try {
                         sdkLogger.debug("consume EmbeddedMessaging events")
+                        if (!isEmbeddedMessagingEnabled()) {
+                            settleFeatureDisabled(it)
+                            return@collect
+                        }
                         val request =
                             embeddedMessagingRequestFactory.create(it as SdkEvent.Internal.EmbeddedMessaging)
                         when (it) {
@@ -65,11 +74,11 @@ internal class EmbeddedMessagingClient(
                                         sdkLogger.debug("Meta data fetched and stored in EmbeddedMessagingContext")
                                         handleSuccess(it, response)
                                     }.onFailure { exception ->
-                                        handleException(exception, it)
                                         sdkLogger.error(
                                             "Error happened while fetching Embedded Messaging Meta data",
                                             exception
                                         )
+                                        settleFailure(it, exception)
                                     }
                             }
 
@@ -93,7 +102,7 @@ internal class EmbeddedMessagingClient(
     private fun startBatchEventConsumer() {
         applicationScope.launch(start = CoroutineStart.UNDISPATCHED) {
             sdkEventManager.onlineSdkEvents
-                .filter { it is SdkEvent.Internal.EmbeddedMessaging.UpdateTagsForMessages }
+                .filterIsInstance<SdkEvent.Internal.EmbeddedMessaging.UpdateTagsForMessages>()
                 .batched(
                     embeddedMessagingContext.tagUpdateBatchSize,
                     embeddedMessagingContext.tagUpdateFrequencyCapSeconds * 1000L
@@ -104,6 +113,10 @@ internal class EmbeddedMessagingClient(
                         tagEvents as List<SdkEvent.Internal.EmbeddedMessaging.UpdateTagsForMessages>
                     try {
                         sdkLogger.debug("consume batched UpdateTagsForMessages events")
+                        if (!isEmbeddedMessagingEnabled()) {
+                            batch.forEach { settleFeatureDisabled(it) }
+                            return@collect
+                        }
                         val request = embeddedMessagingRequestFactory.createBatched(batch)
                         ecNetworkClient.send(request)
                             .onSuccess { response ->
@@ -118,6 +131,25 @@ internal class EmbeddedMessagingClient(
                     }
                 }
         }
+    }
+
+    private fun isEmbeddedMessagingEnabled() =
+        sdkContext.features.contains(Features.EmbeddedMessaging)
+
+    private suspend fun settleFeatureDisabled(event: OnlineSdkEvent) {
+        sdkLogger.debug("Embedded Messaging feature is disabled, skipping request")
+        settleFailure(event, PreconditionFailedException("Embedded Messaging feature is disabled"))
+    }
+
+    private suspend fun settleFailure(event: OnlineSdkEvent, exception: Throwable) {
+        currentCoroutineContext().ensureActive()
+        sdkEventManager.emitEvent(
+            SdkEvent.Internal.Sdk.Answer.Response(
+                event.id,
+                Result.failure<Response>(exception)
+            )
+        )
+        event.ack(eventsDao, sdkLogger)
     }
 
     private suspend fun handleSuccess(

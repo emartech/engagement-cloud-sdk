@@ -4,6 +4,7 @@ import androidx.paging.PagingConfig
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
 import com.sap.ec.api.SdkState
+import com.sap.ec.context.Features
 import com.sap.ec.context.SdkContextApi
 import com.sap.ec.core.channel.SdkEventDistributorApi
 import com.sap.ec.core.log.Logger
@@ -50,6 +51,7 @@ class EmbeddedMessagingPagingSourceTests {
         mockLogger = mock()
 
         everySuspend { mockSdkContext.currentSdkState } returns MutableStateFlow(SdkState.Active)
+        everySuspend { mockSdkContext.features } returns mutableSetOf(Features.EmbeddedMessaging)
 
         everySuspend { mockLogger.trace(any()) } returns Unit
         everySuspend { mockLogger.error(any(), any<Throwable>()) } returns Unit
@@ -134,6 +136,36 @@ class EmbeddedMessagingPagingSourceTests {
     fun testLoad_shouldNot_call_fetchMessagesWithCategories_when_SdkIsNotActive() =
         runTest {
             everySuspend { mockSdkContext.currentSdkState } returns MutableStateFlow(SdkState.Initialized)
+            val embeddedMessagingPagingSource =
+                createEmbeddedMessagingPagingSource(hasContactToken = { true })
+
+            val result =
+                embeddedMessagingPagingSource.load(
+                    PagingSource.LoadParams.Refresh(
+                        key = null, loadSize = 20, placeholdersEnabled = false
+                    )
+                )
+
+            verifySuspend(VerifyMode.exactly(0)) {
+                mockListPageModel.fetchMessagesWithCategories(
+                    filterUnopenedOnly = any(), categoryIds = any()
+                )
+            }
+            verifySuspend(VerifyMode.exactly(0)) {
+                mockListPageModel.fetchNextPage()
+            }
+
+            with(result as PagingSource.LoadResult.Page) {
+                data shouldBe emptyList()
+                prevKey shouldBe null
+                nextKey shouldBe null
+            }
+        }
+
+    @Test
+    fun testLoad_shouldNot_call_fetchMessagesWithCategories_when_EmbeddedMessagingDisabled() =
+        runTest {
+            everySuspend { mockSdkContext.features } returns mutableSetOf()
             val embeddedMessagingPagingSource =
                 createEmbeddedMessagingPagingSource(hasContactToken = { true })
 
