@@ -73,11 +73,13 @@
 <script>
     let engagementCloud = window.EngagementCloud;
     document.getElementById("button-sdk-test").onclick = async () => {
+<!--      const config = {applicationCode: "S-EU101-RT0OF"};-->
+<!--      testContactIdentification12345-->
         const config = {applicationCode: "EMSE3-B4341"};
 
-        await engagementCloud.setup.enable(config, async () => { return {contactFieldValue: "test@test.com"} });
-        await engagementCloud.setup.setOnContactLinkingFailedCallback(async () => { return {contactFieldValue: "test@test.com"} });
-        await engagementCloud.contact.link("test@test.com");
+        await engagementCloud.setup.enable(config, async () => { return {contactFieldValue: "test1@test.com"} });
+        await engagementCloud.setup.setOnContactLinkingFailedCallback(async () => { return {contactFieldValue: "test1@test.com"} });
+        await engagementCloud.contact.link("test1@test.com");
         engagementCloud.events.on("app_event", (event) => console.log(JSON.stringify(event)));
     }
 

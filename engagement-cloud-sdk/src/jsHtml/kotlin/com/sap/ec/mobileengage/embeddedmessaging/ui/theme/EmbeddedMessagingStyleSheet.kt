@@ -58,7 +58,6 @@ import org.jetbrains.compose.web.css.backgroundColor
 import org.jetbrains.compose.web.css.backgroundPosition
 import org.jetbrains.compose.web.css.backgroundSize
 import org.jetbrains.compose.web.css.border
-import org.jetbrains.compose.web.css.borderRadius
 import org.jetbrains.compose.web.css.bottom
 import org.jetbrains.compose.web.css.color
 import org.jetbrains.compose.web.css.cursor
@@ -66,7 +65,6 @@ import org.jetbrains.compose.web.css.display
 import org.jetbrains.compose.web.css.duration
 import org.jetbrains.compose.web.css.flex
 import org.jetbrains.compose.web.css.flexDirection
-import org.jetbrains.compose.web.css.fontSize
 import org.jetbrains.compose.web.css.fontWeight
 import org.jetbrains.compose.web.css.gap
 import org.jetbrains.compose.web.css.height
@@ -136,7 +134,10 @@ internal object EmbeddedMessagingStyleSheet : StyleSheet() {
 
     val islandCard by style {
         backgroundColor(CssColorVars.colorSurface.value())
-        borderRadius(CssShapeVars.mediumTopStart)
+        property("border-top-left-radius", CssShapeVars.borderRadiusMediumTopStart.value())
+        property("border-top-right-radius", CssShapeVars.borderRadiusMediumTopEnd.value())
+        property("border-bottom-left-radius", CssShapeVars.borderRadiusMediumBottomStart.value())
+        property("border-bottom-right-radius", CssShapeVars.borderRadiusMediumBottomEnd.value())
         property("box-shadow", "0 2px 8px rgba(0, 0, 0, 0.1)")
         property("overflow", "hidden")
         height(MAX_HEIGHT)
@@ -206,9 +207,12 @@ internal object EmbeddedMessagingStyleSheet : StyleSheet() {
         height(FLOATING_ACTION_BUTTON_SIZE)
         padding(DEFAULT_PADDING)
         border(ZERO_BORDER_WIDTH)
-        borderRadius(CssShapeVars.smallTopStart)
+        property("border-top-left-radius", CssShapeVars.borderRadiusSmallTopStart.value())
+        property("border-top-right-radius", CssShapeVars.borderRadiusSmallTopEnd.value())
+        property("border-bottom-left-radius", CssShapeVars.borderRadiusSmallBottomStart.value())
+        property("border-bottom-right-radius", CssShapeVars.borderRadiusSmallBottomEnd.value())
         cursor(DEFAULT_CURSOR)
-        fontSize(CssFontVars.fontSizeBodyMedium)
+        property("font-size", CssFontVars.fontSizeBodyMedium.value())
         fontWeight(BUTTON_FONT_WEIGHT)
         marginRight(DEFAULT_MARGIN)
     }
@@ -258,7 +262,7 @@ internal object EmbeddedMessagingStyleSheet : StyleSheet() {
         padding(DEFAULT_PADDING)
         textAlign("center")
         color(CssColorVars.colorOnSurface.value())
-        fontSize(CssFontVars.fontSizeLabelLarge)
+        property("font-size", CssFontVars.fontSizeLabelLarge.value())
     }
 
     val refreshButton by style {
@@ -268,7 +272,7 @@ internal object EmbeddedMessagingStyleSheet : StyleSheet() {
         backgroundColor(CssColorVars.colorSurfaceVariant.value())
         color(CssColorVars.colorOnSurfaceVariant.value())
         cursor(DEFAULT_CURSOR)
-        fontSize(CssFontVars.fontSizeLabelLarge)
+        property("font-size", CssFontVars.fontSizeLabelLarge.value())
         display(DisplayStyle.Flex)
         justifyContent(JustifyContent.Center)
         alignItems(AlignItems.Center)
@@ -328,7 +332,7 @@ internal object EmbeddedMessagingStyleSheet : StyleSheet() {
     }
 
     val emptyStateText by style {
-        fontSize(CssFontVars.fontSizeBodySmall)
+        property("font-size", CssFontVars.fontSizeBodySmall.value())
         color(CssColorVars.colorOnSurfaceVariant.value())
         display(DisplayStyle.Block)
         fontWeight(TITLE_FONT_WEIGHT)
@@ -339,7 +343,7 @@ internal object EmbeddedMessagingStyleSheet : StyleSheet() {
     }
 
     val emptyStateTitle by style {
-        fontSize(CssFontVars.fontSizeBodyLarge)
+        property("font-size", CssFontVars.fontSizeBodyLarge.value())
         marginBottom(DEFAULT_MARGIN)
         fontWeight(TITLE_FONT_WEIGHT)
         color(CssColorVars.colorOnSurface.value())
@@ -359,7 +363,10 @@ internal object EmbeddedMessagingStyleSheet : StyleSheet() {
         property("z-index", "100")
         padding(DEFAULT_PADDING)
         backgroundColor(CssColorVars.colorOnPrimaryFixed.value())
-        borderRadius(CssShapeVars.extraSmallTopStart)
+        property("border-top-left-radius", CssShapeVars.borderRadiusExtraSmallTopStart.value())
+        property("border-top-right-radius", CssShapeVars.borderRadiusExtraSmallTopEnd.value())
+        property("border-bottom-left-radius", CssShapeVars.borderRadiusExtraSmallBottomStart.value())
+        property("border-bottom-right-radius", CssShapeVars.borderRadiusExtraSmallBottomEnd.value())
     }
 
     val noConnectionEmptyStateText by style {
@@ -385,7 +392,10 @@ internal object EmbeddedMessagingStyleSheet : StyleSheet() {
 
     val dialogCard by style {
         backgroundColor(CssColorVars.colorSurface.value())
-        borderRadius(CssShapeVars.extraLargeTopStart)
+        property("border-top-left-radius", CssShapeVars.borderRadiusExtraLargeTopStart.value())
+        property("border-top-right-radius", CssShapeVars.borderRadiusExtraLargeTopEnd.value())
+        property("border-bottom-left-radius", CssShapeVars.borderRadiusExtraLargeBottomStart.value())
+        property("border-bottom-right-radius", CssShapeVars.borderRadiusExtraLargeBottomEnd.value())
         property("box-shadow", "0 4px 16px rgba(0,0,0,0.2)")
         maxWidth(DIALOG_CARD_WIDTH)
         width(MAX_WIDTH)
@@ -412,7 +422,7 @@ internal object EmbeddedMessagingStyleSheet : StyleSheet() {
     val dialogTitle by style {
         padding(LARGE_PADDING)
         paddingBottom(MEDIUM_LARGE_PADDING)
-        fontSize(CssFontVars.fontSizeTitleLarge)
+        property("font-size", CssFontVars.fontSizeTitleLarge.value())
         fontWeight(TITLE_FONT_WEIGHT)
         color(CssColorVars.colorOnSurface.value())
         flex(1)
@@ -432,7 +442,7 @@ internal object EmbeddedMessagingStyleSheet : StyleSheet() {
     val dialogSubtitle by style {
         padding(LARGE_PADDING)
         paddingTop(ZERO_PADDING)
-        fontSize(CssFontVars.fontSizeBodyMedium)
+        property("font-size", CssFontVars.fontSizeBodyMedium.value())
         color(CssColorVars.colorOnSurfaceVariant.value())
         display(DisplayStyle.Block)
         fontWeight(TITLE_FONT_WEIGHT)
@@ -460,9 +470,12 @@ internal object EmbeddedMessagingStyleSheet : StyleSheet() {
         gap(DEFAULT_SPACING)
         padding(MEDIUM_PADDING)
         cursor(DEFAULT_CURSOR)
-        fontSize(CssFontVars.fontSizeLabelMedium)
+        property("font-size", CssFontVars.fontSizeLabelMedium.value())
         fontWeight(BUTTON_FONT_WEIGHT)
-        borderRadius(CssShapeVars.smallTopStart)
+        property("border-top-left-radius", CssShapeVars.borderRadiusSmallTopStart.value())
+        property("border-top-right-radius", CssShapeVars.borderRadiusSmallTopEnd.value())
+        property("border-bottom-left-radius", CssShapeVars.borderRadiusSmallBottomStart.value())
+        property("border-bottom-right-radius", CssShapeVars.borderRadiusSmallBottomEnd.value())
     }
 
     val categoryChipSelected by style {
@@ -499,12 +512,15 @@ internal object EmbeddedMessagingStyleSheet : StyleSheet() {
         paddingTop(MEDIUM_PADDING)
         paddingBottom(MEDIUM_PADDING)
         cursor(DEFAULT_CURSOR)
-        fontSize(CssFontVars.fontSizeLabelMedium)
+        property("font-size", CssFontVars.fontSizeLabelMedium.value())
         fontWeight(BUTTON_FONT_WEIGHT)
     }
     val deleteDialogApplyButton by style {
         border(ZERO_BORDER_WIDTH)
-        borderRadius(CssShapeVars.extraLargeTopStart)
+        property("border-top-left-radius", CssShapeVars.borderRadiusExtraLargeTopStart.value())
+        property("border-top-right-radius", CssShapeVars.borderRadiusExtraLargeTopEnd.value())
+        property("border-bottom-left-radius", CssShapeVars.borderRadiusExtraLargeBottomStart.value())
+        property("border-bottom-right-radius", CssShapeVars.borderRadiusExtraLargeBottomEnd.value())
         backgroundColor(CssColorVars.colorPrimary.value())
         color(CssColorVars.colorOnPrimary.value())
         property("box-shadow", CssMiscVars.buttonBoxShadow)
@@ -512,14 +528,20 @@ internal object EmbeddedMessagingStyleSheet : StyleSheet() {
 
     val deleteDialogCancelButton by style {
         border(ZERO_BORDER_WIDTH)
-        borderRadius(CssShapeVars.extraLargeTopStart)
+        property("border-top-left-radius", CssShapeVars.borderRadiusExtraLargeTopStart.value())
+        property("border-top-right-radius", CssShapeVars.borderRadiusExtraLargeTopEnd.value())
+        property("border-bottom-left-radius", CssShapeVars.borderRadiusExtraLargeBottomStart.value())
+        property("border-bottom-right-radius", CssShapeVars.borderRadiusExtraLargeBottomEnd.value())
         backgroundColor(Color.transparent)
         color(CssColorVars.colorPrimary.value())
     }
 
     val categoriesDialogApplyButton by style {
         border(ZERO_BORDER_WIDTH)
-        borderRadius(CssShapeVars.smallTopStart)
+        property("border-top-left-radius", CssShapeVars.borderRadiusSmallTopStart.value())
+        property("border-top-right-radius", CssShapeVars.borderRadiusSmallTopEnd.value())
+        property("border-bottom-left-radius", CssShapeVars.borderRadiusSmallBottomStart.value())
+        property("border-bottom-right-radius", CssShapeVars.borderRadiusSmallBottomEnd.value())
         backgroundColor(CssColorVars.colorPrimary.value())
         color(CssColorVars.colorOnPrimary.value())
         property("box-shadow", CssMiscVars.buttonBoxShadow)
@@ -527,10 +549,13 @@ internal object EmbeddedMessagingStyleSheet : StyleSheet() {
 
     val categoriesDialogResetButton by style {
         border(DEFAULT_BORDER_WIDTH, LineStyle.Solid, CssColorVars.colorOutline.value())
-        borderRadius(CssShapeVars.smallTopStart)
+        property("border-top-left-radius", CssShapeVars.borderRadiusSmallTopStart.value())
+        property("border-top-right-radius", CssShapeVars.borderRadiusSmallTopEnd.value())
+        property("border-bottom-left-radius", CssShapeVars.borderRadiusSmallBottomStart.value())
+        property("border-bottom-right-radius", CssShapeVars.borderRadiusSmallBottomEnd.value())
         backgroundColor(Color.transparent)
         color(CssColorVars.colorOnSurfaceVariant.value())
-        fontSize(CssFontVars.fontSizeLabelMedium)
+        property("font-size", CssFontVars.fontSizeLabelMedium.value())
     }
 
     val spacer by style {
@@ -544,9 +569,12 @@ internal object EmbeddedMessagingStyleSheet : StyleSheet() {
         gap(DEFAULT_SPACING)
         padding(DEFAULT_PADDING)
         border(ZERO_BORDER_WIDTH)
-        borderRadius(CssShapeVars.mediumTopStart)
+        property("border-top-left-radius", CssShapeVars.borderRadiusMediumTopStart.value())
+        property("border-top-right-radius", CssShapeVars.borderRadiusMediumTopEnd.value())
+        property("border-bottom-left-radius", CssShapeVars.borderRadiusMediumBottomStart.value())
+        property("border-bottom-right-radius", CssShapeVars.borderRadiusMediumBottomEnd.value())
         cursor(DEFAULT_CURSOR)
-        fontSize(CssFontVars.fontSizeLabelMedium)
+        property("font-size", CssFontVars.fontSizeLabelMedium.value())
         fontWeight(BUTTON_FONT_WEIGHT)
         property("box-shadow", CssMiscVars.buttonBoxShadow)
     }
@@ -576,9 +604,12 @@ internal object EmbeddedMessagingStyleSheet : StyleSheet() {
         gap(DEFAULT_SPACING)
         padding(DEFAULT_PADDING)
         border(ZERO_BORDER_WIDTH)
-        borderRadius(CssShapeVars.smallTopStart)
+        property("border-top-left-radius", CssShapeVars.borderRadiusSmallTopStart.value())
+        property("border-top-right-radius", CssShapeVars.borderRadiusSmallTopEnd.value())
+        property("border-bottom-left-radius", CssShapeVars.borderRadiusSmallBottomStart.value())
+        property("border-bottom-right-radius", CssShapeVars.borderRadiusSmallBottomEnd.value())
         cursor(DEFAULT_CURSOR)
-        fontSize(CssFontVars.fontSizeLabelMedium)
+        property("font-size", CssFontVars.fontSizeLabelMedium.value())
         fontWeight(BUTTON_FONT_WEIGHT)
         backgroundColor(CssColorVars.colorSurfaceVariant.value())
         color(CssColorVars.colorOnSurfaceVariant.value())
@@ -593,9 +624,12 @@ internal object EmbeddedMessagingStyleSheet : StyleSheet() {
         gap(DEFAULT_SPACING)
         padding(DEFAULT_PADDING)
         border(ZERO_BORDER_WIDTH)
-        borderRadius(CssShapeVars.smallTopStart)
+        property("border-top-left-radius", CssShapeVars.borderRadiusSmallTopStart.value())
+        property("border-top-right-radius", CssShapeVars.borderRadiusSmallTopEnd.value())
+        property("border-bottom-left-radius", CssShapeVars.borderRadiusSmallBottomStart.value())
+        property("border-bottom-right-radius", CssShapeVars.borderRadiusSmallBottomEnd.value())
         cursor(DEFAULT_CURSOR)
-        fontSize(CssFontVars.fontSizeLabelLarge)
+        property("font-size", CssFontVars.fontSizeLabelLarge.value())
         fontWeight(BUTTON_FONT_WEIGHT)
         backgroundColor(CssColorVars.colorPrimary.value())
         color(CssColorVars.colorOnPrimary.value())
@@ -606,7 +640,10 @@ internal object EmbeddedMessagingStyleSheet : StyleSheet() {
     val deleteMessageIcon by style {
         color(CssColorVars.colorOnSurface.value())
         padding(DEFAULT_PADDING)
-        borderRadius(CssShapeVars.mediumTopStart)
+        property("border-top-left-radius", CssShapeVars.borderRadiusMediumTopStart.value())
+        property("border-top-right-radius", CssShapeVars.borderRadiusMediumTopEnd.value())
+        property("border-bottom-left-radius", CssShapeVars.borderRadiusMediumBottomStart.value())
+        property("border-bottom-right-radius", CssShapeVars.borderRadiusMediumBottomEnd.value())
         marginRight(DEFAULT_MARGIN)
         background("radial-gradient(circle, transparent, var(--sap-color-surface-variant))")
         property("opacity", 0)
@@ -721,7 +758,7 @@ internal object EmbeddedMessagingStyleSheet : StyleSheet() {
 
     val messageItemTitle by style {
         display(DisplayStyle.Block)
-        fontSize(CssFontVars.fontSizeBodyLarge)
+        property("font-size", CssFontVars.fontSizeBodyLarge.value())
         color(CssColorVars.colorOnSurface.value())
         fontWeight(MESSAGE_ITEM_TITLE_FONT_WEIGHT)
         lineHeight("150%")
@@ -736,7 +773,7 @@ internal object EmbeddedMessagingStyleSheet : StyleSheet() {
 
     val messageItemLead by style {
         display(DisplayStyle.Block)
-        fontSize(CssFontVars.fontSizeBodyMedium)
+        property("font-size", CssFontVars.fontSizeBodyLarge.value())
         color(CssColorVars.colorOnSurfaceVariant.value())
         fontWeight(MESSAGE_ITEM_LEAD_FONT_WEIGHT)
         lineHeight("142.857%")
@@ -751,7 +788,7 @@ internal object EmbeddedMessagingStyleSheet : StyleSheet() {
 
     val messageItemTimestamp by style {
         display(DisplayStyle.Block)
-        fontSize(CssFontVars.fontSizeBodyMedium)
+        property("font-size", CssFontVars.fontSizeBodyMedium.value())
         color(CssColorVars.colorOnSurfaceVariant.value())
         fontWeight(TITLE_FONT_WEIGHT)
         lineHeight("142.857%")

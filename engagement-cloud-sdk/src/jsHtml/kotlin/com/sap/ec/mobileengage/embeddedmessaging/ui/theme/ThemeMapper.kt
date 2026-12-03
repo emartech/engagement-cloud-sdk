@@ -3,10 +3,13 @@ package com.sap.ec.mobileengage.embeddedmessaging.ui.theme
 import androidx.compose.runtime.Composable
 import com.sap.ec.mobileengage.embeddedmessaging.ui.EmbeddedMessagingConstants
 import com.sap.ec.mobileengage.embeddedmessaging.ui.EmbeddedMessagingUiConstants.DEFAULT_ELEVATION
+import com.sap.ec.mobileengage.embeddedmessaging.ui.EmbeddedMessagingUiConstants.EXTRA_LARGE_CORNER_RADIUS
+import com.sap.ec.mobileengage.embeddedmessaging.ui.EmbeddedMessagingUiConstants.EXTRA_SMALL_CORNER_RADIUS
+import com.sap.ec.mobileengage.embeddedmessaging.ui.EmbeddedMessagingUiConstants.LARGE_CORNER_RADIUS
+import com.sap.ec.mobileengage.embeddedmessaging.ui.EmbeddedMessagingUiConstants.MEDIUM_CORNER_RADIUS
+import com.sap.ec.mobileengage.embeddedmessaging.ui.EmbeddedMessagingUiConstants.SMALL_CORNER_RADIUS
 import com.sap.ec.networking.clients.embedded.messaging.model.MetaData
 import com.sap.ec.networking.clients.embedded.messaging.model.Misc
-import com.sap.ec.networking.clients.embedded.messaging.model.ShapesData
-import com.sap.ec.networking.clients.embedded.messaging.model.TextMetaData
 import org.jetbrains.compose.web.css.px
 import org.jetbrains.compose.web.dom.Style
 import kotlin.math.roundToInt
@@ -16,11 +19,11 @@ internal class ThemeMapper(private val metaData: MetaData?) {
     @Composable
     fun generateThemeCSS() {
         val design = metaData?.design
-        mapFontSizes(design?.text)
-        mapShapes(design?.shapes)
         mapMiscStyles(design?.misc)
 
         val colors = design?.fillColor
+        val typography = design?.text
+        val shapes = design?.shapes
 
         Style {
             ":root" style {
@@ -245,6 +248,47 @@ internal class ThemeMapper(private val metaData: MetaData?) {
                     colors?.onTertiaryFixedVariant
                         ?: EmbeddedMessagingConstants.ColorDefaults.ON_TERTIARY_FIXED_VARIANT
                 )
+
+                setVar(CssFontVars.fontSizeDisplayLarge, typography?.displayLargeFontSize?.roundToInt()?.let { "${it}px" } ?: DefaultFontVars.fontSizeDisplayLarge.toString())
+                setVar(CssFontVars.fontSizeDisplayMedium, typography?.displayMediumFontSize?.roundToInt()?.let { "${it}px" } ?: DefaultFontVars.fontSizeDisplayMedium.toString())
+                setVar(CssFontVars.fontSizeDisplaySmall, typography?.displaySmallFontSize?.roundToInt()?.let { "${it}px" } ?: DefaultFontVars.fontSizeDisplaySmall.toString())
+                setVar(CssFontVars.fontSizeHeadlineLarge, typography?.headlineLargeFontSize?.roundToInt()?.let { "${it}px" } ?: DefaultFontVars.fontSizeHeadlineLarge.toString())
+                setVar(CssFontVars.fontSizeHeadlineMedium, typography?.headlineMediumFontSize?.roundToInt()?.let { "${it}px" } ?: DefaultFontVars.fontSizeHeadlineMedium.toString())
+                setVar(CssFontVars.fontSizeHeadlineSmall, typography?.headlineSmallFontSize?.roundToInt()?.let { "${it}px" } ?: DefaultFontVars.fontSizeHeadlineSmall.toString())
+                setVar(CssFontVars.fontSizeTitleLarge, typography?.titleLargeFontSize?.roundToInt()?.let { "${it}px" } ?: DefaultFontVars.fontSizeTitleLarge.toString())
+                setVar(CssFontVars.fontSizeTitleMedium, typography?.titleMediumFontSize?.roundToInt()?.let { "${it}px" } ?: DefaultFontVars.fontSizeTitleMedium.toString())
+                setVar(CssFontVars.fontSizeTitleSmall, typography?.titleSmallFontSize?.roundToInt()?.let { "${it}px" } ?: DefaultFontVars.fontSizeTitleSmall.toString())
+                setVar(CssFontVars.fontSizeBodyLarge, typography?.bodyLargeFontSize?.roundToInt()?.let { "${it}px" } ?: DefaultFontVars.fontSizeBodyLarge.toString())
+                setVar(CssFontVars.fontSizeBodyMedium, typography?.bodyMediumFontSize?.roundToInt()?.let { "${it}px" } ?: DefaultFontVars.fontSizeBodyMedium.toString())
+                setVar(CssFontVars.fontSizeBodySmall, typography?.bodySmallFontSize?.roundToInt()?.let { "${it}px" } ?: DefaultFontVars.fontSizeBodySmall.toString())
+                setVar(CssFontVars.fontSizeLabelLarge, typography?.labelLargeFontSize?.roundToInt()?.let { "${it}px" } ?: DefaultFontVars.fontSizeLabelLarge.toString())
+                setVar(CssFontVars.fontSizeLabelMedium, typography?.labelMediumFontSize?.roundToInt()?.let { "${it}px" } ?: DefaultFontVars.fontSizeLabelMedium.toString())
+                setVar(CssFontVars.fontSizeLabelSmall, typography?.labelSmallFontSize?.roundToInt()?.let { "${it}px" } ?: DefaultFontVars.fontSizeLabelSmall.toString())
+
+                setVar(CssShapeVars.borderRadiusExtraSmallTopStart, shapes?.extraSmall?.topStart?.roundToInt()?.let { "${it}px" } ?: EXTRA_SMALL_CORNER_RADIUS.toString())
+                setVar(CssShapeVars.borderRadiusExtraSmallTopEnd, shapes?.extraSmall?.topEnd?.roundToInt()?.let { "${it}px" } ?: EXTRA_SMALL_CORNER_RADIUS.toString())
+                setVar(CssShapeVars.borderRadiusExtraSmallBottomStart, shapes?.extraSmall?.bottomStart?.roundToInt()?.let { "${it}px" } ?: EXTRA_SMALL_CORNER_RADIUS.toString())
+                setVar(CssShapeVars.borderRadiusExtraSmallBottomEnd, shapes?.extraSmall?.bottomEnd?.roundToInt()?.let { "${it}px" } ?: EXTRA_SMALL_CORNER_RADIUS.toString())
+
+                setVar(CssShapeVars.borderRadiusSmallTopStart, shapes?.small?.topStart?.roundToInt()?.let { "${it}px" } ?: SMALL_CORNER_RADIUS.toString())
+                setVar(CssShapeVars.borderRadiusSmallTopEnd, shapes?.small?.topEnd?.roundToInt()?.let { "${it}px" } ?: SMALL_CORNER_RADIUS.toString())
+                setVar(CssShapeVars.borderRadiusSmallBottomStart, shapes?.small?.bottomStart?.roundToInt()?.let { "${it}px" } ?: SMALL_CORNER_RADIUS.toString())
+                setVar(CssShapeVars.borderRadiusSmallBottomEnd, shapes?.small?.bottomEnd?.roundToInt()?.let { "${it}px" } ?: SMALL_CORNER_RADIUS.toString())
+
+                setVar(CssShapeVars.borderRadiusMediumTopStart, shapes?.medium?.topStart?.roundToInt()?.let { "${it}px" } ?: MEDIUM_CORNER_RADIUS.toString())
+                setVar(CssShapeVars.borderRadiusMediumTopEnd, shapes?.medium?.topEnd?.roundToInt()?.let { "${it}px" } ?: MEDIUM_CORNER_RADIUS.toString())
+                setVar(CssShapeVars.borderRadiusMediumBottomStart, shapes?.medium?.bottomStart?.roundToInt()?.let { "${it}px" } ?: MEDIUM_CORNER_RADIUS.toString())
+                setVar(CssShapeVars.borderRadiusMediumBottomEnd, shapes?.medium?.bottomEnd?.roundToInt()?.let { "${it}px" } ?: MEDIUM_CORNER_RADIUS.toString())
+
+                setVar(CssShapeVars.borderRadiusLargeTopStart, shapes?.large?.topStart?.roundToInt()?.let { "${it}px" } ?: LARGE_CORNER_RADIUS.toString())
+                setVar(CssShapeVars.borderRadiusLargeTopEnd, shapes?.large?.topEnd?.roundToInt()?.let { "${it}px" } ?: LARGE_CORNER_RADIUS.toString())
+                setVar(CssShapeVars.borderRadiusLargeBottomStart, shapes?.large?.bottomStart?.roundToInt()?.let { "${it}px" } ?: LARGE_CORNER_RADIUS.toString())
+                setVar(CssShapeVars.borderRadiusLargeBottomEnd, shapes?.large?.bottomEnd?.roundToInt()?.let { "${it}px" } ?: LARGE_CORNER_RADIUS.toString())
+
+                setVar(CssShapeVars.borderRadiusExtraLargeTopStart, shapes?.extraLarge?.topStart?.roundToInt()?.let { "${it}px" } ?: EXTRA_LARGE_CORNER_RADIUS.toString())
+                setVar(CssShapeVars.borderRadiusExtraLargeTopEnd, shapes?.extraLarge?.topEnd?.roundToInt()?.let { "${it}px" } ?: EXTRA_LARGE_CORNER_RADIUS.toString())
+                setVar(CssShapeVars.borderRadiusExtraLargeBottomStart, shapes?.extraLarge?.bottomStart?.roundToInt()?.let { "${it}px" } ?: EXTRA_LARGE_CORNER_RADIUS.toString())
+                setVar(CssShapeVars.borderRadiusExtraLargeBottomEnd, shapes?.extraLarge?.bottomEnd?.roundToInt()?.let { "${it}px" } ?: EXTRA_LARGE_CORNER_RADIUS.toString())
             }
         }
     }
@@ -276,65 +320,4 @@ internal class ThemeMapper(private val metaData: MetaData?) {
         CssMiscVars.buttonBoxShadow = "0 2px ${misc?.buttonElevation?.roundToInt() ?: DEFAULT_ELEVATION} rgba(0,0,0,0.1)"
     }
 
-    private fun mapShapes(shapes: ShapesData?) {
-        shapes?.let {
-            CssShapeVars.extraSmallTopStart = it.extraSmall.topStart.roundToInt().px
-            CssShapeVars.extraSmallTopEnd = it.extraSmall.topEnd.roundToInt().px
-            CssShapeVars.extraSmallBottomStart = it.extraSmall.bottomStart.roundToInt().px
-            CssShapeVars.extraSmallBottomEnd = it.extraSmall.bottomEnd.roundToInt().px
-
-            CssShapeVars.smallTopStart = it.small.topStart.roundToInt().px
-            CssShapeVars.smallTopEnd = it.small.topEnd.roundToInt().px
-            CssShapeVars.smallBottomStart = it.small.bottomStart.roundToInt().px
-            CssShapeVars.smallBottomEnd = it.small.bottomEnd.roundToInt().px
-
-            CssShapeVars.mediumTopStart = it.medium.topStart.roundToInt().px
-            CssShapeVars.mediumTopEnd = it.medium.topEnd.roundToInt().px
-            CssShapeVars.mediumBottomStart = it.medium.bottomStart.roundToInt().px
-            CssShapeVars.mediumBottomEnd = it.medium.bottomEnd.roundToInt().px
-
-            CssShapeVars.largeTopStart = it.large.topStart.roundToInt().px
-            CssShapeVars.largeTopEnd = it.large.topEnd.roundToInt().px
-            CssShapeVars.largeBottomStart = it.large.bottomStart.roundToInt().px
-            CssShapeVars.largeBottomEnd = it.large.bottomEnd.roundToInt().px
-
-            CssShapeVars.extraLargeTopStart = it.extraLarge.topStart.roundToInt().px
-            CssShapeVars.extraLargeTopEnd = it.extraLarge.topEnd.roundToInt().px
-            CssShapeVars.extraLargeBottomStart = it.extraLarge.bottomStart.roundToInt().px
-            CssShapeVars.extraLargeBottomEnd = it.extraLarge.bottomEnd.roundToInt().px
-        }
-    }
-
-    private fun mapFontSizes(typography: TextMetaData?) {
-        CssFontVars.fontSizeDisplayLarge =
-            typography?.displayLargeFontSize?.roundToInt()?.px ?: DefaultFontVars.fontSizeDisplayLarge
-        CssFontVars.fontSizeDisplayMedium =
-            typography?.displayMediumFontSize?.roundToInt()?.px ?: DefaultFontVars.fontSizeDisplayMedium
-        CssFontVars.fontSizeDisplaySmall =
-            typography?.displaySmallFontSize?.roundToInt()?.px ?: DefaultFontVars.fontSizeDisplaySmall
-        CssFontVars.fontSizeHeadlineLarge =
-            typography?.headlineLargeFontSize?.roundToInt()?.px ?: DefaultFontVars.fontSizeHeadlineLarge
-        CssFontVars.fontSizeHeadlineMedium = typography?.headlineMediumFontSize?.roundToInt()?.px
-            ?: DefaultFontVars.fontSizeHeadlineMedium
-        CssFontVars.fontSizeHeadlineSmall =
-            typography?.headlineSmallFontSize?.roundToInt()?.px ?: DefaultFontVars.fontSizeHeadlineSmall
-        CssFontVars.fontSizeTitleLarge =
-            typography?.titleLargeFontSize?.roundToInt()?.px ?: DefaultFontVars.fontSizeTitleLarge
-        CssFontVars.fontSizeTitleMedium =
-            typography?.titleMediumFontSize?.roundToInt()?.px ?: DefaultFontVars.fontSizeTitleMedium
-        CssFontVars.fontSizeTitleSmall =
-            typography?.titleSmallFontSize?.roundToInt()?.px ?: DefaultFontVars.fontSizeTitleSmall
-        CssFontVars.fontSizeBodyLarge =
-            typography?.bodyLargeFontSize?.roundToInt()?.px ?: DefaultFontVars.fontSizeBodyLarge
-        CssFontVars.fontSizeBodyMedium =
-            typography?.bodyMediumFontSize?.roundToInt()?.px ?: DefaultFontVars.fontSizeBodyMedium
-        CssFontVars.fontSizeBodySmall =
-            typography?.bodySmallFontSize?.roundToInt()?.px ?: DefaultFontVars.fontSizeBodySmall
-        CssFontVars.fontSizeLabelLarge =
-            typography?.labelLargeFontSize?.roundToInt()?.px ?: DefaultFontVars.fontSizeLabelLarge
-        CssFontVars.fontSizeLabelMedium =
-            typography?.labelMediumFontSize?.roundToInt()?.px ?: DefaultFontVars.fontSizeLabelMedium
-        CssFontVars.fontSizeLabelSmall =
-            typography?.labelSmallFontSize?.roundToInt()?.px ?: DefaultFontVars.fontSizeLabelSmall
-    }
 }
