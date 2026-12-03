@@ -193,6 +193,8 @@ internal object SetupInjection {
                     get<State>(named(StateTypes.ClearStoredConfig)),
                     get<State>(named(StateTypes.ClearDeviceInfo)),
                     get<State>(named(StateTypes.ClearRecommendationCart)),
+                    get<State>(named(InitStateTypes.ApplySDKDefaultRemoteConfig)),
+                    get<State>(named(InitStateTypes.ApplyGlobalRemoteConfig)),
                 ),
                 name = StateMachineTypes.MobileEngageDisable.name,
                 logger = get { parametersOf(StateMachineTypes.MobileEngageDisable.name) }
@@ -220,7 +222,6 @@ internal object SetupInjection {
         single<DisableOrganizerApi> {
             DisableOrganizer(
                 mobileEngageDisableStateMachine = get(named(StateMachineTypes.MobileEngageDisable)),
-                resetRemoteConfigStateMachine = get(named(StateMachineTypes.ResetRemoteConfig)),
                 sdkContext = get(),
                 ecSdkSession = get(),
                 sdkLogger = get { parametersOf(DisableOrganizer::class.simpleName) },
