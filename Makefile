@@ -1,4 +1,4 @@
-.PHONY: build build-pipeline build-android build-ios build-ios-all-archtypes build-js-html build-web check-env clean create-apks help lint pipeline-android pipeline-js pipeline-ios prepare-release prepare-local-spm publish-android publish-ios-spm publish-npm release release-locally stage-maven-central test test-android test-android-firebase test-ios test-sdk-loader test-web add-privacy-manifest-to-frameworks assemble-npm-package fix-npm-typescript-brand-fields
+.PHONY: api-check-android api-dump-android build build-pipeline build-android build-ios build-ios-all-archtypes build-js-html build-web check-env clean create-apks help lint pipeline-android pipeline-js pipeline-ios prepare-release prepare-local-spm publish-android publish-ios-spm publish-npm release release-locally stage-maven-central test test-android test-android-firebase test-ios test-sdk-loader test-web add-privacy-manifest-to-frameworks assemble-npm-package fix-npm-typescript-brand-fields
 .DEFAULT_GOAL := help
 SHELL := /bin/bash
 
@@ -23,6 +23,8 @@ check-env:
 help:
 	@echo "Available targets:"
 	@echo "  build-android               - Build Android artifacts"
+	@echo "  api-check-android           - Check Android AAR binary APIs against baselines"
+	@echo "  api-dump-android            - Explicitly update Android API baselines (review diff)"
 	@echo "  build-ios                   - Build iOS artifacts"
 	@echo "  build-js-html               - Build JS artifacts"
 	@echo "  lint                        - Run lint"
@@ -100,6 +102,12 @@ lint: check-env
 	@./gradlew \
 		:engagement-cloud-sdk-android-fcm:lintRelease \
 		:engagement-cloud-sdk-android-hms:lintRelease
+
+api-check-android:
+	@./gradlew androidBinaryApiCheck
+
+api-dump-android:
+	@./gradlew androidBinaryApiDump
 
 prepare-local-spm: check-env
 	@./gradlew \

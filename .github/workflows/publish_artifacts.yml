@@ -84,6 +84,11 @@ permissions:
 
 
 jobs:
+  android-binary-api:
+    name: Android Binary API
+    if: ${{ !cancelled() && (github.event_name == 'push' || inputs.publish_kmp == true) }}
+    uses: ./.github/workflows/android_binary_api.yml
+
   derive-version:
     name: Derive Version
     runs-on: ubuntu-latest
@@ -111,8 +116,8 @@ jobs:
 
   android-pipeline:
     name: KMP Pipeline (Build, Test, Publish, Stage to Maven Central)
-    if: ${{ !cancelled() && (github.event_name == 'push' || inputs.publish_kmp == true) }}
-    needs: [ derive-version ]
+    if: ${{ !cancelled() && needs.derive-version.result == 'success' && needs.android-binary-api.result == 'success' && (github.event_name == 'push' || inputs.publish_kmp == true) }}
+    needs: [ derive-version, android-binary-api ]
     runs-on: macos-latest-xlarge
     env:
       OSSRH_USERNAME: ${{ secrets.OSSRH_USERNAME }}

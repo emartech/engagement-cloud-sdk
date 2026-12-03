@@ -16,6 +16,10 @@ The **SAP Engagement Cloud SDK** is the next-generation SDK for **SAP Engagement
 
 You can access our official documentation here: [SAP Engagement Cloud SDK - Wiki](https://emartech.github.io/engagement-cloud-sdk/docs/index.html)
 
+## Development Checks
+
+Run `./gradlew androidBinaryApiCheck` to compare the core SDK, FCM, and HMS Android AAR binary APIs against their baselines. See [Android binary API compatibility](docs/android-binary-api.md) for update/review commands and coverage limits.
+
 ## Additional Resources
 
 - [Kotlin Multiplatform Documentation](https://kotlinlang.org/docs/multiplatform.html)

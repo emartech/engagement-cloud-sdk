@@ -1,0 +1,35 @@
+public final class com/sap/ec/HuaweiServiceChecker {
+	public fun <init> ()V
+	public final fun check (Landroid/content/Context;)Z
+}
+
+public final class com/sap/ec/model/HuaweiMessagingServiceRegistrationOptions {
+	public fun <init> ()V
+	public fun <init> (Z)V
+	public synthetic fun <init> (ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Z
+	public final fun copy (Z)Lcom/sap/ec/model/HuaweiMessagingServiceRegistrationOptions;
+	public static synthetic fun copy$default (Lcom/sap/ec/model/HuaweiMessagingServiceRegistrationOptions;ZILjava/lang/Object;)Lcom/sap/ec/model/HuaweiMessagingServiceRegistrationOptions;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getIncludeEngagementCloudMessages ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/sap/ec/service/SAPEngagementCloudHuaweiMessagingService : com/huawei/hms/push/HmsMessageService {
+	public static final field Companion Lcom/sap/ec/service/SAPEngagementCloudHuaweiMessagingService$Companion;
+	public static final field EMS_KEY Ljava/lang/String;
+	public static final field PUSH_MESSAGE_PAYLOAD_INTENT_FILTER_ACTION Ljava/lang/String;
+	public static final field PUSH_MESSAGE_PAYLOAD_INTENT_KEY Ljava/lang/String;
+	public static final field PUSH_TOKEN_INTENT_FILTER_ACTION Ljava/lang/String;
+	public static final field PUSH_TOKEN_INTENT_KEY Ljava/lang/String;
+	public fun <init> ()V
+	public fun onMessageReceived (Lcom/huawei/hms/push/RemoteMessage;)V
+	public fun onNewToken (Ljava/lang/String;)V
+}
+
+public final class com/sap/ec/service/SAPEngagementCloudHuaweiMessagingService$Companion {
+	public final fun registerMessagingService (Lcom/huawei/hms/push/HmsMessageService;)V
+	public final fun registerMessagingService (Lcom/huawei/hms/push/HmsMessageService;Lcom/sap/ec/model/HuaweiMessagingServiceRegistrationOptions;)V
+}
+
