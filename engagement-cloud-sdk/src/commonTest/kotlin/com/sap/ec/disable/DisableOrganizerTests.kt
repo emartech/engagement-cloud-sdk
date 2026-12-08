@@ -2,9 +2,12 @@ package com.sap.ec.disable
 
 import com.sap.ec.api.SdkState
 import com.sap.ec.context.SdkContextApi
+import com.sap.ec.core.channel.SdkEventWaiterApi
 import com.sap.ec.core.exceptions.SdkException.SdkAlreadyDisabledException
 import com.sap.ec.core.log.Logger
+import com.sap.ec.core.networking.model.Response
 import com.sap.ec.core.state.StateMachineApi
+import com.sap.ec.event.SdkEvent
 import com.sap.ec.mobileengage.session.SessionApi
 import dev.mokkery.MockMode
 import dev.mokkery.answering.returns
@@ -23,6 +26,7 @@ class DisableOrganizerTests {
     private lateinit var disableOrganizer: DisableOrganizer
     private lateinit var mockMEDisableStateMachine: StateMachineApi
     private lateinit var mockSession: SessionApi
+    private lateinit var mockSdkEventWaiter: SdkEventWaiterApi
     private lateinit var mockSdkContext: SdkContextApi
     private lateinit var mockSdkLogger: Logger
 
@@ -31,7 +35,14 @@ class DisableOrganizerTests {
         mockMEDisableStateMachine = mock {
             everySuspend { activate() } returns Result.success(Unit)
         }
-        mockSession = mock(MockMode.autofill)
+        mockSdkEventWaiter = mock(MockMode.autofill)
+        everySuspend { mockSdkEventWaiter.await<Any>() } returns SdkEvent.Internal.Sdk.Answer.Response(
+            originId = "id",
+            result = Result.success(Any())
+        )
+        mockSession = mock {
+            everySuspend { endSession() } returns mockSdkEventWaiter
+        }
         mockSdkContext = mock(MockMode.autofill)
         mockSdkLogger = mock(MockMode.autofill)
 
@@ -48,8 +59,8 @@ class DisableOrganizerTests {
         disableOrganizer.disable()
 
         verifySuspend { mockSdkContext.setSdkState(SdkState.Initialized) }
-        verifySuspend { mockMEDisableStateMachine.activate() }
         verifySuspend { mockSession.endSession() }
+        verifySuspend { mockMEDisableStateMachine.activate() }
         verifySuspend(VerifyMode.exactly(0)) { mockSdkContext.setSdkState(SdkState.Active) }
     }
 
@@ -60,9 +71,9 @@ class DisableOrganizerTests {
         shouldThrow<RuntimeException> { disableOrganizer.disable() }
 
         verifySuspend { mockSdkContext.setSdkState(SdkState.Initialized) }
+        verifySuspend { mockSession.endSession() }
         verifySuspend { mockMEDisableStateMachine.activate() }
         verifySuspend { mockSdkContext.setSdkState(SdkState.Active) }
-        verifySuspend(VerifyMode.exactly(0)) { mockSession.endSession() }
     }
 
     @Test
@@ -72,8 +83,8 @@ class DisableOrganizerTests {
         disableOrganizer.disableWithValidation()
 
         verifySuspend { mockSdkContext.setSdkState(SdkState.Initialized) }
-        verifySuspend { mockMEDisableStateMachine.activate() }
         verifySuspend { mockSession.endSession() }
+        verifySuspend { mockMEDisableStateMachine.activate() }
         verifySuspend(VerifyMode.exactly(0)) { mockSdkContext.setSdkState(SdkState.Active) }
     }
 
@@ -99,8 +110,8 @@ class DisableOrganizerTests {
         shouldThrow<RuntimeException> { disableOrganizer.disableWithValidation() }
 
         verifySuspend { mockSdkContext.setSdkState(SdkState.Initialized) }
+        verifySuspend { mockSession.endSession() }
         verifySuspend { mockMEDisableStateMachine.activate() }
         verifySuspend { mockSdkContext.setSdkState(SdkState.Active) }
-        verifySuspend(VerifyMode.exactly(0)) { mockSession.endSession() }
     }
 }

@@ -13,7 +13,7 @@ import com.sap.ec.disable.states.ClearEventsState
 import com.sap.ec.disable.states.ClearPushTokenOnDisableState
 import com.sap.ec.disable.states.ClearRecommendationCartState
 import com.sap.ec.disable.states.ClearStoredConfigState
-import com.sap.ec.disable.states.UnlinkContactState
+import com.sap.ec.disable.states.UnlinkContactOnDisableState
 import com.sap.ec.enable.EnableOrganizer
 import com.sap.ec.enable.EnableOrganizerApi
 import com.sap.ec.enable.states.AppStartState
@@ -64,12 +64,12 @@ internal object SetupInjection {
                 sdkLogger = get { parametersOf(RestoreSavedSdkEventsState::class.simpleName) }
             )
         }
-        single<State>(named(StateTypes.UnlinkContact)) {
-            UnlinkContactState(
+        single<State>(named(StateTypes.UnlinkContactOnDisable)) {
+            UnlinkContactOnDisableState(
                 operationalEventDistributor = get(),
                 requestContext = get(),
                 sdkContext = get(),
-                sdkLogger = get { parametersOf(UnlinkContactState::class.simpleName) }
+                sdkLogger = get { parametersOf(UnlinkContactOnDisableState::class.simpleName) }
             )
         }
         single<State>(named(StateTypes.AppStart)) {
@@ -187,7 +187,7 @@ internal object SetupInjection {
         single<StateMachineApi>(named(StateMachineTypes.MobileEngageDisable)) {
             StateMachine(
                 states = listOf(
-                    get<State>(named(StateTypes.UnlinkContact)),
+                    get<State>(named(StateTypes.UnlinkContactOnDisable)),
                     get<State>(named(StateTypes.ClearPushTokenOnDisable)),
                     get<State>(named(StateTypes.ClearEvents)),
                     get<State>(named(StateTypes.ClearStoredConfig)),
@@ -232,6 +232,7 @@ internal object SetupInjection {
                 followUpChangeAppCodeStateMachine = get(named(StateMachineTypes.FollowUpChangeAppCode)),
                 resetRemoteConfigStateMachine = get(named(StateMachineTypes.ResetRemoteConfig)),
                 sdkContext = get(),
+                ecSdkSession = get(),
                 logger = get { parametersOf(FollowUpChangeAppCodeOrganizer::class.simpleName) }
             )
         }
@@ -260,7 +261,7 @@ internal enum class StateTypes {
     ClearRequestContextTokens,
     ClearPushTokenOnDisable,
     LinkContact,
-    UnlinkContact,
+    UnlinkContactOnDisable,
     ClearLinkedContact,
     ClearStoredConfig,
     ClearEvents,

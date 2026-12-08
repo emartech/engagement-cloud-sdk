@@ -4,6 +4,7 @@ import com.sap.ec.api.SdkState
 import com.sap.ec.context.SdkContextApi
 import com.sap.ec.core.log.Logger
 import com.sap.ec.core.state.StateMachineApi
+import com.sap.ec.mobileengage.session.SessionApi
 import dev.mokkery.MockMode
 import dev.mokkery.answering.returns
 import dev.mokkery.everySuspend
@@ -19,6 +20,7 @@ class FollowUpChangeAppCodeOrganizerTests {
     private lateinit var followUpChangeAppCodeStateMachine: StateMachineApi
     private lateinit var resetRemoteConfigStateMachine: StateMachineApi
     private lateinit var sdkContext: SdkContextApi
+    private lateinit var session: SessionApi
     private lateinit var logger: Logger
     private lateinit var followUpChangeAppCodeOrganizer: FollowUpChangeAppCodeOrganizer
 
@@ -28,11 +30,13 @@ class FollowUpChangeAppCodeOrganizerTests {
         resetRemoteConfigStateMachine = mock(MockMode.autofill)
         everySuspend { resetRemoteConfigStateMachine.activate() } returns Result.success(Unit)
         sdkContext = mock(MockMode.autofill)
+        session = mock(MockMode.autofill)
         logger = mock(MockMode.autofill)
         followUpChangeAppCodeOrganizer = FollowUpChangeAppCodeOrganizer(
             followUpChangeAppCodeStateMachine,
             resetRemoteConfigStateMachine,
             sdkContext,
+            session,
             logger
         )
     }
@@ -49,6 +53,7 @@ class FollowUpChangeAppCodeOrganizerTests {
             sdkContext.setSdkState(SdkState.OnHold)
             followUpChangeAppCodeStateMachine.activate()
             sdkContext.setSdkState(SdkState.Active)
+            session.restartSession()
         }
     }
 

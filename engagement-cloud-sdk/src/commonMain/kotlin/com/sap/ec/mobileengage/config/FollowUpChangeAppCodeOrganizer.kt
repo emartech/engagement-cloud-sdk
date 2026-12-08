@@ -4,11 +4,13 @@ import com.sap.ec.api.SdkState
 import com.sap.ec.context.SdkContextApi
 import com.sap.ec.core.log.Logger
 import com.sap.ec.core.state.StateMachineApi
+import com.sap.ec.mobileengage.session.SessionApi
 
 internal class FollowUpChangeAppCodeOrganizer(
     override val followUpChangeAppCodeStateMachine: StateMachineApi,
     override val resetRemoteConfigStateMachine: StateMachineApi,
     override val sdkContext: SdkContextApi,
+    private val ecSdkSession: SessionApi,
     val logger: Logger
 ) : FollowUpChangeAppCodeOrganizerApi {
 
@@ -28,5 +30,6 @@ internal class FollowUpChangeAppCodeOrganizer(
                     }
             }.getOrThrow()
         sdkContext.setSdkState(SdkState.Active)
+        ecSdkSession.restartSession()
     }
 }
