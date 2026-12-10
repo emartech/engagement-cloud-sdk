@@ -38,9 +38,22 @@ version = project.extra["SDK_VERSION"] as String
 
 kotlin {
     compilerOptions {
+        // Pinned independently of the compiler version: consumers need at least this Kotlin compiler (languageVersion)
+        // and standard library (apiVersion). Raising either is a breaking change, see COMPATIBILITY.md.
+        languageVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_3)
         apiVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_3)
         freeCompilerArgs.add("-opt-in=com.sap.ec.InternalSdkApi")
         freeCompilerArgs.add("-Xexpect-actual-classes")
+    }
+    // Tests are not published, so they use the compiler's language version (Mokkery's API needs context parameters).
+    targets.configureEach {
+        compilations.configureEach {
+            if (name.contains("test", ignoreCase = true)) {
+                compileTaskProvider.configure {
+                    compilerOptions.languageVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_4)
+                }
+            }
+        }
     }
     jvmToolchain(17)
 
@@ -205,6 +218,7 @@ kotlin {
             }
         }
         val commonComposeTest by creating {
+            dependsOn(commonTest)
             dependencies {
                 implementation(libs.kotlin.test)
                 implementation(libs.compose.ui.test)
@@ -277,6 +291,8 @@ kotlin {
                 implementation(libs.kotlin.wrapper.browser)
                 implementation(libs.cryptography.provider.webcrypto)
                 implementation(npm( "bowser", libs.versions.bowser.get()))
+                // Used by webpack.config.d/optimization.js; no longer a transitive dependency of webpack (Kotlin 2.4+).
+                implementation(devNpm("terser-webpack-plugin", libs.versions.terserWebpackPlugin.get()))
             }
         }
 
