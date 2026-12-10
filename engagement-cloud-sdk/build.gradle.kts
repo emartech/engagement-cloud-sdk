@@ -10,6 +10,7 @@ import com.github.gmazzo.buildconfig.BuildConfigTask
 import com.vanniktech.maven.publish.JavadocJar
 import com.vanniktech.maven.publish.KotlinMultiplatform
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
+import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 import java.util.Base64
 
 plugins {
@@ -56,6 +57,18 @@ kotlin {
         }
     }
     jvmToolchain(17)
+
+    // Binary compatibility validation (official KGP feature), see COMPATIBILITY.md.
+    // Covers Android and the KLib targets (iOS + JS). Reference dumps: api/
+    // Run with -Pjs.variant=canvas (the JS variant published to Maven); the html variant has a different JS ABI.
+    @OptIn(ExperimentalAbiValidation::class)
+    abiValidation {
+        filters {
+            exclude {
+                annotatedWith.add("com.sap.ec.InternalSdkApi")
+            }
+        }
+    }
 
     android {
         namespace = "com.sap.ec"

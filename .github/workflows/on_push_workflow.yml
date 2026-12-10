@@ -106,6 +106,12 @@ jobs:
         env:
           VERSION_OVERRIDE: ${{ needs.derive-version.outputs.version }}
 
+      - name: Check binary compatibility (ABI)
+        if: matrix.platform == 'ios'
+        run: make api-check
+        env:
+          VERSION_OVERRIDE: ${{ needs.derive-version.outputs.version }}
+
   test:
     name: Test ${{ matrix.platform }} / ${{ matrix.os }}
     needs: [derive-version, build]

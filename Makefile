@@ -1,4 +1,4 @@
-.PHONY: build build-pipeline build-android build-ios build-ios-all-archtypes build-js-html build-web check-env clean create-apks help lint pipeline-android pipeline-js pipeline-ios prepare-release prepare-local-spm publish-android publish-ios-spm publish-npm release release-locally stage-maven-central test test-android test-android-firebase test-ios test-sdk-loader test-web add-privacy-manifest-to-frameworks assemble-npm-package fix-npm-typescript-brand-fields
+.PHONY: api-check api-dump build build-pipeline build-android build-ios build-ios-all-archtypes build-js-html build-web check-env clean create-apks help lint pipeline-android pipeline-js pipeline-ios prepare-release prepare-local-spm publish-android publish-ios-spm publish-npm release release-locally stage-maven-central test test-android test-android-firebase test-ios test-sdk-loader test-web add-privacy-manifest-to-frameworks assemble-npm-package fix-npm-typescript-brand-fields
 .DEFAULT_GOAL := help
 SHELL := /bin/bash
 
@@ -26,6 +26,8 @@ help:
 	@echo "  build-ios                   - Build iOS artifacts"
 	@echo "  build-js-html               - Build JS artifacts"
 	@echo "  lint                        - Run lint"
+	@echo "  api-check                   - Check public ABI against the committed dumps (see COMPATIBILITY.md)"
+	@echo "  api-dump                    - Update the committed public ABI dumps (see COMPATIBILITY.md)"
 	@echo "  test                        - Run all tests"
 	@echo "  prepare-local-spm           - Build local iOS frameworks for iosApp testing (no Privacy Manifest)"
 	@echo "  add-privacy-manifest-to-frameworks - Add Privacy Manifest to release XCFrameworks (run after building release frameworks)"
@@ -100,6 +102,14 @@ lint: check-env
 	@./gradlew \
 		:engagement-cloud-sdk-android-fcm:lintRelease \
 		:engagement-cloud-sdk-android-hms:lintRelease
+
+# Binary compatibility validation (Kotlin Gradle plugin). Uses the JS variant published to Maven (canvas).
+# Run on macOS: other hosts cannot compile the iOS targets.
+api-check: check-env
+	@./gradlew checkKotlinAbi -Pjs.variant=canvas
+
+api-dump: check-env
+	@./gradlew updateKotlinAbi -Pjs.variant=canvas
 
 prepare-local-spm: check-env
 	@./gradlew \
