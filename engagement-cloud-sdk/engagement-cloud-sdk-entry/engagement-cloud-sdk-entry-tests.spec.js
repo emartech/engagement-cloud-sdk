@@ -2,11 +2,16 @@ const { describe, it, mock } = require("node:test");
 const assert = require("node:assert");
 const { pathToFileURL } = require("node:url");
 const path = require("node:path");
+const fs = require("node:fs");
 const { JSDOM, ResourceLoader } = require("jsdom");
 
 const TEST_APP_CODE = "INS-P01-APP-ABCDE";
 
-describe("engagement-cloud-sdk-loader", function () {
+const CORE_FILE_NAME = "engagement-cloud-sdk-core.js";
+const FALLBACK_CORE_URL =
+  "https://emartech.github.io/engagement-cloud-sdk/latest/engagement-cloud-sdk-core.js";
+
+describe("engagement-cloud-sdk", function () {
   it("should register Engagement Cloud API on window", async () => {
     const { window } = await createTestEnvironment();
 
@@ -23,9 +28,31 @@ describe("engagement-cloud-sdk-loader", function () {
     );
 
     assert.strictEqual(loader.requests.length, 2);
+    assert.strictEqual(loader.requests[1].url.endsWith(CORE_FILE_NAME), true);
+
+    window.close();
+  });
+  it("should load the core script from the same directory as the entry script", async () => {
+    const { loader, window } = await createTestEnvironment();
+
+    const entryUrl = new URL(loader.requests[0].url);
+    const coreUrl = new URL(loader.requests[1].url);
+    const directoryOf = (url) => url.href.substring(0, url.href.lastIndexOf("/"));
+
+    assert.strictEqual(directoryOf(coreUrl), directoryOf(entryUrl));
     assert.strictEqual(
-      loader.requests[1].url.includes("engagement-cloud-sdk.js"),
-      true,
+      window.document.head.querySelectorAll("script")[1].src,
+      coreUrl.href,
+    );
+
+    window.close();
+  });
+  it("should fall back to the CDN url of the core script when the entry script location is unknown", async () => {
+    const { window } = await createTestEnvironment({ inline: true });
+
+    assert.strictEqual(
+      window.document.head.querySelectorAll("script")[1].src,
+      FALLBACK_CORE_URL,
     );
 
     window.close();
@@ -146,6 +173,22 @@ describe("engagement-cloud-sdk-loader", function () {
     window.close();
   });
 
+  it("should gather registerEventListener calls and replay them on the core", async () => {
+    const { window, mockRegisterEventListener } = await createTestEnvironment();
+    const listener = () => {};
+
+    assert.strictEqual(typeof window.EngagementCloud.registerEventListener, "function");
+
+    const registerPromise = window.EngagementCloud.registerEventListener(listener);
+    triggerSDKLoadedEvent(window);
+    await registerPromise;
+
+    assert.strictEqual(mockRegisterEventListener.mock.callCount(), 1);
+    assert.strictEqual(mockRegisterEventListener.mock.calls[0].arguments[0], listener);
+
+    window.close();
+  });
+
   it("should delegate call to EngagementCloud after the sdk is loaded", async () => {
     const { window, mockDisable } = await createTestEnvironment();
 
@@ -166,26 +209,40 @@ describe("engagement-cloud-sdk-loader", function () {
 
     await mockInitializeSdk();
 
-    await window.EngagementCloud.recommendation.requestRecommendation("testArgument");
+    const recommendationOptions = { logic: "POPULAR" };
+    const contextEvent = { type: "itemView", itemId: "item-1" };
+    await window.EngagementCloud.recommendation.requestRecommendation(
+      recommendationOptions,
+      contextEvent,
+    );
 
-    assert.equal(mockRequestRecommendation.mock.callCount(), 1);
-    assert.equal(mockRequestRecommendation.mock.calls[0].arguments[0], "testArgument");
+    assert.strictEqual(mockRequestRecommendation.mock.callCount(), 1);
+    assert.deepStrictEqual(mockRequestRecommendation.mock.calls[0].arguments, [
+      recommendationOptions,
+      contextEvent,
+    ]);
 
     window.close();
   });
 
-  it("should throw error for requestRecommendation when it is called before SDK initialization is finished", async () => {
-    const { window } = await createTestEnvironment();
+  it("should gather requestRecommendation calls before SDK is loaded and replay them with their result", async () => {
+    const recommendationResult = { products: [] };
+    const { window, mockRequestRecommendation } = await createTestEnvironment();
+    mockRequestRecommendation.mock.mockImplementation(async () => recommendationResult);
+    const recommendationOptions = { logic: "POPULAR" };
 
-    triggerSDKLoadedEvent(window);
-
-    try {
-      await window.EngagementCloud.recommendation.requestRecommendation(
-        "testArgument",
+    const resultPromise =
+      window.EngagementCloud.recommendation.requestRecommendation(
+        recommendationOptions,
       );
-    } catch (error) {
-      assert.equal("Recommendations are not available yet!", error.message);
-    }
+    triggerSDKLoadedEvent(window);
+    const result = await resultPromise;
+
+    assert.strictEqual(mockRequestRecommendation.mock.callCount(), 1);
+    assert.deepStrictEqual(mockRequestRecommendation.mock.calls[0].arguments, [
+      recommendationOptions,
+    ]);
+    assert.strictEqual(result, recommendationResult);
 
     window.close();
   });
@@ -198,7 +255,7 @@ class SpyResourceLoader extends ResourceLoader {
   }
 
   fetch(url, options) {
-    if (url.includes("engagement-cloud-sdk.js")) {
+    if (url.endsWith(CORE_FILE_NAME)) {
       this.requests.push({ url, options });
       const neverResolvingPromise = new Promise(() => {});
       if (typeof neverResolvingPromise.abort === "undefined")
@@ -215,20 +272,24 @@ function triggerSDKLoadedEvent(window) {
   script.dispatchEvent(new window.Event("load"));
 }
 
-async function createTestEnvironment() {
+async function createTestEnvironment({ inline = false } = {}) {
   const mockDisable = mock.fn(() => Promise.resolve());
   const mockSubscribe = mock.fn(() => Promise.resolve());
   const mockRequestRecommendation = mock.fn(() => Promise.resolve());
   const mockTrackCustomEvent = mock.fn(() => Promise.resolve());
   const mockGetApplicationCode = mock.fn(() => Promise.resolve(TEST_APP_CODE));
   const mockInitializeSdk = mock.fn(() => Promise.resolve());
+  const mockRegisterEventListener = mock.fn(() => ({ unsubscribe: () => {} }));
   const baseURL = pathToFileURL(path.resolve("./")).href;
   const resourceLoader = new SpyResourceLoader();
-  const loaderPath = path.resolve(
-    "./engagement-cloud-sdk/src/jsHtml/resources/engagement-cloud-sdk-loader.js",
+  const entryPath = path.resolve(
+    "./engagement-cloud-sdk/src/jsHtml/resources/engagement-cloud-sdk.js",
   );
+  const entryScriptTag = inline
+    ? `<script>${fs.readFileSync(entryPath, "utf8")}</script>`
+    : `<script src="${pathToFileURL(entryPath).href}"></script>`;
   const dom = new JSDOM(
-    `<!DOCTYPE html><html lang="en"><head><script src="${loaderPath}"></script>
+    `<!DOCTYPE html><html lang="en"><head>${entryScriptTag}
 </head></html>`,
     {
       url: baseURL,
@@ -238,7 +299,8 @@ async function createTestEnvironment() {
   );
 
   await new Promise((resolve) => {
-    if (dom.window.document.readyState === "complete") {
+    // Inline scripts run synchronously during parsing, there is nothing to wait for.
+    if (inline || dom.window.document.readyState !== "loading") {
       resolve();
     } else {
       dom.window.document.addEventListener("DOMContentLoaded", resolve);
@@ -254,6 +316,7 @@ async function createTestEnvironment() {
     config: { getApplicationCode: mockGetApplicationCode },
     getInstance: () => engagementCloudHtml,
     initializeSdk: mockInitializeSdk,
+    registerEventListener: mockRegisterEventListener,
   };
 
   dom.window["engagement-cloud-sdk"] = {
@@ -269,5 +332,6 @@ async function createTestEnvironment() {
     mockGetApplicationCode: mockGetApplicationCode,
     mockRequestRecommendation: mockRequestRecommendation,
     mockInitializeSdk: mockInitializeSdk,
+    mockRegisterEventListener: mockRegisterEventListener,
   };
 }

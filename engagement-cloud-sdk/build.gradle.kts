@@ -69,7 +69,9 @@ kotlin {
     js(IR) {
         browser {
             commonWebpackConfig {
-                outputFileName = "engagement-cloud-sdk-$jsVariant.js"
+                // The html core is loaded by the engagement-cloud-sdk.js entry script (jsHtml resources),
+                // so it must not take the entry script's file name.
+                outputFileName = if (jsVariant == "html") "engagement-cloud-sdk-core.js" else "engagement-cloud-sdk-core-$jsVariant.js"
                 cssSupport {
                     enabled.set(false)
                 }
@@ -488,12 +490,12 @@ tasks.withType<ProcessResources> {
     outputs.upToDateWhen { false }  // always run this task to ensure the file is updated with the correct version
     val sdkVersion = version.toString()
     val isSnapshot = sdkVersion.contains("-")
-    filesMatching("**/engagement-cloud-sdk-loader.js") {
+    filesMatching("**/engagement-cloud-sdk.js") {
         val targetPath =
-            if (isSnapshot) "/snapshots/engagement-cloud-sdk.js" else "/${sdkVersion}/engagement-cloud-sdk.js"
-        println("Replacing loader SDK URL with $targetPath in ${this.path}")
+            if (isSnapshot) "/snapshots/engagement-cloud-sdk-core.js" else "/${sdkVersion}/engagement-cloud-sdk-core.js"
+        println("Replacing fallback core URL with $targetPath in ${this.path}")
         filter { line ->
-            line.replace("/latest/engagement-cloud-sdk.js", targetPath)
+            line.replace("/latest/engagement-cloud-sdk-core.js", targetPath)
         }
     }
 }
