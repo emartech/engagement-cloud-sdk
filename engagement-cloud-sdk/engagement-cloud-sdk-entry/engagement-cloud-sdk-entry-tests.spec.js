@@ -47,6 +47,22 @@ describe("engagement-cloud-sdk", function () {
 
     window.close();
   });
+  it("should ignore slashes in the query and fragment of the entry script url when resolving the core url", async () => {
+    const { loader, window } = await createTestEnvironment({
+      entryUrlSuffix: "?asset=/foo/bar#section/1",
+    });
+
+    const entryUrl = new URL(loader.requests[0].url);
+    const expectedCoreUrl = new URL(CORE_FILE_NAME, entryUrl).href;
+
+    assert.strictEqual(entryUrl.search, "?asset=/foo/bar");
+    assert.strictEqual(
+      window.document.head.querySelectorAll("script")[1].src,
+      expectedCoreUrl,
+    );
+
+    window.close();
+  });
   it("should fall back to the CDN url of the core script when the entry script location is unknown", async () => {
     const { window } = await createTestEnvironment({ inline: true });
 
@@ -263,7 +279,10 @@ class SpyResourceLoader extends ResourceLoader {
       return neverResolvingPromise;
     }
     this.requests.push({ url, options });
-    return super.fetch(url, options);
+    const fileUrl = new URL(url);
+    fileUrl.search = "";
+    fileUrl.hash = "";
+    return super.fetch(fileUrl.href, options);
   }
 }
 
@@ -272,7 +291,7 @@ function triggerSDKLoadedEvent(window) {
   script.dispatchEvent(new window.Event("load"));
 }
 
-async function createTestEnvironment({ inline = false } = {}) {
+async function createTestEnvironment({ inline = false, entryUrlSuffix = "" } = {}) {
   const mockDisable = mock.fn(() => Promise.resolve());
   const mockSubscribe = mock.fn(() => Promise.resolve());
   const mockRequestRecommendation = mock.fn(() => Promise.resolve());
@@ -287,7 +306,7 @@ async function createTestEnvironment({ inline = false } = {}) {
   );
   const entryScriptTag = inline
     ? `<script>${fs.readFileSync(entryPath, "utf8")}</script>`
-    : `<script src="${pathToFileURL(entryPath).href}"></script>`;
+    : `<script src="${pathToFileURL(entryPath).href}${entryUrlSuffix}"></script>`;
   const dom = new JSDOM(
     `<!DOCTYPE html><html lang="en"><head>${entryScriptTag}
 </head></html>`,

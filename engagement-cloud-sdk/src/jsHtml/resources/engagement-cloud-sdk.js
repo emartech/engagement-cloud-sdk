@@ -94,7 +94,8 @@
     if (!entryScriptUrl) {
       return fallbackCoreUrl;
     }
-    return entryScriptUrl.substring(0, entryScriptUrl.lastIndexOf("/") + 1) + coreFileName;
+    // Resolve against the path only, so slashes in the query or fragment are ignored.
+    return new URL(coreFileName, entryScriptUrl).href;
   }
 
   function createApiMethods(apiSegment, methodName) {
