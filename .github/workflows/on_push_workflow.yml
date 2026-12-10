@@ -106,12 +106,6 @@ jobs:
         env:
           VERSION_OVERRIDE: ${{ needs.derive-version.outputs.version }}
 
-      - name: Check binary compatibility (ABI)
-        if: matrix.platform == 'ios'
-        run: make api-check
-        env:
-          VERSION_OVERRIDE: ${{ needs.derive-version.outputs.version }}
-
   test:
     name: Test ${{ matrix.platform }} / ${{ matrix.os }}
     needs: [derive-version, build]
@@ -203,6 +197,7 @@ jobs:
           VERSION_OVERRIDE: ${{ needs.derive-version.outputs.version }}
 
   lint:
+    name: Lint & API compatibility
     needs: [derive-version, build]
     runs-on: macos-latest-xlarge
     steps:
@@ -221,6 +216,11 @@ jobs:
 
       - name: Run lint
         run: make lint
+        env:
+          VERSION_OVERRIDE: ${{ needs.derive-version.outputs.version }}
+
+      - name: Check binary compatibility (ABI)
+        run: make api-check
         env:
           VERSION_OVERRIDE: ${{ needs.derive-version.outputs.version }}
 
