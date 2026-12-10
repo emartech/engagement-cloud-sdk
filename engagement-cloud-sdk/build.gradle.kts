@@ -235,7 +235,6 @@ kotlin {
             }
         }
         val commonComposeTest by creating {
-            dependsOn(commonTest)
             dependencies {
                 implementation(libs.kotlin.test)
                 implementation(libs.compose.ui.test)
@@ -293,9 +292,12 @@ kotlin {
                 }
             }
             val iosTest by getting {
-                dependsOn(commonComposeTest)
+                // Same sources as commonComposeTest, but not via dependsOn: a second root source set in this
+                // compilation makes Mokkery generate its module property twice (signature clash on Kotlin/Native).
+                kotlin.srcDir("src/commonComposeTest/kotlin")
                 dependencies {
                     implementation(libs.kotlin.test)
+                    implementation(libs.compose.ui.test)
                     implementation(libs.kotest.assertions.table)
                     implementation(libs.kotlinx.coroutines.test)
                 }
