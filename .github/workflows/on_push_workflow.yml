@@ -316,17 +316,15 @@ jobs:
         run: |
           mkdir -p dist/cdn/snapshots
 
-          # Main SDK bundle + sourcemap
-          cp engagement-cloud-sdk/build/dist/js/productionExecutable/engagement-cloud-sdk-html.js \
+          # SDK entry script (the only script customers include) — it loads the core from the same directory
+          cp engagement-cloud-sdk/build/dist/js/productionExecutable/engagement-cloud-sdk.js \
             dist/cdn/snapshots/engagement-cloud-sdk.js
-          cp engagement-cloud-sdk/build/dist/js/productionExecutable/engagement-cloud-sdk-html.js.map \
-            dist/cdn/snapshots/engagement-cloud-sdk.js.map 2>/dev/null || true
 
-          # Loader script + sourcemap
-          cp engagement-cloud-sdk/build/dist/js/productionExecutable/engagement-cloud-sdk-loader.js \
-            dist/cdn/snapshots/engagement-cloud-sdk-loader.js
-          cp engagement-cloud-sdk/build/dist/js/productionExecutable/engagement-cloud-sdk-loader.js.map \
-            dist/cdn/snapshots/engagement-cloud-sdk-loader.js.map 2>/dev/null || true
+          # SDK core bundle + sourcemap
+          cp engagement-cloud-sdk/build/dist/js/productionExecutable/engagement-cloud-sdk-core.js \
+            dist/cdn/snapshots/engagement-cloud-sdk-core.js
+          cp engagement-cloud-sdk/build/dist/js/productionExecutable/engagement-cloud-sdk-core.js.map \
+            dist/cdn/snapshots/engagement-cloud-sdk-core.js.map 2>/dev/null || true
 
           # Service worker + sourcemap
           cp web-push-service-worker/build/dist/js/productionExecutable/ec-service-worker.js \

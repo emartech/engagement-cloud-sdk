@@ -6,10 +6,11 @@
   let resolveLoaded;
   const sdkLoaded = new Promise((resolve) => (resolveLoaded = resolve));
 
-  const sdkUrl = "https://emartech.github.io/engagement-cloud-sdk/latest/engagement-cloud-sdk.js";
-  //     const currentSource = document.currentScript.src;
-  //     const baseUrl = currentSource.substring(0, currentSource.lastIndexOf("/"));
-  //     const sdkUrl = `${baseUrl}/engagement-cloud-sdk-html.js`;
+  const coreFileName = "engagement-cloud-sdk-core.js";
+  // The version segment is replaced at build time, so the fallback always matches this script's version.
+  const fallbackCoreUrl =
+    "https://emartech.github.io/engagement-cloud-sdk/latest/engagement-cloud-sdk-core.js";
+  const coreUrl = resolveCoreUrl();
 
   global.EngagementCloud = {
     loaded: sdkLoaded,
@@ -58,14 +59,14 @@
       "filterByCategories",
     ]),
 
-    registerEventListener: createApiSegment(null, "registerEventListener"),
-    recommendation: {
-      requestRecommendation: createRecommendationApi(),
-    },
+    registerEventListener: createApiMethods(null, "registerEventListener"),
+    recommendation: createApiSegment("recommendation", [
+      "requestRecommendation",
+    ]),
   };
 
   const scriptTag = document.createElement("script");
-  scriptTag.src = sdkUrl;
+  scriptTag.src = coreUrl;
   scriptTag.async = true;
   scriptTag.onload = async function () {
     sdkCore = global["engagement-cloud-sdk"].EngagementCloud.getInstance();
@@ -85,6 +86,16 @@
   };
 
   document.head.appendChild(scriptTag);
+
+  // Load the core from the directory of this script, so CDN and self-hosted setups work the same way.
+  function resolveCoreUrl() {
+    const currentScript = document.currentScript;
+    const entryScriptUrl = currentScript && currentScript.src;
+    if (!entryScriptUrl) {
+      return fallbackCoreUrl;
+    }
+    return entryScriptUrl.substring(0, entryScriptUrl.lastIndexOf("/") + 1) + coreFileName;
+  }
 
   function createApiMethods(apiSegment, methodName) {
     return async function () {
@@ -147,16 +158,5 @@
       console.error("No such method found: ", apiSegment + "." + methodName);
       return undefined;
     }
-  }
-
-  function createRecommendationApi() {
-    return async function () {
-      let args = Array.prototype.slice.call(arguments);
-      if (engagementCloudSdkLoaded && sdkCore && calls.length === 0) {
-        return sdkCore["recommendation"].requestRecommendation(args);
-      } else {
-        throw new Error("Recommendations are not available yet!");
-      }
-    };
   }
 })(window);
