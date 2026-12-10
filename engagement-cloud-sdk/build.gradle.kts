@@ -38,6 +38,10 @@ group = "com.sap.engagement-cloud"
 version = project.extra["SDK_VERSION"] as String
 
 kotlin {
+    // Explicit API mode (warning level for now): every public declaration needs an explicit visibility modifier and
+    // return type, so nothing becomes public API by accident. Switch to explicitApi() once the warnings are fixed.
+    explicitApiWarning()
+
     compilerOptions {
         // Pinned independently of the compiler version: consumers need at least this Kotlin compiler (languageVersion)
         // and standard library (apiVersion). Raising either is a breaking change, see COMPATIBILITY.md.

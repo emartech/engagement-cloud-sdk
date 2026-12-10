@@ -39,6 +39,9 @@ kotlin {
         jvm()
     }
 
+    // Explicit API mode (warning level for now), see COMPATIBILITY.md.
+    explicitApiWarning()
+
     // Binary compatibility validation (official KGP feature), see COMPATIBILITY.md.
     // macOS only: elsewhere an unpublished jvm() test target is added, which would change the dump.
     if (isMac) {
