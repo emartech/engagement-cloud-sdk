@@ -1,5 +1,6 @@
 package com.sap.ec.networking.clients.contact
 
+import com.sap.ec.event.ContactEvent
 import com.sap.ec.core.channel.SdkEventManagerApi
 import com.sap.ec.core.crypto.CryptoApi
 import com.sap.ec.core.db.events.EventsDaoApi
@@ -96,19 +97,19 @@ internal class ContactClient(
 
     private suspend fun handleSuccess(event: OnlineSdkEvent, response: Response) {
         when (event) {
-            is SdkEvent.Internal.Sdk.LinkContact -> {
+            is ContactEvent.LinkContact -> {
                 requestContext.isContactLinked = true
                 requestContext.linkedContactHash = crypto.hash(event.contactFieldValue)
                 ecSdkSession.restartSession()
             }
 
-            is SdkEvent.Internal.Sdk.LinkAuthenticatedContact -> {
+            is ContactEvent.LinkAuthenticatedContact -> {
                 requestContext.isContactLinked = true
                 requestContext.linkedContactHash = crypto.hash(event.openIdToken)
                 ecSdkSession.restartSession()
             }
 
-            is SdkEvent.Internal.Sdk.UnlinkContact -> {
+            is ContactEvent.UnlinkContact -> {
                 requestContext.isContactLinked = false
                 requestContext.linkedContactHash = null
                 ecSdkSession.restartSession()
@@ -128,13 +129,13 @@ internal class ContactClient(
     }
 
     private fun isContactEvent(event: OnlineSdkEvent): Boolean {
-        return event is SdkEvent.Internal.Sdk.LinkContact || event is SdkEvent.Internal.Sdk.LinkAuthenticatedContact || event is SdkEvent.Internal.Sdk.UnlinkContact
+        return event is ContactEvent.LinkContact || event is ContactEvent.LinkAuthenticatedContact || event is ContactEvent.UnlinkContact
     }
 
     private suspend fun createUrlRequest(event: SdkEvent): UrlRequest {
         val headers = mutableMapOf<String, Any?>()
         return when (event) {
-            is SdkEvent.Internal.Sdk.LinkContact -> {
+            is ContactEvent.LinkContact -> {
                 val requestBody = json.encodeToString(
                     LinkContactRequestBody(
                         event.contactFieldValue,
@@ -145,7 +146,7 @@ internal class ContactClient(
                 UrlRequest(url, HttpMethod.Post, requestBody, headers)
             }
 
-            is SdkEvent.Internal.Sdk.LinkAuthenticatedContact -> {
+            is ContactEvent.LinkAuthenticatedContact -> {
                 val requestBody = json.encodeToString(
                     LinkContactRequestBody(
                         null,
@@ -156,7 +157,7 @@ internal class ContactClient(
                 UrlRequest(url, HttpMethod.Post, requestBody, headers)
             }
 
-            is SdkEvent.Internal.Sdk.UnlinkContact -> {
+            is ContactEvent.UnlinkContact -> {
                 event.targetUrl?.let {
                     UrlRequest(it, HttpMethod.Delete, null, headers)
                 }  ?: throw MissingEventUrlException()

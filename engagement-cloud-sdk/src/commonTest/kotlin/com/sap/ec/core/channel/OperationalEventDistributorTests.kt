@@ -1,5 +1,6 @@
 package com.sap.ec.core.channel
 
+import kotlin.time.Instant
 import com.sap.ec.context.DefaultUrlsApi
 import com.sap.ec.context.SdkContextApi
 import com.sap.ec.core.url.ECUrlType
@@ -8,7 +9,7 @@ import com.sap.ec.core.url.UrlFactoryApi
 import com.sap.ec.event.SdkEvent.Internal.OperationalEvent
 import com.sap.ec.event.SdkEvent.Internal.Sdk.ApplyGlobalRemoteConfig
 import com.sap.ec.event.SdkEvent.Internal.Sdk.ClearPushToken
-import com.sap.ec.event.SdkEvent.Internal.Sdk.UnlinkContact
+import com.sap.ec.event.ContactEvent.UnlinkContact
 import dev.mokkery.MockMode
 import dev.mokkery.answering.returns
 import dev.mokkery.every
@@ -86,7 +87,7 @@ class OperationalEventDistributorTests {
     @Test
     fun registerOperationalEvent_shouldCallRegisterEvent_onSdkEventDistributor_withOriginalEvent_ifApplicationCode_isNull() =
         runTest {
-            val unlinkContactEvent = UnlinkContact(applicationCode = null)
+            val unlinkContactEvent = UnlinkContact(id = "unlinkContact", timestamp = Instant.fromEpochMilliseconds(0), applicationCode = null)
             operationalEventDistributor.registerEvent(unlinkContactEvent)
 
             verifySuspend {

@@ -1,6 +1,7 @@
 package com.sap.ec.api.contact
 
 import com.sap.ec.TestEngagementCloudSDKConfig
+import com.sap.ec.api.contact.model.ContactCall
 import com.sap.ec.context.SdkContextApi
 import com.sap.ec.core.collections.ThreadSafePersistentStore
 import com.sap.ec.core.collections.ThreadSafePersistentStoreApi

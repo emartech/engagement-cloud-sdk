@@ -1,5 +1,7 @@
 package com.sap.ec.networking.clients.contact
 
+import kotlin.time.Instant
+import com.sap.ec.event.ContactEvent
 import com.sap.ec.config.SdkConfig
 import com.sap.ec.context.SdkContextApi
 import com.sap.ec.core.channel.SdkEventManagerApi
@@ -134,8 +136,9 @@ class ContactClientTests {
     fun testConsumer_should_call_client_with_linkContact_request_andAckEvent() = runTest {
         contactClient.register()
 
-        val linkContactEvent = SdkEvent.Internal.Sdk.LinkContact(
-            "linkContact",
+        val linkContactEvent = ContactEvent.LinkContact(
+            id = "linkContact",
+            timestamp = Instant.fromEpochMilliseconds(0),
             contactFieldValue = CONTACT_FIELD_VALUE
         )
 
@@ -177,8 +180,9 @@ class ContactClientTests {
                 test204Response
             )
         )
-        val linkContactEvent = SdkEvent.Internal.Sdk.LinkContact(
-            "linkContact",
+        val linkContactEvent = ContactEvent.LinkContact(
+            id = "linkContact",
+            timestamp = Instant.fromEpochMilliseconds(0),
             contactFieldValue = CONTACT_FIELD_VALUE
         )
 
@@ -209,8 +213,9 @@ class ContactClientTests {
     fun testConsumer_should_call_client_with_linkAuthenticatedContact_request() = runTest {
         contactClient.register()
 
-        val linkAuthenticatedContactEvent = SdkEvent.Internal.Sdk.LinkAuthenticatedContact(
-            "linkAuthenticatedContact",
+        val linkAuthenticatedContactEvent = ContactEvent.LinkAuthenticatedContact(
+            id = "linkAuthenticatedContact",
+            timestamp = Instant.fromEpochMilliseconds(0),
             openIdToken = OPEN_ID_TOKEN
         )
 
@@ -243,8 +248,9 @@ class ContactClientTests {
         contactClient.register()
 
         val unlinkContactEvent =
-            SdkEvent.Internal.Sdk.UnlinkContact(
-                "unlinkContact",
+            ContactEvent.UnlinkContact(
+                id = "unlinkContact",
+                timestamp = Instant.fromEpochMilliseconds(0),
                 applicationCode = APPLICATION_CODE,
                 targetUrl = TEST_BASE_URL
             )
@@ -278,8 +284,9 @@ class ContactClientTests {
         contactClient.register()
 
         val unlinkContactEvent =
-            SdkEvent.Internal.Sdk.UnlinkContact(
-                "unlinkContact",
+            ContactEvent.UnlinkContact(
+                id = "unlinkContact",
+                timestamp = Instant.fromEpochMilliseconds(0),
                 applicationCode = APPLICATION_CODE,
                 targetUrl = TEST_BASE_URL
             )
@@ -329,8 +336,9 @@ class ContactClientTests {
             everySuspend { mockEcClient.send(any()) } throws testException
             everySuspend { mockSdkEventManager.emitEvent(any()) } returns Unit
 
-            val unlinkContactEvent = SdkEvent.Internal.Sdk.UnlinkContact(
-                "unlinkContact",
+            val unlinkContactEvent = ContactEvent.UnlinkContact(
+                id = "unlinkContact",
+                timestamp = Instant.fromEpochMilliseconds(0),
                 applicationCode = APPLICATION_CODE,
                 targetUrl = TEST_BASE_URL
             )
@@ -379,8 +387,9 @@ class ContactClientTests {
 
         val testException = Exception("Backend error")
         everySuspend { mockEcClient.send(any()) } returns Result.failure(testException)
-        val unlinkContactEvent = SdkEvent.Internal.Sdk.UnlinkContact(
-            "unlinkContact",
+        val unlinkContactEvent = ContactEvent.UnlinkContact(
+            id = "unlinkContact",
+            timestamp = Instant.fromEpochMilliseconds(0),
             applicationCode = APPLICATION_CODE,
             targetUrl = TEST_BASE_URL
         )
@@ -413,8 +422,9 @@ class ContactClientTests {
     fun testConsumer_should_callException_when_urlIsMissing() = runTest {
         contactClient.register()
 
-        val unlinkContactEvent = SdkEvent.Internal.Sdk.UnlinkContact(
-            "unlinkContact",
+        val unlinkContactEvent = ContactEvent.UnlinkContact(
+            id = "unlinkContact",
+            timestamp = Instant.fromEpochMilliseconds(0),
             applicationCode = APPLICATION_CODE
         )
 

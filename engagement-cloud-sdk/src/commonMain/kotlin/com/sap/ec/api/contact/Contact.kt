@@ -41,9 +41,7 @@ internal class Contact<Logging : ContactInstance, Gatherer : ContactInstance, In
      *
      * @param openIdToken The OpenID token for authentication.
      */
-    override suspend fun linkAuthenticated(
-        openIdToken: String
-    ): Result<Unit> =
+    override suspend fun linkAuthenticated(openIdToken: String): Result<Unit> =
         runCatchingWithoutCancellation {
             openIdToken.validateNotBlank()
 

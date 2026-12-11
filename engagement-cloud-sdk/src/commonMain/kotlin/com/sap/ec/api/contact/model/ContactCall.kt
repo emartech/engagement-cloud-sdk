@@ -1,4 +1,4 @@
-package com.sap.ec.api.contact
+package com.sap.ec.api.contact.model
 
 import kotlinx.serialization.Serializable
 

@@ -1,5 +1,6 @@
 package com.sap.ec.integration
 
+import com.sap.ec.event.ContactEvent
 import com.sap.ec.android.EngagementCloud
 import com.sap.ec.api.SdkState
 import com.sap.ec.api.config.AndroidEngagementCloudSDKConfig
@@ -90,11 +91,11 @@ class ContactLinkingIntegrationTests {
 
     private fun linkContactEventCount(contactFieldValue: String): Int =
         sdkEventDistributor.sdkEventFlow.replayCache
-            .filterIsInstance<SdkEvent.Internal.Sdk.LinkContact>()
+            .filterIsInstance<ContactEvent.LinkContact>()
             .count { it.contactFieldValue == contactFieldValue }
 
     private fun linkAuthenticatedContactEventCount(openIdToken: String): Int =
         sdkEventDistributor.sdkEventFlow.replayCache
-            .filterIsInstance<SdkEvent.Internal.Sdk.LinkAuthenticatedContact>()
+            .filterIsInstance<ContactEvent.LinkAuthenticatedContact>()
             .count { it.openIdToken == openIdToken }
 }

@@ -1,5 +1,7 @@
 package com.sap.ec.init.states
 
+import kotlin.time.Instant
+import com.sap.ec.event.ContactEvent
 import com.sap.ec.core.channel.SdkEventEmitterApi
 import com.sap.ec.core.db.events.EventsDaoApi
 import com.sap.ec.core.log.LogLevel
@@ -40,7 +42,7 @@ class RestoreOperationalEventsStateTests {
 
     @Test
     fun active_shouldReEmit_operationalAndLogEvents_toEventFlow() = runTest {
-        val testEvent1 = SdkEvent.Internal.Sdk.UnlinkContact(applicationCode = TEST_APPLICATION_CODE)
+        val testEvent1 = ContactEvent.UnlinkContact(id = "unlinkContact", timestamp = Instant.fromEpochMilliseconds(0), applicationCode = TEST_APPLICATION_CODE)
         val testEvent2 = SdkEvent.Internal.Sdk.Log(LogLevel.Info)
         val testEvent3 = SdkEvent.Internal.Sdk.AppStart()
         val testEvent4 =

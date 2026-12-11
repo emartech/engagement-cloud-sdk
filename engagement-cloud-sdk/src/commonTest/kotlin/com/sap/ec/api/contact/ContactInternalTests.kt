@@ -1,12 +1,13 @@
 package com.sap.ec.api.contact
 
-import com.sap.ec.TestEngagementCloudSDKConfig
-import com.sap.ec.context.SdkContextApi
-import com.sap.ec.core.channel.OperationalEventDistributorApi
+import com.sap.ec.api.contact.model.ContactApiEvent
+import com.sap.ec.api.contact.model.ContactCall
+import kotlin.time.Instant
+import com.sap.ec.event.ContactEvent
+import com.sap.ec.util.runCatchingWithoutCancellation
 import com.sap.ec.core.channel.SdkEventDistributorApi
 import com.sap.ec.core.collections.ThreadSafePersistentStore
 import com.sap.ec.core.collections.ThreadSafePersistentStoreApi
-import com.sap.ec.core.crypto.CryptoApi
 import com.sap.ec.core.networking.context.RequestContextApi
 import com.sap.ec.core.storage.StorageApi
 import com.sap.ec.event.SdkEvent
@@ -35,19 +36,15 @@ class ContactInternalTests {
         const val CONTACT_FIELD_VALUE = "testContactFieldValue"
         const val OPEN_ID_TOKEN = "testOpenIdToken"
         const val APPLICATION_CODE = "testAppCode"
-        const val CONTACT_HASH = "testContactHash"
         val linkContact = ContactCall.LinkContact(CONTACT_FIELD_VALUE)
-        val linkAuthenticatedContact =
-            ContactCall.LinkAuthenticatedContact(OPEN_ID_TOKEN)
+        val linkAuthenticatedContact = ContactCall.LinkAuthenticatedContact(OPEN_ID_TOKEN)
         val unlinkContact = ContactCall.UnlinkContact(APPLICATION_CODE)
         val calls = mutableListOf(linkContact, linkAuthenticatedContact, unlinkContact)
     }
 
     private lateinit var mockSdkEventDistributor: SdkEventDistributorApi
-    private lateinit var mockOperationalEventDistributor: OperationalEventDistributorApi
-    private lateinit var mockSdkContext: SdkContextApi
+    private lateinit var mockContactEventFactory: ContactEventFactoryApi
     private lateinit var mockRequestContext: RequestContextApi
-    private lateinit var mockCrypto: CryptoApi
     private lateinit var threadSafePersistentStore: ThreadSafePersistentStoreApi<ContactCall>
     private lateinit var mockStorage: StorageApi
     private lateinit var eventSlot: SlotCapture<SdkEvent>
@@ -57,17 +54,34 @@ class ContactInternalTests {
     fun setUp() {
         eventSlot = slot()
         mockStorage = mock(MockMode.autofill)
-        mockSdkContext = mock(MockMode.autofill)
-        everySuspend { mockSdkContext.getSdkConfig() } returns TestEngagementCloudSDKConfig(
-            APPLICATION_CODE
-        )
         mockRequestContext = mock(MockMode.autofill)
-        mockCrypto = mock(MockMode.autofill)
-        everySuspend { mockCrypto.hash(any()) } returns CONTACT_HASH
         mockSdkEventDistributor = mock(MockMode.autofill)
+        mockContactEventFactory = mock(MockMode.autofill)
         everySuspend { mockSdkEventDistributor.registerEvent(capture(eventSlot)) } returns mock(MockMode.autofill)
-        mockOperationalEventDistributor = mock(MockMode.autofill)
-        everySuspend { mockOperationalEventDistributor.registerEvent(capture(eventSlot)) } returns mock(MockMode.autofill)
+        everySuspend { mockContactEventFactory.create(ContactApiEvent.LinkContact(CONTACT_FIELD_VALUE)) } returns
+                Result.success(
+                    ContactEvent.LinkContact(
+                        id = "linkContact",
+                        timestamp = Instant.fromEpochMilliseconds(0),
+                        contactFieldValue = CONTACT_FIELD_VALUE
+                    )
+                )
+        everySuspend { mockContactEventFactory.create(ContactApiEvent.LinkAuthenticatedContact(OPEN_ID_TOKEN)) } returns
+                Result.success(
+                    ContactEvent.LinkAuthenticatedContact(
+                        id = "linkAuthenticatedContact",
+                        timestamp = Instant.fromEpochMilliseconds(0),
+                        openIdToken = OPEN_ID_TOKEN
+                    )
+                )
+        everySuspend { mockContactEventFactory.create(ContactApiEvent.UnlinkContact) } returns
+                Result.success(
+                    ContactEvent.UnlinkContact(
+                        id = "unlinkContact",
+                        timestamp = Instant.fromEpochMilliseconds(0),
+                        applicationCode = APPLICATION_CODE
+                    )
+                )
         threadSafePersistentStore = createThreadSafeStore()
         contactInternal = createContactInternal()
     }
@@ -77,8 +91,8 @@ class ContactInternalTests {
         contactInternal.link(CONTACT_FIELD_VALUE)
 
         val emitted = eventSlot.get()
-        (emitted is SdkEvent.Internal.Sdk.LinkContact) shouldBe true
-        (emitted as SdkEvent.Internal.Sdk.LinkContact).contactFieldValue shouldBe CONTACT_FIELD_VALUE
+        (emitted is ContactEvent.LinkContact) shouldBe true
+        (emitted as ContactEvent.LinkContact).contactFieldValue shouldBe CONTACT_FIELD_VALUE
     }
 
     @Test
@@ -87,23 +101,23 @@ class ContactInternalTests {
             contactInternal.linkAuthenticated(OPEN_ID_TOKEN)
 
             val emitted = eventSlot.get()
-            (emitted is SdkEvent.Internal.Sdk.LinkAuthenticatedContact) shouldBe true
-            (emitted as SdkEvent.Internal.Sdk.LinkAuthenticatedContact).openIdToken shouldBe OPEN_ID_TOKEN
+            (emitted is ContactEvent.LinkAuthenticatedContact) shouldBe true
+            (emitted as ContactEvent.LinkAuthenticatedContact).openIdToken shouldBe OPEN_ID_TOKEN
         }
 
     @Test
-    fun testUnlinkContact_should_emit_unlinkContact_event_into_sdkFlow_if_isContactLinked_is_true() =
+    fun testUnlinkContact_should_emit_unlinkContact_event_when_isContactLinked_is_true() =
         runTest {
             every { mockRequestContext.isContactLinked } returns true
 
             contactInternal.unlink()
 
             val emitted = eventSlot.get()
-            (emitted is SdkEvent.Internal.Sdk.UnlinkContact) shouldBe true
+            (emitted is ContactEvent.UnlinkContact) shouldBe true
         }
 
     @Test
-    fun testUnlinkContact_should_not_emit_unlinkContact_event_into_sdkFlow_if_isContactLinked_is_false() =
+    fun testUnlinkContact_should_not_emit_event_when_isContactLinked_is_false() =
         runTest {
             every { mockRequestContext.isContactLinked } returns false
 
@@ -114,76 +128,43 @@ class ContactInternalTests {
         }
 
     @Test
-    fun testLinkContact_should_not_emit_event_when_same_contact_already_linked() = runTest {
-        every { mockRequestContext.isContactLinked } returns true
-        every { mockRequestContext.linkedContactHash } returns CONTACT_HASH
+    fun testLinkContact_should_not_register_event_when_factory_returns_failure() = runTest {
+        everySuspend { mockContactEventFactory.create(ContactApiEvent.LinkContact(CONTACT_FIELD_VALUE)) } returns
+                Result.failure(Exception("testException"))
 
-        contactInternal.link(CONTACT_FIELD_VALUE)
+        val result = runCatchingWithoutCancellation { contactInternal.link(CONTACT_FIELD_VALUE) }
+
+        result.isFailure shouldBe true
 
         eventSlot.isAbsent shouldBe true
         verifySuspend(VerifyMode.exactly(0)) { mockSdkEventDistributor.registerEvent(any()) }
     }
 
     @Test
-    fun testLinkContact_should_emit_event_when_a_different_contact_is_linked() = runTest {
+    fun testActivate_should_register_events_created_by_factory_for_stored_calls() = runTest {
         every { mockRequestContext.isContactLinked } returns true
-        every { mockRequestContext.linkedContactHash } returns "otherHash"
-
-        contactInternal.link(CONTACT_FIELD_VALUE)
-
-        (eventSlot.get() is SdkEvent.Internal.Sdk.LinkContact) shouldBe true
-    }
-
-    @Test
-    fun testLinkContact_should_emit_event_when_no_contact_is_linked() = runTest {
-        every { mockRequestContext.isContactLinked } returns false
-        every { mockRequestContext.linkedContactHash } returns CONTACT_HASH
-
-        contactInternal.link(CONTACT_FIELD_VALUE)
-
-        (eventSlot.get() is SdkEvent.Internal.Sdk.LinkContact) shouldBe true
-    }
-
-    @Test
-    fun testLinkAuthenticatedContact_should_not_emit_event_when_same_contact_already_linked() =
-        runTest {
-            every { mockRequestContext.isContactLinked } returns true
-            every { mockRequestContext.linkedContactHash } returns CONTACT_HASH
-
-            contactInternal.linkAuthenticated(OPEN_ID_TOKEN)
-
-            eventSlot.isAbsent shouldBe true
-            verifySuspend(VerifyMode.exactly(0)) { mockSdkEventDistributor.registerEvent(any()) }
-        }
-
-    @Test
-    fun testActivate_should_emit_stored_calls_as_events_to_event_flow() = runTest {
         every { mockStorage.get(STORE_ID, any<KSerializer<List<Any>>>()) } returns calls
         val safeStore = createThreadSafeStore(mockStorage)
         val testInternal = createContactInternal(safeStore)
 
         testInternal.activate()
 
-        verifySuspend(VerifyMode.exactly(2)) { mockSdkEventDistributor.registerEvent(any()) }
-        verifySuspend(VerifyMode.exactly(1)) { mockOperationalEventDistributor.registerEvent(any()) }
+        verifySuspend(VerifyMode.exactly(3)) { mockSdkEventDistributor.registerEvent(any()) }
     }
 
-    private fun createContactInternal(persistentStore: ThreadSafePersistentStoreApi<ContactCall> = threadSafePersistentStore): ContactInternal =
+    private fun createContactInternal(
+        persistentStore: ThreadSafePersistentStoreApi<ContactCall> = threadSafePersistentStore
+    ): ContactInternal =
         ContactInternal(
-            mockSdkEventDistributor,
-            mockOperationalEventDistributor,
-            mockSdkContext,
-            persistentStore,
-            mockRequestContext,
-            mockCrypto,
+            sdkEventDistributor = mockSdkEventDistributor,
+            contactEventFactory = mockContactEventFactory,
+            threadSafePersistentStore = persistentStore,
+            requestContext = mockRequestContext,
             sdkLogger = mock(MockMode.autofill)
         )
 
-    private fun createThreadSafeStore(storage: StorageApi = mockStorage): ThreadSafePersistentStoreApi<ContactCall> {
-        return ThreadSafePersistentStore(
-            STORE_ID,
-            storage,
-            ContactCall.serializer()
-        )
-    }
+    private fun createThreadSafeStore(
+        storage: StorageApi = mockStorage
+    ): ThreadSafePersistentStoreApi<ContactCall> =
+        ThreadSafePersistentStore(STORE_ID, storage, ContactCall.serializer())
 }

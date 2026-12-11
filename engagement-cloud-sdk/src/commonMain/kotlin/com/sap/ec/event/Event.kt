@@ -11,8 +11,6 @@ import com.sap.ec.SdkConstants.CHANGE_LANGUAGE_EVENT_NAME
 import com.sap.ec.SdkConstants.CLEAR_PUSH_TOKEN_EVENT_NAME
 import com.sap.ec.SdkConstants.DISMISS_EVENT_NAME
 import com.sap.ec.SdkConstants.INAPP_VIEWED_EVENT_NAME
-import com.sap.ec.SdkConstants.LINK_AUTHENTICATED_CONTACT_NAME
-import com.sap.ec.SdkConstants.LINK_CONTACT_NAME
 import com.sap.ec.SdkConstants.LOG_EVENT_NAME
 import com.sap.ec.SdkConstants.METRIC_EVENT_NAME
 import com.sap.ec.SdkConstants.ON_EVENT_ACTION_ORIGIN
@@ -25,7 +23,6 @@ import com.sap.ec.SdkConstants.REREGISTRATION_REQUIRED_EVENT_NAME
 import com.sap.ec.SdkConstants.SESSION_END_EVENT_NAME
 import com.sap.ec.SdkConstants.SESSION_START_EVENT_NAME
 import com.sap.ec.SdkConstants.TRACK_DEEPLINK_NAME
-import com.sap.ec.SdkConstants.UNLINK_CONTACT_NAME
 import com.sap.ec.SdkConstants.WEBPUSH_CLICKED_EVENT_NAME
 import com.sap.ec.SdkConstants.WEB_VIEWED_EVENT_NAME
 import com.sap.ec.core.db.events.EventsDaoApi
@@ -476,40 +473,6 @@ sealed interface SdkEvent {
                 val applicationCode: String,
                 val name: String = CHANGE_APP_CODE_NAME
             ) : Sdk(), OnlineSdkEvent
-
-            sealed interface LinkContactEvent : Internal, OnlineSdkEvent, SetupFlowEvent
-
-            @Serializable
-            data class LinkContact(
-                override val id: String = UUIDProvider().provide(),
-                override val timestamp: Instant = TimestampProvider().provide(),
-                override var nackCount: Int = 0,
-                val contactFieldValue: String,
-                val name: String = LINK_CONTACT_NAME
-            ) : Sdk(), OnlineSdkEvent, LinkContactEvent
-
-            @Serializable
-            data class LinkAuthenticatedContact(
-                override val id: String = UUIDProvider().provide(),
-                override val timestamp: Instant = TimestampProvider().provide(),
-                override var nackCount: Int = 0,
-                val openIdToken: String,
-                val name: String = LINK_AUTHENTICATED_CONTACT_NAME
-            ) : Sdk(), OnlineSdkEvent, LinkContactEvent
-
-            @Serializable
-            data class UnlinkContact(
-                override val id: String = UUIDProvider().provide(),
-                override val timestamp: Instant = TimestampProvider().provide(),
-                override var nackCount: Int = 0,
-                val name: String = UNLINK_CONTACT_NAME,
-                override val applicationCode: String?,
-                override val targetUrl: Url? = null
-            ) : Sdk(), OnlineSdkEvent, OperationalEvent {
-                override fun withUrl(url: Url): OperationalEvent {
-                    return this.copy(targetUrl = url)
-                }
-            }
 
             @Serializable
             data class TrackDeepLink(

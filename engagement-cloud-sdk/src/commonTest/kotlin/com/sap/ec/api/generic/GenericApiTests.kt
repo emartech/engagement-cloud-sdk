@@ -4,7 +4,8 @@ import com.sap.ec.api.SdkState.Active
 import com.sap.ec.api.SdkState.Initialized
 import com.sap.ec.api.SdkState.OnHold
 import com.sap.ec.api.SdkState.UnInitialized
-import com.sap.ec.api.contact.ContactCall
+import com.sap.ec.api.contact.model.ContactCall
+import com.sap.ec.api.contact.ContactEventFactoryApi
 import com.sap.ec.api.contact.ContactGatherer
 import com.sap.ec.api.contact.ContactInternal
 import com.sap.ec.api.contact.LoggingContact
@@ -52,11 +53,9 @@ class GenericApiTests {
         contactInternal =
             ContactInternal(
                 sdkEventDistributor = mock(),
-                operationalEventDistributor = mock(),
-                mockSdkContext,
+                contactEventFactory = mock(),
                 mockThreadSafePersistentStore,
                 mockRequestContext,
-                mock(MockMode.autofill),
                 mockSdkLogger
             )
         every { mockSdkContext.sdkDispatcher } returns mainDispatcher

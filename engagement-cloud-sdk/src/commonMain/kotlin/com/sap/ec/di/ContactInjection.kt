@@ -2,7 +2,9 @@ package com.sap.ec.di
 
 import com.sap.ec.api.contact.Contact
 import com.sap.ec.api.contact.ContactApi
-import com.sap.ec.api.contact.ContactCall
+import com.sap.ec.api.contact.model.ContactCall
+import com.sap.ec.api.contact.ContactEventFactory
+import com.sap.ec.api.contact.ContactEventFactoryApi
 import com.sap.ec.api.contact.ContactGatherer
 import com.sap.ec.api.contact.ContactInstance
 import com.sap.ec.api.contact.ContactInternal
@@ -23,6 +25,16 @@ internal object ContactInjection {
             ContactTokenHandler(
                 requestContext = get(),
                 sdkLogger = get { parametersOf(ContactTokenHandler::class.simpleName) }
+            )
+        }
+        single<ContactEventFactoryApi> {
+            ContactEventFactory(
+                urlFactory = get(),
+                sdkContext = get(),
+                requestContext = get(),
+                crypto = get(),
+                uuidProvider = get(),
+                timestampProvider = get()
             )
         }
         single<EventBasedClientApi>(named(EventBasedClientTypes.Contact)) {
@@ -63,11 +75,9 @@ internal object ContactInjection {
         single<ContactInstance>(named(InstanceType.Internal)) {
             ContactInternal(
                 sdkEventDistributor = get(),
-                operationalEventDistributor = get(),
-                sdkContext = get(),
+                contactEventFactory = get(),
                 threadSafePersistentStore = get(named(ThreadSafePersistentStoreTypes.ContactCall)),
                 requestContext = get(),
-                crypto = get(),
                 sdkLogger = get { parametersOf(ContactInternal::class.simpleName) }
             )
         }

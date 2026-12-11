@@ -1,8 +1,9 @@
 package com.sap.ec.api.contact
 
-import com.sap.ec.api.contact.ContactCall.LinkAuthenticatedContact
-import com.sap.ec.api.contact.ContactCall.LinkContact
-import com.sap.ec.api.contact.ContactCall.UnlinkContact
+import com.sap.ec.api.contact.model.ContactCall
+import com.sap.ec.api.contact.model.ContactCall.LinkAuthenticatedContact
+import com.sap.ec.api.contact.model.ContactCall.LinkContact
+import com.sap.ec.api.contact.model.ContactCall.UnlinkContact
 import com.sap.ec.context.SdkContextApi
 import com.sap.ec.core.collections.ThreadSafePersistentStoreApi
 import com.sap.ec.core.log.Logger

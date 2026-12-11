@@ -69,6 +69,8 @@ internal object SetupInjection {
                 operationalEventDistributor = get(),
                 requestContext = get(),
                 sdkContext = get(),
+                uuidProvider = get(),
+                timestampProvider = get(),
                 sdkLogger = get { parametersOf(UnlinkContactState::class.simpleName) }
             )
         }
@@ -111,6 +113,8 @@ internal object SetupInjection {
             LinkContactState(
                 sdkContext = get(),
                 sdkEventDistributor = get(),
+                uuidProvider = get(),
+                timestampProvider = get(),
                 sdkLogger = get { parametersOf(LinkContactState::class.simpleName) }
             )
         }

@@ -1,5 +1,9 @@
 package com.sap.ec.disable.states
 
+import kotlin.time.Instant
+import com.sap.ec.core.providers.UuidProviderApi
+import com.sap.ec.core.providers.InstantProvider
+import com.sap.ec.event.ContactEvent
 import com.sap.ec.TestEngagementCloudSDKConfig
 import com.sap.ec.context.SdkContextApi
 import com.sap.ec.core.channel.OperationalEventDistributorApi
@@ -54,12 +58,18 @@ class UnlinkContactStateTests {
     private lateinit var mockSdkContext: SdkContextApi
     private lateinit var mockRequestContext: RequestContextApi
     private lateinit var unlinkContactState: UnlinkContactState
+    private lateinit var mockUuidProvider: UuidProviderApi
+    private lateinit var mockTimestampProvider: InstantProvider
     private lateinit var mockSdkEventWaiter: SdkEventWaiterApi
     private lateinit var eventSlot: SlotCapture<SdkEvent>
 
     @BeforeTest
     fun setup() {
         mockLogger = mock(MockMode.autofill)
+        mockUuidProvider = mock(MockMode.autofill)
+        mockTimestampProvider = mock(MockMode.autofill)
+        every { mockUuidProvider.provide() } returns "testId"
+        every { mockTimestampProvider.provide() } returns Instant.fromEpochMilliseconds(0)
         mockSdkEventWaiter = mock(MockMode.autofill)
         mockSdkContext = mock(MockMode.autofill)
         everySuspend { mockSdkContext.getSdkConfig() } returns TestEngagementCloudSDKConfig(
@@ -73,6 +83,8 @@ class UnlinkContactStateTests {
             mockOperationalEventDistributor,
             mockRequestContext,
             mockSdkContext,
+            mockUuidProvider,
+            mockTimestampProvider,
             mockLogger
         )
     }
@@ -85,7 +97,7 @@ class UnlinkContactStateTests {
 
             val result = unlinkContactState.active()
 
-            (eventSlot.get() is SdkEvent.Internal.Sdk.UnlinkContact) shouldBe true
+            (eventSlot.get() is ContactEvent.UnlinkContact) shouldBe true
 
             result shouldBe Result.success(Unit)
         }
@@ -110,7 +122,7 @@ class UnlinkContactStateTests {
 
         val result = unlinkContactState.active()
 
-        (eventSlot.get() is SdkEvent.Internal.Sdk.UnlinkContact) shouldBe true
+        (eventSlot.get() is ContactEvent.UnlinkContact) shouldBe true
 
         result.isFailure shouldBe true
         result.exceptionOrNull() shouldBe testException

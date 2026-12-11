@@ -1,5 +1,7 @@
 package com.sap.ec.networking.clients.embedded.messaging
 
+import kotlin.time.Instant
+import com.sap.ec.event.ContactEvent
 import com.sap.ec.context.Features
 import com.sap.ec.context.SdkContextApi
 import com.sap.ec.core.channel.SdkEventManagerApi
@@ -207,7 +209,9 @@ class EmbeddedMessagingClientTest {
             )
         )
         val wrongEvent =
-            SdkEvent.Internal.Sdk.LinkContact(
+            ContactEvent.LinkContact(
+                id = "wrongEvent",
+                timestamp = Instant.fromEpochMilliseconds(0),
                 contactFieldValue = "value",
                 nackCount = 0
             )

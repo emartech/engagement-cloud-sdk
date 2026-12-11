@@ -1,5 +1,9 @@
 package com.sap.ec.reregistration.states
 
+import kotlin.time.Instant
+import com.sap.ec.core.providers.UuidProviderApi
+import com.sap.ec.core.providers.InstantProvider
+import com.sap.ec.event.ContactEvent
 import com.sap.ec.config.LinkContactData
 import com.sap.ec.context.SdkContextApi
 import com.sap.ec.core.channel.SdkEventDistributorApi
@@ -65,6 +69,8 @@ class LinkContactStateTests {
     private lateinit var linkContactState: LinkContactState
     private lateinit var mockSdkEventWaiter: SdkEventWaiterApi
     private lateinit var mockSdkLogger: Logger
+    private lateinit var mockUuidProvider: UuidProviderApi
+    private lateinit var mockTimestampProvider: InstantProvider
 
     @BeforeTest
     fun setUp() {
@@ -73,12 +79,18 @@ class LinkContactStateTests {
         mockSdkContext = mock(MockMode.autofill)
         mockSdkEventDistributor = mock(MockMode.autofill)
         mockSdkLogger = mock(MockMode.autofill)
+        mockUuidProvider = mock(MockMode.autofill)
+        mockTimestampProvider = mock(MockMode.autofill)
+        every { mockUuidProvider.provide() } returns "testId"
+        every { mockTimestampProvider.provide() } returns Instant.fromEpochMilliseconds(0)
         everySuspend { mockSdkEventDistributor.registerEvent(capture(eventSlot)) } returns mockSdkEventWaiter
 
         linkContactState =
             LinkContactState(
                 mockSdkContext,
                 mockSdkEventDistributor,
+                mockUuidProvider,
+                mockTimestampProvider,
                 sdkLogger = mockSdkLogger
             )
     }
@@ -114,8 +126,8 @@ class LinkContactStateTests {
 
             result shouldBe Result.success(Unit)
             val registeredEvent = eventSlot.get()
-            (registeredEvent is SdkEvent.Internal.Sdk.LinkContact) shouldBe true
-            (registeredEvent as SdkEvent.Internal.Sdk.LinkContact).contactFieldValue shouldBe TEST_CONTACT_FIELD_VALUE
+            (registeredEvent is ContactEvent.LinkContact) shouldBe true
+            (registeredEvent as ContactEvent.LinkContact).contactFieldValue shouldBe TEST_CONTACT_FIELD_VALUE
         }
 
     @Test
@@ -162,8 +174,8 @@ class LinkContactStateTests {
 
             result shouldBe Result.success(Unit)
             val registeredEvent = eventSlot.get()
-            (registeredEvent is SdkEvent.Internal.Sdk.LinkAuthenticatedContact) shouldBe true
-            (registeredEvent as SdkEvent.Internal.Sdk.LinkAuthenticatedContact).openIdToken shouldBe TEST_OPEN_ID_TOKEN
+            (registeredEvent is ContactEvent.LinkAuthenticatedContact) shouldBe true
+            (registeredEvent as ContactEvent.LinkAuthenticatedContact).openIdToken shouldBe TEST_OPEN_ID_TOKEN
         }
 
     @Test
@@ -210,8 +222,8 @@ class LinkContactStateTests {
 
             result shouldBe Result.failure(testException)
             val registeredEvent = eventSlot.get()
-            (registeredEvent is SdkEvent.Internal.Sdk.LinkContact) shouldBe true
-            (registeredEvent as SdkEvent.Internal.Sdk.LinkContact).contactFieldValue shouldBe TEST_CONTACT_FIELD_VALUE
+            (registeredEvent is ContactEvent.LinkContact) shouldBe true
+            (registeredEvent as ContactEvent.LinkContact).contactFieldValue shouldBe TEST_CONTACT_FIELD_VALUE
         }
 
     @Test
