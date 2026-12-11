@@ -1,4 +1,4 @@
-.PHONY: api-check api-dump build build-pipeline build-android build-ios build-ios-all-archtypes build-js-html build-web check-env clean create-apks help lint pipeline-android pipeline-js pipeline-ios prepare-release prepare-local-spm publish-android publish-ios-spm publish-npm release release-locally stage-maven-central test test-android test-android-firebase test-ios test-sdk-loader test-web add-privacy-manifest-to-frameworks assemble-npm-package fix-npm-typescript-brand-fields
+.PHONY: api-check api-dump build build-pipeline build-android build-ios build-ios-all-archtypes build-js-html build-web check-env clean create-apks help lint pipeline-android pipeline-js pipeline-ios prepare-release prepare-local-spm publish-android publish-ios-spm publish-npm release release-locally stage-maven-central test test-android test-android-firebase test-ios test-sdk-loader test-web add-privacy-manifest-to-frameworks assemble-npm-package fix-npm-typescript-declarations
 .DEFAULT_GOAL := help
 SHELL := /bin/bash
 
@@ -209,14 +209,25 @@ pipeline-js: check-env
 		-x :composeApp:jsBrowserTest \
 		--no-daemon
 
-fix-npm-typescript-brand-fields:
-	@echo "Fixing TypeScript brand fields in .d.mts (making __doNotUseOrImplementIt optional)..."
+# Post-processes the generated TypeScript declarations:
+# - makes the __doNotUseOrImplementIt brand fields optional
+# - drops the deprecated `initHook` declarations. Ktor and cryptography-kotlin both export a hidden `initHook`
+#   (startup registration); in our single bundle they end up as duplicate declarations, which is invalid TypeScript.
+fix-npm-typescript-declarations:
+	@echo "Fixing TypeScript declarations in .d.mts (optional brand fields, no duplicate initHook)..."
 	@mkdir -p dist/npm
 	@sed -e 's/readonly __doNotUseOrImplementIt/__doNotUseOrImplementIt?/g' \
 		engagement-cloud-sdk/build/compileSync/js/main/productionExecutable/kotlin/EngagementCloudSDK-engagement-cloud-sdk.d.mts \
+	| awk ' \
+		/^\/\*\* @deprecated *\*\/$$/ { if (held != "") print held; held = $$0; next } \
+		held != "" && /^export declare const initHook:/ { held = ""; skip = ($$0 !~ /};$$/); next } \
+		held != "" { print held; held = "" } \
+		skip { if ($$0 ~ /^};$$/) skip = 0; next } \
+		{ print } \
+		END { if (held != "") print held }' \
 		> dist/npm/EngagementCloudSDK-engagement-cloud-sdk.d.mts
 
-assemble-npm-package: fix-npm-typescript-brand-fields
+assemble-npm-package: fix-npm-typescript-declarations
 	@cp engagement-cloud-sdk/build/compileSync/js/main/productionExecutable/kotlin/EngagementCloudSDK-engagement-cloud-sdk.mjs dist/npm/ && \
 	cp engagement-cloud-sdk/build/compileSync/js/main/productionExecutable/kotlin/EngagementCloudSDK-engagement-cloud-sdk.mjs.map dist/npm/ && \
 	cp engagement-cloud-sdk/build/tmp/jsPublicPackageJson/package.json dist/npm/ && \
