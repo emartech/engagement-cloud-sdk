@@ -303,7 +303,7 @@ class RecommendationNetworkClientTest {
         verifySuspend {
             result.isFailure shouldBe true
             result.exceptionOrNull()
-                .shouldBeInstanceOf<SdkException.ContactTokenNotFoundException>()
+                .shouldBeInstanceOf<SdkException.MissingContactTokenException>()
         }
     }
 
