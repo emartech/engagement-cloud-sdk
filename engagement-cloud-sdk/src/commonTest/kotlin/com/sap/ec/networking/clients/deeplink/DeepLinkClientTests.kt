@@ -1,5 +1,7 @@
 package com.sap.ec.networking.clients.deeplink
 
+import kotlin.time.Instant
+import com.sap.ec.event.DeepLinkEvent
 import com.sap.ec.core.channel.SdkEventManagerApi
 import com.sap.ec.core.db.events.EventsDaoApi
 import com.sap.ec.core.exceptions.SdkException.NetworkIOException
@@ -131,8 +133,9 @@ class DeepLinkClientTests {
             bodyAsText = "{}"
         )
         everySuspend { mockNetworkClient.send(expectedRequest) } returns Result.success(response)
-        val trackDeepLink = SdkEvent.Internal.Sdk.TrackDeepLink(
+        val trackDeepLink = DeepLinkEvent.TrackDeepLink(
             id = "trackDeepLink",
+            timestamp = Instant.fromEpochMilliseconds(0),
             trackingId = TRACKING_ID
         )
         val onlineSdkEvents = backgroundScope.async {
@@ -166,8 +169,9 @@ class DeepLinkClientTests {
         everySuspend { mockNetworkClient.send(any()) } returns Result.failure(testException)
         everySuspend { mockSdkEventManager.emitEvent(any()) } returns Unit
 
-        val trackDeepLink = SdkEvent.Internal.Sdk.TrackDeepLink(
+        val trackDeepLink = DeepLinkEvent.TrackDeepLink(
             id = "trackDeepLink",
+            timestamp = Instant.fromEpochMilliseconds(0),
             trackingId = TRACKING_ID
         )
         val onlineSdkEvents = backgroundScope.async {
@@ -209,8 +213,9 @@ class DeepLinkClientTests {
         deepLinkClient.register()
 
         everySuspend { mockNetworkClient.send(any()) } throws Exception("Request error")
-        val trackDeepLink = SdkEvent.Internal.Sdk.TrackDeepLink(
+        val trackDeepLink = DeepLinkEvent.TrackDeepLink(
             id = "trackDeepLink",
+            timestamp = Instant.fromEpochMilliseconds(0),
             trackingId = TRACKING_ID
         )
         val onlineSdkEvents = backgroundScope.async {
@@ -243,8 +248,9 @@ class DeepLinkClientTests {
 
         val testException = Exception("Backend error")
         everySuspend { mockNetworkClient.send(any()) } returns Result.failure(testException)
-        val trackDeepLink = SdkEvent.Internal.Sdk.TrackDeepLink(
+        val trackDeepLink = DeepLinkEvent.TrackDeepLink(
             id = "trackDeepLink",
+            timestamp = Instant.fromEpochMilliseconds(0),
             trackingId = TRACKING_ID
         )
         val onlineSdkEvents = backgroundScope.async {
@@ -281,8 +287,9 @@ class DeepLinkClientTests {
         createDeepLinkClient(backgroundScope).register()
         val testException = Exception("Test exception")
         everySuspend { mockUrlFactory.create(ECUrlType.DeepLink) } throws testException
-        val trackDeepLink = SdkEvent.Internal.Sdk.TrackDeepLink(
+        val trackDeepLink = DeepLinkEvent.TrackDeepLink(
             id = "trackDeepLink",
+            timestamp = Instant.fromEpochMilliseconds(0),
             trackingId = TRACKING_ID
         )
 

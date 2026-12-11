@@ -2,6 +2,9 @@ package com.sap.ec.api.deeplink
 
 import com.sap.ec.context.SdkContextApi
 import com.sap.ec.core.channel.SdkEventDistributorApi
+import com.sap.ec.core.providers.InstantProvider
+import com.sap.ec.core.providers.UuidProviderApi
+import com.sap.ec.event.DeepLinkEvent
 import com.sap.ec.event.SdkEvent
 import dev.mokkery.MockMode
 import dev.mokkery.answering.returns
@@ -17,19 +20,20 @@ import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import io.kotest.matchers.shouldBe
 import io.ktor.http.Url
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.time.Instant
 
-@OptIn(ExperimentalCoroutinesApi::class)
 class DeepLinkInternalTests {
     private lateinit var mockSdkContext: SdkContextApi
     private lateinit var mockSdkEventDistributor: SdkEventDistributorApi
     private lateinit var eventSlot: SlotCapture<SdkEvent>
     private lateinit var testDispatcher: TestDispatcher
+    private lateinit var mockUuidProvider: UuidProviderApi
+    private lateinit var mockTimestampProvider: InstantProvider
     private lateinit var deepLinkInternal: DeepLinkInternal
 
     @BeforeTest
@@ -43,7 +47,16 @@ class DeepLinkInternalTests {
         everySuspend { mockSdkEventDistributor.registerEvent(capture(eventSlot)) } returns mock(
             MockMode.autofill
         )
-        deepLinkInternal = DeepLinkInternal(mockSdkContext, mockSdkEventDistributor)
+        mockUuidProvider = mock()
+        every { mockUuidProvider.provide() } returns "testId"
+        mockTimestampProvider = mock()
+        every { mockTimestampProvider.provide() } returns Instant.fromEpochMilliseconds(0)
+        deepLinkInternal = DeepLinkInternal(
+            mockSdkContext,
+            mockSdkEventDistributor,
+            mockUuidProvider,
+            mockTimestampProvider
+        )
     }
 
     @Test
@@ -55,8 +68,8 @@ class DeepLinkInternalTests {
 
             val emittedEvent = eventSlot.get()
 
-            (emittedEvent is SdkEvent.Internal.Sdk.TrackDeepLink) shouldBe true
-            (emittedEvent as SdkEvent.Internal.Sdk.TrackDeepLink).trackingId shouldBe "123"
+            (emittedEvent is DeepLinkEvent.TrackDeepLink) shouldBe true
+            (emittedEvent as DeepLinkEvent.TrackDeepLink).trackingId shouldBe "123"
             result.getOrNull() shouldBe true
         }
 

@@ -1,5 +1,6 @@
 package com.sap.ec.networking.clients.deepLink
 
+import com.sap.ec.event.DeepLinkEvent
 import com.sap.ec.core.channel.SdkEventManagerApi
 import com.sap.ec.core.db.events.EventsDaoApi
 import com.sap.ec.core.exceptions.SdkException.NetworkIOException
@@ -45,7 +46,7 @@ internal class DeepLinkClient(
 
     private suspend fun startEventConsumer() {
         sdkEventManager.onlineSdkEvents
-            .filterIsInstance<SdkEvent.Internal.Sdk.TrackDeepLink>()
+            .filterIsInstance<DeepLinkEvent.TrackDeepLink>()
             .collect { sdkEvent ->
                 try {
                     val trackingId = sdkEvent.trackingId
@@ -82,7 +83,7 @@ internal class DeepLinkClient(
 
     private suspend fun handleException(
         exception: Throwable,
-        sdkEvent: SdkEvent.Internal.Sdk.TrackDeepLink
+        sdkEvent: DeepLinkEvent.TrackDeepLink
     ) {
         currentCoroutineContext().ensureActive()
         if (exception is NetworkIOException) {

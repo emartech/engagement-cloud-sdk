@@ -8,7 +8,7 @@ import com.sap.ec.core.exceptions.SdkException.RetryLimitReachedException
 import com.sap.ec.core.log.Logger
 import com.sap.ec.core.networking.model.Response
 import com.sap.ec.core.networking.model.UrlRequest
-import com.sap.ec.event.SdkEvent
+import com.sap.ec.event.DeepLinkEvent
 import dev.mokkery.MockMode
 import dev.mokkery.mock
 import dev.mokkery.verifySuspend
@@ -30,6 +30,7 @@ import kotlinx.serialization.json.put
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.time.ExperimentalTime
+import kotlin.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class, ExperimentalTime::class)
 class DefaultClientExceptionHandlerTests {
@@ -159,8 +160,9 @@ class DefaultClientExceptionHandlerTests {
         )
     ) { testException ->
         runTest {
-            val trackDeepLinkEvent = SdkEvent.Internal.Sdk.TrackDeepLink(
+            val trackDeepLinkEvent = DeepLinkEvent.TrackDeepLink(
                 id = "testId",
+                timestamp = Instant.fromEpochMilliseconds(0),
                 trackingId = "testTrackingId",
                 nackCount = 0
             )
@@ -178,8 +180,9 @@ class DefaultClientExceptionHandlerTests {
 
     @Test
     fun handleException_shouldNackEvent_onUnknownException() = runTest {
-        val trackDeepLinkEvent = SdkEvent.Internal.Sdk.TrackDeepLink(
+        val trackDeepLinkEvent = DeepLinkEvent.TrackDeepLink(
             id = "testId",
+            timestamp = Instant.fromEpochMilliseconds(0),
             trackingId = "testTrackingId",
             nackCount = 1
         )
@@ -201,13 +204,15 @@ class DefaultClientExceptionHandlerTests {
     @Test
     fun handleException_shouldNackEvent_onUnknownException_whenCalledWithMultipleEvents() =
         runTest {
-            val trackDeepLinkEvent = SdkEvent.Internal.Sdk.TrackDeepLink(
+            val trackDeepLinkEvent = DeepLinkEvent.TrackDeepLink(
                 id = "testId",
+                timestamp = Instant.fromEpochMilliseconds(0),
                 trackingId = "testTrackingId",
                 nackCount = 1
             )
-            val trackDeepLinkEvent2 = SdkEvent.Internal.Sdk.TrackDeepLink(
+            val trackDeepLinkEvent2 = DeepLinkEvent.TrackDeepLink(
                 id = "testId2",
+                timestamp = Instant.fromEpochMilliseconds(0),
                 trackingId = "testTrackingId2",
                 nackCount = 1
             )

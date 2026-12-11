@@ -20,7 +20,6 @@ import com.sap.ec.SdkConstants.REMOTE_CONFIG_UPDATE_REQUIRED_EVENT_NAME
 import com.sap.ec.SdkConstants.REREGISTRATION_REQUIRED_EVENT_NAME
 import com.sap.ec.SdkConstants.SESSION_END_EVENT_NAME
 import com.sap.ec.SdkConstants.SESSION_START_EVENT_NAME
-import com.sap.ec.SdkConstants.TRACK_DEEPLINK_NAME
 import com.sap.ec.SdkConstants.WEBPUSH_CLICKED_EVENT_NAME
 import com.sap.ec.SdkConstants.WEB_VIEWED_EVENT_NAME
 import com.sap.ec.core.db.events.EventsDaoApi
@@ -454,15 +453,6 @@ sealed interface SdkEvent {
                     return this
                 }
             }
-
-            @Serializable
-            data class TrackDeepLink(
-                override val id: String = UUIDProvider().provide(),
-                override val timestamp: Instant = TimestampProvider().provide(),
-                override var nackCount: Int = 0,
-                val trackingId: String,
-                val name: String = TRACK_DEEPLINK_NAME
-            ) : Sdk(), OnlineSdkEvent
 
             @Serializable
             data class AppStart(
