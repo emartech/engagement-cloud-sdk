@@ -19,7 +19,7 @@ enum class EventSource(val value: String) {
     /**
      * Event was triggered by an in-app message interaction.
      */
-    InApp("in_app"),
+    InApp("inapp"),
 
     /**
      * Event was triggered by an inline in-app message interaction.
