@@ -237,7 +237,7 @@ internal object IosInjection {
                 sdkDispatcher = get(named(DispatcherTypes.Sdk)),
                 sdkLogger = get { parametersOf(IosPushInternal::class.simpleName) },
                 sdkEventDistributor = get(),
-                operationalEventDistributor = get(),
+                pushEventFactory = get(),
                 uuidProvider = get(),
             )
         }

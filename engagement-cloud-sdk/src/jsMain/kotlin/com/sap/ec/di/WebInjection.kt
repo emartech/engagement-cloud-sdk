@@ -276,10 +276,9 @@ internal object WebInjection {
         single<JsPushInstance>(named(InstanceType.Internal)) {
             JsPushInternal(
                 storage = get(),
-                sdkContext = get(),
                 threadSafePersistentStore = get(named(ThreadSafePersistentStoreTypes.PushCall)),
                 sdkEventDistributor = get(),
-                operationalEventDistributor = get(),
+                pushEventFactory = get(),
                 sdkLogger = get { parametersOf(JsPushInternal::class.simpleName) },
                 pushService = get(),
             )

@@ -1,6 +1,8 @@
 package com.sap.ec.di
 
-import com.sap.ec.api.push.PushCall
+import com.sap.ec.api.push.model.PushCall
+import com.sap.ec.api.push.PushEventFactory
+import com.sap.ec.api.push.PushEventFactoryApi
 import com.sap.ec.core.actions.ActionHandler
 import com.sap.ec.core.actions.ActionHandlerApi
 import com.sap.ec.core.actions.pushtoinapp.PushToInAppHandlerApi
@@ -29,6 +31,14 @@ internal object PushInjection {
                 downloader = get(),
                 sdkLogger = get { parametersOf(PushToInAppHandler::class.simpleName) },
                 sdkEventManager = get()
+            )
+        }
+        single<PushEventFactoryApi> {
+            PushEventFactory(
+                urlFactory = get(),
+                sdkContext = get(),
+                uuidProvider = get(),
+                timestampProvider = get()
             )
         }
         single<EventBasedClientApi>(named(EventBasedClientTypes.Push)) {

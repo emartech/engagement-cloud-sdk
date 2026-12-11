@@ -1,5 +1,6 @@
 package com.sap.ec.disable.states
 
+import com.sap.ec.event.PushEvent
 import kotlin.time.Instant
 import com.sap.ec.event.ContactEvent
 import com.sap.ec.core.db.events.EventsDaoApi
@@ -42,7 +43,7 @@ class ClearEventsStateTests {
         val testEvent2 = SdkEvent.Internal.Sdk.Log(LogLevel.Info)
         val testEvent3 = SdkEvent.Internal.Sdk.AppStart()
         val testEvent4 =
-            SdkEvent.Internal.Sdk.ClearPushToken(applicationCode = TEST_APPLICATION_CODE)
+            PushEvent.ClearPushToken(id = "clearPushToken", timestamp = Instant.fromEpochMilliseconds(0), applicationCode = TEST_APPLICATION_CODE)
 
         val testEvents = flowOf(testEvent1, testEvent2, testEvent3, testEvent4)
         everySuspend { mockEventsDao.getEvents() } returns testEvents

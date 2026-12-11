@@ -47,6 +47,7 @@ internal object SetupInjection {
             RegisterPushTokenState(
                 storage = get(),
                 sdkEventDistributor = get(),
+                pushEventFactory = get(),
             )
         }
         single<State>(named(StateTypes.RegisterClient)) {
@@ -104,9 +105,9 @@ internal object SetupInjection {
         }
         single<State>(named(StateTypes.ClearPushTokenOnDisable)) {
             ClearPushTokenOnDisableState(
-                operationalEventDistributor = get(),
-                storage = get(),
-                sdkContext = get()
+                sdkEventDistributor = get(),
+                pushEventFactory = get(),
+                storage = get()
             )
         }
         single<State>(named(StateTypes.LinkContact)) {

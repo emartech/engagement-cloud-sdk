@@ -1,5 +1,6 @@
 package com.sap.ec.networking.clients.push
 
+import com.sap.ec.event.PushEvent
 import com.sap.ec.context.DefaultUrlsApi
 import com.sap.ec.core.channel.SdkEventManagerApi
 import com.sap.ec.core.db.events.EventsDaoApi
@@ -122,7 +123,7 @@ class PushClientTests {
                 ""
             )
         )
-        val registerPushTokenEvent = SdkEvent.Internal.Sdk.RegisterPushToken(
+        val registerPushTokenEvent = PushEvent.RegisterPushToken(
             id = ID,
             pushToken = TEST_PUSH_TOKEN,
             timestamp = TIMESTAMP
@@ -158,7 +159,7 @@ class PushClientTests {
         val result = Result.success(response)
 
         everySuspend { mockEmarsysClient.send(expectedUrlRequest) } returns result
-        val clearPushTokenEvent = SdkEvent.Internal.Sdk.ClearPushToken(
+        val clearPushTokenEvent = PushEvent.ClearPushToken(
             ID,
             TIMESTAMP,
             applicationCode = TEST_APPLICATION_CODE,
@@ -192,7 +193,7 @@ class PushClientTests {
         val testException = IOException("Network error")
 
         everySuspend { mockEmarsysClient.send(any()) } returns Result.failure(testException)
-        val clearPushTokenEvent = SdkEvent.Internal.Sdk.RegisterPushToken(
+        val clearPushTokenEvent = PushEvent.RegisterPushToken(
             ID,
             TIMESTAMP,
             pushToken = TEST_PUSH_TOKEN
@@ -233,7 +234,7 @@ class PushClientTests {
 
         val testException = Exception("Test exception")
         val clearPushTokenEvent =
-            SdkEvent.Internal.Sdk.RegisterPushToken(
+            PushEvent.RegisterPushToken(
                 ID,
                 TIMESTAMP,
                 pushToken = TEST_PUSH_TOKEN
@@ -266,7 +267,7 @@ class PushClientTests {
         createPushClient(backgroundScope).register()
 
         val clearPushTokenEvent =
-            SdkEvent.Internal.Sdk.ClearPushToken(
+            PushEvent.ClearPushToken(
                 ID,
                 TIMESTAMP,
                 applicationCode = TEST_APPLICATION_CODE

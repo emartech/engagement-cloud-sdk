@@ -1,4 +1,4 @@
-package com.sap.ec.api.push
+package com.sap.ec.api.push.model
 
 enum class PushType {
     SilentPush,

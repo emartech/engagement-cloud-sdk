@@ -8,7 +8,7 @@ import com.sap.ec.core.url.UrlFactory
 import com.sap.ec.core.url.UrlFactoryApi
 import com.sap.ec.event.SdkEvent.Internal.OperationalEvent
 import com.sap.ec.event.SdkEvent.Internal.Sdk.ApplyGlobalRemoteConfig
-import com.sap.ec.event.SdkEvent.Internal.Sdk.ClearPushToken
+import com.sap.ec.event.PushEvent.ClearPushToken
 import com.sap.ec.event.ContactEvent.UnlinkContact
 import dev.mokkery.MockMode
 import dev.mokkery.answering.returns
@@ -35,7 +35,7 @@ class OperationalEventDistributorTests {
     private companion object {
         const val APP_CODE = "INT-ABCDE-12345"
         const val CLIENT_SERVICE_URL = "testClientServiceUrl"
-        val testEvent = ClearPushToken(applicationCode = APP_CODE)
+        val testEvent = ClearPushToken(id = "clearPushToken", timestamp = Instant.fromEpochMilliseconds(0), applicationCode = APP_CODE)
     }
 
     private lateinit var mockSdkEventDistributor: SdkEventDistributorApi

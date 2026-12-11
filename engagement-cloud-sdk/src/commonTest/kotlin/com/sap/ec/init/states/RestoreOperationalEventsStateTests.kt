@@ -1,5 +1,6 @@
 package com.sap.ec.init.states
 
+import com.sap.ec.event.PushEvent
 import kotlin.time.Instant
 import com.sap.ec.event.ContactEvent
 import com.sap.ec.core.channel.SdkEventEmitterApi
@@ -46,7 +47,7 @@ class RestoreOperationalEventsStateTests {
         val testEvent2 = SdkEvent.Internal.Sdk.Log(LogLevel.Info)
         val testEvent3 = SdkEvent.Internal.Sdk.AppStart()
         val testEvent4 =
-            SdkEvent.Internal.Sdk.ClearPushToken(applicationCode = TEST_APPLICATION_CODE)
+            PushEvent.ClearPushToken(id = "clearPushToken", timestamp = Instant.fromEpochMilliseconds(0), applicationCode = TEST_APPLICATION_CODE)
 
         everySuspend { mockEventsDao.getEvents() } returns
                 flowOf(testEvent1, testEvent2, testEvent3, testEvent4)

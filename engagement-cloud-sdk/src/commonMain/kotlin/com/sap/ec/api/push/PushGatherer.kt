@@ -1,5 +1,6 @@
 package com.sap.ec.api.push
 
+import com.sap.ec.api.push.model.PushCall
 import com.sap.ec.context.SdkContextApi
 import com.sap.ec.core.collections.ThreadSafePersistentStoreApi
 import com.sap.ec.core.storage.StringStorageApi

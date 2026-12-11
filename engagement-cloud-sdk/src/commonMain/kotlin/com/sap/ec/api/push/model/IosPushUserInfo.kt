@@ -1,4 +1,4 @@
-package com.sap.ec.api.push
+package com.sap.ec.api.push.model
 
 import com.sap.ec.mobileengage.action.models.BadgeCount
 import com.sap.ec.mobileengage.action.models.BasicActionModel

@@ -3,7 +3,7 @@ package com.sap.ec.mobileengage.push
 import com.sap.ec.api.push.NotificationCenterDelegateRegistration
 import com.sap.ec.api.push.NotificationCenterDelegateRegistrationOptions
 import com.sap.ec.api.push.PushInstance
-import com.sap.ec.api.push.SilentPushUserInfo
+import com.sap.ec.api.push.model.SilentPushUserInfo
 import platform.UserNotifications.UNUserNotificationCenterDelegateProtocol
 
 internal interface IosPushInstance : PushInstance {

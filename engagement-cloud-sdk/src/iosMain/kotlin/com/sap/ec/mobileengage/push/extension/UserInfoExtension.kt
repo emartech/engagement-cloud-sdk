@@ -1,8 +1,8 @@
 package com.sap.ec.mobileengage.push.extension
 
 import com.sap.ec.api.event.model.EventSource
-import com.sap.ec.api.push.PushUserInfo
-import com.sap.ec.api.push.SilentPushUserInfo
+import com.sap.ec.api.push.model.PushUserInfo
+import com.sap.ec.api.push.model.SilentPushUserInfo
 import com.sap.ec.mobileengage.action.models.BasicAppEventActionModel
 import com.sap.ec.mobileengage.action.models.addAppEventSource
 import com.sap.ec.mobileengage.action.models.addSource

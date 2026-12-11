@@ -1,5 +1,9 @@
 package com.sap.ec.enable.states
 
+import kotlin.time.Instant
+import com.sap.ec.api.push.model.PushApiEvent
+import com.sap.ec.api.push.PushEventFactoryApi
+import com.sap.ec.event.PushEvent
 import com.sap.ec.api.push.PushConstants
 import com.sap.ec.core.channel.SdkEventDistributorApi
 import com.sap.ec.core.channel.SdkEventWaiterApi
@@ -57,6 +61,7 @@ class RegisterPushTokenStateTests {
 
     private lateinit var mockSdkEventDistributor: SdkEventDistributorApi
     private lateinit var mockStringStorage: StringStorageApi
+    private lateinit var mockPushEventFactory: PushEventFactoryApi
     private lateinit var registerPushTokenState: RegisterPushTokenState
     private lateinit var eventSlot: SlotCapture<SdkEvent>
 
@@ -70,8 +75,18 @@ class RegisterPushTokenStateTests {
         eventSlot = slot()
         mockSdkEventDistributor = mock()
         mockStringStorage = mock()
+        mockPushEventFactory = mock()
+        everySuspend { mockPushEventFactory.create(PushApiEvent.RegisterPushToken(PUSH_TOKEN)) } returns
+            Result.success(
+                PushEvent.RegisterPushToken(
+                    id = "registerPushToken",
+                    timestamp = Instant.fromEpochMilliseconds(0),
+                    pushToken = PUSH_TOKEN
+                )
+            )
 
-        registerPushTokenState = RegisterPushTokenState(mockStringStorage, mockSdkEventDistributor)
+        registerPushTokenState =
+            RegisterPushTokenState(mockStringStorage, mockSdkEventDistributor, mockPushEventFactory)
     }
 
     @AfterTest
@@ -103,8 +118,8 @@ class RegisterPushTokenStateTests {
                 )
             }
             val emitted = eventSlot.get()
-            (emitted is SdkEvent.Internal.Sdk.RegisterPushToken) shouldBe true
-            (emitted as SdkEvent.Internal.Sdk.RegisterPushToken).pushToken shouldBe PUSH_TOKEN
+            (emitted is PushEvent.RegisterPushToken) shouldBe true
+            (emitted as PushEvent.RegisterPushToken).pushToken shouldBe PUSH_TOKEN
         }
 
     @Test
@@ -126,8 +141,8 @@ class RegisterPushTokenStateTests {
                 )
             }
             val emitted = eventSlot.get()
-            (emitted is SdkEvent.Internal.Sdk.RegisterPushToken) shouldBe true
-            (emitted as SdkEvent.Internal.Sdk.RegisterPushToken).pushToken shouldBe PUSH_TOKEN
+            (emitted is PushEvent.RegisterPushToken) shouldBe true
+            (emitted as PushEvent.RegisterPushToken).pushToken shouldBe PUSH_TOKEN
         }
 
     @Test
@@ -169,8 +184,8 @@ class RegisterPushTokenStateTests {
                 )
             }
             val emitted = eventSlot.get()
-            (emitted is SdkEvent.Internal.Sdk.RegisterPushToken) shouldBe true
-            (emitted as SdkEvent.Internal.Sdk.RegisterPushToken).pushToken shouldBe PUSH_TOKEN
+            (emitted is PushEvent.RegisterPushToken) shouldBe true
+            (emitted as PushEvent.RegisterPushToken).pushToken shouldBe PUSH_TOKEN
         }
 
     @Test
@@ -197,7 +212,7 @@ class RegisterPushTokenStateTests {
                 )
             }
             val emitted = eventSlot.get()
-            (emitted is SdkEvent.Internal.Sdk.RegisterPushToken) shouldBe true
-            (emitted as SdkEvent.Internal.Sdk.RegisterPushToken).pushToken shouldBe PUSH_TOKEN
+            (emitted is PushEvent.RegisterPushToken) shouldBe true
+            (emitted as PushEvent.RegisterPushToken).pushToken shouldBe PUSH_TOKEN
         }
 }

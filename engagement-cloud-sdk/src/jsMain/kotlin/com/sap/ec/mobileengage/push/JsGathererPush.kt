@@ -1,6 +1,6 @@
 package com.sap.ec.mobileengage.push
 
-import com.sap.ec.api.push.PushCall
+import com.sap.ec.api.push.model.PushCall
 import com.sap.ec.core.collections.ThreadSafePersistentStoreApi
 import com.sap.ec.core.device.notification.PermissionState
 import com.sap.ec.core.log.Logger

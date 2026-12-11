@@ -1,5 +1,6 @@
 package com.sap.ec.networking.clients.push
 
+import com.sap.ec.event.PushEvent
 import com.sap.ec.core.channel.SdkEventManagerApi
 import com.sap.ec.core.db.events.EventsDaoApi
 import com.sap.ec.core.exceptions.SdkException.MissingEventUrlException
@@ -45,7 +46,7 @@ internal class PushClient(
 
     private suspend fun startEventConsumer() {
         sdkEventManager.onlineSdkEvents
-            .filter { it is SdkEvent.Internal.Sdk.RegisterPushToken || it is SdkEvent.Internal.Sdk.ClearPushToken }
+            .filter { it is PushEvent.RegisterPushToken || it is PushEvent.ClearPushToken }
             .collect { sdkEvent ->
                 try {
                     sdkLogger.debug("PushClient - consumePushEvents")
@@ -94,14 +95,14 @@ internal class PushClient(
 
     private suspend fun createRequest(sdkEvent: OnlineSdkEvent): UrlRequest {
         return when (sdkEvent) {
-            is SdkEvent.Internal.Sdk.RegisterPushToken -> {
+            is PushEvent.RegisterPushToken -> {
                 val url = urlFactory.create(ECUrlType.PushToken)
                 val pushToken = sdkEvent.pushToken
                 val body = json.encodeToString(PushToken(pushToken))
                 UrlRequest(url, HttpMethod.Put, body)
             }
 
-            is SdkEvent.Internal.Sdk.ClearPushToken -> {
+            is PushEvent.ClearPushToken -> {
                 sdkEvent.targetUrl?.let {
                     UrlRequest(it, HttpMethod.Delete)
                 } ?: throw MissingEventUrlException()

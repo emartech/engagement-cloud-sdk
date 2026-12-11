@@ -1,9 +1,11 @@
 package com.sap.ec.disable.states
 
-import com.sap.ec.TestEngagementCloudSDKConfig
+import kotlin.time.Instant
+import com.sap.ec.event.PushEvent
 import com.sap.ec.api.push.PushConstants.LAST_SENT_PUSH_TOKEN_STORAGE_KEY
-import com.sap.ec.context.SdkContextApi
-import com.sap.ec.core.channel.OperationalEventDistributorApi
+import com.sap.ec.api.push.PushEventFactoryApi
+import com.sap.ec.api.push.model.PushApiEvent
+import com.sap.ec.core.channel.SdkEventDistributorApi
 import com.sap.ec.core.channel.SdkEventWaiterApi
 import com.sap.ec.core.networking.model.Response
 import com.sap.ec.core.networking.model.UrlRequest
@@ -51,8 +53,8 @@ class ClearPushTokenOnDisableStateTests {
             successResult.copy(result = Result.failure(testException))
     }
 
-    private lateinit var mockOperationalEventDistributor: OperationalEventDistributorApi
-    private lateinit var mockSdkContext: SdkContextApi
+    private lateinit var mockSdkEventDistributor: SdkEventDistributorApi
+    private lateinit var mockPushEventFactory: PushEventFactoryApi
     private lateinit var mockWaiter: SdkEventWaiterApi
     private lateinit var mockStorage: StringStorageApi
     private lateinit var slot: SlotCapture<SdkEvent>
@@ -60,43 +62,48 @@ class ClearPushTokenOnDisableStateTests {
 
     @BeforeTest
     fun setup() {
-        mockOperationalEventDistributor = mock(MockMode.autofill)
+        mockSdkEventDistributor = mock(MockMode.autofill)
+        mockPushEventFactory = mock()
+        everySuspend { mockPushEventFactory.create(PushApiEvent.ClearPushToken) } returns
+            Result.success(
+                PushEvent.ClearPushToken(
+                    id = "clearPushToken",
+                    timestamp = Instant.fromEpochMilliseconds(0),
+                    applicationCode = TEST_APPLICATION_CODE
+                )
+            )
         mockStorage = mock()
         everySuspend { mockStorage.get(LAST_SENT_PUSH_TOKEN_STORAGE_KEY) } returns "testToken"
-        mockSdkContext = mock()
-        everySuspend { mockSdkContext.getSdkConfig() } returns TestEngagementCloudSDKConfig(
-            TEST_APPLICATION_CODE
-        )
         mockWaiter = mock(MockMode.autofill)
         slot = slot()
         everySuspend { mockWaiter.await<Response>() } returns successResult
         clearPushTokenOnDisableState =
-            ClearPushTokenOnDisableState(mockOperationalEventDistributor, mockStorage, mockSdkContext)
+            ClearPushTokenOnDisableState(mockSdkEventDistributor, mockPushEventFactory, mockStorage)
     }
 
     @Test
     fun active_shouldRegisterClearPushTokenEvent_without_deletingTokenFromStorage_onSuccess() =
         runTest {
-            everySuspend { mockOperationalEventDistributor.registerEvent(capture(slot)) } returns mockWaiter
+            everySuspend { mockSdkEventDistributor.registerEvent(capture(slot)) } returns mockWaiter
 
             val result = clearPushTokenOnDisableState.active()
 
             result shouldBe Result.success(Unit)
             val emittedEvent = slot.get()
-            (emittedEvent is SdkEvent.Internal.Sdk.ClearPushToken) shouldBe true
-            (emittedEvent as SdkEvent.Internal.Sdk.ClearPushToken).applicationCode shouldBe TEST_APPLICATION_CODE
+            (emittedEvent is PushEvent.ClearPushToken) shouldBe true
+            (emittedEvent as PushEvent.ClearPushToken).applicationCode shouldBe TEST_APPLICATION_CODE
         }
 
     @Test
     fun active_shouldRegisterClearPushTokenEvent_without_deletingTokenFromStorage_onFailure() =
         runTest {
-            everySuspend { mockOperationalEventDistributor.registerEvent(capture(slot)) } returns mockWaiter
+            everySuspend { mockSdkEventDistributor.registerEvent(capture(slot)) } returns mockWaiter
             everySuspend { mockWaiter.await<Response>() } returns failureResult
 
             val result = clearPushTokenOnDisableState.active()
 
             val emittedEvent = slot.get()
-            (emittedEvent is SdkEvent.Internal.Sdk.ClearPushToken) shouldBe true
+            (emittedEvent is PushEvent.ClearPushToken) shouldBe true
             result shouldBe Result.failure(testException)
         }
 
@@ -108,6 +115,6 @@ class ClearPushTokenOnDisableStateTests {
             val result = clearPushTokenOnDisableState.active()
 
             result.isSuccess shouldBe true
-            verifySuspend(VerifyMode.exactly(0)) { mockOperationalEventDistributor.registerEvent(any()) }
+            verifySuspend(VerifyMode.exactly(0)) { mockSdkEventDistributor.registerEvent(any()) }
         }
 }

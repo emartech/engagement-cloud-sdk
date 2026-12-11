@@ -1,10 +1,11 @@
 package com.sap.ec.mobileengage.push
 
-import com.sap.ec.TestEngagementCloudSDKConfig
-import com.sap.ec.api.push.PushCall
+import kotlin.time.Instant
+import com.sap.ec.event.PushEvent
+import com.sap.ec.api.push.model.PushApiEvent
+import com.sap.ec.api.push.PushEventFactoryApi
+import com.sap.ec.api.push.model.PushCall
 import com.sap.ec.api.push.PushConstants.LAST_SENT_PUSH_TOKEN_STORAGE_KEY
-import com.sap.ec.context.SdkContextApi
-import com.sap.ec.core.channel.OperationalEventDistributorApi
 import com.sap.ec.core.channel.SdkEventDistributorApi
 import com.sap.ec.core.collections.ThreadSafePersistentStore
 import com.sap.ec.core.collections.ThreadSafePersistentStoreApi
@@ -32,9 +33,8 @@ class JsPushInternalTests {
     private lateinit var mockStringStorage: StringStorageApi
     private lateinit var threadSafePersistentStore: ThreadSafePersistentStoreApi<PushCall>
     private lateinit var mockStorage: StorageApi
-    private lateinit var mockSdkContext: SdkContextApi
     private lateinit var mockSdkEventDistributor: SdkEventDistributorApi
-    private lateinit var mockOperationalEventDistributor: OperationalEventDistributorApi
+    private lateinit var mockPushEventFactory: PushEventFactoryApi
     private lateinit var mockLogger: Logger
     private lateinit var mockPushService: PushServiceApi
     private lateinit var jsPushInternal: JsPushInternal
@@ -45,20 +45,17 @@ class JsPushInternalTests {
         mockStorage = mock(MockMode.autofill)
         threadSafePersistentStore =
             ThreadSafePersistentStore(STORE_ID, mockStorage, PushCall.serializer())
-        mockSdkContext = mock()
-        everySuspend { mockSdkContext.getSdkConfig() } returns TestEngagementCloudSDKConfig(
-            APPLICATION_CODE
-        )
         mockSdkEventDistributor = mock(MockMode.autofill)
-        mockOperationalEventDistributor = mock(MockMode.autofill)
+        mockPushEventFactory = mock()
+        everySuspend { mockPushEventFactory.create(PushApiEvent.ClearPushToken) } returns
+            Result.success(PushEvent.ClearPushToken(id = "clearPushToken", timestamp = Instant.fromEpochMilliseconds(0), applicationCode = APPLICATION_CODE))
         mockLogger = mock(MockMode.autofill)
         mockPushService = mock(MockMode.autofill)
         jsPushInternal = JsPushInternal(
             mockStringStorage,
-            mockSdkContext,
             threadSafePersistentStore,
             mockSdkEventDistributor,
-            mockOperationalEventDistributor,
+            mockPushEventFactory,
             mockLogger,
             mockPushService
         )
@@ -72,7 +69,7 @@ class JsPushInternalTests {
         val result = jsPushInternal.unsubscribe()
 
         result.isSuccess shouldBe true
-        verifySuspend { mockOperationalEventDistributor.registerEvent(any()) }
+        verifySuspend { mockSdkEventDistributor.registerEvent(any()) }
         verifySuspend { mockStringStorage.put(LAST_SENT_PUSH_TOKEN_STORAGE_KEY, null) }
         verifySuspend { mockPushService.unsubscribe() }
     }

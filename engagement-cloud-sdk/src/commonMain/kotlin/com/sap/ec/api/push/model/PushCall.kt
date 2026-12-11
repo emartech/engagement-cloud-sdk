@@ -1,4 +1,4 @@
-package com.sap.ec.api.push
+package com.sap.ec.api.push.model
 
 import kotlinx.serialization.Serializable
 

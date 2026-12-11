@@ -1,12 +1,12 @@
 package com.sap.ec.mobileengage.push
 
 import com.sap.ec.TestEngagementCloudSDKConfig
-import com.sap.ec.api.push.Ems
+import com.sap.ec.api.push.model.Ems
 import com.sap.ec.api.push.NotificationCenterDelegateRegistration
 import com.sap.ec.api.push.NotificationCenterDelegateRegistrationOptions
-import com.sap.ec.api.push.PushCall
-import com.sap.ec.api.push.SilentNotification
-import com.sap.ec.api.push.SilentPushUserInfo
+import com.sap.ec.api.push.model.PushCall
+import com.sap.ec.api.push.model.SilentNotification
+import com.sap.ec.api.push.model.SilentPushUserInfo
 import com.sap.ec.context.SdkContextApi
 import com.sap.ec.core.collections.ThreadSafePersistentStore
 import com.sap.ec.core.collections.ThreadSafePersistentStoreApi

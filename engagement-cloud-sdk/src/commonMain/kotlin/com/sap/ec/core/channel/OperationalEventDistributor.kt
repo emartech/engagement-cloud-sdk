@@ -4,7 +4,7 @@ import com.sap.ec.core.url.ECUrlType
 import com.sap.ec.core.url.UrlFactoryApi
 import com.sap.ec.event.SdkEvent.Internal.OperationalEvent
 import com.sap.ec.event.SdkEvent.Internal.Sdk.ApplyGlobalRemoteConfig
-import com.sap.ec.event.SdkEvent.Internal.Sdk.ClearPushToken
+import com.sap.ec.event.PushEvent.ClearPushToken
 import com.sap.ec.event.ContactEvent.UnlinkContact
 
 internal class OperationalEventDistributor(

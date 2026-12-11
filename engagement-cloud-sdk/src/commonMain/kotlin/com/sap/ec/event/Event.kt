@@ -6,7 +6,6 @@ import com.sap.ec.SdkConstants
 import com.sap.ec.SdkConstants.APPLY_APPCODE_BASED_REMOTE_CONFIG_EVENT_NAME
 import com.sap.ec.SdkConstants.APPLY_GLOBAL_REMOTE_CONFIG_EVENT_NAME
 import com.sap.ec.SdkConstants.APP_START_EVENT_NAME
-import com.sap.ec.SdkConstants.CLEAR_PUSH_TOKEN_EVENT_NAME
 import com.sap.ec.SdkConstants.DISMISS_EVENT_NAME
 import com.sap.ec.SdkConstants.INAPP_VIEWED_EVENT_NAME
 import com.sap.ec.SdkConstants.LOG_EVENT_NAME
@@ -15,7 +14,6 @@ import com.sap.ec.SdkConstants.ON_EVENT_ACTION_ORIGIN
 import com.sap.ec.SdkConstants.ON_EVENT_ACTION_REPORTING_EVENT_NAME
 import com.sap.ec.SdkConstants.PUSH_CLICKED_EVENT_NAME
 import com.sap.ec.SdkConstants.REGISTER_DEVICE_INFO_EVENT_NAME
-import com.sap.ec.SdkConstants.REGISTER_PUSH_TOKEN_EVENT_NAME
 import com.sap.ec.SdkConstants.REMOTE_CONFIG_UPDATE_REQUIRED_EVENT_NAME
 import com.sap.ec.SdkConstants.REREGISTRATION_REQUIRED_EVENT_NAME
 import com.sap.ec.SdkConstants.SESSION_END_EVENT_NAME
@@ -401,29 +399,6 @@ sealed interface SdkEvent {
                 override var nackCount: Int = 0,
                 val name: String = REGISTER_DEVICE_INFO_EVENT_NAME
             ) : Sdk(), OnlineSdkEvent, SetupFlowEvent
-
-            @Serializable
-            data class RegisterPushToken(
-                override val id: String = UUIDProvider().provide(),
-                override val timestamp: Instant = TimestampProvider().provide(),
-                override var nackCount: Int = 0,
-                val pushToken: String,
-                val name: String = REGISTER_PUSH_TOKEN_EVENT_NAME
-            ) : Sdk(), OnlineSdkEvent, SetupFlowEvent
-
-            @Serializable
-            data class ClearPushToken(
-                override val id: String = UUIDProvider().provide(),
-                override val timestamp: Instant = TimestampProvider().provide(),
-                override var nackCount: Int = 0,
-                val name: String = CLEAR_PUSH_TOKEN_EVENT_NAME,
-                override val applicationCode: String?,
-                override val targetUrl: Url? = null
-            ) : Sdk(), OnlineSdkEvent, OperationalEvent {
-                override fun withUrl(url: Url): OperationalEvent {
-                    return this.copy(targetUrl = url)
-                }
-            }
 
             @Serializable
             data class RemoteConfigUpdateRequired(

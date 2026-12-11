@@ -1,24 +1,33 @@
 package com.sap.ec.mobileengage.push
 
+import io.ktor.http.Url
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.HttpMethod
+import io.ktor.http.Headers
+import com.sap.ec.core.networking.model.UrlRequest
+import com.sap.ec.core.networking.model.Response
+import com.sap.ec.core.channel.SdkEventWaiterApi
+import com.sap.ec.event.PushEvent
 import com.sap.ec.SdkConstants.SILENT_PUSH_RECEIVED_EVENT_NAME
 import com.sap.ec.TestEngagementCloudSDKConfig
 import com.sap.ec.api.SdkState
 import com.sap.ec.api.event.model.AppEvent
 import com.sap.ec.api.event.model.EventSource
-import com.sap.ec.api.push.Ems
+import com.sap.ec.api.push.model.Ems
 import com.sap.ec.api.push.NotificationCenterDelegateRegistration
 import com.sap.ec.api.push.NotificationCenterDelegateRegistrationOptions
-import com.sap.ec.api.push.PushCall
-import com.sap.ec.api.push.PushCall.ClearPushToken
-import com.sap.ec.api.push.PushCall.HandleSilentMessageWithUserInfo
-import com.sap.ec.api.push.PushCall.RegisterPushToken
-import com.sap.ec.api.push.SilentNotification
-import com.sap.ec.api.push.SilentPushUserInfo
+import com.sap.ec.api.push.model.PushCall
+import com.sap.ec.api.push.model.PushCall.ClearPushToken
+import com.sap.ec.api.push.model.PushCall.HandleSilentMessageWithUserInfo
+import com.sap.ec.api.push.model.PushCall.RegisterPushToken
+import com.sap.ec.api.push.model.SilentNotification
+import com.sap.ec.api.push.model.SilentPushUserInfo
 import com.sap.ec.context.SdkContextApi
 import com.sap.ec.core.actions.ActionHandlerApi
 import com.sap.ec.core.actions.badge.BadgeCountHandlerApi
 import com.sap.ec.core.actions.pushtoinapp.PushToInAppHandlerApi
-import com.sap.ec.core.channel.OperationalEventDistributorApi
+import com.sap.ec.api.push.PushEventFactoryApi
+import com.sap.ec.api.push.model.PushApiEvent
 import com.sap.ec.core.channel.SdkEventDistributorApi
 import com.sap.ec.core.collections.ThreadSafePersistentStore
 import com.sap.ec.core.collections.ThreadSafePersistentStoreApi
@@ -124,7 +133,7 @@ internal class IosPushInternalTests {
     private lateinit var json: Json
     private lateinit var sdkDispatcher: CoroutineDispatcher
     private lateinit var mockSdkEventDistributor: SdkEventDistributorApi
-    private lateinit var mockOperationalEventDistributor: OperationalEventDistributorApi
+    private lateinit var mockPushEventFactory: PushEventFactoryApi
     private lateinit var mockSdkLogger: Logger
     private lateinit var mockTimestampProvider: InstantProvider
     private lateinit var mockUuidProvider: UuidProviderApi
@@ -154,7 +163,11 @@ internal class IosPushInternalTests {
         mockUuidProvider = mock()
         sdkDispatcher = StandardTestDispatcher()
         mockSdkEventDistributor = mock(MockMode.autofill)
-        mockOperationalEventDistributor = mock(MockMode.autofill)
+        mockPushEventFactory = mock()
+        everySuspend { mockPushEventFactory.create(PushApiEvent.RegisterPushToken(PUSH_TOKEN)) } returns
+            Result.success(PushEvent.RegisterPushToken(id = "registerPushToken", timestamp = Instant.DISTANT_PAST, pushToken = PUSH_TOKEN))
+        everySuspend { mockPushEventFactory.create(PushApiEvent.ClearPushToken) } returns
+            Result.success(PushEvent.ClearPushToken(id = "clearPushToken", timestamp = Instant.DISTANT_PAST, applicationCode = TEST_APPLICATION_CODE))
         mockSdkLogger = mock(MockMode.autofill)
         everySuspend { mockActionHandler.handleActions(any(), any()) } returns Unit
         everySuspend { mockTimestampProvider.provide() } returns Instant.DISTANT_PAST
@@ -171,7 +184,7 @@ internal class IosPushInternalTests {
             sdkDispatcher,
             mockSdkLogger,
             mockSdkEventDistributor,
-            mockOperationalEventDistributor,
+            mockPushEventFactory,
             mockUuidProvider
         )
 
@@ -570,12 +583,21 @@ internal class IosPushInternalTests {
     fun `testActivate should handle pushCalls`() = runTest {
         val eventContainer = Capture.container<SdkEvent>()
         every { mockStorage.get(STORE_ID, any<KSerializer<List<Any>>>()) } returns pushCalls
-        everySuspend { mockSdkEventDistributor.registerEvent(capture(eventContainer)) } returns mock(
-            MockMode.autofill
+        val mockSdkEventWaiter: SdkEventWaiterApi = mock()
+        everySuspend { mockSdkEventWaiter.await<Response>() } returns SdkEvent.Internal.Sdk.Answer.Response(
+            "any",
+            Result.success(
+                Response(
+                    originalRequest = UrlRequest(url = Url("sap.com"), method = HttpMethod.Get),
+                    status = HttpStatusCode.OK,
+                    headers = Headers.Empty,
+                    bodyAsText = ""
+                )
+            )
         )
-        everySuspend { mockOperationalEventDistributor.registerEvent(capture(eventContainer)) } returns mock(
-            MockMode.autofill
-        )
+        everySuspend { mockSdkEventDistributor.registerEvent(capture(eventContainer)) } returns mockSdkEventWaiter
+        everySuspend { mockStringStorage.get(any()) } returns null
+        everySuspend { mockStringStorage.put(any(), any()) } returns Unit
         everySuspend { mockBadgeCountHandler.handle(any()) } returns Unit
         val safeStore = ThreadSafePersistentStore(STORE_ID, mockStorage, PushCall.serializer())
         val testInternal = IosPushInternal(
@@ -589,7 +611,7 @@ internal class IosPushInternalTests {
             sdkDispatcher,
             mockSdkLogger,
             mockSdkEventDistributor,
-            mockOperationalEventDistributor,
+            mockPushEventFactory,
             mockUuidProvider
         )
 
@@ -598,10 +620,10 @@ internal class IosPushInternalTests {
         advanceUntilIdle()
 
         val emittedValues = eventContainer.values
-        emittedValues.first { it is SdkEvent.Internal.Sdk.RegisterPushToken }.apply {
-            (this as SdkEvent.Internal.Sdk.RegisterPushToken).pushToken shouldBe PUSH_TOKEN
+        emittedValues.first { it is PushEvent.RegisterPushToken }.apply {
+            (this as PushEvent.RegisterPushToken).pushToken shouldBe PUSH_TOKEN
         }
-        emittedValues.firstOrNull { it is SdkEvent.Internal.Sdk.ClearPushToken } shouldNotBe null
+        emittedValues.firstOrNull { it is PushEvent.ClearPushToken } shouldNotBe null
     }
 
     private fun createUserInfoMap(
@@ -934,7 +956,7 @@ internal class IosPushInternalTests {
                 sdkDispatcher,
                 mockSdkLogger,
                 mockSdkEventDistributor,
-                mockOperationalEventDistributor,
+                mockPushEventFactory,
                 mockUuidProvider
             )
 
