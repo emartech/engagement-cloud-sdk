@@ -1,5 +1,7 @@
 package com.sap.ec.networking.clients.recommendation
 
+import kotlin.time.Instant
+import com.sap.ec.event.RecommendationEvent
 import com.sap.ec.core.channel.SdkEventManagerApi
 import com.sap.ec.core.db.events.EventsDaoApi
 import com.sap.ec.core.exceptions.SdkException
@@ -81,7 +83,9 @@ class RecommendationClientTests {
             method = HttpMethod.Get
         )
 
-        private val requestRecommendationEvent = SdkEvent.Internal.Sdk.RequestRecommendation(
+        private val requestRecommendationEvent = RecommendationEvent.RequestRecommendation(
+            id = "requestRecommendation",
+            timestamp = Instant.fromEpochMilliseconds(0),
             options = RecommendationOptions(RecommendationLogic.Home)
         )
 
@@ -258,7 +262,7 @@ class RecommendationClientTests {
             }
             verifySuspend(VerifyMode.exactly(0)) {
                 mockRecommendationCartStorageUpdater.updateFromEvent(
-                    any<SdkEvent.Internal.Sdk.RequestRecommendation>()
+                    any<RecommendationEvent.RequestRecommendation>()
                 )
             }
         }

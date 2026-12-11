@@ -1,5 +1,6 @@
 package com.sap.ec.event
 
+import kotlin.time.Instant
 import com.sap.ec.core.collections.ThreadSafePersistentStoreApi
 import com.sap.ec.recommendation.models.CartItem
 import com.sap.ec.recommendation.store.RecommendationCartStorageUpdater
@@ -19,7 +20,7 @@ class RecommendationCartStorageUpdaterTests {
     lateinit var mockCartItemStorage: ThreadSafePersistentStoreApi<CartItem>
 
     @BeforeTest
-    fun setup(){
+    fun setup() {
         mockCartItemStorage = mock(MockMode.autofill)
     }
 
@@ -68,7 +69,9 @@ class RecommendationCartStorageUpdaterTests {
             CartItem("testId2", 20.0, 3.0)
         )
         val cartEvent = SdkEvent.External.RecommendationTrackEvent.Cart(cartItems)
-        val requestRecommendationEvent = SdkEvent.Internal.Sdk.RequestRecommendation(
+        val requestRecommendationEvent = RecommendationEvent.RequestRecommendation(
+            id = "requestRecommendation",
+            timestamp = Instant.fromEpochMilliseconds(0),
             options = RecommendationOptions(
                 logic = RecommendationLogic.Cart
             ),
@@ -87,7 +90,9 @@ class RecommendationCartStorageUpdaterTests {
             CartItem("testId2", 20.0, 3.0)
         )
         val purchaseEvent = SdkEvent.External.RecommendationTrackEvent.Purchase("testOrderId", cartItems)
-        val requestRecommendationEvent = SdkEvent.Internal.Sdk.RequestRecommendation(
+        val requestRecommendationEvent = RecommendationEvent.RequestRecommendation(
+            id = "requestRecommendation",
+            timestamp = Instant.fromEpochMilliseconds(0),
             options = RecommendationOptions(
                 logic = RecommendationLogic.Home
             ),
@@ -101,7 +106,9 @@ class RecommendationCartStorageUpdaterTests {
 
     @Test
     fun updateFromEvent_shouldNotDoAnything_whenEventIsRequestRecommendation_andHasNoContextEvent() = runTest {
-        val requestRecommendationEvent = SdkEvent.Internal.Sdk.RequestRecommendation(
+        val requestRecommendationEvent = RecommendationEvent.RequestRecommendation(
+            id = "requestRecommendation",
+            timestamp = Instant.fromEpochMilliseconds(0),
             options = RecommendationOptions(
                 logic = RecommendationLogic.Home
             ),

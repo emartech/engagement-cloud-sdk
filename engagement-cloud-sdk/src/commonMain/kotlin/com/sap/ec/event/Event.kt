@@ -85,10 +85,6 @@ sealed interface OnlineSdkEvent : SdkEvent {
     }
 }
 
-sealed interface RecommendationEvent {
-    val id: String
-}
-
 internal suspend fun List<OnlineSdkEvent>.ack(eventsDao: EventsDaoApi, sdkLogger: Logger) {
     this.forEach {
         it.ack(eventsDao, sdkLogger)
@@ -337,14 +333,6 @@ sealed interface SdkEvent {
         @Serializable
         sealed class Sdk : Internal {
             override val type: String = "internal"
-
-            data class RequestRecommendation(
-                override val id: String = UUIDProvider().provide(),
-                override val type: String = "internal",
-                override val timestamp: Instant = TimestampProvider().provide(),
-                val options: RecommendationOptions,
-                val contextEvent: External.RecommendationTrackEvent? = null
-            ) : Sdk(), RecommendationEvent
 
             sealed class Answer : Sdk() {
 

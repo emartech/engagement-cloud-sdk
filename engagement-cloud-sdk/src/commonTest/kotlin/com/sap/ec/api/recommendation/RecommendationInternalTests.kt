@@ -1,5 +1,6 @@
 package com.sap.ec.api.recommendation
 
+import com.sap.ec.event.RecommendationEvent
 import com.sap.ec.core.channel.SdkEventDistributorApi
 import com.sap.ec.core.channel.SdkEventWaiterApi
 import com.sap.ec.core.providers.InstantProvider
@@ -20,6 +21,7 @@ import dev.mokkery.matcher.capture.Capture.Companion.slot
 import dev.mokkery.matcher.capture.SlotCapture
 import dev.mokkery.matcher.capture.capture
 import dev.mokkery.matcher.capture.getIfPresent
+import dev.mokkery.matcher.capture.getValue
 import dev.mokkery.mock
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.test.runTest
@@ -42,7 +44,7 @@ class RecommendationInternalTests {
     private lateinit var mockTimestampProvider: InstantProvider
     private lateinit var mockUUIDProvider: UuidProviderApi
     private lateinit var mockWaiter: SdkEventWaiterApi
-    private lateinit var eventSlot: SlotCapture<SdkEvent>
+    private lateinit var eventSlot: SlotCapture<RecommendationEvent.RequestRecommendation>
 
     @BeforeTest
     fun setup() {
@@ -95,7 +97,7 @@ class RecommendationInternalTests {
 
         result shouldBe expectedRecommendationResult
 
-        with(eventSlot.getIfPresent() as SdkEvent.Internal.Sdk.RequestRecommendation) {
+        with(eventSlot.getIfPresent() as RecommendationEvent.RequestRecommendation) {
             contextEvent shouldBe SdkEvent.External.RecommendationTrackEvent.ItemView(
                 TEST_ITEM_ID,
                 UUID,
@@ -133,7 +135,7 @@ class RecommendationInternalTests {
 
         recommendationInternal.requestRecommendation(recommendationOptions, null)
 
-        with(eventSlot.getIfPresent() as SdkEvent.Internal.Sdk.RequestRecommendation) {
+        with(eventSlot.getIfPresent() as RecommendationEvent.RequestRecommendation) {
             contextEvent shouldBe null
         }
     }

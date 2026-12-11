@@ -1,13 +1,13 @@
 package com.sap.ec.api.recommendation
 
-import com.sap.ec.recommendation.models.tracking.TrackedRecommendationEvent
 import com.sap.ec.core.channel.SdkEventDistributorApi
 import com.sap.ec.core.log.Logger
 import com.sap.ec.core.providers.InstantProvider
 import com.sap.ec.core.providers.UuidProviderApi
-import com.sap.ec.event.SdkEvent
+import com.sap.ec.event.RecommendationEvent
 import com.sap.ec.recommendation.models.RecommendationResult
 import com.sap.ec.recommendation.models.requestRecommendation.RecommendationOptions
+import com.sap.ec.recommendation.models.tracking.TrackedRecommendationEvent
 
 internal class RecommendationInternal(
     private val sdkEventDistributor: SdkEventDistributorApi,
@@ -26,7 +26,9 @@ internal class RecommendationInternal(
 
         val response =
             sdkEventDistributor.registerEvent(
-                SdkEvent.Internal.Sdk.RequestRecommendation(
+                RecommendationEvent.RequestRecommendation(
+                    id = uuidProvider.provide(),
+                    timestamp = timestampProvider.provide(),
                     options = recommendationOptions,
                     contextEvent = event
                 )

@@ -70,7 +70,7 @@ internal class RecommendationClient(
 
     private fun startRequestRecommendationEventConsumer() {
         applicationScope.launch(start = CoroutineStart.UNDISPATCHED) {
-            sdkEventManager.sdkEventFlow.filterIsInstance<SdkEvent.Internal.Sdk.RequestRecommendation>()
+            sdkEventManager.sdkEventFlow.filterIsInstance<RecommendationEvent.RequestRecommendation>()
                 .collect { event ->
                     try {
                         sdkLogger.debug("consume RequestRecommendation events")

@@ -4,6 +4,7 @@ import com.sap.ec.core.collections.ThreadSafePersistentStoreApi
 import com.sap.ec.core.networking.model.UrlRequest
 import com.sap.ec.core.url.ECUrlType
 import com.sap.ec.core.url.UrlFactoryApi
+import com.sap.ec.event.RecommendationEvent
 import com.sap.ec.event.SdkEvent
 import com.sap.ec.recommendation.models.CartItem
 import com.sap.ec.recommendation.models.requestRecommendation.ComparisonType
@@ -30,6 +31,8 @@ import io.ktor.http.parameters
 import kotlinx.coroutines.test.runTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.time.Instant
+
 
 class RecommendationRequestFactoryTests {
 
@@ -38,6 +41,7 @@ class RecommendationRequestFactoryTests {
     private lateinit var recommendationRequestFactory: RecommendationRequestFactoryApi
 
     private companion object {
+        const val TEST_EVENT_ID = "requestRecommendation"
         const val APP_CODE = "ABCDE-12345"
         const val RECOMMENDATION_BASE_URL =
             "https://recommender.scarabresearch.com/app/$APP_CODE"
@@ -53,6 +57,7 @@ class RecommendationRequestFactoryTests {
         const val TEST_TAG = "test%Tag"
         const val TEST_CATEGORY = "testCategory"
         const val TEST_CATEGORY2 = "testCategory2"
+        private val testTimeStamp = Instant.fromEpochMilliseconds(0)
     }
 
     @BeforeTest
@@ -255,7 +260,9 @@ class RecommendationRequestFactoryTests {
     fun test_create_shouldAlwaysReturn_recommendationUrlPath_withCartItemsAdded_andCallCartItemsStorageItems_whenEventIsRequestRecommendation() =
         runTest {
             every { mockCartItemStorage.items } returns mutableListOf(CART_ITEM_1)
-            val requestRecommendationEvent = SdkEvent.Internal.Sdk.RequestRecommendation(
+            val requestRecommendationEvent = RecommendationEvent.RequestRecommendation(
+                id = TEST_EVENT_ID,
+                timestamp = testTimeStamp,
                 options = RecommendationOptions(
                     RecommendationLogic.Home
                 )
@@ -283,7 +290,9 @@ class RecommendationRequestFactoryTests {
         runTest {
             val expectedString = "customLogicName"
             every { mockCartItemStorage.items } returns mutableListOf(CART_ITEM_1)
-            val requestRecommendationEvent = SdkEvent.Internal.Sdk.RequestRecommendation(
+            val requestRecommendationEvent = RecommendationEvent.RequestRecommendation(
+                id = TEST_EVENT_ID,
+                timestamp = testTimeStamp,
                 options = RecommendationOptions(
                     logic = RecommendationLogic.Custom(expectedString)
                 )
@@ -310,7 +319,9 @@ class RecommendationRequestFactoryTests {
     fun test_create_recommendation_withVariants_shouldReturnRequestWithVariants_whenVariantIsNull() =
         runTest {
             every { mockCartItemStorage.items } returns mutableListOf(CART_ITEM_1)
-            val requestRecommendationEvent = SdkEvent.Internal.Sdk.RequestRecommendation(
+            val requestRecommendationEvent = RecommendationEvent.RequestRecommendation(
+                id = TEST_EVENT_ID,
+                timestamp = testTimeStamp,
                 options = RecommendationOptions(
                     logic = RecommendationLogic.Home,
                     variants = null
@@ -338,7 +349,9 @@ class RecommendationRequestFactoryTests {
     fun test_create_recommendation_withVariants_shouldReturnRequestWithVariants_whenVariantIsEmptyList() =
         runTest {
             every { mockCartItemStorage.items } returns mutableListOf(CART_ITEM_1)
-            val requestRecommendationEvent = SdkEvent.Internal.Sdk.RequestRecommendation(
+            val requestRecommendationEvent = RecommendationEvent.RequestRecommendation(
+                id = TEST_EVENT_ID,
+                timestamp = testTimeStamp,
                 options = RecommendationOptions(
                     logic = RecommendationLogic.Home,
                     variants = emptyList()
@@ -366,7 +379,9 @@ class RecommendationRequestFactoryTests {
     fun test_create_recommendation_withVariants_shouldReturnRequestWithVariants_whenVariantListHasSingleElement() =
         runTest {
             every { mockCartItemStorage.items } returns mutableListOf(CART_ITEM_1)
-            val requestRecommendationEvent = SdkEvent.Internal.Sdk.RequestRecommendation(
+            val requestRecommendationEvent = RecommendationEvent.RequestRecommendation(
+                id = TEST_EVENT_ID,
+                timestamp = testTimeStamp,
                 options = RecommendationOptions(
                     logic = RecommendationLogic.Home,
                     variants = listOf("_1")
@@ -394,7 +409,9 @@ class RecommendationRequestFactoryTests {
     fun test_create_recommendation_withVariants_shouldReturnRequestWithVariants_whenVariantListHasMultipleElement() =
         runTest {
             every { mockCartItemStorage.items } returns mutableListOf(CART_ITEM_1)
-            val requestRecommendationEvent = SdkEvent.Internal.Sdk.RequestRecommendation(
+            val requestRecommendationEvent = RecommendationEvent.RequestRecommendation(
+                id = TEST_EVENT_ID,
+                timestamp = testTimeStamp,
                 options = RecommendationOptions(
                     logic = RecommendationLogic.Home,
                     variants = listOf("_1", "_2")
@@ -421,7 +438,9 @@ class RecommendationRequestFactoryTests {
     @Test
     fun test_create_shouldReturn_recommendationUrlPath_withEmptyCart_and_withBasicHomeLogic() =
         runTest {
-            val requestRecommendationEvent = SdkEvent.Internal.Sdk.RequestRecommendation(
+            val requestRecommendationEvent = RecommendationEvent.RequestRecommendation(
+                id = TEST_EVENT_ID,
+                timestamp = testTimeStamp,
                 options = RecommendationOptions(
                     RecommendationLogic.Home
                 )
@@ -443,7 +462,9 @@ class RecommendationRequestFactoryTests {
     @Test
     fun test_create_shouldReturn_recommendationUrlPath_withEmptyCart_and_withLimit10() = runTest {
         val requestRecommendationEvent =
-            SdkEvent.Internal.Sdk.RequestRecommendation(
+            RecommendationEvent.RequestRecommendation(
+                id = TEST_EVENT_ID,
+                timestamp = testTimeStamp,
                 options = RecommendationOptions(
                     logic = RecommendationLogic.Home,
                     limit = 10
@@ -466,7 +487,9 @@ class RecommendationRequestFactoryTests {
     @Test
     fun test_create_shouldReturn_recommendationUrlPath_withEmptyCart_and_withOffset() = runTest {
         val requestRecommendationEvent =
-            SdkEvent.Internal.Sdk.RequestRecommendation(
+            RecommendationEvent.RequestRecommendation(
+                id = TEST_EVENT_ID,
+                timestamp = testTimeStamp,
                 options = RecommendationOptions(
                     logic = RecommendationLogic.Home,
                     offset = 15
@@ -489,7 +512,9 @@ class RecommendationRequestFactoryTests {
     @Test
     fun test_create_shouldReturn_recommendationUrlPath_withEmptyCart_withAvailabilityZone() =
         runTest {
-            val requestRecommendationEvent = SdkEvent.Internal.Sdk.RequestRecommendation(
+            val requestRecommendationEvent = RecommendationEvent.RequestRecommendation(
+                id = TEST_EVENT_ID,
+                timestamp = testTimeStamp,
                 options = RecommendationOptions(
                     logic = RecommendationLogic.Home,
                     availabilityZone = "eu"
@@ -513,7 +538,9 @@ class RecommendationRequestFactoryTests {
     @Test
     fun test_create_shouldReturn_recommendationUrlPath_withEmptyCart_and_withLanguage() = runTest {
         val requestRecommendationEvent =
-            SdkEvent.Internal.Sdk.RequestRecommendation(
+            RecommendationEvent.RequestRecommendation(
+                id = TEST_EVENT_ID,
+                timestamp = testTimeStamp,
                 options = RecommendationOptions(
                     logic = RecommendationLogic.Home,
                     language = "hu"
@@ -537,7 +564,9 @@ class RecommendationRequestFactoryTests {
     @Test
     fun test_create_shouldReturn_recommendationUrlPath_withEmptyCart_and_withCurrency() = runTest {
         val requestRecommendationEvent =
-            SdkEvent.Internal.Sdk.RequestRecommendation(
+            RecommendationEvent.RequestRecommendation(
+                id = TEST_EVENT_ID,
+                timestamp = testTimeStamp,
                 options = RecommendationOptions(
                     logic = RecommendationLogic.Home,
                     displayCurrency = "EUR"
@@ -562,7 +591,9 @@ class RecommendationRequestFactoryTests {
     fun test_create_RequestRecommendation_shouldReturn_recommendationUrlPath_withCartItemsAttachedFromContextEvent_whenContextEventIsCart() =
         runTest {
             val requestRecommendationEvent =
-                SdkEvent.Internal.Sdk.RequestRecommendation(
+                RecommendationEvent.RequestRecommendation(
+                    id = TEST_EVENT_ID,
+                    timestamp = testTimeStamp,
                     options = RecommendationOptions(
                         logic = RecommendationLogic.Home,
                     ),
@@ -594,7 +625,9 @@ class RecommendationRequestFactoryTests {
     fun test_create_RequestRecommendation_shouldReturn_recommendationUrlPath_withEmptyCartItemsAttached_whenContextEventIsPurchase() =
         runTest {
             val requestRecommendationEvent =
-                SdkEvent.Internal.Sdk.RequestRecommendation(
+                RecommendationEvent.RequestRecommendation(
+                    id = TEST_EVENT_ID,
+                    timestamp = testTimeStamp,
                     options = RecommendationOptions(
                         logic = RecommendationLogic.Home,
                     ),
@@ -626,7 +659,9 @@ class RecommendationRequestFactoryTests {
     fun test_create_RequestRecommendation_shouldReturn_recommendationUrlPath_withEmptyCartItemsAttachedFromStorage_whenContextEventIsNotPurchase_andNotCart() =
         runTest {
             val requestRecommendationEvent =
-                SdkEvent.Internal.Sdk.RequestRecommendation(
+                RecommendationEvent.RequestRecommendation(
+                    id = TEST_EVENT_ID,
+                    timestamp = testTimeStamp,
                     options = RecommendationOptions(
                         logic = RecommendationLogic.Home,
                     ),
@@ -654,7 +689,9 @@ class RecommendationRequestFactoryTests {
         runTest {
             every { mockCartItemStorage.items } returns mutableListOf(CART_ITEM_1)
             val requestRecommendationEvent =
-                SdkEvent.Internal.Sdk.RequestRecommendation(
+                RecommendationEvent.RequestRecommendation(
+                    id = TEST_EVENT_ID,
+                    timestamp = testTimeStamp,
                     options = RecommendationOptions(
                         logic = RecommendationLogic.Home,
                     ),
@@ -881,7 +918,9 @@ class RecommendationRequestFactoryTests {
         ).forEach { (options, expectedUrl) ->
             val result =
                 recommendationRequestFactory.create(
-                    SdkEvent.Internal.Sdk.RequestRecommendation(
+                    RecommendationEvent.RequestRecommendation(
+                        id = TEST_EVENT_ID,
+                        timestamp = testTimeStamp,
                         options = options
                     )
                 )
