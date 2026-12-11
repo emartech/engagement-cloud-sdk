@@ -17,7 +17,8 @@ class AndroidDeepLink(
 ): AndroidDeepLinkApi {
     override fun track(
         activity: Activity,
-        intent: Intent
+        intent: Intent,
+        markAsTracked: Boolean
     ): Boolean {
         var result = false;
         val uri = intent.data
@@ -26,7 +27,7 @@ class AndroidDeepLink(
             intentFromActivity?.getBooleanExtra(EMS_DEEP_LINK_TRACKED_KEY, false) ?: false
         if (!isLinkTracked && uri != null) {
             result = deepLink.track(Url(uri.toString())).getOrNull() ?: false
-            intentFromActivity?.putExtra(EMS_DEEP_LINK_TRACKED_KEY, true)
+            if (markAsTracked) intentFromActivity?.putExtra(EMS_DEEP_LINK_TRACKED_KEY, true)
         } else {
             CoroutineScope(sdkDispatcher).launch(start = CoroutineStart.UNDISPATCHED) {
                 sdkLogger.info(

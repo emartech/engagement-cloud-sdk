@@ -6,11 +6,12 @@ import com.sap.ec.event.SdkEvent
 sealed interface LinkContactData {
     fun toLinkContactEvent(): SdkEvent.Internal.Sdk.LinkContactEvent
 
-    data class ContactFieldValueData(val contactFieldValue: String) : LinkContactData {
+    data class ContactFieldValueData(val contactFieldValue: String?) : LinkContactData {
         override fun toLinkContactEvent(): SdkEvent.Internal.Sdk.LinkContactEvent {
-            contactFieldValue.validateNotBlank()
+            val value = requireNotNull(contactFieldValue)
+            value.validateNotBlank()
 
-            return SdkEvent.Internal.Sdk.LinkContact(contactFieldValue = contactFieldValue)
+            return SdkEvent.Internal.Sdk.LinkContact(contactFieldValue = value)
         }
     }
 

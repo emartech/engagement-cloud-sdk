@@ -640,18 +640,18 @@ internal class IosPushInternalTests {
         iosPushInternal.registerNotificationCenterDelegate(testDelegate1)
 
         val registration = iosPushInternal.registeredNotificationCenterDelegates[0]
-        registration.options.includeEngagementCloudMessages shouldBe false
+        registration.options.forwardEngagementCloudMessages shouldBe false
     }
 
     @Test
     fun `registerNotificationCenterDelegate should use provided options`() {
         val options =
-            NotificationCenterDelegateRegistrationOptions(includeEngagementCloudMessages = true)
+            NotificationCenterDelegateRegistrationOptions(forwardEngagementCloudMessages = true)
 
         iosPushInternal.registerNotificationCenterDelegate(testDelegate1, options)
 
         val registration = iosPushInternal.registeredNotificationCenterDelegates[0]
-        registration.options.includeEngagementCloudMessages shouldBe true
+        registration.options.forwardEngagementCloudMessages shouldBe true
     }
 
     @Test
@@ -665,15 +665,15 @@ internal class IosPushInternalTests {
     @Test
     fun `registerNotificationCenterDelegate should replace existing registration for same delegate`() {
         val options1 =
-            NotificationCenterDelegateRegistrationOptions(includeEngagementCloudMessages = false)
+            NotificationCenterDelegateRegistrationOptions(forwardEngagementCloudMessages = false)
         val options2 =
-            NotificationCenterDelegateRegistrationOptions(includeEngagementCloudMessages = true)
+            NotificationCenterDelegateRegistrationOptions(forwardEngagementCloudMessages = true)
 
         iosPushInternal.registerNotificationCenterDelegate(testDelegate1, options1)
         iosPushInternal.registerNotificationCenterDelegate(testDelegate1, options2)
 
         iosPushInternal.registeredNotificationCenterDelegates.size shouldBe 1
-        iosPushInternal.registeredNotificationCenterDelegates[0].options.includeEngagementCloudMessages shouldBe true
+        iosPushInternal.registeredNotificationCenterDelegates[0].options.forwardEngagementCloudMessages shouldBe true
     }
 
     @Test
@@ -742,11 +742,11 @@ internal class IosPushInternalTests {
         val registrations = listOf(
             NotificationCenterDelegateRegistration(
                 testDelegate1,
-                NotificationCenterDelegateRegistrationOptions(includeEngagementCloudMessages = false)
+                NotificationCenterDelegateRegistrationOptions(forwardEngagementCloudMessages = false)
             ),
             NotificationCenterDelegateRegistration(
                 testDelegate2,
-                NotificationCenterDelegateRegistrationOptions(includeEngagementCloudMessages = true)
+                NotificationCenterDelegateRegistrationOptions(forwardEngagementCloudMessages = true)
             )
         )
         val nonEcUserInfo = mapOf<Any?, Any?>("someKey" to "value")
@@ -758,15 +758,15 @@ internal class IosPushInternalTests {
     }
 
     @Test
-    fun `filterDelegates should only return delegates with includeEngagementCloudMessages true for EC notification`() {
+    fun `filterDelegates should only return delegates with forwardEngagementCloudMessages true for EC notification`() {
         val registrations = listOf(
             NotificationCenterDelegateRegistration(
                 testDelegate1,
-                NotificationCenterDelegateRegistrationOptions(includeEngagementCloudMessages = false)
+                NotificationCenterDelegateRegistrationOptions(forwardEngagementCloudMessages = false)
             ),
             NotificationCenterDelegateRegistration(
                 testDelegate2,
-                NotificationCenterDelegateRegistrationOptions(includeEngagementCloudMessages = true)
+                NotificationCenterDelegateRegistrationOptions(forwardEngagementCloudMessages = true)
             )
         )
         val ecUserInfo = mapOf<Any?, Any?>("ems" to mapOf("version" to "1.0"))
@@ -782,11 +782,11 @@ internal class IosPushInternalTests {
         val registrations = listOf(
             NotificationCenterDelegateRegistration(
                 testDelegate1,
-                NotificationCenterDelegateRegistrationOptions(includeEngagementCloudMessages = false)
+                NotificationCenterDelegateRegistrationOptions(forwardEngagementCloudMessages = false)
             ),
             NotificationCenterDelegateRegistration(
                 testDelegate2,
-                NotificationCenterDelegateRegistrationOptions(includeEngagementCloudMessages = false)
+                NotificationCenterDelegateRegistrationOptions(forwardEngagementCloudMessages = false)
             )
         )
         val ecUserInfo = mapOf<Any?, Any?>("ems" to mapOf("version" to "1.0"))
@@ -797,15 +797,15 @@ internal class IosPushInternalTests {
     }
 
     @Test
-    fun `filterDelegates should return all delegates when all have includeEngagementCloudMessages true for EC notification`() {
+    fun `filterDelegates should return all delegates when all have forwardEngagementCloudMessages true for EC notification`() {
         val registrations = listOf(
             NotificationCenterDelegateRegistration(
                 testDelegate1,
-                NotificationCenterDelegateRegistrationOptions(includeEngagementCloudMessages = true)
+                NotificationCenterDelegateRegistrationOptions(forwardEngagementCloudMessages = true)
             ),
             NotificationCenterDelegateRegistration(
                 testDelegate2,
-                NotificationCenterDelegateRegistrationOptions(includeEngagementCloudMessages = true)
+                NotificationCenterDelegateRegistrationOptions(forwardEngagementCloudMessages = true)
             )
         )
         val ecUserInfo = mapOf<Any?, Any?>("ems" to mapOf("version" to "1.0"))

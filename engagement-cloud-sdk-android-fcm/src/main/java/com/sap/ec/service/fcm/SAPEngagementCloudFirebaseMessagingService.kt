@@ -34,7 +34,7 @@ class SAPEngagementCloudFirebaseMessagingService : FirebaseMessagingService() {
         ) {
             messagingServices.add(
                 Pair(
-                    FirebaseMessagingServiceRegistrationOptions(),
+                    FirebaseMessagingServiceRegistrationOptions(includeEngagementCloudMessages = false),
                     messagingService
                 )
             )
