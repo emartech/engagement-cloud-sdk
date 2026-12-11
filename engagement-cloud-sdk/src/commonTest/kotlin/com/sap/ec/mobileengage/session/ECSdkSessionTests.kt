@@ -5,6 +5,7 @@ package com.sap.ec.mobileengage.session
 import com.sap.ec.TestEngagementCloudSDKConfig
 import com.sap.ec.context.SdkContextApi
 import com.sap.ec.core.channel.SdkEventDistributorApi
+import com.sap.ec.core.channel.SdkEventWaiterApi
 import com.sap.ec.core.lifecycle.LifecycleEvent
 import com.sap.ec.core.log.LogEntry
 import com.sap.ec.core.log.Logger
@@ -26,7 +27,9 @@ import dev.mokkery.mock
 import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifyNoMoreCalls
 import dev.mokkery.verifySuspend
+import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -188,9 +191,10 @@ class ECSdkSessionTests {
         every { mockUuidProvider.provide() } returns SESSION_END_EVENT_ID
         every { mockTimestampProvider.provide() } returns Instant.fromEpochMilliseconds(SESSION_END)
 
-        ecSdkSession.endSession()
+        val result = ecSdkSession.endSession()
 
         verifySuspend { mockSdkEventDistributor.registerEvent(sessionEndEvent) }
+        result.shouldBeInstanceOf<SdkEventWaiterApi>()
     }
 
     @Test

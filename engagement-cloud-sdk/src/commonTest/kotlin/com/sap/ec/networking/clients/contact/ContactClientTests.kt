@@ -274,6 +274,42 @@ class ContactClientTests {
     }
 
     @Test
+    fun testConsumer_should_not_restartSession_when_unlinkContact_shouldRestartSession_is_false() = runTest {
+        contactClient.register()
+
+        val unlinkContactEvent =
+            SdkEvent.Internal.Sdk.UnlinkContact(
+                "unlinkContact",
+                applicationCode = APPLICATION_CODE,
+                targetUrl = TEST_BASE_URL,
+                shouldRestartSession = false
+            )
+
+        onlineEvents.emit(unlinkContactEvent)
+
+        advanceUntilIdle()
+
+        everySuspend { mockUrlFactory.create(any()) }
+        verifySuspend { mockEcClient.send(any()) }
+        verifySuspend { mockContactTokenHandler.handleContactTokens(any()) }
+        verifySuspend(VerifyMode.exactly(0)) { mockEcSdkSession.restartSession() }
+        verifySuspend { mockRequestContext.isContactLinked = false }
+        verifySuspend { mockRequestContext.linkedContactHash = null }
+        verifySuspend { mockEventsDao.removeEvent(unlinkContactEvent) }
+        verifySuspend {
+            mockSdkEventManager.emitEvent(
+                SdkEvent.Internal.Sdk.Answer.Response(
+                    originId = unlinkContactEvent.id,
+                    Result.success(testResponse)
+                )
+            )
+        }
+        verifySuspend {
+            mockSdkEventManager.emitEvent(any<SdkEvent.Internal.EmbeddedMessaging.TriggerRefresh>())
+        }
+    }
+
+    @Test
     fun testConsumer_should_reEmit_events_into_flow_when_there_is_a_network_error() = runTest {
         contactClient.register()
 

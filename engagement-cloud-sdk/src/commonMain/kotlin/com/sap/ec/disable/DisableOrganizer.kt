@@ -4,8 +4,10 @@ import com.sap.ec.api.SdkState
 import com.sap.ec.context.SdkContextApi
 import com.sap.ec.core.exceptions.SdkException.SdkAlreadyDisabledException
 import com.sap.ec.core.log.Logger
+import com.sap.ec.core.networking.model.Response
 import com.sap.ec.core.state.StateMachineApi
 import com.sap.ec.mobileengage.session.SessionApi
+import com.sap.ec.response.mapToUnitOrFailure
 
 internal class DisableOrganizer(
     override val mobileEngageDisableStateMachine: StateMachineApi,
@@ -15,10 +17,18 @@ internal class DisableOrganizer(
 ) : DisableOrganizerApi {
 
     override suspend fun disable() {
-        sdkContext.setSdkState(SdkState.Initialized)
-        sdkLogger.debug("SDK disabled")
-        mobileEngageDisableStateMachine.activate().getOrThrow()
         ecSdkSession.endSession()
+            .await<Response>().mapToUnitOrFailure()
+            .onFailure {
+                sdkLogger.info("Disabling SDK failed during endSession. Failed with exception: ${it.message}")
+            }.getOrThrow()
+        sdkContext.setSdkState(SdkState.Initialized)
+        mobileEngageDisableStateMachine.activate()
+            .onFailure {
+                sdkContext.setSdkState(SdkState.Active)
+                sdkLogger.info("Disabling SDK failed during MobileEngageDisableStateMachine activation. Failed with exception: ${it.message}")
+            }.getOrThrow()
+        sdkLogger.debug("SDK disabled")
     }
 
     override suspend fun disableWithValidation() {

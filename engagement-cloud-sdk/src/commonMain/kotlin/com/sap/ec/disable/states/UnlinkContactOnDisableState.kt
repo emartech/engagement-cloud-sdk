@@ -9,21 +9,25 @@ import com.sap.ec.core.state.State
 import com.sap.ec.event.SdkEvent
 import com.sap.ec.response.mapToUnitOrFailure
 
-internal class UnlinkContactState(
+internal class UnlinkContactOnDisableState(
     private val operationalEventDistributor: OperationalEventDistributorApi,
     private val requestContext: RequestContextApi,
     private val sdkContext: SdkContextApi,
     private val sdkLogger: Logger
 ) : State {
-    override val name = "unlinkContactState"
+    override val name = "unlinkContactOnDisableState"
 
     override fun prepare() {}
 
     override suspend fun active(): Result<Unit> {
         sdkLogger.debug("Register UnlinkContact event.")
         return if (requestContext.isContactLinked ?: false) {
-            operationalEventDistributor.registerEvent(SdkEvent.Internal.Sdk.UnlinkContact(applicationCode = sdkContext.getSdkConfig()?.applicationCode))
-                .await<Response>().mapToUnitOrFailure()
+            operationalEventDistributor.registerEvent(
+                SdkEvent.Internal.Sdk.UnlinkContact(
+                    applicationCode = sdkContext.getSdkConfig()?.applicationCode,
+                    shouldRestartSession = false
+                )
+            ).await<Response>().mapToUnitOrFailure()
         } else {
             Result.success(Unit)
         }
