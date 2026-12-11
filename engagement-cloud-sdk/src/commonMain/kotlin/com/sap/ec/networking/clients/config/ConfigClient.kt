@@ -1,5 +1,6 @@
 package com.sap.ec.networking.clients.config
 
+import com.sap.ec.event.ConfigEvent
 import com.sap.ec.api.SdkState
 import com.sap.ec.context.SdkContextApi
 import com.sap.ec.core.channel.SdkEventManagerApi
@@ -50,10 +51,10 @@ internal class ConfigClient(
 
     private suspend fun startEventConsumer() {
         sdkEventManager.onlineSdkEvents
-            .filter { it is SdkEvent.Internal.Sdk.ChangeAppCode }
+            .filter { it is ConfigEvent.ChangeAppCode }
             .collect { sdkEvent ->
                 try {
-                    sdkEvent as SdkEvent.Internal.Sdk.ChangeAppCode
+                    sdkEvent as ConfigEvent.ChangeAppCode
                     sdkLogger.debug("ConfigClient - consumeConfigChanges")
 
                     val url = urlFactory.create(ECUrlType.ChangeApplicationCode)

@@ -7,6 +7,9 @@ import com.sap.ec.core.channel.SdkEventManagerApi
 import com.sap.ec.core.exceptions.SdkException.PreconditionFailedException
 import com.sap.ec.core.log.Logger
 import com.sap.ec.core.storage.StringStorageApi
+import com.sap.ec.core.providers.InstantProvider
+import com.sap.ec.core.providers.UuidProviderApi
+import com.sap.ec.event.ConfigEvent
 import com.sap.ec.event.SdkEvent
 import kotlin.time.ExperimentalTime
 
@@ -16,7 +19,9 @@ internal class LanguageHandler(
     private val stringStorage: StringStorageApi,
     private val sdkEventManager: SdkEventManagerApi,
     private val logger: Logger,
-    private val sdkContext: SdkContextApi
+    private val sdkContext: SdkContextApi,
+    private val uuidProvider: UuidProviderApi,
+    private val timestampProvider: InstantProvider
 ) : LanguageHandlerApi {
 
     override suspend fun handleLanguage(language: String?) {
@@ -24,7 +29,7 @@ internal class LanguageHandler(
             if (languageTagValidator.isValid(language)) {
                 stringStorage.put(LANGUAGE_STORAGE_KEY, language)
                 val result =
-                    sdkEventManager.registerEvent(SdkEvent.Internal.Sdk.ChangeLanguage())
+                    sdkEventManager.registerEvent(createChangeLanguageEvent())
                         .await<Unit>().result
                 handleNetworkResult(result)
             } else {
@@ -35,11 +40,16 @@ internal class LanguageHandler(
         } else {
             stringStorage.put(LANGUAGE_STORAGE_KEY, null)
             val result =
-                sdkEventManager.registerEvent(SdkEvent.Internal.Sdk.ChangeLanguage())
+                sdkEventManager.registerEvent(createChangeLanguageEvent())
                     .await<Unit>().result
             handleNetworkResult(result)
         }
     }
+
+    private fun createChangeLanguageEvent() = ConfigEvent.ChangeLanguage(
+        id = uuidProvider.provide(),
+        timestamp = timestampProvider.provide()
+    )
 
     private suspend fun handleNetworkResult(result: Result<Unit>) {
         result.fold(

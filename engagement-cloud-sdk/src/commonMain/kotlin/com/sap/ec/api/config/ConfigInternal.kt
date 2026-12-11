@@ -1,5 +1,6 @@
 package com.sap.ec.api.config
 
+import com.sap.ec.event.ConfigEvent
 import com.sap.ec.config.ApplicationCode
 import com.sap.ec.config.validate
 import com.sap.ec.context.SdkContextApi
@@ -30,7 +31,7 @@ internal class ConfigInternal(
             sdkLogger.info("The new appcode is the same as the currently used.")
         } else {
             val response = sdkEventDistributor.registerEvent(
-                SdkEvent.Internal.Sdk.ChangeAppCode(
+                ConfigEvent.ChangeAppCode(
                     id = uuidProvider.provide(),
                     timestamp = timestampProvider.provide(),
                     applicationCode = appCode.value

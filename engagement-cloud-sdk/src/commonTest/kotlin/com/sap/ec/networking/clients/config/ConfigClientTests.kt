@@ -1,5 +1,7 @@
 package com.sap.ec.networking.clients.config
 
+import kotlin.time.Instant
+import com.sap.ec.event.ConfigEvent
 import com.sap.ec.api.SdkState
 import com.sap.ec.config.SdkConfig
 import com.sap.ec.context.SdkContextApi
@@ -134,8 +136,9 @@ class ConfigClientTests {
         everySuspend { mockEcClient.send(any()) }.returns(Result.success(testResponse))
         every { mockConfig.copyWith("NewAppCode") } returns mockConfig
         every { mockConfig.applicationCode } returns "testApplicationCode"
-        val changeAppCode = SdkEvent.Internal.Sdk.ChangeAppCode(
+        val changeAppCode = ConfigEvent.ChangeAppCode(
             id = "changeApplicationCode",
+            timestamp = Instant.fromEpochMilliseconds(0),
             applicationCode = "NewAppCode"
         )
 
@@ -185,8 +188,9 @@ class ConfigClientTests {
         val testException = NetworkIOException("No Network")
         everySuspend { mockEcClient.send(any()) } returns Result.failure(testException)
 
-        val changeAppCode = SdkEvent.Internal.Sdk.ChangeAppCode(
+        val changeAppCode = ConfigEvent.ChangeAppCode(
             id = "changeAppcode",
+            timestamp = Instant.fromEpochMilliseconds(0),
             applicationCode = "newAppCode"
         )
         everySuspend { mockSdkEventManager.emitEvent(changeAppCode) } returns Unit
@@ -227,8 +231,9 @@ class ConfigClientTests {
         everySuspend {
             mockUrlFactory.create(ECUrlType.ChangeApplicationCode)
         } throws testException
-        val changeAppCode = SdkEvent.Internal.Sdk.ChangeAppCode(
+        val changeAppCode = ConfigEvent.ChangeAppCode(
             id = "changeAppCode",
+            timestamp = Instant.fromEpochMilliseconds(0),
             applicationCode = "newAppCode"
         )
         everySuspend { mockSdkEventManager.emitEvent(any()) } returns Unit
@@ -263,8 +268,9 @@ class ConfigClientTests {
         every { mockConfig.copyWith("PersistTestAppCode") } returns mockConfig
         every { mockConfig.applicationCode } returns "testApplicationCode"
 
-        val changeAppCode = SdkEvent.Internal.Sdk.ChangeAppCode(
+        val changeAppCode = ConfigEvent.ChangeAppCode(
             id = "persistTestId",
+            timestamp = Instant.fromEpochMilliseconds(0),
             applicationCode = "PersistTestAppCode"
         )
 
@@ -290,8 +296,9 @@ class ConfigClientTests {
         everySuspend { mockEcClient.send(any()) } returns Result.failure(testException)
         everySuspend { mockSdkEventManager.emitEvent(any()) } returns Unit
 
-        val changeAppCode = SdkEvent.Internal.Sdk.ChangeAppCode(
+        val changeAppCode = ConfigEvent.ChangeAppCode(
             id = "failedPersistTestId",
+            timestamp = Instant.fromEpochMilliseconds(0),
             applicationCode = "FailedAppCode"
         )
 
@@ -322,8 +329,9 @@ class ConfigClientTests {
         everySuspend { mockEcClient.send(any()) } returns Result.failure(testException)
         everySuspend { mockSdkEventManager.emitEvent(any()) } returns Unit
 
-        val changeAppCode = SdkEvent.Internal.Sdk.ChangeAppCode(
+        val changeAppCode = ConfigEvent.ChangeAppCode(
             id = "backendErrorTestId",
+            timestamp = Instant.fromEpochMilliseconds(0),
             applicationCode = "ErrorAppCode"
         )
 
@@ -368,8 +376,9 @@ class ConfigClientTests {
 
         createConfigClient(clientScope).register()
 
-        val changeAppCode = SdkEvent.Internal.Sdk.ChangeAppCode(
+        val changeAppCode = ConfigEvent.ChangeAppCode(
             id = "cancellationTestId",
+            timestamp = Instant.fromEpochMilliseconds(0),
             applicationCode = "CancelAppCode"
         )
         onlineEvents.emit(changeAppCode)

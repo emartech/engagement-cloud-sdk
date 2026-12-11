@@ -6,8 +6,6 @@ import com.sap.ec.SdkConstants
 import com.sap.ec.SdkConstants.APPLY_APPCODE_BASED_REMOTE_CONFIG_EVENT_NAME
 import com.sap.ec.SdkConstants.APPLY_GLOBAL_REMOTE_CONFIG_EVENT_NAME
 import com.sap.ec.SdkConstants.APP_START_EVENT_NAME
-import com.sap.ec.SdkConstants.CHANGE_APP_CODE_NAME
-import com.sap.ec.SdkConstants.CHANGE_LANGUAGE_EVENT_NAME
 import com.sap.ec.SdkConstants.CLEAR_PUSH_TOKEN_EVENT_NAME
 import com.sap.ec.SdkConstants.DISMISS_EVENT_NAME
 import com.sap.ec.SdkConstants.INAPP_VIEWED_EVENT_NAME
@@ -406,14 +404,6 @@ sealed interface SdkEvent {
             ) : Sdk(), OnlineSdkEvent, SetupFlowEvent
 
             @Serializable
-            data class ChangeLanguage(
-                override val id: String = UUIDProvider().provide(),
-                override val timestamp: Instant = TimestampProvider().provide(),
-                override var nackCount: Int = 0,
-                val name: String = CHANGE_LANGUAGE_EVENT_NAME
-            ) : Sdk(), OnlineSdkEvent
-
-            @Serializable
             data class RegisterPushToken(
                 override val id: String = UUIDProvider().provide(),
                 override val timestamp: Instant = TimestampProvider().provide(),
@@ -464,15 +454,6 @@ sealed interface SdkEvent {
                     return this
                 }
             }
-
-            @Serializable
-            data class ChangeAppCode(
-                override val id: String = UUIDProvider().provide(),
-                override val timestamp: Instant = TimestampProvider().provide(),
-                override var nackCount: Int = 0,
-                val applicationCode: String,
-                val name: String = CHANGE_APP_CODE_NAME
-            ) : Sdk(), OnlineSdkEvent
 
             @Serializable
             data class TrackDeepLink(

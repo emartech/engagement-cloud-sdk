@@ -1,5 +1,7 @@
 package com.sap.ec.networking.clients.device
 
+import kotlin.time.Instant
+import com.sap.ec.event.ConfigEvent
 import com.sap.ec.core.channel.SdkEventManagerApi
 import com.sap.ec.core.db.events.EventsDaoApi
 import com.sap.ec.core.device.DeviceInfoCollectorApi
@@ -337,7 +339,7 @@ class DeviceClientTests {
         )
         everySuspend { mockEcClient.send(any()) } returns Result.success(expectedResponse)
         everySuspend { mockContactTokenHandler.handleContactTokens(expectedResponse) } returns Unit
-        val changeLanguageEvent = SdkEvent.Internal.Sdk.ChangeLanguage()
+        val changeLanguageEvent = ConfigEvent.ChangeLanguage(id = "changeLanguage", timestamp = Instant.fromEpochMilliseconds(0))
 
         val onlineSdkEvents = backgroundScope.async {
             onlineEvents.take(1).toList()

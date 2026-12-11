@@ -52,7 +52,9 @@ internal object ConfigInjection {
                 languageTagValidator = get(),
                 sdkEventManager = get(),
                 logger = get { parametersOf(LanguageHandler::class.simpleName) },
-                sdkContext = get()
+                sdkContext = get(),
+                uuidProvider = get(),
+                timestampProvider = get()
             )
         }
         single<ConfigApi> {

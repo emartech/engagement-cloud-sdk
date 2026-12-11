@@ -1,5 +1,9 @@
 package com.sap.ec.core.language
 
+import kotlin.time.Instant
+import com.sap.ec.core.providers.UuidProviderApi
+import com.sap.ec.core.providers.InstantProvider
+import com.sap.ec.event.ConfigEvent
 import com.sap.ec.SdkConstants.LANGUAGE_STORAGE_KEY
 import com.sap.ec.context.Features.EmbeddedMessaging
 import com.sap.ec.context.SdkContextApi
@@ -10,6 +14,7 @@ import com.sap.ec.core.log.Logger
 import com.sap.ec.core.storage.StringStorageApi
 import com.sap.ec.event.SdkEvent
 import dev.mokkery.answering.returns
+import dev.mokkery.every
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
 import dev.mokkery.matcher.capture.Capture.Companion.slot
@@ -31,6 +36,8 @@ class LanguageHandlerTests {
     private lateinit var mockLogger: Logger
     private lateinit var mockSdkContext: SdkContextApi
     private lateinit var mockEventWaiter: SdkEventWaiterApi
+    private lateinit var mockUuidProvider: UuidProviderApi
+    private lateinit var mockTimestampProvider: InstantProvider
 
     private lateinit var languageHandler: LanguageHandlerApi
 
@@ -45,13 +52,19 @@ class LanguageHandlerTests {
         } returns Unit
         mockSdkContext = mock()
         mockEventWaiter = mock()
+        mockUuidProvider = mock()
+        every { mockUuidProvider.provide() } returns "testId"
+        mockTimestampProvider = mock()
+        every { mockTimestampProvider.provide() } returns Instant.fromEpochMilliseconds(0)
 
         languageHandler = LanguageHandler(
             mockLanguageTagValidator,
             mockStringStorage,
             mockSdkEventManager,
             mockLogger,
-            mockSdkContext
+            mockSdkContext,
+            mockUuidProvider,
+            mockTimestampProvider
         )
     }
 
@@ -73,7 +86,7 @@ class LanguageHandlerTests {
                 Result.success(Unit)
             )
             everySuspend { mockEventWaiter.await<Unit>() } returns successDeviceEventResponse
-            everySuspend { mockSdkEventManager.registerEvent(any<SdkEvent.Internal.Sdk.ChangeLanguage>()) } returns mockEventWaiter
+            everySuspend { mockSdkEventManager.registerEvent(any<ConfigEvent.ChangeLanguage>()) } returns mockEventWaiter
             val fetchMetaSlot = slot<SdkEvent.Internal.EmbeddedMessaging.FetchMeta>()
             everySuspend { mockSdkEventManager.registerEvent(capture(fetchMetaSlot)) } returns mockEventWaiter
             everySuspend { mockSdkEventManager.emitEvent(any()) } returns Unit
@@ -84,7 +97,7 @@ class LanguageHandlerTests {
 
             verifySuspend {
                 mockStringStorage.put(LANGUAGE_STORAGE_KEY, null)
-                mockSdkEventManager.registerEvent(any<SdkEvent.Internal.Sdk.ChangeLanguage>())
+                mockSdkEventManager.registerEvent(any<ConfigEvent.ChangeLanguage>())
                 mockSdkEventManager.registerEvent(any<SdkEvent.Internal.EmbeddedMessaging.FetchMeta>())
                 mockSdkEventManager.emitEvent(any<SdkEvent.Internal.EmbeddedMessaging.TriggerRefresh>())
             }
@@ -108,7 +121,7 @@ class LanguageHandlerTests {
 
             verifySuspend {
                 mockStringStorage.put(LANGUAGE_STORAGE_KEY, null)
-                mockSdkEventManager.registerEvent(any<SdkEvent.Internal.Sdk.ChangeLanguage>())
+                mockSdkEventManager.registerEvent(any<ConfigEvent.ChangeLanguage>())
             }
             verifySuspend(VerifyMode.exactly(0)) { mockSdkEventManager.registerEvent(any<SdkEvent.Internal.EmbeddedMessaging.FetchMeta>()) }
             verifySuspend(VerifyMode.exactly(0)) { mockSdkEventManager.emitEvent(any<SdkEvent.Internal.EmbeddedMessaging.TriggerRefresh>()) }
@@ -122,7 +135,7 @@ class LanguageHandlerTests {
                 Result.success(Unit)
             )
             everySuspend { mockEventWaiter.await<Unit>() } returns successDeviceEventResponse
-            everySuspend { mockSdkEventManager.registerEvent(any<SdkEvent.Internal.Sdk.ChangeLanguage>()) } returns mockEventWaiter
+            everySuspend { mockSdkEventManager.registerEvent(any<ConfigEvent.ChangeLanguage>()) } returns mockEventWaiter
             val fetchMetaSlot = slot<SdkEvent.Internal.EmbeddedMessaging.FetchMeta>()
             everySuspend { mockSdkEventManager.registerEvent(capture(fetchMetaSlot)) } returns mockEventWaiter
             everySuspend { mockSdkEventManager.emitEvent(any()) } returns Unit
@@ -134,7 +147,7 @@ class LanguageHandlerTests {
 
             verifySuspend {
                 mockStringStorage.put(LANGUAGE_STORAGE_KEY, "zh-Hans-CN")
-                mockSdkEventManager.registerEvent(any<SdkEvent.Internal.Sdk.ChangeLanguage>())
+                mockSdkEventManager.registerEvent(any<ConfigEvent.ChangeLanguage>())
                 mockSdkEventManager.registerEvent(any<SdkEvent.Internal.EmbeddedMessaging.FetchMeta>())
                 mockSdkEventManager.emitEvent(any<SdkEvent.Internal.EmbeddedMessaging.TriggerRefresh>())
             }
@@ -159,7 +172,7 @@ class LanguageHandlerTests {
 
             verifySuspend {
                 mockStringStorage.put(LANGUAGE_STORAGE_KEY, "zh-Hans-CN")
-                mockSdkEventManager.registerEvent(any<SdkEvent.Internal.Sdk.ChangeLanguage>())
+                mockSdkEventManager.registerEvent(any<ConfigEvent.ChangeLanguage>())
             }
             verifySuspend(VerifyMode.exactly(0)) { mockSdkEventManager.registerEvent(any<SdkEvent.Internal.EmbeddedMessaging.FetchMeta>()) }
             verifySuspend(VerifyMode.exactly(0)) { mockSdkEventManager.emitEvent(any<SdkEvent.Internal.EmbeddedMessaging.TriggerRefresh>()) }
@@ -183,7 +196,7 @@ class LanguageHandlerTests {
 
             verifySuspend {
                 mockStringStorage.put(LANGUAGE_STORAGE_KEY, "zh-Hans-CN")
-                mockSdkEventManager.registerEvent(any<SdkEvent.Internal.Sdk.ChangeLanguage>())
+                mockSdkEventManager.registerEvent(any<ConfigEvent.ChangeLanguage>())
             }
             verifySuspend(VerifyMode.exactly(0)) { mockSdkEventManager.registerEvent(any<SdkEvent.Internal.EmbeddedMessaging.FetchMeta>()) }
             verifySuspend(VerifyMode.exactly(0)) { mockSdkEventManager.emitEvent(any<SdkEvent.Internal.EmbeddedMessaging.TriggerRefresh>()) }
@@ -206,7 +219,7 @@ class LanguageHandlerTests {
 
             verifySuspend {
                 mockStringStorage.put(LANGUAGE_STORAGE_KEY, null)
-                mockSdkEventManager.registerEvent(any<SdkEvent.Internal.Sdk.ChangeLanguage>())
+                mockSdkEventManager.registerEvent(any<ConfigEvent.ChangeLanguage>())
             }
             verifySuspend(VerifyMode.exactly(0)) { mockSdkEventManager.registerEvent(any<SdkEvent.Internal.EmbeddedMessaging.FetchMeta>()) }
             verifySuspend(VerifyMode.exactly(0)) { mockSdkEventManager.emitEvent(any<SdkEvent.Internal.EmbeddedMessaging.TriggerRefresh>()) }

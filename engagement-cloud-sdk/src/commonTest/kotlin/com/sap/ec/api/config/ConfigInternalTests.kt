@@ -1,5 +1,6 @@
 package com.sap.ec.api.config
 
+import com.sap.ec.event.ConfigEvent
 import com.sap.ec.TestEngagementCloudSDKConfig
 import com.sap.ec.context.SdkContextApi
 import com.sap.ec.core.channel.SdkEventDistributorApi
@@ -77,7 +78,7 @@ class ConfigInternalTests {
 
     @Test
     fun testChangeApplicationCode_shouldEmitChangeApplicationCodeEvent_toSdkEventFlow() = runTest {
-        val expectedEvent = SdkEvent.Internal.Sdk.ChangeAppCode(
+        val expectedEvent = ConfigEvent.ChangeAppCode(
             id = UUID,
             applicationCode = NEW_APPCODE.uppercase(),
             timestamp = TIMESTAMP
@@ -101,7 +102,7 @@ class ConfigInternalTests {
     @Test
     fun testChangeApplicationCode_shouldEmitChangeApplicationCodeEvent_toSdkEventFlow_whenMultiRegionAppCode_isUsed() =
         runTest {
-            val expectedEvent = SdkEvent.Internal.Sdk.ChangeAppCode(
+            val expectedEvent = ConfigEvent.ChangeAppCode(
                 id = UUID,
                 applicationCode = MULTI_REGION_APPCODE.uppercase(),
                 timestamp = TIMESTAMP
@@ -128,7 +129,7 @@ class ConfigInternalTests {
         runTest {
             val customRegex = "^CUSTOM\\.[A-Z0-9]+$".toRegex()
             val customAppCode = "CUSTOM.ABC123"
-            val expectedEvent = SdkEvent.Internal.Sdk.ChangeAppCode(
+            val expectedEvent = ConfigEvent.ChangeAppCode(
                 id = UUID,
                 applicationCode = customAppCode.uppercase(),
                 timestamp = TIMESTAMP
@@ -167,7 +168,7 @@ class ConfigInternalTests {
     @Test
     fun testChangeApplicationCode_shouldUseFallbackMultiRegionRegex_whenRemoteConfigRegexIsNull() =
         runTest {
-            val expectedEvent = SdkEvent.Internal.Sdk.ChangeAppCode(
+            val expectedEvent = ConfigEvent.ChangeAppCode(
                 id = UUID,
                 applicationCode = MULTI_REGION_APPCODE.uppercase(),
                 timestamp = TIMESTAMP
@@ -192,7 +193,7 @@ class ConfigInternalTests {
     @Test
     fun testChangeApplicationCode_shouldAcceptMultiRegionV2AppCode() = runTest {
         val v2AppCode = "S-AB123-0DB36"
-        val expectedEvent = SdkEvent.Internal.Sdk.ChangeAppCode(
+        val expectedEvent = ConfigEvent.ChangeAppCode(
             id = UUID,
             applicationCode = v2AppCode.uppercase(),
             timestamp = TIMESTAMP
@@ -308,7 +309,7 @@ class ConfigInternalTests {
         val testEvent = slot.get()
         verifySuspend(VerifyMode.order) {
             mockSdkEventDistributor.registerEvent(testEvent)
-            testEvent shouldBe SdkEvent.Internal.Sdk.ChangeAppCode(
+            testEvent shouldBe ConfigEvent.ChangeAppCode(
                 id = UUID,
                 applicationCode = NEW_APPCODE.uppercase(),
                 timestamp = TIMESTAMP

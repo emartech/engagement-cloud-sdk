@@ -1,5 +1,6 @@
 package com.sap.ec.networking.clients.device
 
+import com.sap.ec.event.ConfigEvent
 import com.sap.ec.core.channel.SdkEventManagerApi
 import com.sap.ec.core.db.events.EventsDaoApi
 import com.sap.ec.core.device.DeviceInfoCollectorApi
@@ -47,7 +48,7 @@ internal class DeviceClient(
 
     private suspend fun startEventConsumer() {
         sdkEventManager.onlineSdkEvents
-            .filter { it is SdkEvent.Internal.Sdk.RegisterDeviceInfo || it is SdkEvent.Internal.Sdk.ChangeLanguage }
+            .filter { it is SdkEvent.Internal.Sdk.RegisterDeviceInfo || it is ConfigEvent.ChangeLanguage }
             .collect { sdkEvent ->
                 sdkLogger.debug("DeviceClient - consume ${sdkEvent::class.simpleName}")
                 try {
