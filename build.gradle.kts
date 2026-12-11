@@ -19,6 +19,9 @@ plugins {
     alias(libs.plugins.googleServices) apply false
     alias(libs.plugins.agconnect) apply false
     alias(libs.plugins.mavenPublish) apply false
+    // Declared here so its runtime dependency on an older Kotlin Gradle plugin is resolved together with ours.
+    // Otherwise module build scripts compile against the older KGP API and newer DSL like `abiValidation` is missing.
+    alias(libs.plugins.sqlDelight) apply false
     alias(libs.plugins.dotenv)
 }
 

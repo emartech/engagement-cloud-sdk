@@ -1,0 +1,234 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, iosX64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.sap.engagement-cloud:ios-notification-service>
+final enum class com.sap.ec/PayloadVersion : kotlin/Enum<com.sap.ec/PayloadVersion> { // com.sap.ec/PayloadVersion|null[0]
+    enum entry V1 // com.sap.ec/PayloadVersion.V1|null[0]
+    enum entry V2 // com.sap.ec/PayloadVersion.V2|null[0]
+
+    final val entries // com.sap.ec/PayloadVersion.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.sap.ec/PayloadVersion> // com.sap.ec/PayloadVersion.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.sap.ec/PayloadVersion // com.sap.ec/PayloadVersion.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.sap.ec/PayloadVersion> // com.sap.ec/PayloadVersion.values|values#static(){}[0]
+}
+
+abstract interface <#A: kotlin/Any?> com.sap.ec.iosNotificationService.provider/Provider { // com.sap.ec.iosNotificationService.provider/Provider|null[0]
+    abstract fun provide(): #A // com.sap.ec.iosNotificationService.provider/Provider.provide|provide(){}[0]
+}
+
+abstract interface com.sap.ec.notification/NotificationCenterApi { // com.sap.ec.notification/NotificationCenterApi|null[0]
+    abstract suspend fun addCategory(platform.UserNotifications/UNNotificationCategory) // com.sap.ec.notification/NotificationCenterApi.addCategory|addCategory(platform.UserNotifications.UNNotificationCategory){}[0]
+}
+
+sealed interface com.sap.ec.iosNotificationService.models/ActionModel { // com.sap.ec.iosNotificationService.models/ActionModel|null[0]
+    abstract val id // com.sap.ec.iosNotificationService.models/ActionModel.id|{}id[0]
+        abstract fun <get-id>(): kotlin/String // com.sap.ec.iosNotificationService.models/ActionModel.id.<get-id>|<get-id>(){}[0]
+    abstract val reporting // com.sap.ec.iosNotificationService.models/ActionModel.reporting|{}reporting[0]
+        abstract fun <get-reporting>(): kotlin/String // com.sap.ec.iosNotificationService.models/ActionModel.reporting.<get-reporting>|<get-reporting>(){}[0]
+    abstract val title // com.sap.ec.iosNotificationService.models/ActionModel.title|{}title[0]
+        abstract fun <get-title>(): kotlin/String // com.sap.ec.iosNotificationService.models/ActionModel.title.<get-title>|<get-title>(){}[0]
+    abstract val type // com.sap.ec.iosNotificationService.models/ActionModel.type|{}type[0]
+        abstract fun <get-type>(): kotlin/String // com.sap.ec.iosNotificationService.models/ActionModel.type.<get-type>|<get-type>(){}[0]
+
+    final object Companion : kotlinx.serialization.internal/SerializerFactory { // com.sap.ec.iosNotificationService.models/ActionModel.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.sap.ec.iosNotificationService.models/ActionModel> // com.sap.ec.iosNotificationService.models/ActionModel.Companion.serializer|serializer(){}[0]
+        final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // com.sap.ec.iosNotificationService.models/ActionModel.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+    }
+}
+
+final class com.sap.ec.iosNotificationService.file/FileSmith { // com.sap.ec.iosNotificationService.file/FileSmith|null[0]
+    constructor <init>(com.sap.ec.iosNotificationService.provider/Provider<platform.Foundation/NSUUID>) // com.sap.ec.iosNotificationService.file/FileSmith.<init>|<init>(com.sap.ec.iosNotificationService.provider.Provider<platform.Foundation.NSUUID>){}[0]
+
+    final suspend fun move(platform.Foundation/NSURL, platform.Foundation/NSURL) // com.sap.ec.iosNotificationService.file/FileSmith.move|move(platform.Foundation.NSURL;platform.Foundation.NSURL){}[0]
+    final suspend fun tmpFileUrl(kotlin/String): platform.Foundation/NSURL? // com.sap.ec.iosNotificationService.file/FileSmith.tmpFileUrl|tmpFileUrl(kotlin.String){}[0]
+}
+
+final class com.sap.ec.iosNotificationService.models/AppEventActionModel : com.sap.ec.iosNotificationService.models/ActionModel { // com.sap.ec.iosNotificationService.models/AppEventActionModel|null[0]
+    constructor <init>(kotlin/String = ..., kotlin/String, kotlin/String, kotlin/String, kotlin/String, kotlin.collections/Map<kotlin/String, kotlin/String>? = ...) // com.sap.ec.iosNotificationService.models/AppEventActionModel.<init>|<init>(kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.collections.Map<kotlin.String,kotlin.String>?){}[0]
+
+    final val id // com.sap.ec.iosNotificationService.models/AppEventActionModel.id|{}id[0]
+        final fun <get-id>(): kotlin/String // com.sap.ec.iosNotificationService.models/AppEventActionModel.id.<get-id>|<get-id>(){}[0]
+    final val name // com.sap.ec.iosNotificationService.models/AppEventActionModel.name|{}name[0]
+        final fun <get-name>(): kotlin/String // com.sap.ec.iosNotificationService.models/AppEventActionModel.name.<get-name>|<get-name>(){}[0]
+    final val payload // com.sap.ec.iosNotificationService.models/AppEventActionModel.payload|{}payload[0]
+        final fun <get-payload>(): kotlin.collections/Map<kotlin/String, kotlin/String>? // com.sap.ec.iosNotificationService.models/AppEventActionModel.payload.<get-payload>|<get-payload>(){}[0]
+    final val reporting // com.sap.ec.iosNotificationService.models/AppEventActionModel.reporting|{}reporting[0]
+        final fun <get-reporting>(): kotlin/String // com.sap.ec.iosNotificationService.models/AppEventActionModel.reporting.<get-reporting>|<get-reporting>(){}[0]
+    final val title // com.sap.ec.iosNotificationService.models/AppEventActionModel.title|{}title[0]
+        final fun <get-title>(): kotlin/String // com.sap.ec.iosNotificationService.models/AppEventActionModel.title.<get-title>|<get-title>(){}[0]
+    final val type // com.sap.ec.iosNotificationService.models/AppEventActionModel.type|{}type[0]
+        final fun <get-type>(): kotlin/String // com.sap.ec.iosNotificationService.models/AppEventActionModel.type.<get-type>|<get-type>(){}[0]
+
+    final fun component1(): kotlin/String // com.sap.ec.iosNotificationService.models/AppEventActionModel.component1|component1(){}[0]
+    final fun component2(): kotlin/String // com.sap.ec.iosNotificationService.models/AppEventActionModel.component2|component2(){}[0]
+    final fun component3(): kotlin/String // com.sap.ec.iosNotificationService.models/AppEventActionModel.component3|component3(){}[0]
+    final fun component4(): kotlin/String // com.sap.ec.iosNotificationService.models/AppEventActionModel.component4|component4(){}[0]
+    final fun component5(): kotlin/String // com.sap.ec.iosNotificationService.models/AppEventActionModel.component5|component5(){}[0]
+    final fun component6(): kotlin.collections/Map<kotlin/String, kotlin/String>? // com.sap.ec.iosNotificationService.models/AppEventActionModel.component6|component6(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin.collections/Map<kotlin/String, kotlin/String>? = ...): com.sap.ec.iosNotificationService.models/AppEventActionModel // com.sap.ec.iosNotificationService.models/AppEventActionModel.copy|copy(kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.collections.Map<kotlin.String,kotlin.String>?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.sap.ec.iosNotificationService.models/AppEventActionModel.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.sap.ec.iosNotificationService.models/AppEventActionModel.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.sap.ec.iosNotificationService.models/AppEventActionModel.toString|toString(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.sap.ec.iosNotificationService.models/AppEventActionModel> { // com.sap.ec.iosNotificationService.models/AppEventActionModel.$serializer|null[0]
+        final val descriptor // com.sap.ec.iosNotificationService.models/AppEventActionModel.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.sap.ec.iosNotificationService.models/AppEventActionModel.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.sap.ec.iosNotificationService.models/AppEventActionModel.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.sap.ec.iosNotificationService.models/AppEventActionModel // com.sap.ec.iosNotificationService.models/AppEventActionModel.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.sap.ec.iosNotificationService.models/AppEventActionModel) // com.sap.ec.iosNotificationService.models/AppEventActionModel.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.sap.ec.iosNotificationService.models.AppEventActionModel){}[0]
+    }
+
+    final object Companion { // com.sap.ec.iosNotificationService.models/AppEventActionModel.Companion|null[0]
+        final val $childSerializers // com.sap.ec.iosNotificationService.models/AppEventActionModel.Companion.$childSerializers|{}$childSerializers[0]
+
+        final fun serializer(): kotlinx.serialization/KSerializer<com.sap.ec.iosNotificationService.models/AppEventActionModel> // com.sap.ec.iosNotificationService.models/AppEventActionModel.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class com.sap.ec.iosNotificationService.models/CustomEventActionModel : com.sap.ec.iosNotificationService.models/ActionModel { // com.sap.ec.iosNotificationService.models/CustomEventActionModel|null[0]
+    constructor <init>(kotlin/String = ..., kotlin/String, kotlin/String, kotlin/String, kotlin/String, kotlin.collections/Map<kotlin/String, kotlin/String>? = ...) // com.sap.ec.iosNotificationService.models/CustomEventActionModel.<init>|<init>(kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.collections.Map<kotlin.String,kotlin.String>?){}[0]
+
+    final val id // com.sap.ec.iosNotificationService.models/CustomEventActionModel.id|{}id[0]
+        final fun <get-id>(): kotlin/String // com.sap.ec.iosNotificationService.models/CustomEventActionModel.id.<get-id>|<get-id>(){}[0]
+    final val name // com.sap.ec.iosNotificationService.models/CustomEventActionModel.name|{}name[0]
+        final fun <get-name>(): kotlin/String // com.sap.ec.iosNotificationService.models/CustomEventActionModel.name.<get-name>|<get-name>(){}[0]
+    final val payload // com.sap.ec.iosNotificationService.models/CustomEventActionModel.payload|{}payload[0]
+        final fun <get-payload>(): kotlin.collections/Map<kotlin/String, kotlin/String>? // com.sap.ec.iosNotificationService.models/CustomEventActionModel.payload.<get-payload>|<get-payload>(){}[0]
+    final val reporting // com.sap.ec.iosNotificationService.models/CustomEventActionModel.reporting|{}reporting[0]
+        final fun <get-reporting>(): kotlin/String // com.sap.ec.iosNotificationService.models/CustomEventActionModel.reporting.<get-reporting>|<get-reporting>(){}[0]
+    final val title // com.sap.ec.iosNotificationService.models/CustomEventActionModel.title|{}title[0]
+        final fun <get-title>(): kotlin/String // com.sap.ec.iosNotificationService.models/CustomEventActionModel.title.<get-title>|<get-title>(){}[0]
+    final val type // com.sap.ec.iosNotificationService.models/CustomEventActionModel.type|{}type[0]
+        final fun <get-type>(): kotlin/String // com.sap.ec.iosNotificationService.models/CustomEventActionModel.type.<get-type>|<get-type>(){}[0]
+
+    final fun component1(): kotlin/String // com.sap.ec.iosNotificationService.models/CustomEventActionModel.component1|component1(){}[0]
+    final fun component2(): kotlin/String // com.sap.ec.iosNotificationService.models/CustomEventActionModel.component2|component2(){}[0]
+    final fun component3(): kotlin/String // com.sap.ec.iosNotificationService.models/CustomEventActionModel.component3|component3(){}[0]
+    final fun component4(): kotlin/String // com.sap.ec.iosNotificationService.models/CustomEventActionModel.component4|component4(){}[0]
+    final fun component5(): kotlin/String // com.sap.ec.iosNotificationService.models/CustomEventActionModel.component5|component5(){}[0]
+    final fun component6(): kotlin.collections/Map<kotlin/String, kotlin/String>? // com.sap.ec.iosNotificationService.models/CustomEventActionModel.component6|component6(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin.collections/Map<kotlin/String, kotlin/String>? = ...): com.sap.ec.iosNotificationService.models/CustomEventActionModel // com.sap.ec.iosNotificationService.models/CustomEventActionModel.copy|copy(kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.collections.Map<kotlin.String,kotlin.String>?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.sap.ec.iosNotificationService.models/CustomEventActionModel.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.sap.ec.iosNotificationService.models/CustomEventActionModel.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.sap.ec.iosNotificationService.models/CustomEventActionModel.toString|toString(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.sap.ec.iosNotificationService.models/CustomEventActionModel> { // com.sap.ec.iosNotificationService.models/CustomEventActionModel.$serializer|null[0]
+        final val descriptor // com.sap.ec.iosNotificationService.models/CustomEventActionModel.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.sap.ec.iosNotificationService.models/CustomEventActionModel.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.sap.ec.iosNotificationService.models/CustomEventActionModel.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.sap.ec.iosNotificationService.models/CustomEventActionModel // com.sap.ec.iosNotificationService.models/CustomEventActionModel.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.sap.ec.iosNotificationService.models/CustomEventActionModel) // com.sap.ec.iosNotificationService.models/CustomEventActionModel.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.sap.ec.iosNotificationService.models.CustomEventActionModel){}[0]
+    }
+
+    final object Companion { // com.sap.ec.iosNotificationService.models/CustomEventActionModel.Companion|null[0]
+        final val $childSerializers // com.sap.ec.iosNotificationService.models/CustomEventActionModel.Companion.$childSerializers|{}$childSerializers[0]
+
+        final fun serializer(): kotlinx.serialization/KSerializer<com.sap.ec.iosNotificationService.models/CustomEventActionModel> // com.sap.ec.iosNotificationService.models/CustomEventActionModel.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class com.sap.ec.iosNotificationService.models/DismissActionModel : com.sap.ec.iosNotificationService.models/ActionModel { // com.sap.ec.iosNotificationService.models/DismissActionModel|null[0]
+    constructor <init>(kotlin/String = ..., kotlin/String, kotlin/String, kotlin/String) // com.sap.ec.iosNotificationService.models/DismissActionModel.<init>|<init>(kotlin.String;kotlin.String;kotlin.String;kotlin.String){}[0]
+
+    final val id // com.sap.ec.iosNotificationService.models/DismissActionModel.id|{}id[0]
+        final fun <get-id>(): kotlin/String // com.sap.ec.iosNotificationService.models/DismissActionModel.id.<get-id>|<get-id>(){}[0]
+    final val reporting // com.sap.ec.iosNotificationService.models/DismissActionModel.reporting|{}reporting[0]
+        final fun <get-reporting>(): kotlin/String // com.sap.ec.iosNotificationService.models/DismissActionModel.reporting.<get-reporting>|<get-reporting>(){}[0]
+    final val title // com.sap.ec.iosNotificationService.models/DismissActionModel.title|{}title[0]
+        final fun <get-title>(): kotlin/String // com.sap.ec.iosNotificationService.models/DismissActionModel.title.<get-title>|<get-title>(){}[0]
+    final val type // com.sap.ec.iosNotificationService.models/DismissActionModel.type|{}type[0]
+        final fun <get-type>(): kotlin/String // com.sap.ec.iosNotificationService.models/DismissActionModel.type.<get-type>|<get-type>(){}[0]
+
+    final fun component1(): kotlin/String // com.sap.ec.iosNotificationService.models/DismissActionModel.component1|component1(){}[0]
+    final fun component2(): kotlin/String // com.sap.ec.iosNotificationService.models/DismissActionModel.component2|component2(){}[0]
+    final fun component3(): kotlin/String // com.sap.ec.iosNotificationService.models/DismissActionModel.component3|component3(){}[0]
+    final fun component4(): kotlin/String // com.sap.ec.iosNotificationService.models/DismissActionModel.component4|component4(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String = ...): com.sap.ec.iosNotificationService.models/DismissActionModel // com.sap.ec.iosNotificationService.models/DismissActionModel.copy|copy(kotlin.String;kotlin.String;kotlin.String;kotlin.String){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.sap.ec.iosNotificationService.models/DismissActionModel.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.sap.ec.iosNotificationService.models/DismissActionModel.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.sap.ec.iosNotificationService.models/DismissActionModel.toString|toString(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.sap.ec.iosNotificationService.models/DismissActionModel> { // com.sap.ec.iosNotificationService.models/DismissActionModel.$serializer|null[0]
+        final val descriptor // com.sap.ec.iosNotificationService.models/DismissActionModel.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.sap.ec.iosNotificationService.models/DismissActionModel.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.sap.ec.iosNotificationService.models/DismissActionModel.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.sap.ec.iosNotificationService.models/DismissActionModel // com.sap.ec.iosNotificationService.models/DismissActionModel.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.sap.ec.iosNotificationService.models/DismissActionModel) // com.sap.ec.iosNotificationService.models/DismissActionModel.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.sap.ec.iosNotificationService.models.DismissActionModel){}[0]
+    }
+
+    final object Companion { // com.sap.ec.iosNotificationService.models/DismissActionModel.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.sap.ec.iosNotificationService.models/DismissActionModel> // com.sap.ec.iosNotificationService.models/DismissActionModel.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class com.sap.ec.iosNotificationService.models/OpenUrlActionModel : com.sap.ec.iosNotificationService.models/ActionModel { // com.sap.ec.iosNotificationService.models/OpenUrlActionModel|null[0]
+    constructor <init>(kotlin/String = ..., kotlin/String, kotlin/String, kotlin/String, kotlin/String) // com.sap.ec.iosNotificationService.models/OpenUrlActionModel.<init>|<init>(kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.String){}[0]
+
+    final val id // com.sap.ec.iosNotificationService.models/OpenUrlActionModel.id|{}id[0]
+        final fun <get-id>(): kotlin/String // com.sap.ec.iosNotificationService.models/OpenUrlActionModel.id.<get-id>|<get-id>(){}[0]
+    final val reporting // com.sap.ec.iosNotificationService.models/OpenUrlActionModel.reporting|{}reporting[0]
+        final fun <get-reporting>(): kotlin/String // com.sap.ec.iosNotificationService.models/OpenUrlActionModel.reporting.<get-reporting>|<get-reporting>(){}[0]
+    final val title // com.sap.ec.iosNotificationService.models/OpenUrlActionModel.title|{}title[0]
+        final fun <get-title>(): kotlin/String // com.sap.ec.iosNotificationService.models/OpenUrlActionModel.title.<get-title>|<get-title>(){}[0]
+    final val type // com.sap.ec.iosNotificationService.models/OpenUrlActionModel.type|{}type[0]
+        final fun <get-type>(): kotlin/String // com.sap.ec.iosNotificationService.models/OpenUrlActionModel.type.<get-type>|<get-type>(){}[0]
+    final val url // com.sap.ec.iosNotificationService.models/OpenUrlActionModel.url|{}url[0]
+        final fun <get-url>(): kotlin/String // com.sap.ec.iosNotificationService.models/OpenUrlActionModel.url.<get-url>|<get-url>(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.sap.ec.iosNotificationService.models/OpenUrlActionModel> { // com.sap.ec.iosNotificationService.models/OpenUrlActionModel.$serializer|null[0]
+        final val descriptor // com.sap.ec.iosNotificationService.models/OpenUrlActionModel.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.sap.ec.iosNotificationService.models/OpenUrlActionModel.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.sap.ec.iosNotificationService.models/OpenUrlActionModel.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.sap.ec.iosNotificationService.models/OpenUrlActionModel // com.sap.ec.iosNotificationService.models/OpenUrlActionModel.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.sap.ec.iosNotificationService.models/OpenUrlActionModel) // com.sap.ec.iosNotificationService.models/OpenUrlActionModel.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.sap.ec.iosNotificationService.models.OpenUrlActionModel){}[0]
+    }
+
+    final object Companion { // com.sap.ec.iosNotificationService.models/OpenUrlActionModel.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.sap.ec.iosNotificationService.models/OpenUrlActionModel> // com.sap.ec.iosNotificationService.models/OpenUrlActionModel.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class com.sap.ec.iosNotificationService.networking/Downloader { // com.sap.ec.iosNotificationService.networking/Downloader|null[0]
+    constructor <init>(platform.Foundation/NSURLSession, com.sap.ec.iosNotificationService.file/FileSmith) // com.sap.ec.iosNotificationService.networking/Downloader.<init>|<init>(platform.Foundation.NSURLSession;com.sap.ec.iosNotificationService.file.FileSmith){}[0]
+
+    final suspend fun downloadData(platform.Foundation/NSURL): platform.Foundation/NSData? // com.sap.ec.iosNotificationService.networking/Downloader.downloadData|downloadData(platform.Foundation.NSURL){}[0]
+    final suspend fun downloadFile(platform.Foundation/NSURL): platform.Foundation/NSURL? // com.sap.ec.iosNotificationService.networking/Downloader.downloadFile|downloadFile(platform.Foundation.NSURL){}[0]
+}
+
+final class com.sap.ec.iosNotificationService.provider/SessionProvider : com.sap.ec.iosNotificationService.provider/Provider<platform.Foundation/NSURLSession> { // com.sap.ec.iosNotificationService.provider/SessionProvider|null[0]
+    constructor <init>() // com.sap.ec.iosNotificationService.provider/SessionProvider.<init>|<init>(){}[0]
+
+    final fun provide(): platform.Foundation/NSURLSession // com.sap.ec.iosNotificationService.provider/SessionProvider.provide|provide(){}[0]
+}
+
+final class com.sap.ec.iosNotificationService.provider/UUIDProvider : com.sap.ec.iosNotificationService.provider/Provider<platform.Foundation/NSUUID> { // com.sap.ec.iosNotificationService.provider/UUIDProvider|null[0]
+    constructor <init>() // com.sap.ec.iosNotificationService.provider/UUIDProvider.<init>|<init>(){}[0]
+
+    final fun provide(): platform.Foundation/NSUUID // com.sap.ec.iosNotificationService.provider/UUIDProvider.provide|provide(){}[0]
+}
+
+final class com.sap.ec.notification/NotificationCenter : com.sap.ec.notification/NotificationCenterApi { // com.sap.ec.notification/NotificationCenter|null[0]
+    constructor <init>() // com.sap.ec.notification/NotificationCenter.<init>|<init>(){}[0]
+
+    final suspend fun addCategory(platform.UserNotifications/UNNotificationCategory) // com.sap.ec.notification/NotificationCenter.addCategory|addCategory(platform.UserNotifications.UNNotificationCategory){}[0]
+}
+
+final class com.sap.ec/EngagementCloudNotificationService { // com.sap.ec/EngagementCloudNotificationService|null[0]
+    constructor <init>(com.sap.ec.notification/NotificationCenterApi = ...) // com.sap.ec/EngagementCloudNotificationService.<init>|<init>(com.sap.ec.notification.NotificationCenterApi){}[0]
+
+    final fun didReceiveNotificationRequest(platform.UserNotifications/UNNotificationRequest, kotlin/Function1<platform.UserNotifications/UNNotificationContent, kotlin/Unit>) // com.sap.ec/EngagementCloudNotificationService.didReceiveNotificationRequest|didReceiveNotificationRequest(platform.UserNotifications.UNNotificationRequest;kotlin.Function1<platform.UserNotifications.UNNotificationContent,kotlin.Unit>){}[0]
+    final fun serviceExtensionTimeWillExpire() // com.sap.ec/EngagementCloudNotificationService.serviceExtensionTimeWillExpire|serviceExtensionTimeWillExpire(){}[0]
+}
+
+final suspend fun (platform.Foundation/NSURLSession).com.sap.ec.iosNotificationService.networking/dataTask(platform.Foundation/NSURL): platform.Foundation/NSData? // com.sap.ec.iosNotificationService.networking/dataTask|dataTask@platform.Foundation.NSURLSession(platform.Foundation.NSURL){}[0]
+final suspend fun (platform.Foundation/NSURLSession).com.sap.ec.iosNotificationService.networking/downloadTask(platform.Foundation/NSURL): kotlin/Pair<platform.Foundation/NSURL, platform.Foundation/NSURLResponse> // com.sap.ec.iosNotificationService.networking/downloadTask|downloadTask@platform.Foundation.NSURLSession(platform.Foundation.NSURL){}[0]
+final suspend fun (platform.UserNotifications/UNUserNotificationCenter).com.sap.ec.notification/notificationCategories(): kotlin.collections/MutableSet<platform.UserNotifications/UNNotificationCategory> // com.sap.ec.notification/notificationCategories|notificationCategories@platform.UserNotifications.UNUserNotificationCenter(){}[0]

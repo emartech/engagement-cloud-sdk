@@ -10,6 +10,7 @@ import com.github.gmazzo.buildconfig.BuildConfigTask
 import com.vanniktech.maven.publish.JavadocJar
 import com.vanniktech.maven.publish.KotlinMultiplatform
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
+import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 import java.util.Base64
 
 plugins {
@@ -37,12 +38,41 @@ group = "com.sap.engagement-cloud"
 version = project.extra["SDK_VERSION"] as String
 
 kotlin {
+    // Explicit API mode (warning level for now): every public declaration needs an explicit visibility modifier and
+    // return type, so nothing becomes public API by accident. Switch to explicitApi() once the warnings are fixed.
+    explicitApiWarning()
+
     compilerOptions {
+        // Pinned independently of the compiler version: consumers need at least this Kotlin compiler (languageVersion)
+        // and standard library (apiVersion). Raising either is a breaking change, see COMPATIBILITY.md.
+        languageVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_3)
         apiVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_3)
         freeCompilerArgs.add("-opt-in=com.sap.ec.InternalSdkApi")
         freeCompilerArgs.add("-Xexpect-actual-classes")
     }
+    // Tests are not published, so they use the compiler's language version (Mokkery's API needs context parameters).
+    targets.configureEach {
+        compilations.configureEach {
+            if (name.contains("test", ignoreCase = true)) {
+                compileTaskProvider.configure {
+                    compilerOptions.languageVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_4)
+                }
+            }
+        }
+    }
     jvmToolchain(17)
+
+    // Binary compatibility validation (official KGP feature), see COMPATIBILITY.md.
+    // Covers Android and the KLib targets (iOS + JS). Reference dumps: api/
+    // Run with -Pjs.variant=canvas (the JS variant published to Maven); the html variant has a different JS ABI.
+    @OptIn(ExperimentalAbiValidation::class)
+    abiValidation {
+        filters {
+            exclude {
+                annotatedWith.add("com.sap.ec.InternalSdkApi")
+            }
+        }
+    }
 
     android {
         namespace = "com.sap.ec"
@@ -264,9 +294,12 @@ kotlin {
                 }
             }
             val iosTest by getting {
-                dependsOn(commonComposeTest)
+                // Same sources as commonComposeTest, but not via dependsOn: a second root source set in this
+                // compilation makes Mokkery generate its module property twice (signature clash on Kotlin/Native).
+                kotlin.srcDir("src/commonComposeTest/kotlin")
                 dependencies {
                     implementation(libs.kotlin.test)
+                    implementation(libs.compose.ui.test)
                     implementation(libs.kotest.assertions.table)
                     implementation(libs.kotlinx.coroutines.test)
                 }
@@ -279,6 +312,8 @@ kotlin {
                 implementation(libs.kotlin.wrapper.browser)
                 implementation(libs.cryptography.provider.webcrypto)
                 implementation(npm( "bowser", libs.versions.bowser.get()))
+                // Used by webpack.config.d/optimization.js; no longer a transitive dependency of webpack (Kotlin 2.4+).
+                implementation(devNpm("terser-webpack-plugin", libs.versions.terserWebpackPlugin.get()))
             }
         }
 

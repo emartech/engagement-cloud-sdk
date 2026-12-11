@@ -11,18 +11,18 @@ import web.events.CustomEventInit
 import web.events.EventType
 import web.html.HTMLElement
 
-external interface CustomElementLifecycle {
+// External: implementing members keep their JS names, which the custom element bridge calls directly.
+internal external interface CustomElementLifecycle {
     fun connectedCallback()
     fun disconnectedCallback()
     fun attributeChangedCallback(name: String, oldValue: String?, newValue: String?)
 }
 
-@Suppress("NON_EXPORTABLE_TYPE")
-@OptIn(ExperimentalJsExport::class)
-@JsExport
-abstract class ComposeCustomElement(
+internal abstract class ComposeCustomElement(
     private val contentFactory: (ComposeCustomElement) -> @Composable (attributes: Map<String, String?>) -> Unit
 ) : CustomElementLifecycle {
+    // Set by the custom element bridge by name, see createBridge.
+    @JsName("element")
     var element: HTMLElement? = null
     private var composition: Composition? = null
     private val attributes = mutableMapOf<String, String?>()
@@ -67,7 +67,7 @@ abstract class ComposeCustomElement(
     }
 }
 
-class ECMessagingListElement : ComposeCustomElement({ _ ->
+internal class ECMessagingListElement : ComposeCustomElement({ _ ->
     { attributes ->
         val customMessageItemName = attributes["custom-message-item-element-name"]
         val showFilters = attributes["hide-filters"] == null
@@ -78,7 +78,7 @@ class ECMessagingListElement : ComposeCustomElement({ _ ->
     }
 })
 
-class ECMessagingCompactListElement : ComposeCustomElement({ self ->
+internal class ECMessagingCompactListElement : ComposeCustomElement({ self ->
     { attributes ->
         val customMessageItemName = attributes["custom-message-item-element-name"]
         CompactListView(
