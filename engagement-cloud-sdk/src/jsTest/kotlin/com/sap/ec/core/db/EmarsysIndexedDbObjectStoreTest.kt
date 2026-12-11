@@ -1,7 +1,7 @@
 package com.sap.ec.core.db
 
 import com.sap.ec.core.log.Logger
-import com.sap.ec.event.SdkEvent
+import com.sap.ec.event.TrackingEvent
 import com.sap.ec.util.JsonUtil
 import dev.mokkery.MockMode
 import dev.mokkery.answering.returns
@@ -33,14 +33,15 @@ import kotlin.coroutines.suspendCoroutine
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
-import kotlin.time.ExperimentalTime
+import kotlin.time.Instant
 
-@OptIn(ExperimentalCoroutinesApi::class, ExperimentalTime::class, ExperimentalWasmJsInterop::class)
+@OptIn(ExperimentalCoroutinesApi::class, ExperimentalWasmJsInterop::class)
 class EmarsysIndexedDbObjectStoreTest {
 
     private lateinit var engagementCloudIndexedDb: EngagementCloudIndexedDb
     private lateinit var json: StringFormat
     private lateinit var mockLogger: Logger
+    private val testTimeStamp = Instant.fromEpochMilliseconds(0)
 
     @BeforeTest
     fun setup() {
@@ -67,10 +68,12 @@ class EmarsysIndexedDbObjectStoreTest {
             StandardTestDispatcher()
         )
 
-        val event = SdkEvent.External.Custom(
+        val event = TrackingEvent.Custom(
             "id",
             "name",
-            buildJsonObject { put("key", JsonPrimitive("value")) })
+            buildJsonObject { put("key", JsonPrimitive("value")) },
+            timestamp = testTimeStamp
+        )
 
         val key = ECIndexedDbObjectStore.put("id", event)
 
@@ -175,15 +178,19 @@ class EmarsysIndexedDbObjectStoreTest {
             StandardTestDispatcher()
         )
 
-        val event1 = SdkEvent.External.Custom(
+        val event1 = TrackingEvent.Custom(
             "id1",
             "name1",
-            buildJsonObject { put("key1", JsonPrimitive("value1")) })
+            buildJsonObject { put("key1", JsonPrimitive("value1")) },
+            timestamp = testTimeStamp
+        )
 
-        val event2 = SdkEvent.External.Custom(
+        val event2 = TrackingEvent.Custom(
             "id2",
             "name2",
-            buildJsonObject { put("key2", JsonPrimitive("value2")) })
+            buildJsonObject { put("key2", JsonPrimitive("value2")) },
+            timestamp = testTimeStamp
+        )
 
         ECIndexedDbObjectStore.put("id1", event1)
         ECIndexedDbObjectStore.put("id2", event2)
@@ -273,10 +280,12 @@ class EmarsysIndexedDbObjectStoreTest {
             StandardTestDispatcher()
         )
 
-        val event = SdkEvent.External.Custom(
+        val event = TrackingEvent.Custom(
             "id",
             "name",
-            buildJsonObject { put("key", JsonPrimitive("value")) })
+            buildJsonObject { put("key", JsonPrimitive("value")) },
+            timestamp = testTimeStamp
+        )
 
         ECIndexedDbObjectStore.put("id", event)
 
@@ -297,10 +306,12 @@ class EmarsysIndexedDbObjectStoreTest {
             StandardTestDispatcher()
         )
 
-        val event = SdkEvent.External.Custom(
+        val event = TrackingEvent.Custom(
             "id",
             "name",
-            buildJsonObject { put("key", JsonPrimitive("value")) })
+            buildJsonObject { put("key", JsonPrimitive("value")) },
+            timestamp = testTimeStamp
+        )
 
         ECIndexedDbObjectStore.put("id", event)
 
@@ -342,10 +353,12 @@ class EmarsysIndexedDbObjectStoreTest {
             StandardTestDispatcher()
         )
 
-        val event = SdkEvent.External.Custom(
+        val event = TrackingEvent.Custom(
             "id",
             "name",
-            buildJsonObject { put("key", JsonPrimitive("value")) })
+            buildJsonObject { put("key", JsonPrimitive("value")) },
+            timestamp = testTimeStamp
+        )
 
         ECIndexedDbObjectStore.put("id", event)
 

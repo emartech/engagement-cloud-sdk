@@ -181,6 +181,8 @@ internal object CoreInjection {
                 permissionHandler = get(),
                 externalUrlOpener = get(),
                 clipboardHandler = get(),
+                uuidProvider = get(),
+                timestampProvider = get(),
                 sdkLogger = get<Logger> { parametersOf(EventActionFactory::class.simpleName) },
             )
         }

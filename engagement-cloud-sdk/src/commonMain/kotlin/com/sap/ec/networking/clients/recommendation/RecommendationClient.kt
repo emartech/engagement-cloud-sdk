@@ -1,5 +1,6 @@
 package com.sap.ec.networking.clients.recommendation
 
+import com.sap.ec.event.RecommendationTrackEvent
 import com.sap.ec.core.channel.SdkEventManagerApi
 import com.sap.ec.core.db.events.EventsDaoApi
 import com.sap.ec.core.exceptions.SdkException
@@ -41,7 +42,7 @@ internal class RecommendationClient(
 
     private fun startRecommendationTrackEventConsumer() {
         applicationScope.launch(start = CoroutineStart.UNDISPATCHED) {
-            sdkEventManager.onlineSdkEvents.filterIsInstance<SdkEvent.External.RecommendationTrackEvent>()
+            sdkEventManager.onlineSdkEvents.filterIsInstance<RecommendationTrackEvent>()
                 .collect { event ->
                     try {
                         sdkLogger.debug("consume RecommendationTrackEvent events")
@@ -100,7 +101,7 @@ internal class RecommendationClient(
 
     private suspend fun handleFailure(exception: Throwable, event: RecommendationEvent) {
         currentCoroutineContext().ensureActive()
-        if (exception is NetworkIOException && event is SdkEvent.External.RecommendationTrackEvent) {
+        if (exception is NetworkIOException && event is RecommendationTrackEvent) {
             sdkEventManager.emitEvent(event)
             return
         }
@@ -113,7 +114,7 @@ internal class RecommendationClient(
             )
         )
 
-        if (event is SdkEvent.External.RecommendationTrackEvent) {
+        if (event is RecommendationTrackEvent) {
             clientExceptionHandler.handleException(
                 exception,
                 "exception while consuming RecommendationTrackEvent events",

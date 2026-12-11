@@ -5,7 +5,7 @@ import com.sap.ec.core.networking.model.UrlRequest
 import com.sap.ec.core.url.ECUrlType
 import com.sap.ec.core.url.UrlFactoryApi
 import com.sap.ec.event.RecommendationEvent
-import com.sap.ec.event.SdkEvent
+import com.sap.ec.event.RecommendationTrackEvent
 import com.sap.ec.recommendation.models.CartItem
 import com.sap.ec.recommendation.models.requestRecommendation.ComparisonType
 import com.sap.ec.recommendation.models.requestRecommendation.FilterType
@@ -42,6 +42,7 @@ class RecommendationRequestFactoryTests {
 
     private companion object {
         const val TEST_EVENT_ID = "requestRecommendation"
+        const val TEST_ID = "testId"
         const val APP_CODE = "ABCDE-12345"
         const val RECOMMENDATION_BASE_URL =
             "https://recommender.scarabresearch.com/app/$APP_CODE"
@@ -76,7 +77,7 @@ class RecommendationRequestFactoryTests {
     fun test_create_ItemView_shouldReturn_itemViewUrlPath_withDoubleUrlEncodedCartItemId() =
         runTest {
             val itemViewEvent =
-                SdkEvent.External.RecommendationTrackEvent.ItemView(CART_ITEM_1.itemId)
+                RecommendationTrackEvent.ItemView(CART_ITEM_1.itemId, id = TEST_ID, timestamp = testTimeStamp)
             val params = parameters {
                 append("v", "i:$CART_ITEM_1_ITEM_ID_URL_ENCODED")
                 appendEmptyCart()
@@ -90,7 +91,7 @@ class RecommendationRequestFactoryTests {
 
     @Test
     fun test_create_Cart_shouldReturn_cartEventUrlPath_when_trackingSingleCartItem() = runTest {
-        val cartEvent = SdkEvent.External.RecommendationTrackEvent.Cart(listOf(CART_ITEM_1))
+        val cartEvent = RecommendationTrackEvent.Cart(listOf(CART_ITEM_1), id = TEST_ID, timestamp = testTimeStamp)
         val params = parameters {
             append("cv", "1")
             append(
@@ -109,7 +110,7 @@ class RecommendationRequestFactoryTests {
     @Test
     fun test_create_Cart_shouldReturn_cartEventUrlPath_when_trackingMultipleCartItems() = runTest {
         val cartEvent =
-            SdkEvent.External.RecommendationTrackEvent.Cart(listOf(CART_ITEM_1, CART_ITEM_2))
+            RecommendationTrackEvent.Cart(listOf(CART_ITEM_1, CART_ITEM_2), id = TEST_ID, timestamp = testTimeStamp)
         val params = parameters {
             append("cv", "1")
             append(
@@ -128,7 +129,11 @@ class RecommendationRequestFactoryTests {
     @Test
     fun test_create_CategoryView_shouldReturn_categoryViewUrlPath() = runTest {
         val categoryView =
-            SdkEvent.External.RecommendationTrackEvent.CategoryView(TEST_CATEGORY_WITH_SPECIAL_CHAR)
+            RecommendationTrackEvent.CategoryView(
+                TEST_CATEGORY_WITH_SPECIAL_CHAR,
+                id = TEST_ID,
+                timestamp = testTimeStamp
+            )
         val params = parameters {
             append("vc", TEST_CATEGORY_WITH_SPECIAL_CHAR)
             appendEmptyCart()
@@ -144,9 +149,9 @@ class RecommendationRequestFactoryTests {
     fun test_create_Purchase_shouldReturn_purchaseUrlPath_withEmptyActualCart_when_trackingSinglePurchasedCartItems() =
         runTest {
             val purchase =
-                SdkEvent.External.RecommendationTrackEvent.Purchase(
+                RecommendationTrackEvent.Purchase(
                     TEST_ORDER_ID,
-                    listOf(CART_ITEM_1)
+                    listOf(CART_ITEM_1), id = TEST_ID, timestamp = testTimeStamp
                 )
             val params = parameters {
                 append("oi", TEST_ORDER_ID)
@@ -167,9 +172,9 @@ class RecommendationRequestFactoryTests {
     @Test
     fun test_create_Purchase_shouldReturn_purchaseUrlPath_withEmptyActualCart_when_trackingMultiplePurchasedCartItems() =
         runTest {
-            val purchase = SdkEvent.External.RecommendationTrackEvent.Purchase(
+            val purchase = RecommendationTrackEvent.Purchase(
                 TEST_ORDER_ID,
-                listOf(CART_ITEM_1, CART_ITEM_2)
+                listOf(CART_ITEM_1, CART_ITEM_2), id = TEST_ID, timestamp = testTimeStamp
             )
             val params = parameters {
                 append("oi", TEST_ORDER_ID)
@@ -191,7 +196,7 @@ class RecommendationRequestFactoryTests {
     @Test
     fun test_create_Search_shouldReturn_searchUrlPath_withEmptyCart_when_trackingSearch() =
         runTest {
-            val search = SdkEvent.External.RecommendationTrackEvent.Search(SEARCH_TERM)
+            val search = RecommendationTrackEvent.Search(SEARCH_TERM, id = TEST_ID, timestamp = testTimeStamp)
             val params = parameters {
                 append("q", SEARCH_TERM)
                 appendEmptyCart()
@@ -206,7 +211,7 @@ class RecommendationRequestFactoryTests {
     @Test
     fun test_create_Tag_shouldReturn_tagUrlPath_withEmptyCart_when_trackingTag_withoutTagAttributes() =
         runTest {
-            val tag = SdkEvent.External.RecommendationTrackEvent.Tag(TEST_TAG)
+            val tag = RecommendationTrackEvent.Tag(TEST_TAG, id = TEST_ID, timestamp = testTimeStamp)
             val params = parameters {
                 append("t", TEST_TAG)
                 appendEmptyCart()
@@ -222,7 +227,7 @@ class RecommendationRequestFactoryTests {
     fun test_create_Tag_shouldReturn_tagUrlPath_withEmptyCart_when_trackingTag_withTagAttributes_withSingleKeyValuePair() =
         runTest {
             val tagAttributes = mapOf("ke%y" to "val%ue")
-            val tagEvent = SdkEvent.External.RecommendationTrackEvent.Tag(TEST_TAG, tagAttributes)
+            val tagEvent = RecommendationTrackEvent.Tag(TEST_TAG, tagAttributes, id = TEST_ID, timestamp = testTimeStamp)
             val params = parameters {
                 append(
                     "ta",
@@ -241,7 +246,7 @@ class RecommendationRequestFactoryTests {
     fun test_create_Tag_shouldReturn_tagUrlPath_withEmptyCart_when_trackingTag_withTagAttributes_withMultipleKeyValuePairs() =
         runTest {
             val tagAttributes = mapOf("ke%y" to "val%.!:ue", "ke%y2" to "val%ue2")
-            val tagEvent = SdkEvent.External.RecommendationTrackEvent.Tag(TEST_TAG, tagAttributes)
+            val tagEvent = RecommendationTrackEvent.Tag(TEST_TAG, tagAttributes, id = TEST_ID, timestamp = testTimeStamp)
             val params = parameters {
                 append(
                     "ta",
@@ -597,10 +602,10 @@ class RecommendationRequestFactoryTests {
                     options = RecommendationOptions(
                         logic = RecommendationLogic.Home,
                     ),
-                    contextEvent = SdkEvent.External.RecommendationTrackEvent.Cart(
+                    contextEvent = RecommendationTrackEvent.Cart(
                         items = listOf(
                             CART_ITEM_1
-                        )
+                        ), id = TEST_ID, timestamp = testTimeStamp
                     )
                 )
             val params = parameters {
@@ -631,9 +636,9 @@ class RecommendationRequestFactoryTests {
                     options = RecommendationOptions(
                         logic = RecommendationLogic.Home,
                     ),
-                    contextEvent = SdkEvent.External.RecommendationTrackEvent.Purchase(
+                    contextEvent = RecommendationTrackEvent.Purchase(
                         TEST_ORDER_ID,
-                        listOf(CART_ITEM_1)
+                        listOf(CART_ITEM_1), id = TEST_ID, timestamp = testTimeStamp
                     )
                 )
             val params = parameters {
@@ -665,8 +670,8 @@ class RecommendationRequestFactoryTests {
                     options = RecommendationOptions(
                         logic = RecommendationLogic.Home,
                     ),
-                    contextEvent = SdkEvent.External.RecommendationTrackEvent.ItemView(
-                        CART_ITEM_1.itemId
+                    contextEvent = RecommendationTrackEvent.ItemView(
+                        CART_ITEM_1.itemId, id = TEST_ID, timestamp = testTimeStamp
                     )
                 )
             val params = parameters {
@@ -695,8 +700,8 @@ class RecommendationRequestFactoryTests {
                     options = RecommendationOptions(
                         logic = RecommendationLogic.Home,
                     ),
-                    contextEvent = SdkEvent.External.RecommendationTrackEvent.ItemView(
-                        CART_ITEM_1.itemId
+                    contextEvent = RecommendationTrackEvent.ItemView(
+                        CART_ITEM_1.itemId, id = TEST_ID, timestamp = testTimeStamp
                     )
                 )
             val params = parameters {

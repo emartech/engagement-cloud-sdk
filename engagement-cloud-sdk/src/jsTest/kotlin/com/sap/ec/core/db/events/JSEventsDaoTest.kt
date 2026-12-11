@@ -2,6 +2,7 @@ package com.sap.ec.core.db.events
 
 import com.sap.ec.core.db.ECIndexedDbObjectStoreApi
 import com.sap.ec.event.SdkEvent
+import com.sap.ec.event.TrackingEvent
 import dev.mokkery.MockMode
 import dev.mokkery.answering.returns
 import dev.mokkery.everySuspend
@@ -12,12 +13,13 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
-import kotlin.time.ExperimentalTime
+import kotlin.time.Instant
 
-@OptIn(ExperimentalTime::class)
 class JSEventsDaoTest {
     private lateinit var jsEventsDao: JSEventsDao
     private lateinit var mockECIndexedDbObjectStore: ECIndexedDbObjectStoreApi<SdkEvent>
+    private val testTimeStamp = Instant.fromEpochMilliseconds(0)
+    private val testEvent = TrackingEvent.Custom("testId", "testName", timestamp = testTimeStamp)
 
     @BeforeTest
     fun setup() {
@@ -27,8 +29,6 @@ class JSEventsDaoTest {
 
     @Test
     fun insertEvent_shouldCallPut_onObjectStore_withCorrectParams() = runTest {
-        val testEvent = SdkEvent.External.Custom("testId", "testName")
-
         jsEventsDao.insertEvent(testEvent)
 
         verifySuspend { mockECIndexedDbObjectStore.put(testEvent.id, testEvent) }
@@ -36,8 +36,6 @@ class JSEventsDaoTest {
 
     @Test
     fun upsertEvent_shouldCallPut_onObjectStore_withCorrectParams() = runTest {
-        val testEvent = SdkEvent.External.Custom("testId", "testName")
-
         jsEventsDao.insertEvent(testEvent)
 
         verifySuspend { mockECIndexedDbObjectStore.put(testEvent.id, testEvent) }
@@ -45,8 +43,7 @@ class JSEventsDaoTest {
 
     @Test
     fun getEvents_shouldReturn_flowOfStoredEvents() = runTest {
-        val testEvent = SdkEvent.External.Custom("testId", "testName")
-        val testEvent2 = SdkEvent.External.Custom("testId2", "testName2")
+        val testEvent2 = TrackingEvent.Custom("testId2", "testName2", timestamp = testTimeStamp)
         val expectedEvents = flowOf(testEvent, testEvent2)
 
         everySuspend { mockECIndexedDbObjectStore.getAll() } returns expectedEvents

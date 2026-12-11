@@ -11,6 +11,7 @@ import com.sap.ec.core.providers.InstantProvider
 import com.sap.ec.core.providers.UuidProviderApi
 import com.sap.ec.core.storage.StorageApi
 import com.sap.ec.event.SdkEvent
+import com.sap.ec.event.TrackingEvent
 import dev.mokkery.MockMode
 import dev.mokkery.answering.returns
 import dev.mokkery.every
@@ -26,9 +27,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 
-@OptIn(ExperimentalTime::class)
 class EventTrackerInternalTests {
 
     private companion object {
@@ -36,7 +35,7 @@ class EventTrackerInternalTests {
         const val UUID = "testUUID"
         val timestamp = Clock.System.now()
         val customEvent = CustomEvent("testEvent", mapOf("testAttribute" to "testValue"))
-        val event = SdkEvent.External.Custom(
+        val event = TrackingEvent.Custom(
             id = UUID,
             name = "testEvent",
             attributes = buildJsonObject { put("testAttribute", JsonPrimitive("testValue")) },

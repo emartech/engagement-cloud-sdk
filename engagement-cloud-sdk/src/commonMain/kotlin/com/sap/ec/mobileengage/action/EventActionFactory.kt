@@ -1,5 +1,7 @@
 package com.sap.ec.mobileengage.action
 
+import com.sap.ec.core.providers.UuidProviderApi
+import com.sap.ec.core.providers.InstantProvider
 import com.sap.ec.core.actions.clipboard.ClipboardHandlerApi
 import com.sap.ec.core.channel.SdkEventDistributorApi
 import com.sap.ec.core.log.Logger
@@ -29,12 +31,14 @@ internal class EventActionFactory(
     private val permissionHandler: PermissionHandlerApi,
     private val externalUrlOpener: ExternalUrlOpenerApi,
     private val clipboardHandler: ClipboardHandlerApi,
+    private val uuidProvider: UuidProviderApi,
+    private val timestampProvider: InstantProvider,
     private val sdkLogger: Logger
 ) : EventActionFactoryApi {
     override suspend fun create(actionModel: ActionModel): Action<*> {
         return when (actionModel) {
             is AppEventActionModel -> AppEventAction(actionModel, sdkEventDistributor)
-            is CustomEventActionModel -> CustomEventAction(actionModel, sdkEventDistributor)
+            is CustomEventActionModel -> CustomEventAction(actionModel, sdkEventDistributor, uuidProvider, timestampProvider)
             is RequestPushPermissionActionModel -> RequestPushPermissionAction(permissionHandler)
             is DismissActionModel -> DismissAction(actionModel, sdkEventDistributor)
             is OpenExternalUrlActionModel -> OpenExternalUrlAction(actionModel, externalUrlOpener)

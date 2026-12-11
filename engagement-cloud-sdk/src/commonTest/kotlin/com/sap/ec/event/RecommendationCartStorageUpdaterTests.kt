@@ -24,13 +24,16 @@ class RecommendationCartStorageUpdaterTests {
         mockCartItemStorage = mock(MockMode.autofill)
     }
 
+    private val testId = "testId"
+    private val testTimeStamp = Instant.fromEpochMilliseconds(0)
+
     @Test
     fun updateFromEvent_shouldSetAllCartItem_toCartStorage_whenEventIsCartEvent() = runTest {
         val cartItems = listOf(
-            CartItem("testId", 10.0, 1.0),
+            CartItem(testId, 10.0, 1.0),
             CartItem("testId2", 20.0, 3.0)
         )
-        val cartEvent = SdkEvent.External.RecommendationTrackEvent.Cart(cartItems)
+        val cartEvent = RecommendationTrackEvent.Cart(cartItems, id = testId, timestamp = testTimeStamp)
 
         RecommendationCartStorageUpdater(mockCartItemStorage).updateFromEvent(cartEvent)
 
@@ -40,10 +43,10 @@ class RecommendationCartStorageUpdaterTests {
     @Test
     fun updateFromEvent_shouldClearCartStorage_whenEventIsPurchase() = runTest {
         val cartItems = listOf(
-            CartItem("testId", 10.0, 1.0),
+            CartItem(testId, 10.0, 1.0),
             CartItem("testId2", 20.0, 3.0)
         )
-        val purchaseEvent = SdkEvent.External.RecommendationTrackEvent.Purchase("testOrderId", cartItems)
+        val purchaseEvent = RecommendationTrackEvent.Purchase("testOrderId", cartItems, id = testId, timestamp = testTimeStamp)
 
         RecommendationCartStorageUpdater(mockCartItemStorage).updateFromEvent(purchaseEvent)
 
@@ -52,7 +55,7 @@ class RecommendationCartStorageUpdaterTests {
 
     @Test
     fun updateFromEvent_shouldNotDoAnything_whenEventIsNotCart_orPurchaseEvent() = runTest {
-        val itemViewEvent = SdkEvent.External.RecommendationTrackEvent.ItemView("testItemId")
+        val itemViewEvent = RecommendationTrackEvent.ItemView("testItemId", id = testId, timestamp = testTimeStamp)
 
         RecommendationCartStorageUpdater(mockCartItemStorage).updateFromEvent(itemViewEvent)
 
@@ -65,13 +68,13 @@ class RecommendationCartStorageUpdaterTests {
     @Test
     fun updateFromEvent_shouldSetAllCartItem_toCartStorage_whenEventIsRequestRecommendation_andHasContextEvent_CartEvent() = runTest {
         val cartItems = listOf(
-            CartItem("testId", 10.0, 1.0),
+            CartItem(testId, 10.0, 1.0),
             CartItem("testId2", 20.0, 3.0)
         )
-        val cartEvent = SdkEvent.External.RecommendationTrackEvent.Cart(cartItems)
+        val cartEvent = RecommendationTrackEvent.Cart(cartItems, id = testId, timestamp = testTimeStamp)
         val requestRecommendationEvent = RecommendationEvent.RequestRecommendation(
             id = "requestRecommendation",
-            timestamp = Instant.fromEpochMilliseconds(0),
+            timestamp = testTimeStamp,
             options = RecommendationOptions(
                 logic = RecommendationLogic.Cart
             ),
@@ -86,13 +89,13 @@ class RecommendationCartStorageUpdaterTests {
     @Test
     fun updateFromEvent_shouldClearCartStorage_whenEventIsRequestRecommendation_andHasContextEvent_Purchase() = runTest {
         val cartItems = listOf(
-            CartItem("testId", 10.0, 1.0),
+            CartItem(testId, 10.0, 1.0),
             CartItem("testId2", 20.0, 3.0)
         )
-        val purchaseEvent = SdkEvent.External.RecommendationTrackEvent.Purchase("testOrderId", cartItems)
+        val purchaseEvent = RecommendationTrackEvent.Purchase("testOrderId", cartItems, id = testId, timestamp = testTimeStamp)
         val requestRecommendationEvent = RecommendationEvent.RequestRecommendation(
             id = "requestRecommendation",
-            timestamp = Instant.fromEpochMilliseconds(0),
+            timestamp = testTimeStamp,
             options = RecommendationOptions(
                 logic = RecommendationLogic.Home
             ),
@@ -108,7 +111,7 @@ class RecommendationCartStorageUpdaterTests {
     fun updateFromEvent_shouldNotDoAnything_whenEventIsRequestRecommendation_andHasNoContextEvent() = runTest {
         val requestRecommendationEvent = RecommendationEvent.RequestRecommendation(
             id = "requestRecommendation",
-            timestamp = Instant.fromEpochMilliseconds(0),
+            timestamp = testTimeStamp,
             options = RecommendationOptions(
                 logic = RecommendationLogic.Home
             ),

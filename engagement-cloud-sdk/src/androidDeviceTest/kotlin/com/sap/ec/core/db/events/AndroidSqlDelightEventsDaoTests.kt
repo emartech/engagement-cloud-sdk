@@ -1,5 +1,6 @@
 package com.sap.ec.core.db.events
 
+import com.sap.ec.event.TrackingEvent
 import app.cash.sqldelight.driver.android.AndroidSqliteDriver
 import com.sap.ec.applicationContext
 import com.sap.ec.event.OnlineSdkEvent
@@ -47,7 +48,7 @@ class AndroidSqlDelightEventsDaoTests {
 
     @Test
     fun testInsertEvent() = runTest {
-        val event = SdkEvent.External.Custom(
+        val event = TrackingEvent.Custom(
             id = "testId",
             name = "test",
             attributes = ATTRIBUTES,
@@ -65,7 +66,7 @@ class AndroidSqlDelightEventsDaoTests {
 
     @Test
     fun testUpsertEvent() = runTest {
-        val event = SdkEvent.External.Custom(
+        val event = TrackingEvent.Custom(
             id = "testId",
             name = "test",
             attributes = ATTRIBUTES,
@@ -96,7 +97,7 @@ class AndroidSqlDelightEventsDaoTests {
     @Test
     fun testRemoveEvent_shouldDoNothing_whenNothingWasInserted() = runTest {
         val testEvent =
-            SdkEvent.External.Custom("testId", "test", ATTRIBUTES, TIMESTAMP)
+            TrackingEvent.Custom("testId", "test", ATTRIBUTES, TIMESTAMP)
 
         eventsDao.removeEvent(testEvent)
     }
@@ -104,7 +105,7 @@ class AndroidSqlDelightEventsDaoTests {
     @Test
     fun testRemoveEvent_shouldRemoveEvent_ById() = runTest {
         val testEvent =
-            SdkEvent.External.Custom("testId", "test", ATTRIBUTES, TIMESTAMP)
+            TrackingEvent.Custom("testId", "test", ATTRIBUTES, TIMESTAMP)
         eventsDao.insertEvent(testEvent)
 
         eventsDao.removeEvent(testEvent)
@@ -114,8 +115,8 @@ class AndroidSqlDelightEventsDaoTests {
 
     @Test
     fun testRemoveAll_shouldRemoveAllEvents() = runTest {
-        val testEvent1 = SdkEvent.External.Custom("testId", "test", ATTRIBUTES, TIMESTAMP)
-        val testEvent2 = SdkEvent.External.Custom("testId", "test", ATTRIBUTES, TIMESTAMP)
+        val testEvent1 = TrackingEvent.Custom("testId", "test", ATTRIBUTES, TIMESTAMP)
+        val testEvent2 = TrackingEvent.Custom("testId", "test", ATTRIBUTES, TIMESTAMP)
         eventsDao.insertEvent(testEvent1)
         eventsDao.insertEvent(testEvent2)
 

@@ -2,7 +2,7 @@ package com.sap.ec.core.db.events
 
 import app.cash.sqldelight.driver.native.NativeSqliteDriver
 import com.sap.ec.event.OnlineSdkEvent
-import com.sap.ec.event.SdkEvent
+import com.sap.ec.event.TrackingEvent
 import com.sap.ec.sqldelight.SapEngagementCloudDB
 import com.sap.ec.util.JsonUtil
 import io.kotest.matchers.shouldBe
@@ -17,9 +17,8 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 
-@OptIn(ExperimentalCoroutinesApi::class, ExperimentalTime::class)
+@OptIn(ExperimentalCoroutinesApi::class)
 class IosSqDelightEventsDaoTests {
     private companion object {
         const val DB_NAME = "test.db"
@@ -34,7 +33,8 @@ class IosSqDelightEventsDaoTests {
 
     @BeforeTest
     fun setup() {
-        val driver = NativeSqliteDriver(SapEngagementCloudDB.Schema,
+        val driver = NativeSqliteDriver(
+            SapEngagementCloudDB.Schema,
             DB_NAME
         )
         db = SapEngagementCloudDB(driver)
@@ -48,7 +48,7 @@ class IosSqDelightEventsDaoTests {
 
     @Test
     fun testInsertEvent() = runTest {
-        val event = SdkEvent.External.Custom(
+        val event = TrackingEvent.Custom(
             id = "testId",
             name = "test",
             attributes = ATTRIBUTES,
@@ -66,7 +66,7 @@ class IosSqDelightEventsDaoTests {
 
     @Test
     fun testUpsertEvent() = runTest {
-        val event = SdkEvent.External.Custom(
+        val event = TrackingEvent.Custom(
             id = "testId",
             name = "test",
             attributes = ATTRIBUTES,
@@ -97,7 +97,7 @@ class IosSqDelightEventsDaoTests {
     @Test
     fun testRemoveEvent_shouldDoNothing_whenNothingWasInserted() = runTest {
         eventsDao.removeEvent(
-            SdkEvent.External.Custom(
+            TrackingEvent.Custom(
                 "testId",
                 "test",
                 ATTRIBUTES,
@@ -108,7 +108,8 @@ class IosSqDelightEventsDaoTests {
 
     @Test
     fun testRemoveEvent_shouldRemoveEvent_ById() = runTest {
-        val testEvent = SdkEvent.External.Custom("testId", "test",
+        val testEvent = TrackingEvent.Custom(
+            "testId", "test",
             ATTRIBUTES,
             TIMESTAMP
         )
@@ -122,12 +123,14 @@ class IosSqDelightEventsDaoTests {
     @Test
     fun testRemoveAll_shouldRemoveAllEvents() = runTest {
         val testEvent1 =
-            SdkEvent.External.Custom("testId", "test",
+            TrackingEvent.Custom(
+                "testId", "test",
                 ATTRIBUTES,
                 TIMESTAMP
             )
         val testEvent2 =
-            SdkEvent.External.Custom("testId", "test",
+            TrackingEvent.Custom(
+                "testId", "test",
                 ATTRIBUTES,
                 TIMESTAMP
             )

@@ -5,8 +5,8 @@ import com.sap.ec.core.networking.model.UrlRequest
 import com.sap.ec.core.url.ECUrlType
 import com.sap.ec.core.url.UrlFactoryApi
 import com.sap.ec.event.RecommendationEvent
-import com.sap.ec.event.SdkEvent
 import com.sap.ec.event.RecommendationEvent.RequestRecommendation
+import com.sap.ec.event.RecommendationTrackEvent
 import com.sap.ec.recommendation.RecommendationConstants.AVAILABILITY_ZONE_KEY
 import com.sap.ec.recommendation.RecommendationConstants.CART_ITEMS_KEY
 import com.sap.ec.recommendation.RecommendationConstants.CART_LIST_ITEM_PRICE_KEY
@@ -54,7 +54,7 @@ internal class RecommendationRequestFactory(
         val url = buildUrl {
             takeFrom(baseUrlWithAppCode)
             when (recommendationEvent) {
-                is SdkEvent.External.RecommendationTrackEvent -> {
+                is RecommendationTrackEvent -> {
                     appendRecommendationTrackEventParams(recommendationEvent)
                 }
 
@@ -101,31 +101,31 @@ internal class RecommendationRequestFactory(
         )
     }
 
-    private fun URLBuilder.appendRecommendationTrackEventParams(event: SdkEvent.External.RecommendationTrackEvent) {
+    private fun URLBuilder.appendRecommendationTrackEventParams(event: RecommendationTrackEvent) {
         appendEventParams(event)
         appendCartParams(event)
     }
 
     private fun URLBuilder.appendEventParams(
-        event: SdkEvent.External.RecommendationTrackEvent
+        event: RecommendationTrackEvent
     ) {
         when (event) {
-            is SdkEvent.External.RecommendationTrackEvent.Cart -> {}
-            is SdkEvent.External.RecommendationTrackEvent.CategoryView -> {
+            is RecommendationTrackEvent.Cart -> {}
+            is RecommendationTrackEvent.CategoryView -> {
                 parameters.append(
                     VIEW_CATEGORY_KEY,
                     event.categoryPath
                 )
             }
 
-            is SdkEvent.External.RecommendationTrackEvent.ItemView -> {
+            is RecommendationTrackEvent.ItemView -> {
                 parameters.append(
                     ITEM_VIEW_KEY,
                     "${ITEM_ID_KEY}:${event.itemId.encodeURLParameter()}"
                 )
             }
 
-            is SdkEvent.External.RecommendationTrackEvent.Purchase -> {
+            is RecommendationTrackEvent.Purchase -> {
                 parameters.append(ORDER_ID_KEY, event.orderId)
                 parameters.append(
                     CHECKOUT_ITEMS_KEY,
@@ -133,14 +133,14 @@ internal class RecommendationRequestFactory(
                 )
             }
 
-            is SdkEvent.External.RecommendationTrackEvent.Search -> {
+            is RecommendationTrackEvent.Search -> {
                 parameters.append(
                     SEARCH_KEY,
                     event.searchTerm
                 )
             }
 
-            is SdkEvent.External.RecommendationTrackEvent.Tag -> {
+            is RecommendationTrackEvent.Tag -> {
                 event.attributes?.let {
                     parameters.append(
                         TAG_WITH_ATTRIBUTES_KEY,
@@ -156,13 +156,13 @@ internal class RecommendationRequestFactory(
         }
     }
 
-    private fun URLBuilder.appendCartParams(event: SdkEvent.External.RecommendationTrackEvent) {
+    private fun URLBuilder.appendCartParams(event: RecommendationTrackEvent) {
         when (event) {
-            is SdkEvent.External.RecommendationTrackEvent.Cart -> {
+            is RecommendationTrackEvent.Cart -> {
                 appendCartItems(event.items)
             }
 
-            is SdkEvent.External.RecommendationTrackEvent.Purchase -> {
+            is RecommendationTrackEvent.Purchase -> {
                 appendCartItems(emptyList())
             }
 

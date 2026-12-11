@@ -1,19 +1,18 @@
 package com.sap.ec.api.event.model
 
 import com.sap.ec.event.SdkEvent
-import kotlin.time.ExperimentalTime
+import com.sap.ec.event.TrackingEvent
 import kotlin.time.Instant
 
 data class NavigateEvent(
     val location: String
 ) : TrackedEvent {
-    @OptIn(ExperimentalTime::class)
     override fun toSdkEvent(
         uuid: String,
         timestamp: Instant
     ): Result<SdkEvent> {
         return Result.success(
-            SdkEvent.External.NavigateEvent(
+            TrackingEvent.Navigate(
                 id = uuid,
                 timestamp = timestamp,
                 location = location

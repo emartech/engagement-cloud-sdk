@@ -96,7 +96,7 @@ class PushActionFactoryTests {
             title = "title",
             name = "eventName"
         )
-        val expectedAction = CustomEventAction(testActionModel, mock())
+        val expectedAction = CustomEventAction(testActionModel, mock(), mock(), mock())
         everySuspend { mockEventActionFactory.create(testActionModel) } returns expectedAction
 
         val result = pushActionFactory.create(testActionModel)

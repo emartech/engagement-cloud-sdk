@@ -11,6 +11,6 @@ sealed interface RecommendationEvent {
         override val type: String = "internal",
         override val timestamp: Instant,
         val options: RecommendationOptions,
-        val contextEvent: SdkEvent.External.RecommendationTrackEvent? = null
+        val contextEvent: RecommendationTrackEvent? = null
     ) : SdkEvent.Internal, RecommendationEvent
 }

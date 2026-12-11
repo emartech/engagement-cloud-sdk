@@ -1,8 +1,8 @@
 package com.sap.ec.recommendation.store
 
-import com.sap.ec.event.RecommendationEvent
 import com.sap.ec.core.collections.ThreadSafePersistentStoreApi
-import com.sap.ec.event.SdkEvent
+import com.sap.ec.event.RecommendationEvent
+import com.sap.ec.event.RecommendationTrackEvent
 import com.sap.ec.recommendation.models.CartItem
 
 internal class RecommendationCartStorageUpdater(
@@ -14,11 +14,11 @@ internal class RecommendationCartStorageUpdater(
         }
     }
 
-    override suspend fun updateFromEvent(event: SdkEvent.External.RecommendationTrackEvent) {
-        if (event is SdkEvent.External.RecommendationTrackEvent.Cart) {
+    override suspend fun updateFromEvent(event: RecommendationTrackEvent) {
+        if (event is RecommendationTrackEvent.Cart) {
             cartItemStorage.setAll(event.items)
         }
-        if (event is SdkEvent.External.RecommendationTrackEvent.Purchase) {
+        if (event is RecommendationTrackEvent.Purchase) {
             cartItemStorage.clear()
         }
     }

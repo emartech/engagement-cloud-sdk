@@ -1,5 +1,6 @@
 package com.sap.ec.api.recommendation
 
+import com.sap.ec.event.RecommendationTrackEvent
 import com.sap.ec.event.RecommendationEvent
 import com.sap.ec.core.channel.SdkEventDistributorApi
 import com.sap.ec.core.channel.SdkEventWaiterApi
@@ -98,7 +99,7 @@ class RecommendationInternalTests {
         result shouldBe expectedRecommendationResult
 
         with(eventSlot.getIfPresent() as RecommendationEvent.RequestRecommendation) {
-            contextEvent shouldBe SdkEvent.External.RecommendationTrackEvent.ItemView(
+            contextEvent shouldBe RecommendationTrackEvent.ItemView(
                 TEST_ITEM_ID,
                 UUID,
                 testTimestamp,

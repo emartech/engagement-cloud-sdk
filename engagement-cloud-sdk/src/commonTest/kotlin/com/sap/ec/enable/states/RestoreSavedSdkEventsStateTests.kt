@@ -2,7 +2,7 @@ package com.sap.ec.enable.states
 
 import com.sap.ec.core.channel.SdkEventEmitterApi
 import com.sap.ec.core.db.events.EventsDaoApi
-import com.sap.ec.event.SdkEvent
+import com.sap.ec.event.TrackingEvent
 import dev.mokkery.MockMode
 import dev.mokkery.answering.returns
 import dev.mokkery.answering.throws
@@ -15,9 +15,8 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
-import kotlin.time.ExperimentalTime
+import kotlin.time.Instant
 
-@OptIn(ExperimentalTime::class)
 class RestoreSavedSdkEventsStateTests {
 
     private lateinit var mockEventsDao: EventsDaoApi
@@ -26,8 +25,8 @@ class RestoreSavedSdkEventsStateTests {
     private lateinit var restoreSavedSdkEventsState: RestoreSavedSdkEventsState
 
     companion object {
-        val testEvent1 = SdkEvent.External.Custom( "testId1", "testName1")
-        val testEvent2 = SdkEvent.External.Custom( "testId2", "testName2")
+        val testEvent1 = TrackingEvent.Custom( "testId1", "testName1", timestamp = Instant.fromEpochMilliseconds(0))
+        val testEvent2 = TrackingEvent.Custom( "testId2", "testName2", timestamp = Instant.fromEpochMilliseconds(0))
 
     }
 

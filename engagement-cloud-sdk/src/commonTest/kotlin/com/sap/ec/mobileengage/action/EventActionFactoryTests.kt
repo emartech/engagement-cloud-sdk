@@ -53,6 +53,8 @@ class EventActionFactoryTests {
             mockPermissionHandler,
             mockExternalUrlOpener,
             mockClipboardHandler,
+            mock(MockMode.autofill),
+            mock(MockMode.autofill),
             SdkLogger("TestLoggerName", mock(MockMode.autofill), logConfigHolder = mock())
         )
     }

@@ -1,5 +1,6 @@
 package com.sap.ec.api.event.model
 
+import com.sap.ec.event.TrackingEvent
 import com.sap.ec.event.SdkEvent
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -25,7 +26,7 @@ data class CustomEvent(
             Result.failure(IllegalArgumentException("Custom event name cannot be blank."))
         } else {
             Result.success(
-                SdkEvent.External.Custom(
+                TrackingEvent.Custom(
                     id = uuid,
                     name = name,
                     attributes = attributes?.let { attributes ->

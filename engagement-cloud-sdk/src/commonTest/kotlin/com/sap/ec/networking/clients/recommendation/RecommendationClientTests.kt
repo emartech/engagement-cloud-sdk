@@ -1,5 +1,6 @@
 package com.sap.ec.networking.clients.recommendation
 
+import com.sap.ec.event.RecommendationTrackEvent
 import kotlin.time.Instant
 import com.sap.ec.event.RecommendationEvent
 import com.sap.ec.core.channel.SdkEventManagerApi
@@ -71,7 +72,7 @@ class RecommendationClientTests {
         private const val RECOMMENDATION_BASE_URL =
             "https://recommender.scarabresearch.com/app/"
 
-        private val searchEvent = SdkEvent.External.RecommendationTrackEvent.Search("testSearchTerm")
+        private val searchEvent = RecommendationTrackEvent.Search("testSearchTerm", id = "testId", timestamp = Instant.fromEpochMilliseconds(0))
 
         private val trackRequest = UrlRequest(
             url = Url("$RECOMMENDATION_BASE_URL?$CART_LIST_ITEM_QUANTITY_KEY=testSearchTerm"),
@@ -180,7 +181,7 @@ class RecommendationClientTests {
             }
             verifySuspend(VerifyMode.exactly(0)) {
                 mockRecommendationCartStorageUpdater.updateFromEvent(
-                    any<SdkEvent.External.RecommendationTrackEvent.Search>()
+                    any<RecommendationTrackEvent.Search>()
                 )
             }
         }

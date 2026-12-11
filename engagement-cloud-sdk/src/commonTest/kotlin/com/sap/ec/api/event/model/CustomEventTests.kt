@@ -1,14 +1,12 @@
 package com.sap.ec.api.event.model
 
-import com.sap.ec.event.SdkEvent
+import com.sap.ec.event.TrackingEvent
 import io.kotest.matchers.shouldBe
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlin.test.Test
-import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
-@OptIn(ExperimentalTime::class)
 class CustomEventTests {
     private companion object {
         const val TEST_NAME = "testName"
@@ -22,7 +20,7 @@ class CustomEventTests {
 
         val sdkEvent = testEvent.toSdkEvent(TEST_UUID, TEST_TIMESTAMP).getOrThrow()
 
-        (sdkEvent as SdkEvent.External.Custom).attributes shouldBe null
+        (sdkEvent as TrackingEvent.Custom).attributes shouldBe null
     }
 
     @Test
@@ -33,7 +31,7 @@ class CustomEventTests {
 
         val sdkEvent = testEvent.toSdkEvent(TEST_UUID, TEST_TIMESTAMP).getOrThrow()
 
-        (sdkEvent as SdkEvent.External.Custom).attributes shouldBe buildJsonObject {
+        (sdkEvent as TrackingEvent.Custom).attributes shouldBe buildJsonObject {
             put("key", "value")
             put("testKey", "testValue")
         }

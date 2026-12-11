@@ -1,5 +1,6 @@
 package com.sap.ec.networking.clients.event
 
+import com.sap.ec.event.TrackingEvent
 import com.sap.ec.api.inapp.InAppConfigApi
 import com.sap.ec.core.channel.SdkEventManagerApi
 import com.sap.ec.core.db.events.EventsDaoApi
@@ -92,7 +93,7 @@ class EventClientTests {
             put("key1", JsonPrimitive(5))
 
         }
-        val testEvent = SdkEvent.External.Custom(
+        val testEvent = TrackingEvent.Custom(
             id = UUID,
             name = EVENT_NAME,
             attributes = testEventAttributes,

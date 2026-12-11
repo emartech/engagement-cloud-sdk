@@ -1,6 +1,6 @@
 package com.sap.ec.recommendation.tracking
 
-import com.sap.ec.event.SdkEvent
+import com.sap.ec.event.RecommendationTrackEvent
 import com.sap.ec.recommendation.models.CartItem
 import com.sap.ec.recommendation.models.tracking.PurchaseEvent
 import io.kotest.matchers.shouldBe
@@ -26,7 +26,7 @@ class PurchaseEventTests {
 
         result.isSuccess shouldBe true
 
-        with(result.getOrNull() as SdkEvent.External.RecommendationTrackEvent.Purchase) {
+        with(result.getOrNull() as RecommendationTrackEvent.Purchase) {
             orderId shouldBe testOrderId
             items shouldBe listOf(cartItem1, cartItem2)
         }
