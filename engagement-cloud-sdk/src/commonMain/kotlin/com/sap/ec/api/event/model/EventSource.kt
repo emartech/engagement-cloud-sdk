@@ -9,7 +9,7 @@ import kotlin.native.ObjCName
  * @property value The lowercase string representation used in JSON serialization.
  */
 @OptIn(ExperimentalObjCName::class)
-@ObjCName("EventSource")
+@ObjCName("ECEventSource")
 enum class EventSource(val value: String) {
     /**
      * Event was triggered by a push notification interaction.
