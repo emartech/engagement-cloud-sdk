@@ -64,14 +64,14 @@ jobs:
         run: make detekt
 
       - name: Upload SARIF to code scanning
-        if: ${{ always() && hashFiles('build/reports/detekt/detekt.sarif') != '' }}
+        if: ${{ !cancelled() && hashFiles('build/reports/detekt/detekt.sarif') != '' }}
         uses: github/codeql-action/upload-sarif@v4.37.3
         with:
           sarif_file: build/reports/detekt/detekt.sarif
           category: detekt
 
       - name: Upload detekt reports
-        if: always()
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
           name: detekt-reports

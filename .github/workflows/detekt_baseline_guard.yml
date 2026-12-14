@@ -27,7 +27,7 @@ jobs:
           HAS_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'detekt-baseline-update') }}
         run: |
           # Compare with the tip of the base branch: base.sha in the event can be older than the branch.
-          git fetch --no-tags origin "$BASE_REF:refs/remotes/origin/$BASE_REF"
+          git fetch --no-tags origin "+refs/heads/$BASE_REF:refs/remotes/origin/$BASE_REF"
           DIFF=$(git diff --unified=0 "origin/$BASE_REF...$HEAD_SHA" -- config/detekt/baseline)
           # Only IDs that are added and not removed count: a moved or re-indented entry is not growth.
           ids() { echo "$DIFF" | grep -E "^[$1].*<ID>" | sed -E "s/^.[[:space:]]*//" | sort -u || true; }

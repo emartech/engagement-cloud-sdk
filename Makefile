@@ -106,7 +106,7 @@ detekt:
 
 detekt-files:
 	@test -n "$(FILES)" || { echo "Usage: make detekt-files FILES=\"path/A.kt path/B.kt\""; exit 1; }
-	@./gradlew detektFiles -Pdetekt.files="$(FILES)"
+	@./gradlew detektFiles --continue -Pdetekt.files="$(FILES)"
 
 detekt-format:
 	@./gradlew detektFormatAll

@@ -25,11 +25,3 @@ val detektSarif = tasks.register<ReportMergeTask>("detektSarif") {
     input.from(subprojects.map { it.layout.buildDirectory.file("reports/detekt/detekt.sarif") })
     output = layout.buildDirectory.file("reports/detekt/detekt.sarif")
 }
-// The merge finalizes every module's `detekt` task, not detektAll: when a module fails on findings, Gradle skips
-// detektAll and with it any finalizer attached to it, but the merged file must exist exactly then.
-// With `--continue` (the Makefile passes it) the merge sees the reports of all modules.
-subprojects {
-    tasks.configureEach {
-        if (name == "detekt") finalizedBy(detektSarif)
-    }
-}

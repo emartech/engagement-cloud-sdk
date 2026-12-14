@@ -93,3 +93,8 @@ tasks.register<Detekt>("detektFiles") {
     parallel = true
     buildUponDefaultConfig = true
 }
+
+// The root project's merged SARIF report (detektSarif) finalizes every module's `detekt` task, not detektAll: when a
+// module fails on findings, Gradle skips detektAll and with it any finalizer attached to it, but the merged file must
+// exist exactly then. With `--continue` (the Makefile passes it) the merge sees the reports of all modules.
+tasks.named("detekt") { finalizedBy(":detektSarif") }
