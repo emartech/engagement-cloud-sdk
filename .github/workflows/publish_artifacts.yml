@@ -48,7 +48,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  # Xcode used for the iOS frameworks and the committed Swift API baselines (see COMPATIBILITY.md). Ignored on Linux.
+  # Xcode used for the iOS frameworks and the committed Swift API baselines (see COMPATIBILITY.md). Must exist on the
+  # pinned macos-26-xlarge runner image. Ignored on Linux.
   DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
   DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run == true }}
   SKIP_TESTS: ${{ github.event_name == 'workflow_dispatch' && inputs.skip_tests == true }}
@@ -115,7 +116,7 @@ jobs:
     name: KMP Pipeline (Build, Test, Publish, Stage to Maven Central)
     if: ${{ !cancelled() && (github.event_name == 'push' || inputs.publish_kmp == true) }}
     needs: [ derive-version ]
-    runs-on: macos-latest-xlarge
+    runs-on: macos-26-xlarge
     env:
       OSSRH_USERNAME: ${{ secrets.OSSRH_USERNAME }}
       OSSRH_PASSWORD: ${{ secrets.OSSRH_PASSWORD }}
@@ -360,7 +361,7 @@ jobs:
     name: iOS Pipeline (Build, Test, Publish)
     if: ${{ !cancelled() && (github.event_name == 'push' || inputs.publish_ios == true) }}
     needs: [ derive-version ]
-    runs-on: macos-latest-xlarge
+    runs-on: macos-26-xlarge
     env:
       SPM_BUILD: release
     steps:

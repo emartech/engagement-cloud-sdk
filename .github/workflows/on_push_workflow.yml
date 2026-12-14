@@ -11,7 +11,8 @@ on:
       - '*'
 
 env:
-  # Xcode used for the iOS frameworks and the committed Swift API baselines (see COMPATIBILITY.md). Ignored on Linux.
+  # Xcode used for the iOS frameworks and the committed Swift API baselines (see COMPATIBILITY.md). Must exist on the
+  # pinned macos-26-xlarge runner image. Ignored on Linux.
   DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
   USE_LOCAL_DEPENDENCY: ${{ vars.USE_LOCAL_DEPENDENCY }}
   RELEASE_MODE: ${{ vars.RELEASE_MODE }}
@@ -78,7 +79,7 @@ jobs:
           - platform: web
             os: ubuntu-latest
           - platform: ios
-            os: macos-latest-xlarge
+            os: macos-26-xlarge
 
     steps:
       - uses: actions/checkout@v7.0.1
@@ -121,7 +122,7 @@ jobs:
           - platform: web
             os: ubuntu-latest
           - platform: ios
-            os: macos-latest-xlarge
+            os: macos-26-xlarge
 
     steps:
       - uses: actions/checkout@v7.0.1
@@ -201,7 +202,7 @@ jobs:
   lint:
     name: Lint & API compatibility
     needs: [derive-version, build]
-    runs-on: macos-latest-xlarge
+    runs-on: macos-26-xlarge
     steps:
       - uses: actions/checkout@v7.0.1
 
@@ -236,7 +237,7 @@ jobs:
     name: Publish KMP Snapshot
     if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev')
     needs: [derive-version, test, lint]
-    runs-on: macos-latest-xlarge
+    runs-on: macos-26-xlarge
     concurrency:
       group: publish-kmp-snapshot
       cancel-in-progress: true
@@ -363,7 +364,7 @@ jobs:
     name: Publish iOS Snapshot
     if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev')
     needs: [derive-version, test, lint]
-    runs-on: macos-latest-xlarge
+    runs-on: macos-26-xlarge
     concurrency:
       group: publish-ios-snapshot
       cancel-in-progress: true

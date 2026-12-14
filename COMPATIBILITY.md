@@ -56,8 +56,9 @@ make api-dump-swift    # = swift-api-digester -dump-sdk, after an intentional AP
 - The check fails on removed or renamed declarations, changed types, and new enum cases. Other additions pass, but
   still run `make api-dump-swift` to commit them.
 - The dumps record conformances and the format version of the Xcode toolchain, so generate them with the Xcode that CI
-  selects (`/Applications/Xcode_26.6.app`, pinned with `DEVELOPER_DIR` in the `env:` of `on_push_workflow.yml`,
-  `nightly_workflow.yml` and `publish_artifacts.yml`; change all three on a bump) and update both together:
+  selects (`/Applications/Xcode_26.6.app` on the `macos-26-xlarge` runner image, pinned with `DEVELOPER_DIR` in the
+  `env:` of `on_push_workflow.yml`, `nightly_workflow.yml` and `publish_artifacts.yml`; on a bump, change the Xcode path
+  and the runner label in all three) and update both together:
   `DEVELOPER_DIR=/Applications/Xcode_26.6.app/Contents/Developer make api-dump-swift` (adjust the path to your local
   install). Build the frameworks with the repo's default Gradle settings and the same Xcode: SKIE's generated names
   (`__Skie_DefaultArguments__N`) change with the Kotlin/Native cache kind (`-Pkotlin.native.cacheKind=none` gives a
