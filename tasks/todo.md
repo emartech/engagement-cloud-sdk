@@ -33,7 +33,7 @@ The design is in `tasks/plan.md`. The Definition of Done applies to every task. 
 
 ### Checkpoint 0
 - [x] Spike results written into `tasks/plan.md`.
-- [ ] **Human decision:** proceed on alpha.8 (with or without the Gradle bump), or take the `detekt-cli` `JavaExec` fallback.
+- [x] **Human decision:** proceed on alpha.8 (with or without the Gradle bump), or take the `detekt-cli` `JavaExec` fallback.
 - [x] Spike code reverted. No wrapper bump was needed.
 
 ## Phase 1: Tooling (PR 1)
@@ -100,7 +100,7 @@ The design is in `tasks/plan.md`. The Definition of Done applies to every task. 
     Apply it to `androidApp` and `composeApp`.
   - **Acceptance:**
     - Both sample modules pass with their baselines.
-    - An `@InternalSdkApi` import in `composeApp` fails with the P9 reason.
+    - An `@InternalSdkApi` import in `composeApp` fails with the P9 reason. (Changed at Checkpoint 2: P9 applies to `androidApp` only; verified there.)
   - **Verify:** `./gradlew :androidApp:detekt :composeApp:detekt`, plus the injected-violation check.
   - **Dependencies:** 6. **Files:** `config/detekt/detekt-samples.yml`, `androidApp/build.gradle.kts`, `composeApp/build.gradle.kts`, plus two generated baselines. **Size:** S
 

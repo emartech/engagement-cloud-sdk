@@ -96,7 +96,7 @@ Adopt Detekt as the single static-analysis and formatting tool for all seven Kot
 | 5 | `ktlint.StringTemplate` keeps reporting but has `autoCorrect: false`. | Its autocorrect crashes the whole `detektFormat` run in alpha.8 (found by bisecting the ktlint rules). |
 | 8 | The samples get their own plugin, `ec.detekt.samples`, which applies `ec.detekt` and appends `detekt-samples.yml`. | Keeps one plugin line per module (D9) and no module-name checks inside `ec.detekt`. Later config files override earlier ones; verified because an injected `kotlin.time.Clock` import and a magic number in `composeApp` were not reported. |
 | 8 | `detekt-samples.yml` omits `StringLiteralDuplication` (inactive by default) and P1, P3, P5, P7 (custom rules that do not exist yet). | Restating defaults is a no-op. Phase 5 must switch the new `ec` rules off in this overlay. |
-| 8 | P9 catches only an import of `com.sap.ec.InternalSdkApi`. `composeApp` opts in to `InternalSdkApi` for all source sets in its build script, so calls to internal API need no import and go unreported. | Plain analysis cannot resolve which declarations are internal. See open question 4. |
+| 8 | P9 applies to `androidApp` only, as a second rule instance `ForbiddenImport/PublicApiOnly` that excludes `composeApp`. It catches an import of `com.sap.ec.InternalSdkApi`. | `composeApp` opts in to `InternalSdkApi` for all source sets on purpose (decision at Checkpoint 2), so P9 does not apply there. The separate instance keeps P2 active in `composeApp`. |
 | 9 | `detektFiles` is a task in every module plus a root aggregate; each module analyses only the requested files among its own sources, with its config and baseline. Reports go to `<module>/build/reports/detekt/files.*`. | One code path for agents and the pre-commit hook; the baseline keeps old findings out of the loop. Measured: 7 s when the file list changes (configuration cache miss), 0.7 s warm. |
 | 9 | The aggregates depend on `subprojects`, so every new module must apply `ec.detekt` (or the aggregate fails). | The module list stays in `settings.gradle.kts` only. |
 | 7 | Linux check done locally in Docker (`eclipse-temurin:17-jdk-noble`, amd64, empty Android SDK dir, a `git archive` copy of the branch): `detektAll` ran all seven `detekt` tasks green against the committed baselines. | Shows that no task needs macOS tooling or the Android SDK, and that the baselines are path-independent (`basePath` = repo root). CI (Task 10) remains the authoritative check. |
@@ -134,7 +134,8 @@ Adopt Detekt as the single static-analysis and formatting tool for all seven Kot
 1. ~~Commit trailers~~ → resolved: `ticket: SDK-660 epic: SDK-1300`.
 2. ~~`secring.asc.gpg`~~ → resolved: deleted by the owner.
 3. Which `jsMain` packages count as the "JS facade" for P8? This is resolved in Task 5 from the current `@JsExport` locations, then confirmed with you. Task 5 allowlist: `jsMain/.../com/sap/ec/api/**`, `JSEngagementCloud.kt`, and the four exported types outside it (`WebNotificationSettings.kt`, `EmbeddedMessage.kt`, `WebPushNotificationData.kt`, jsHtml `CustomElements.kt`). Not enforced until typed analysis or a custom rule.
-4. Should `composeApp` drop its build-wide `optIn("com.sap.ec.InternalSdkApi")`? Without it, the compiler would flag every internal call in the samples and P9 would hold fully.
+4. ~~Should `composeApp` drop its build-wide `InternalSdkApi` opt-in?~~ → resolved: no. `composeApp` may use internal API, so P9 is off there.
+5. ~~Do the 309 `Undocumented*` findings on `com.sap.ec.api` go into the baseline?~~ → resolved: yes, and they are burned down over time.
 
 ## Further recommendations (not in scope)
 
