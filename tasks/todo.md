@@ -113,11 +113,11 @@ The design is in `tasks/plan.md`. The Definition of Done applies to every task. 
   - **Verify:** `./gradlew detektAll --dry-run | grep -c ':detekt '` returns 7. Time `make detekt-files`, and run with `.env` moved away.
   - **Dependencies:** 7, 8. **Files:** `build.gradle.kts`, `Makefile`, `build-logic/src/main/kotlin/ec.detekt.gradle.kts`. **Size:** S
 
-### Checkpoint 2 (PR 1 ready)
+### Checkpoint 2 (PR 1 opened as a draft)
 - [x] `make detekt` is green, and `make build-android` and `make test-android` are unchanged. (`make` targets other than `detekt*` need `check-env`, so their Gradle tasks were run directly; `connectedAndroidDeviceTest` not run, no device.)
-- [ ] A human reviews the config and baselines, then PR 1 opens.
+- [x] A human reviews the config and baselines, then PR 1 opens. (Opened as a draft; Phase 2 lands in the same PR.)
 
-## Phase 2: CI (PR 2)
+## Phase 2: CI (PR 1)
 
 - [ ] **Task 10: Detekt job in the CI workflows**
   - **Description:** Add a `detekt` job to `on_push_workflow.yml` and `nightly_workflow.yml`:
@@ -144,7 +144,7 @@ The design is in `tasks/plan.md`. The Definition of Done applies to every task. 
   - **Verify:** two throwaway PRs, one adding an entry and one removing one.
   - **Dependencies:** 10. **Files:** `.github/workflows/on_push_workflow.yml`, `.github/dependabot.yml`. **Size:** S
 
-### Checkpoint 3 (PR 2 ready)
+### Checkpoint 3 (PR 1 ready)
 - [ ] CI is green on the PR. The required status check is configured by a repo admin (manual step, recorded in the PR).
 
 ## Phase 3: Formatting (PR 3)

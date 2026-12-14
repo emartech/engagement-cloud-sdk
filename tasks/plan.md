@@ -112,7 +112,7 @@ Adopt Detekt as the single static-analysis and formatting tool for all seven Kot
 |---|---|---|---|
 | 0. Spike (risk-first) | 1–3 | none | Checkpoint 0: human go/fallback decision |
 | 1. Tooling | 4–9 | PR 1 | `make detekt` green in all modules |
-| 2. CI | 10–11 | PR 2 | A violation fails the PR and shows an annotation |
+| 2. CI | 10–11 | PR 1 (one PR with Phase 1, decided at Checkpoint 2) | A violation fails the PR and shows an annotation |
 | 3. Formatting | 12 | PR 3 | One whitespace-only commit, ignored in blame |
 | 4. Agent and developer feedback loop | 13–15 | PR 4 | Agents get findings on save and commit |
 | 5. Custom rules and typed analysis | 16–19 | PR 5+ | P1–P10 enforced |
@@ -141,4 +141,4 @@ Adopt Detekt as the single static-analysis and formatting tool for all seven Kot
 
 - `allWarningsAsErrors` for main compilations, once explicit-API warnings are burned down.
 - `dependency-analysis-gradle-plugin` for unused or misdeclared dependencies.
-- Retire the old Detekt attempt after PR 2 merges.
+- Retire the old Detekt attempt after PR 1 merges.
