@@ -67,6 +67,7 @@ jobs:
     name: Detekt
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       contents: read
       security-events: write
     steps:
@@ -87,7 +88,8 @@ jobs:
       - name: Run detekt
         run: make detekt
 
-      # Pull requests from forks and from Dependabot get a read-only token, which cannot upload SARIF.
+      # Pull requests from forks get a read-only token, which cannot upload SARIF. Dependabot runs get one by default
+      # too, and `permissions` may raise it; they are excluded to be safe (not verified).
       - name: Upload SARIF to code scanning
         if: ${{ always() && hashFiles('build/reports/detekt/detekt.sarif') != '' && (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')) }}
         uses: github/codeql-action/upload-sarif@v4.37.3

@@ -12,6 +12,9 @@ jobs:
   baseline-growth:
     name: Detekt baseline must not grow
     runs-on: ubuntu-latest
+    concurrency:
+      group: detekt-baseline-guard-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -19,18 +22,24 @@ jobs:
 
       - name: Check for new baseline entries
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_REF: ${{ github.base_ref }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           HAS_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'detekt-baseline-update') }}
         run: |
-          ADDED=$(git diff --unified=0 "$BASE_SHA...$HEAD_SHA" -- config/detekt/baseline | grep -E '^\+.*<ID>' || true)
+          # Compare with the tip of the base branch: base.sha in the event can be older than the branch.
+          git fetch --no-tags origin "$BASE_REF:refs/remotes/origin/$BASE_REF"
+          DIFF=$(git diff --unified=0 "origin/$BASE_REF...$HEAD_SHA" -- config/detekt/baseline)
+          # Only IDs that are added and not removed count: a moved or re-indented entry is not growth.
+          ids() { echo "$DIFF" | grep -E "^[$1].*<ID>" | sed -E "s/^.[[:space:]]*//" | sort -u || true; }
+          ADDED=$(comm -13 <(ids -) <(ids +))
           if [ -z "$ADDED" ]; then
             echo "No entries added to the detekt baseline."
             exit 0
           fi
           COUNT=$(echo "$ADDED" | wc -l | tr -d ' ')
           echo "This PR adds $COUNT entries to the detekt baseline (first 100 shown):"
-          echo "$ADDED" | head -100
+          # sed, not head: head closes the pipe early and pipefail would turn that into a failure.
+          echo "$ADDED" | sed -n 1,100p
           if [ "$HAS_LABEL" = "true" ]; then
             echo "The PR has the label detekt-baseline-update, so the new entries are accepted."
             exit 0
