@@ -2,7 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>MagicNumber:DetektGateProbe.kt$42</ID>
     <ID>FinalNewline:BrowserWindowHandler.kt:BrowserWindowHandler$}</ID>
     <ID>FinalNewline:EngagementCloudSDKServiceWorkerJs.kt:}</ID>
     <ID>FinalNewline:FakeBrowserWindowHandler.kt:FakeBrowserWindowHandler$}</ID>
