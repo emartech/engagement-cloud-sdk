@@ -1,0 +1,19 @@
+# Read by IntelliJ / Android Studio and the ktlint CLI or IDE plugin.
+# Detekt's ktlint wrapper ignores this file and takes its settings from config/detekt/detekt.yml:
+# keep max_line_length and the code style here in step with the `ktlint:` section there.
+root = true
+
+[*.{kt,kts}]
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+max_line_length = 140
+ktlint_code_style = ktlint_official
+ij_kotlin_allow_trailing_comma = true
+ij_kotlin_allow_trailing_comma_on_call_site = true
+# Composables are PascalCase.
+ktlint_function_naming_ignore_when_annotated_with = Composable
+
+# KMP platform files (Foo.android.kt, Foo.ios.kt, Foo.js.kt) are named after the expect declaration they implement.
+[*.{android,ios,js}.kt]
+ktlint_standard_filename = disabled

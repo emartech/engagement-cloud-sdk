@@ -52,7 +52,7 @@ The design is in `tasks/plan.md`. The Definition of Done applies to every task. 
   - **Verify:** `./gradlew help --configuration-cache` passes twice, and the second run reuses the cache.
   - **Dependencies:** Checkpoint 0. **Files:** `settings.gradle.kts`, `build-logic/settings.gradle.kts`, `build-logic/build.gradle.kts`, `build-logic/src/main/kotlin/ec.detekt.gradle.kts`, `gradle/libs.versions.toml`. **Size:** M
 
-- [ ] **Task 5: Shared rule config and `.editorconfig`**
+- [x] **Task 5: Shared rule config and `.editorconfig`**
   - **Description:** `config/detekt/detekt.yml` holds overrides only:
     - complexity thresholds;
     - coroutine, exception and potential-bug rules for main code;
