@@ -895,9 +895,9 @@
               }
             ],
             "declKind": "Constructor",
-            "usr": "c:objc(cs)ECSDKNSAppEventActionModel(im)initWithReporting:title:type:name__Skie_DefaultArguments__17:",
+            "usr": "c:objc(cs)ECSDKNSAppEventActionModel(im)initWithReporting:title:type:name__Skie_DefaultArguments__16:",
             "moduleName": "EngagementCloudSDKNotificationService",
-            "objc_name": "initWithReporting:title:type:name__Skie_DefaultArguments__17:",
+            "objc_name": "initWithReporting:title:type:name__Skie_DefaultArguments__16:",
             "declAttributes": [
               "ObjC",
               "Dynamic"
@@ -947,9 +947,9 @@
               }
             ],
             "declKind": "Constructor",
-            "usr": "c:objc(cs)ECSDKNSAppEventActionModel(im)initWithId:reporting:title:type:name__Skie_DefaultArguments__18:",
+            "usr": "c:objc(cs)ECSDKNSAppEventActionModel(im)initWithId:reporting:title:type:name__Skie_DefaultArguments__17:",
             "moduleName": "EngagementCloudSDKNotificationService",
-            "objc_name": "initWithId:reporting:title:type:name__Skie_DefaultArguments__18:",
+            "objc_name": "initWithId:reporting:title:type:name__Skie_DefaultArguments__17:",
             "declAttributes": [
               "ObjC",
               "Dynamic"
@@ -1021,9 +1021,9 @@
               }
             ],
             "declKind": "Constructor",
-            "usr": "c:objc(cs)ECSDKNSAppEventActionModel(im)initWithReporting:title:type:name:payload__Skie_DefaultArguments__19:",
+            "usr": "c:objc(cs)ECSDKNSAppEventActionModel(im)initWithReporting:title:type:name:payload__Skie_DefaultArguments__18:",
             "moduleName": "EngagementCloudSDKNotificationService",
-            "objc_name": "initWithReporting:title:type:name:payload__Skie_DefaultArguments__19:",
+            "objc_name": "initWithReporting:title:type:name:payload__Skie_DefaultArguments__18:",
             "declAttributes": [
               "ObjC",
               "Dynamic"
@@ -1969,9 +1969,9 @@
               }
             ],
             "declKind": "Constructor",
-            "usr": "c:objc(cs)ECSDKNSCustomEventActionModel(im)initWithReporting:title:type:name__Skie_DefaultArguments__20:",
+            "usr": "c:objc(cs)ECSDKNSCustomEventActionModel(im)initWithReporting:title:type:name__Skie_DefaultArguments__19:",
             "moduleName": "EngagementCloudSDKNotificationService",
-            "objc_name": "initWithReporting:title:type:name__Skie_DefaultArguments__20:",
+            "objc_name": "initWithReporting:title:type:name__Skie_DefaultArguments__19:",
             "declAttributes": [
               "ObjC",
               "Dynamic"
@@ -2021,9 +2021,9 @@
               }
             ],
             "declKind": "Constructor",
-            "usr": "c:objc(cs)ECSDKNSCustomEventActionModel(im)initWithId:reporting:title:type:name__Skie_DefaultArguments__21:",
+            "usr": "c:objc(cs)ECSDKNSCustomEventActionModel(im)initWithId:reporting:title:type:name__Skie_DefaultArguments__20:",
             "moduleName": "EngagementCloudSDKNotificationService",
-            "objc_name": "initWithId:reporting:title:type:name__Skie_DefaultArguments__21:",
+            "objc_name": "initWithId:reporting:title:type:name__Skie_DefaultArguments__20:",
             "declAttributes": [
               "ObjC",
               "Dynamic"
@@ -2095,9 +2095,9 @@
               }
             ],
             "declKind": "Constructor",
-            "usr": "c:objc(cs)ECSDKNSCustomEventActionModel(im)initWithReporting:title:type:name:payload__Skie_DefaultArguments__22:",
+            "usr": "c:objc(cs)ECSDKNSCustomEventActionModel(im)initWithReporting:title:type:name:payload__Skie_DefaultArguments__21:",
             "moduleName": "EngagementCloudSDKNotificationService",
-            "objc_name": "initWithReporting:title:type:name:payload__Skie_DefaultArguments__22:",
+            "objc_name": "initWithReporting:title:type:name:payload__Skie_DefaultArguments__21:",
             "declAttributes": [
               "ObjC",
               "Dynamic"
@@ -2863,9 +2863,9 @@
               }
             ],
             "declKind": "Constructor",
-            "usr": "c:objc(cs)ECSDKNSDismissActionModel(im)initWithReporting:title:type__Skie_DefaultArguments__23:",
+            "usr": "c:objc(cs)ECSDKNSDismissActionModel(im)initWithReporting:title:type__Skie_DefaultArguments__22:",
             "moduleName": "EngagementCloudSDKNotificationService",
-            "objc_name": "initWithReporting:title:type__Skie_DefaultArguments__23:",
+            "objc_name": "initWithReporting:title:type__Skie_DefaultArguments__22:",
             "declAttributes": [
               "ObjC",
               "Dynamic"
@@ -2933,10 +2933,10 @@
               }
             ],
             "declKind": "Func",
-            "usr": "c:objc(cs)ECSDKNSDismissActionModel(im)doCopy__Skie_DefaultArguments__1",
+            "usr": "c:objc(cs)ECSDKNSDismissActionModel(im)doCopy__Skie_DefaultArguments__0",
             "moduleName": "EngagementCloudSDKNotificationService",
             "isOpen": true,
-            "objc_name": "doCopy__Skie_DefaultArguments__1",
+            "objc_name": "doCopy__Skie_DefaultArguments__0",
             "declAttributes": [
               "DiscardableResult",
               "ObjC",
@@ -2947,7 +2947,7 @@
           {
             "kind": "Function",
             "name": "doCopy",
-            "printedName": "doCopy(id:type:)",
+            "printedName": "doCopy(id:)",
             "children": [
               {
                 "kind": "TypeNominal",
@@ -2960,19 +2960,13 @@
                 "name": "String",
                 "printedName": "Swift.String",
                 "usr": "s:SS"
-              },
-              {
-                "kind": "TypeNominal",
-                "name": "String",
-                "printedName": "Swift.String",
-                "usr": "s:SS"
               }
             ],
             "declKind": "Func",
-            "usr": "c:objc(cs)ECSDKNSDismissActionModel(im)doCopy__Skie_DefaultArguments__10Id:type:",
+            "usr": "c:objc(cs)ECSDKNSDismissActionModel(im)doCopy__Skie_DefaultArguments__1Id:",
             "moduleName": "EngagementCloudSDKNotificationService",
             "isOpen": true,
-            "objc_name": "doCopy__Skie_DefaultArguments__10Id:type:",
+            "objc_name": "doCopy__Skie_DefaultArguments__1Id:",
             "declAttributes": [
               "DiscardableResult",
               "ObjC",
@@ -3005,10 +2999,10 @@
               }
             ],
             "declKind": "Func",
-            "usr": "c:objc(cs)ECSDKNSDismissActionModel(im)doCopy__Skie_DefaultArguments__11Reporting:type:",
+            "usr": "c:objc(cs)ECSDKNSDismissActionModel(im)doCopy__Skie_DefaultArguments__10Reporting:type:",
             "moduleName": "EngagementCloudSDKNotificationService",
             "isOpen": true,
-            "objc_name": "doCopy__Skie_DefaultArguments__11Reporting:type:",
+            "objc_name": "doCopy__Skie_DefaultArguments__10Reporting:type:",
             "declAttributes": [
               "DiscardableResult",
               "ObjC",
@@ -3047,10 +3041,10 @@
               }
             ],
             "declKind": "Func",
-            "usr": "c:objc(cs)ECSDKNSDismissActionModel(im)doCopy__Skie_DefaultArguments__12Id:reporting:type:",
+            "usr": "c:objc(cs)ECSDKNSDismissActionModel(im)doCopy__Skie_DefaultArguments__11Id:reporting:type:",
             "moduleName": "EngagementCloudSDKNotificationService",
             "isOpen": true,
-            "objc_name": "doCopy__Skie_DefaultArguments__12Id:reporting:type:",
+            "objc_name": "doCopy__Skie_DefaultArguments__11Id:reporting:type:",
             "declAttributes": [
               "DiscardableResult",
               "ObjC",
@@ -3083,10 +3077,10 @@
               }
             ],
             "declKind": "Func",
-            "usr": "c:objc(cs)ECSDKNSDismissActionModel(im)doCopy__Skie_DefaultArguments__13Title:type:",
+            "usr": "c:objc(cs)ECSDKNSDismissActionModel(im)doCopy__Skie_DefaultArguments__12Title:type:",
             "moduleName": "EngagementCloudSDKNotificationService",
             "isOpen": true,
-            "objc_name": "doCopy__Skie_DefaultArguments__13Title:type:",
+            "objc_name": "doCopy__Skie_DefaultArguments__12Title:type:",
             "declAttributes": [
               "DiscardableResult",
               "ObjC",
@@ -3125,10 +3119,10 @@
               }
             ],
             "declKind": "Func",
-            "usr": "c:objc(cs)ECSDKNSDismissActionModel(im)doCopy__Skie_DefaultArguments__14Id:title:type:",
+            "usr": "c:objc(cs)ECSDKNSDismissActionModel(im)doCopy__Skie_DefaultArguments__13Id:title:type:",
             "moduleName": "EngagementCloudSDKNotificationService",
             "isOpen": true,
-            "objc_name": "doCopy__Skie_DefaultArguments__14Id:title:type:",
+            "objc_name": "doCopy__Skie_DefaultArguments__13Id:title:type:",
             "declAttributes": [
               "DiscardableResult",
               "ObjC",
@@ -3167,40 +3161,10 @@
               }
             ],
             "declKind": "Func",
-            "usr": "c:objc(cs)ECSDKNSDismissActionModel(im)doCopy__Skie_DefaultArguments__15Reporting:title:type:",
+            "usr": "c:objc(cs)ECSDKNSDismissActionModel(im)doCopy__Skie_DefaultArguments__14Reporting:title:type:",
             "moduleName": "EngagementCloudSDKNotificationService",
             "isOpen": true,
-            "objc_name": "doCopy__Skie_DefaultArguments__15Reporting:title:type:",
-            "declAttributes": [
-              "DiscardableResult",
-              "ObjC",
-              "Dynamic"
-            ],
-            "funcSelfKind": "NonMutating"
-          },
-          {
-            "kind": "Function",
-            "name": "doCopy",
-            "printedName": "doCopy(id:)",
-            "children": [
-              {
-                "kind": "TypeNominal",
-                "name": "DismissActionModel",
-                "printedName": "EngagementCloudSDKNotificationService.DismissActionModel",
-                "usr": "c:objc(cs)ECSDKNSDismissActionModel"
-              },
-              {
-                "kind": "TypeNominal",
-                "name": "String",
-                "printedName": "Swift.String",
-                "usr": "s:SS"
-              }
-            ],
-            "declKind": "Func",
-            "usr": "c:objc(cs)ECSDKNSDismissActionModel(im)doCopy__Skie_DefaultArguments__2Id:",
-            "moduleName": "EngagementCloudSDKNotificationService",
-            "isOpen": true,
-            "objc_name": "doCopy__Skie_DefaultArguments__2Id:",
+            "objc_name": "doCopy__Skie_DefaultArguments__14Reporting:title:type:",
             "declAttributes": [
               "DiscardableResult",
               "ObjC",
@@ -3227,10 +3191,10 @@
               }
             ],
             "declKind": "Func",
-            "usr": "c:objc(cs)ECSDKNSDismissActionModel(im)doCopy__Skie_DefaultArguments__3Reporting:",
+            "usr": "c:objc(cs)ECSDKNSDismissActionModel(im)doCopy__Skie_DefaultArguments__2Reporting:",
             "moduleName": "EngagementCloudSDKNotificationService",
             "isOpen": true,
-            "objc_name": "doCopy__Skie_DefaultArguments__3Reporting:",
+            "objc_name": "doCopy__Skie_DefaultArguments__2Reporting:",
             "declAttributes": [
               "DiscardableResult",
               "ObjC",
@@ -3263,10 +3227,10 @@
               }
             ],
             "declKind": "Func",
-            "usr": "c:objc(cs)ECSDKNSDismissActionModel(im)doCopy__Skie_DefaultArguments__4Id:reporting:",
+            "usr": "c:objc(cs)ECSDKNSDismissActionModel(im)doCopy__Skie_DefaultArguments__3Id:reporting:",
             "moduleName": "EngagementCloudSDKNotificationService",
             "isOpen": true,
-            "objc_name": "doCopy__Skie_DefaultArguments__4Id:reporting:",
+            "objc_name": "doCopy__Skie_DefaultArguments__3Id:reporting:",
             "declAttributes": [
               "DiscardableResult",
               "ObjC",
@@ -3293,10 +3257,10 @@
               }
             ],
             "declKind": "Func",
-            "usr": "c:objc(cs)ECSDKNSDismissActionModel(im)doCopy__Skie_DefaultArguments__5Title:",
+            "usr": "c:objc(cs)ECSDKNSDismissActionModel(im)doCopy__Skie_DefaultArguments__4Title:",
             "moduleName": "EngagementCloudSDKNotificationService",
             "isOpen": true,
-            "objc_name": "doCopy__Skie_DefaultArguments__5Title:",
+            "objc_name": "doCopy__Skie_DefaultArguments__4Title:",
             "declAttributes": [
               "DiscardableResult",
               "ObjC",
@@ -3329,10 +3293,10 @@
               }
             ],
             "declKind": "Func",
-            "usr": "c:objc(cs)ECSDKNSDismissActionModel(im)doCopy__Skie_DefaultArguments__6Id:title:",
+            "usr": "c:objc(cs)ECSDKNSDismissActionModel(im)doCopy__Skie_DefaultArguments__5Id:title:",
             "moduleName": "EngagementCloudSDKNotificationService",
             "isOpen": true,
-            "objc_name": "doCopy__Skie_DefaultArguments__6Id:title:",
+            "objc_name": "doCopy__Skie_DefaultArguments__5Id:title:",
             "declAttributes": [
               "DiscardableResult",
               "ObjC",
@@ -3365,10 +3329,10 @@
               }
             ],
             "declKind": "Func",
-            "usr": "c:objc(cs)ECSDKNSDismissActionModel(im)doCopy__Skie_DefaultArguments__7Reporting:title:",
+            "usr": "c:objc(cs)ECSDKNSDismissActionModel(im)doCopy__Skie_DefaultArguments__6Reporting:title:",
             "moduleName": "EngagementCloudSDKNotificationService",
             "isOpen": true,
-            "objc_name": "doCopy__Skie_DefaultArguments__7Reporting:title:",
+            "objc_name": "doCopy__Skie_DefaultArguments__6Reporting:title:",
             "declAttributes": [
               "DiscardableResult",
               "ObjC",
@@ -3407,10 +3371,10 @@
               }
             ],
             "declKind": "Func",
-            "usr": "c:objc(cs)ECSDKNSDismissActionModel(im)doCopy__Skie_DefaultArguments__8Id:reporting:title:",
+            "usr": "c:objc(cs)ECSDKNSDismissActionModel(im)doCopy__Skie_DefaultArguments__7Id:reporting:title:",
             "moduleName": "EngagementCloudSDKNotificationService",
             "isOpen": true,
-            "objc_name": "doCopy__Skie_DefaultArguments__8Id:reporting:title:",
+            "objc_name": "doCopy__Skie_DefaultArguments__7Id:reporting:title:",
             "declAttributes": [
               "DiscardableResult",
               "ObjC",
@@ -3437,10 +3401,46 @@
               }
             ],
             "declKind": "Func",
-            "usr": "c:objc(cs)ECSDKNSDismissActionModel(im)doCopy__Skie_DefaultArguments__9Type:",
+            "usr": "c:objc(cs)ECSDKNSDismissActionModel(im)doCopy__Skie_DefaultArguments__8Type:",
             "moduleName": "EngagementCloudSDKNotificationService",
             "isOpen": true,
-            "objc_name": "doCopy__Skie_DefaultArguments__9Type:",
+            "objc_name": "doCopy__Skie_DefaultArguments__8Type:",
+            "declAttributes": [
+              "DiscardableResult",
+              "ObjC",
+              "Dynamic"
+            ],
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "doCopy",
+            "printedName": "doCopy(id:type:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "DismissActionModel",
+                "printedName": "EngagementCloudSDKNotificationService.DismissActionModel",
+                "usr": "c:objc(cs)ECSDKNSDismissActionModel"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "c:objc(cs)ECSDKNSDismissActionModel(im)doCopy__Skie_DefaultArguments__9Id:type:",
+            "moduleName": "EngagementCloudSDKNotificationService",
+            "isOpen": true,
+            "objc_name": "doCopy__Skie_DefaultArguments__9Id:type:",
             "declAttributes": [
               "DiscardableResult",
               "ObjC",
@@ -20275,44 +20275,6 @@
           },
           {
             "kind": "Function",
-            "name": "getContextual",
-            "printedName": "getContextual(kClass:)",
-            "children": [
-              {
-                "kind": "TypeNominal",
-                "name": "Optional",
-                "printedName": "(any EngagementCloudSDKNotificationService.Kotlinx_serialization_coreKSerializer)?",
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "Kotlinx_serialization_coreKSerializer",
-                    "printedName": "any EngagementCloudSDKNotificationService.Kotlinx_serialization_coreKSerializer",
-                    "usr": "c:objc(pl)ECSDKNSKotlinx_serialization_coreKSerializer"
-                  }
-                ],
-                "usr": "s:Sq"
-              },
-              {
-                "kind": "TypeNominal",
-                "name": "KotlinKClass",
-                "printedName": "any EngagementCloudSDKNotificationService.KotlinKClass",
-                "usr": "c:objc(pl)ECSDKNSKotlinKClass"
-              }
-            ],
-            "declKind": "Func",
-            "usr": "c:objc(cs)ECSDKNSKotlinx_serialization_coreSerializersModule(im)getContextual__Skie_DefaultArguments__0KClass:",
-            "moduleName": "EngagementCloudSDKNotificationService",
-            "isOpen": true,
-            "objc_name": "getContextual__Skie_DefaultArguments__0KClass:",
-            "declAttributes": [
-              "DiscardableResult",
-              "ObjC",
-              "Dynamic"
-            ],
-            "funcSelfKind": "NonMutating"
-          },
-          {
-            "kind": "Function",
             "name": "getPolymorphic",
             "printedName": "getPolymorphic(baseClass:value:)",
             "children": [
@@ -22308,9 +22270,9 @@
               }
             ],
             "declKind": "Constructor",
-            "usr": "c:objc(cs)ECSDKNSOpenUrlActionModel(im)initWithReporting:title:type:url__Skie_DefaultArguments__24:",
+            "usr": "c:objc(cs)ECSDKNSOpenUrlActionModel(im)initWithReporting:title:type:url__Skie_DefaultArguments__23:",
             "moduleName": "EngagementCloudSDKNotificationService",
-            "objc_name": "initWithReporting:title:type:url__Skie_DefaultArguments__24:",
+            "objc_name": "initWithReporting:title:type:url__Skie_DefaultArguments__23:",
             "declAttributes": [
               "ObjC",
               "Dynamic"

@@ -59,8 +59,9 @@ make api-dump-swift    # = swift-api-digester -dump-sdk, after an intentional AP
   selects (`/Applications/Xcode_26.6.app`, pinned with `DEVELOPER_DIR` in the `env:` of `on_push_workflow.yml`,
   `nightly_workflow.yml` and `publish_artifacts.yml`; change all three on a bump) and update both together:
   `DEVELOPER_DIR=/Applications/Xcode_26.6.app/Contents/Developer make api-dump-swift` (adjust the path to your local
-  install). If the frameworks were built with another Xcode before, rebuild them first (clean `build/bin` and
-  `build/skie`; if the link fails with missing `Skie_DefaultArguments` symbols, add `-Pkotlin.native.cacheKind=none`).
+  install). Build the frameworks with the repo's default Gradle settings and the same Xcode: SKIE's generated names
+  (`__Skie_DefaultArguments__N`) change with the Kotlin/Native cache kind (`-Pkotlin.native.cacheKind=none` gives a
+  different dump). If the Xcode changed, move `build/` of both modules away first.
   Review the diff like any other API change.
 - The dumps also contain the SDK conformances of system types that SKIE extends (`String`, `NSError`, ...). A newer SDK
   only adds conformances, so a dump from an older Xcode should pass on a newer one (untested), but not the other way
