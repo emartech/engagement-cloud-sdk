@@ -43,7 +43,8 @@ tasks.withType<Detekt>().configureEach {
     }
 }
 
-// Only the ktlint wrapper rule set goes on the format task's plugin classpath.
+// Only the ktlint wrapper goes on the format task's plugin classpath: other rule sets autocorrect too, and
+// Compose's ModifierWithoutDefault crashes the run when it rewrites a file.
 val detektFormatPlugins = configurations.dependencyScope("detektFormatPlugins")
 val detektFormatPluginsClasspath = configurations.resolvable("detektFormatPluginsClasspath") {
     extendsFrom(detektFormatPlugins.get())
@@ -56,10 +57,11 @@ tasks.register<Detekt>("detektFormat") {
     group = "formatting"
     description = "Rewrites Kotlin sources and build scripts with the ktlint rules from detekt.yml."
     setSource(kotlinSources + buildScripts)
-    config.setFrom(detektConfigDir.file("detekt.yml"))
+    config.setFrom(detektConfigDir.file("detekt.yml"), detektConfigDir.file("detekt-format.yml"))
     basePath = repoRoot.asFile.absolutePath
     pluginClasspath.setFrom(detektFormatPluginsClasspath)
-    parallel = true
+    // Serial on purpose: parallel autocorrect gives the same result, but took 4 min instead of 20 s on engagement-cloud-sdk.
+    parallel = false
     buildUponDefaultConfig = true
     disableDefaultRuleSets = true
     autoCorrect = true

@@ -1,0 +1,4 @@
+# Layered on detekt.yml by the detektFormat task, which loads only the ktlint rule set.
+# The `detekt` task validates detekt.yml with every rule set loaded; here the other rule sets' keys are unknown.
+config:
+  validation: false
