@@ -3,7 +3,7 @@
 - **Worktree:** `../engagement-cloud-sdk-detekt`
 - **Branch:** `chore/detekt-integration`, created from `dev` @ `b200124b`
 - **Task list:** `tasks/todo.md`
-- **Status:** Phase 0 is done. Waiting for the human decision at Checkpoint 0.
+- **Status:** Phases 0 and 1 are done. Waiting for the human review at Checkpoint 2.
 
 ## Overview
 
@@ -99,6 +99,8 @@ Adopt Detekt as the single static-analysis and formatting tool for all seven Kot
 | 8 | P9 catches only an import of `com.sap.ec.InternalSdkApi`. `composeApp` opts in to `InternalSdkApi` for all source sets in its build script, so calls to internal API need no import and go unreported. | Plain analysis cannot resolve which declarations are internal. See open question 4. |
 | 9 | `detektFiles` is a task in every module plus a root aggregate; each module analyses only the requested files among its own sources, with its config and baseline. Reports go to `<module>/build/reports/detekt/files.*`. | One code path for agents and the pre-commit hook; the baseline keeps old findings out of the loop. Measured: 7 s when the file list changes (configuration cache miss), 0.7 s warm. |
 | 9 | The aggregates depend on `subprojects`, so every new module must apply `ec.detekt` (or the aggregate fails). | The module list stays in `settings.gradle.kts` only. |
+| 7 | Linux check done locally in Docker (`eclipse-temurin:17-jdk-noble`, amd64, empty Android SDK dir, a `git archive` copy of the branch): `detektAll` ran all seven `detekt` tasks green against the committed baselines. | Shows that no task needs macOS tooling or the Android SDK, and that the baselines are path-independent (`basePath` = repo root). CI (Task 10) remains the authoritative check. |
+| 9 | Root `build.gradle.kts`, `settings.gradle.kts` and `build-logic/**` are not analysed. | Only module sources and module build scripts are in scope (D2). Add them with Task 16 if wanted. |
 
 ### Checkpoint 1 finding counts (`engagement-cloud-sdk`, tuned config, no baseline)
 

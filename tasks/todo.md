@@ -81,10 +81,10 @@ The design is in `tasks/plan.md`. The Definition of Done applies to every task. 
   - **Dependencies:** 5. **Files:** `engagement-cloud-sdk/build.gradle.kts`, `config/detekt/baseline/engagement-cloud-sdk.xml` (generated). **Size:** S
 
 ### Checkpoint 1
-- [ ] The SDK module is green. The build and `make test-android` are unchanged.
+- [x] The SDK module is green. The build and `make test-android` are unchanged. (Verified at Checkpoint 2 with the Gradle tasks behind `make build-android` and `make test-android`, without `connectedAndroidDeviceTest`, which needs a device.)
 - [ ] The finding counts per rule look sane. A rule with more than 300 findings gets a quick human look: tune it, or accept it into the baseline.
 
-- [ ] **Task 7: Apply to the remaining library modules**
+- [x] **Task 7: Apply to the remaining library modules**
   - **Description:** Apply the plugin to `-android-fcm`, `-android-hms`, `ios-notification-service` and `web-push-service-worker`, with baselines.
   - **Acceptance:**
     - The four `detekt` tasks pass on Linux (no macOS-only configuration paths).
@@ -114,7 +114,7 @@ The design is in `tasks/plan.md`. The Definition of Done applies to every task. 
   - **Dependencies:** 7, 8. **Files:** `build.gradle.kts`, `Makefile`, `build-logic/src/main/kotlin/ec.detekt.gradle.kts`. **Size:** S
 
 ### Checkpoint 2 (PR 1 ready)
-- [ ] `make detekt` is green, and `make build-android` and `make test-android` are unchanged.
+- [x] `make detekt` is green, and `make build-android` and `make test-android` are unchanged. (`make` targets other than `detekt*` need `check-env`, so their Gradle tasks were run directly; `connectedAndroidDeviceTest` not run, no device.)
 - [ ] A human reviews the config and baselines, then PR 1 opens.
 
 ## Phase 2: CI (PR 2)
