@@ -1,0 +1,39 @@
+name: Detekt baseline guard
+
+# A separate workflow, because the push workflow does not run again when a label is added or removed.
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+jobs:
+  baseline-growth:
+    name: Detekt baseline must not grow
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Check for new baseline entries
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HAS_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'detekt-baseline-update') }}
+        run: |
+          ADDED=$(git diff --unified=0 "$BASE_SHA...$HEAD_SHA" -- config/detekt/baseline | grep -E '^\+.*<ID>' || true)
+          if [ -z "$ADDED" ]; then
+            echo "No entries added to the detekt baseline."
+            exit 0
+          fi
+          COUNT=$(echo "$ADDED" | wc -l | tr -d ' ')
+          echo "This PR adds $COUNT entries to the detekt baseline (first 100 shown):"
+          echo "$ADDED" | head -100
+          if [ "$HAS_LABEL" = "true" ]; then
+            echo "The PR has the label detekt-baseline-update, so the new entries are accepted."
+            exit 0
+          fi
+          echo "::error::The detekt baseline grew. Fix the findings instead of baselining them. If the new entries are intended, run 'make detekt-baseline' and add the label 'detekt-baseline-update' to the PR."
+          exit 1
