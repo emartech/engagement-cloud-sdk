@@ -92,7 +92,7 @@ The design is in `tasks/plan.md`. The Definition of Done applies to every task. 
   - **Verify:** `./gradlew :engagement-cloud-sdk-android-fcm:detekt :engagement-cloud-sdk-android-hms:detekt :ios-notification-service:detekt :web-push-service-worker:detekt`
   - **Dependencies:** 6. **Files:** four `build.gradle.kts` files, plus four generated baselines. **Size:** M
 
-- [ ] **Task 8: Relaxed overlay for the sample apps**
+- [x] **Task 8: Relaxed overlay for the sample apps**
   - **Description:** `config/detekt/detekt-samples.yml` layers on the shared config.
     - **Off:** comments, `MagicNumber`, `LongMethod`, `LongParameterList`, `TooManyFunctions`, `StringLiteralDuplication`, P1, P3–P5 and P7.
     - **Kept:** bugs, coroutines, naming, formatting, Compose, P2, P9 and P10.

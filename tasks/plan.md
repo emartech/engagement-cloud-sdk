@@ -94,6 +94,9 @@ Adopt Detekt as the single static-analysis and formatting tool for all seven Kot
 | 5 | Duplicate rules are switched off on one side: ktlint owns layout (`FinalNewline`, `NoWildcardImports`), Detekt owns naming (`naming.*`, `MatchingDeclarationName`). Off: `style.NewLineAtEndOfFile`, `style.WildcardImport`, `ktlint.Filename`, `ktlint.PackageName`, `ktlint.PropertyName`, `ktlint.EnumEntryNameCase`. | The same issue was reported twice (737 × 2 for the final newline). This extends D4. |
 | 5 | The `ktlint.NoConsecutiveBlankLines` comment describes the crash instead of linking an upstream issue. | No upstream issue will be filed (decision at Phase 1 start). |
 | 5 | `ktlint.StringTemplate` keeps reporting but has `autoCorrect: false`. | Its autocorrect crashes the whole `detektFormat` run in alpha.8 (found by bisecting the ktlint rules). |
+| 8 | The samples get their own plugin, `ec.detekt.samples`, which applies `ec.detekt` and appends `detekt-samples.yml`. | Keeps one plugin line per module (D9) and no module-name checks inside `ec.detekt`. Later config files override earlier ones; verified because an injected `kotlin.time.Clock` import and a magic number in `composeApp` were not reported. |
+| 8 | `detekt-samples.yml` omits `StringLiteralDuplication` (inactive by default) and P1, P3, P5, P7 (custom rules that do not exist yet). | Restating defaults is a no-op. Phase 5 must switch the new `ec` rules off in this overlay. |
+| 8 | P9 catches only an import of `com.sap.ec.InternalSdkApi`. `composeApp` opts in to `InternalSdkApi` for all source sets in its build script, so calls to internal API need no import and go unreported. | Plain analysis cannot resolve which declarations are internal. See open question 4. |
 
 ### Checkpoint 1 finding counts (`engagement-cloud-sdk`, tuned config, no baseline)
 
@@ -126,7 +129,8 @@ Adopt Detekt as the single static-analysis and formatting tool for all seven Kot
 
 1. ~~Commit trailers~~ → resolved: `ticket: SDK-660 epic: SDK-1300`.
 2. ~~`secring.asc.gpg`~~ → resolved: deleted by the owner.
-3. Which `jsMain` packages count as the "JS facade" for P8? This is resolved in Task 5 from the current `@JsExport` locations, then confirmed with you.
+3. Which `jsMain` packages count as the "JS facade" for P8? This is resolved in Task 5 from the current `@JsExport` locations, then confirmed with you. Task 5 allowlist: `jsMain/.../com/sap/ec/api/**`, `JSEngagementCloud.kt`, and the four exported types outside it (`WebNotificationSettings.kt`, `EmbeddedMessage.kt`, `WebPushNotificationData.kt`, jsHtml `CustomElements.kt`). Not enforced until typed analysis or a custom rule.
+4. Should `composeApp` drop its build-wide `optIn("com.sap.ec.InternalSdkApi")`? Without it, the compiler would flag every internal call in the samples and P9 would hold fully.
 
 ## Further recommendations (not in scope)
 

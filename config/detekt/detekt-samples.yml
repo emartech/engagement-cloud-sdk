@@ -1,0 +1,25 @@
+# Overlay for the sample apps (androidApp, composeApp), layered on detekt.yml by the ec.detekt.samples plugin.
+# Samples are demo code: documentation and size limits are off; bug, coroutine, naming, formatting and Compose
+# rules still apply, and so do P2 and P9.
+
+comments:
+  active: false
+
+complexity:
+  LongMethod:
+    active: false
+  LongParameterList:
+    active: false
+  TooManyFunctions:
+    active: false
+
+style:
+  ForbiddenImport:
+    # Replaces the shared list: P2 stays, P4 does not apply to samples, P9 is added.
+    forbiddenImports:
+      - value: 'kotlinx.coroutines.GlobalScope'
+        reason: 'P2: launch coroutines in an injected CoroutineScope (see CoroutineScopeTypes), so they are cancelled with their owner.'
+      - value: 'com.sap.ec.InternalSdkApi'
+        reason: 'P9: samples show integrators the public API; use the public EngagementCloud API instead of internal SDK members.'
+  MagicNumber:
+    active: false

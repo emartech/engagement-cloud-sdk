@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.jetbrainsCompose)
     alias(libs.plugins.googleServices)
     alias(libs.plugins.composeCompiler)
+    id("ec.detekt.samples")
 }
 
 android {
