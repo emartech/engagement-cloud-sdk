@@ -80,6 +80,14 @@ Adopt Detekt as the single static-analysis and formatting tool for all seven Kot
 | Linux | Not run locally. Plain analysis needs no host tooling, and CI already configures the project on Ubuntu. Task 10 verifies it. |
 | Notes | `check --dry-run` prints "Configuration 'detekt'/'detektPlugins' was resolved during configuration time". This is a Gradle deprecation; check it in Task 4. |
 
+## Phase 1 deviations and findings
+
+| Task | Deviation or finding | Reason |
+|---|---|---|
+| 4 | `ec.detekt` applies `DetektPlugin` with `apply<DetektPlugin>()`, not a `plugins {}` block, and uses `configure<DetektExtension>` and `"detektPlugins"(…)`. | A `plugins {}` block makes Gradle apply the plugin while generating build-logic accessors, and that fails with `NoClassDefFoundError: KotlinSourceSet`: the Kotlin Gradle plugin is only on the consuming build's classpath. Adding KGP to build-logic would load it twice. |
+| 4 | The source globs also include `src/*/java/**/*.kt`. | `-android-fcm` and `-android-hms` keep their Kotlin main code in `src/main/java`; `src/*/kotlin` alone would skip it. |
+| 4 | The "Configuration 'detekt'/'detektPlugins' was resolved during configuration time" deprecation does not appear with the convention plugin applied (`check --dry-run --warning-mode all`, with and without the configuration cache). | Nothing to fix; the spike's ad-hoc build script triggered it. |
+
 ## Phases and PRs
 
 | Phase | Tasks | PR | Exit |

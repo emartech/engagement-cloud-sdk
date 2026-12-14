@@ -38,7 +38,7 @@ The design is in `tasks/plan.md`. The Definition of Done applies to every task. 
 
 ## Phase 1: Tooling (PR 1)
 
-- [ ] **Task 4: `build-logic` included build with the `ec.detekt` convention plugin**
+- [x] **Task 4: `build-logic` included build with the `ec.detekt` convention plugin**
   - **Description:** Version-catalog entries for `detekt`, `detekt-compose` and `detekt-ktlint`. The convention plugin sets:
     - the source globs, the shared config and the per-module baseline path;
     - `basePath = rootDir`, `parallel = true` and `buildUponDefaultConfig = true`;
