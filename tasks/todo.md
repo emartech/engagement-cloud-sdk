@@ -104,7 +104,7 @@ The design is in `tasks/plan.md`. The Definition of Done applies to every task. 
   - **Verify:** `./gradlew :androidApp:detekt :composeApp:detekt`, plus the injected-violation check.
   - **Dependencies:** 6. **Files:** `config/detekt/detekt-samples.yml`, `androidApp/build.gradle.kts`, `composeApp/build.gradle.kts`, plus two generated baselines. **Size:** S
 
-- [ ] **Task 9: Aggregate tasks and Make targets**
+- [x] **Task 9: Aggregate tasks and Make targets**
   - **Description:** Root tasks `detektAll`, `detektFormatAll`, `detektBaselineAll` and `detektFiles -Pdetekt.files=…`. Make targets `detekt`, `detekt-format`, `detekt-baseline` and `detekt-files FILES=…`. `make lint` depends on `detekt`. None of these targets require `check-env`.
   - **Acceptance:**
     - `make detekt` runs exactly seven `detekt` tasks.

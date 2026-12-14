@@ -1,4 +1,4 @@
-.PHONY: build build-pipeline build-android build-ios build-ios-all-archtypes build-js-html build-web check-env clean create-apks help lint pipeline-android pipeline-js pipeline-ios prepare-release prepare-local-spm publish-android publish-ios-spm publish-npm release release-locally stage-maven-central test test-android test-android-firebase test-ios test-sdk-loader test-web add-privacy-manifest-to-frameworks assemble-npm-package fix-npm-typescript-brand-fields
+.PHONY: build build-pipeline build-android build-ios build-ios-all-archtypes build-js-html build-web check-env clean create-apks detekt detekt-baseline detekt-files detekt-format help lint pipeline-android pipeline-js pipeline-ios prepare-release prepare-local-spm publish-android publish-ios-spm publish-npm release release-locally stage-maven-central test test-android test-android-firebase test-ios test-sdk-loader test-web add-privacy-manifest-to-frameworks assemble-npm-package fix-npm-typescript-brand-fields
 .DEFAULT_GOAL := help
 SHELL := /bin/bash
 
@@ -25,7 +25,11 @@ help:
 	@echo "  build-android               - Build Android artifacts"
 	@echo "  build-ios                   - Build iOS artifacts"
 	@echo "  build-js-html               - Build JS artifacts"
-	@echo "  lint                        - Run lint"
+	@echo "  lint                        - Run detekt and Android lint"
+	@echo "  detekt                      - Run detekt in every module (fails on findings not in the baseline)"
+	@echo "  detekt-files FILES=<paths>  - Run detekt on the given files only"
+	@echo "  detekt-format               - Apply the ktlint formatting rules to all Kotlin sources"
+	@echo "  detekt-baseline             - Regenerate the baselines in config/detekt/baseline"
 	@echo "  test                        - Run all tests"
 	@echo "  prepare-local-spm           - Build local iOS frameworks for iosApp testing (no Privacy Manifest)"
 	@echo "  add-privacy-manifest-to-frameworks - Add Privacy Manifest to release XCFrameworks (run after building release frameworks)"
@@ -96,7 +100,21 @@ test-android-firebase: check-env
 		--test engagement-cloud-sdk/build/outputs/apk/androidTest/debug/engagement-cloud-sdk-debug-androidTest.apk \
 		--device model=Pixel3,version=30,locale=en,orientation=portrait
 
-lint: check-env
+# The detekt targets need no credentials, so they skip check-env.
+detekt:
+	@./gradlew detektAll
+
+detekt-files:
+	@test -n "$(FILES)" || { echo "Usage: make detekt-files FILES=\"path/A.kt path/B.kt\""; exit 1; }
+	@./gradlew detektFiles -Pdetekt.files="$(FILES)"
+
+detekt-format:
+	@./gradlew detektFormatAll
+
+detekt-baseline:
+	@./gradlew detektBaselineAll
+
+lint: detekt check-env
 	@./gradlew \
 		:engagement-cloud-sdk-android-fcm:lintRelease \
 		:engagement-cloud-sdk-android-hms:lintRelease

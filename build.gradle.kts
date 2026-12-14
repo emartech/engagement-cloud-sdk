@@ -27,3 +27,18 @@ val sdkVersion = System.getenv("VERSION_OVERRIDE") ?: "4.0.0-LOCAL"
 allprojects {
 	extra["SDK_VERSION"] = sdkVersion
 }
+
+// Run a Detekt task in every module; each one applies ec.detekt. The Makefile's detekt targets call these.
+val detektModules = subprojects.map { it.path }
+mapOf(
+    "detektAll" to "detekt",
+    "detektFormatAll" to "detektFormat",
+    "detektBaselineAll" to "detektBaseline",
+    "detektFiles" to "detektFiles",
+).forEach { (aggregate, moduleTask) ->
+    tasks.register(aggregate) {
+        group = "verification"
+        description = "Runs $moduleTask in every module that applies ec.detekt."
+        dependsOn(detektModules.map { "$it:$moduleTask" })
+    }
+}

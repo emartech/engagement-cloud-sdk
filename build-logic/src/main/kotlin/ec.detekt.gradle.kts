@@ -68,3 +68,28 @@ tasks.register<Detekt>("detektFormat") {
     // Findings that ktlint cannot fix are reported by `detekt`; formatting itself always succeeds.
     ignoreFailures = true
 }
+
+// Fast loop for one or a few files: `-Pdetekt.files=a.kt,b.kt` (comma- or space-separated, relative to the
+// repository root or absolute). Each module analyses the requested files that are among its own sources.
+// The lambdas capture only locals: a reference to a script property would break the configuration cache.
+val requestedFiles = run {
+    val root = repoRoot.asFile
+    providers.gradleProperty("detekt.files").map { value ->
+        value.split(Regex("[,\\s]+")).filter(String::isNotBlank).map { path ->
+            File(path).let { if (it.isAbsolute) it else root.resolve(path) }.canonicalFile
+        }.toSet()
+    }.orElse(emptySet())
+}
+
+val detektExtension = the<DetektExtension>()
+tasks.register<Detekt>("detektFiles") {
+    group = "verification"
+    description = "Runs detekt on the files passed in -Pdetekt.files, with the module's config and baseline."
+    val wanted = requestedFiles
+    setSource((kotlinSources + buildScripts).filter { it.canonicalFile in wanted.get() })
+    config.setFrom(detektExtension.config)
+    baseline = detektExtension.baseline
+    basePath = repoRoot.asFile.absolutePath
+    parallel = true
+    buildUponDefaultConfig = true
+}

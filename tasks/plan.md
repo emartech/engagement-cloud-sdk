@@ -97,6 +97,8 @@ Adopt Detekt as the single static-analysis and formatting tool for all seven Kot
 | 8 | The samples get their own plugin, `ec.detekt.samples`, which applies `ec.detekt` and appends `detekt-samples.yml`. | Keeps one plugin line per module (D9) and no module-name checks inside `ec.detekt`. Later config files override earlier ones; verified because an injected `kotlin.time.Clock` import and a magic number in `composeApp` were not reported. |
 | 8 | `detekt-samples.yml` omits `StringLiteralDuplication` (inactive by default) and P1, P3, P5, P7 (custom rules that do not exist yet). | Restating defaults is a no-op. Phase 5 must switch the new `ec` rules off in this overlay. |
 | 8 | P9 catches only an import of `com.sap.ec.InternalSdkApi`. `composeApp` opts in to `InternalSdkApi` for all source sets in its build script, so calls to internal API need no import and go unreported. | Plain analysis cannot resolve which declarations are internal. See open question 4. |
+| 9 | `detektFiles` is a task in every module plus a root aggregate; each module analyses only the requested files among its own sources, with its config and baseline. Reports go to `<module>/build/reports/detekt/files.*`. | One code path for agents and the pre-commit hook; the baseline keeps old findings out of the loop. Measured: 7 s when the file list changes (configuration cache miss), 0.7 s warm. |
+| 9 | The aggregates depend on `subprojects`, so every new module must apply `ec.detekt` (or the aggregate fails). | The module list stays in `settings.gradle.kts` only. |
 
 ### Checkpoint 1 finding counts (`engagement-cloud-sdk`, tuned config, no baseline)
 
