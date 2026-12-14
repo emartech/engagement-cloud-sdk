@@ -144,10 +144,10 @@ The design is in `tasks/plan.md`. The Definition of Done applies to every task. 
   - **Verify:** two throwaway PRs, one adding an entry and one removing one.
   - **Dependencies:** 10. **Files:** `.github/workflows/on_push_workflow.yml`, `.github/dependabot.yml`. **Size:** S
 
-### Checkpoint 3 (PR 1 ready)
+### Checkpoint 3
 - [ ] CI is green on the PR. The required status check is configured by a repo admin (manual step, recorded in the PR).
 
-## Phase 3: Formatting (PR 3)
+## Phase 3: Formatting (PR 1)
 
 - [ ] **Task 12: One-shot formatting commit**
   - **Description:**
@@ -161,9 +161,9 @@ The design is in `tasks/plan.md`. The Definition of Done applies to every task. 
   - **Dependencies:** Checkpoint 3. **Files:** many (mechanical, generated), plus `.git-blame-ignore-revs`. **Size:** mechanical; the five-file limit does not apply.
 
 ### Checkpoint 4
-- [ ] PR 3 lands at an announced, quiet time.
+- [ ] The formatting commit lands at an announced, quiet time.
 
-## Phase 4: Agent and developer feedback loop (PR 4)
+## Phase 4: Agent and developer feedback loop (PR 1)
 
 - [ ] **Task 13: `AGENTS.md` and a `CLAUDE.md` pointer**
   - **Description:** A short, positively phrased "Kotlin changes" section.
@@ -196,10 +196,10 @@ The design is in `tasks/plan.md`. The Definition of Done applies to every task. 
   - **Verify:** in a Claude Code session, make an edit with a violation and confirm the hook output appears.
   - **Dependencies:** 9. **Files:** `.claude/settings.json`, `.gitignore` (so that `settings.json` is tracked and `settings.local.json` is not). **Size:** XS
 
-### Checkpoint 5 (PR 4 ready)
+### Checkpoint 5
 - [ ] Human review of the agent docs and hooks.
 
-## Phase 5: Custom rules and typed analysis (PR 5+)
+## Phase 5: Custom rules and typed analysis (PR 1)
 
 - [ ] **Task 16: `detekt-rules` module and the first rule, `NoClockSystem` (P4)**
   - **Description:** An unpublished included build, `detekt-rules/`, on Kotlin 2.5.0 (Task 2 proved that Kotlin 2.3.10 cannot compile against `detekt-api` alpha.8). Wire it with `detektPlugins(project(":detekt-rules"))` in `ec.detekt`. The `ruleauthors` rule set runs on the module itself.
@@ -237,7 +237,7 @@ The design is in `tasks/plan.md`. The Definition of Done applies to every task. 
 ### Checkpoint 6
 - [ ] P1–P10 are enforced (by config or custom rules), and `detektAll` and CI are green. Human review.
 
-## Phase 6: Burn-down visibility (PR 6)
+## Phase 6: Burn-down visibility (PR 1)
 
 - [ ] **Task 20: Baseline metrics and ownership**
   - **Description:** The nightly `detekt` job writes `<ID>` counts per module and rule to `$GITHUB_STEP_SUMMARY`. A `CODEOWNERS` entry covers `config/detekt/**` and `build-logic/**`.

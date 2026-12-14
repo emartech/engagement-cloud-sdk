@@ -108,15 +108,17 @@ Adopt Detekt as the single static-analysis and formatting tool for all seven Kot
 
 ## Phases and PRs
 
+All phases ship in one PR (#294), decided at Checkpoint 2. The checkpoints stay as review points within it.
+
 | Phase | Tasks | PR | Exit |
 |---|---|---|---|
 | 0. Spike (risk-first) | 1–3 | none | Checkpoint 0: human go/fallback decision |
 | 1. Tooling | 4–9 | PR 1 | `make detekt` green in all modules |
-| 2. CI | 10–11 | PR 1 (one PR with Phase 1, decided at Checkpoint 2) | A violation fails the PR and shows an annotation |
-| 3. Formatting | 12 | PR 3 | One whitespace-only commit, ignored in blame |
-| 4. Agent and developer feedback loop | 13–15 | PR 4 | Agents get findings on save and commit |
-| 5. Custom rules and typed analysis | 16–19 | PR 5+ | P1–P10 enforced |
-| 6. Burn-down visibility | 20 | PR 6 | Nightly baseline metrics |
+| 2. CI | 10–11 | PR 1 | A violation fails the PR and shows an annotation |
+| 3. Formatting | 12 | PR 1 | One whitespace-only commit, ignored in blame |
+| 4. Agent and developer feedback loop | 13–15 | PR 1 | Agents get findings on save and commit |
+| 5. Custom rules and typed analysis | 16–19 | PR 1 | P1–P10 enforced |
+| 6. Burn-down visibility | 20 | PR 1 | Nightly baseline metrics |
 
 ## Risks and Mitigations
 
