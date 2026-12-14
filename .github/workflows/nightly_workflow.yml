@@ -10,6 +10,8 @@ permissions:
   actions: read
 
 env:
+  # Xcode used for the iOS frameworks and the committed Swift API baselines (see COMPATIBILITY.md). Ignored on Linux.
+  DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
   VERSION_OVERRIDE: 0.0.0-NIGHTLY
   USE_LOCAL_DEPENDENCY: ${{ vars.USE_LOCAL_DEPENDENCY }}
   RELEASE_MODE: ${{ vars.RELEASE_MODE }}
