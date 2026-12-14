@@ -3,7 +3,7 @@
 - **Worktree:** `../engagement-cloud-sdk-detekt`
 - **Branch:** `chore/detekt-integration`, created from `dev` @ `b200124b`
 - **Task list:** `tasks/todo.md`
-- **Status:** approved. Phase 0 is in progress.
+- **Status:** Phase 0 is done. Waiting for the human decision at Checkpoint 0.
 
 ## Overview
 
@@ -26,12 +26,12 @@ Adopt Detekt as the single static-analysis and formatting tool for all seven Kot
 |---|---|---|
 | D1 | Pin Detekt `2.0.0-alpha.8`. If needed, bump the Gradle wrapper (never AGP or Kotlin), and only with client-compat proof. | alpha.8 analyses with the Kotlin 2.5 Analysis API. Compose rules 0.7.0 target it. 1.23.8 cannot handle Kotlin 2.3 sources or load Compose rules 0.7. |
 | D2 | **Plain (source) analysis.** One `detekt` task per module over `src/*/kotlin` and `*.gradle.kts`, on Linux. Type resolution is opt-in later (Task 19). | It is host-independent, needs no compilation, finds each issue once, and gives one baseline per module. Type-resolved KMP analysis is what blocked the previous attempt. |
-| D3 | Formatting uses Detekt's `ktlint-wrapper` rule set (`ktlint_official`) with `autoCorrect`. | One tool, one config, one report. |
+| D3 | Formatting uses Detekt's `ktlint-wrapper` rule set (`ktlint_official`) with `autoCorrect`. `ktlint.NoConsecutiveBlankLines` stays **inactive** until the upstream fix lands (see Spike results). | One tool, one config, one report. |
 | D4 | Max line length is 140, enforced by ktlint only. Detekt's `MaxLineLength` is off. | 140 is the `ktlint_official` default and matches `kotlin.code.style=official`. Keeping one rule avoids double reports. |
 | D5 | Sample apps get a relaxed overlay, `detekt-samples.yml`, layered on the shared config. | They are demo code; correctness rules still apply. |
 | D6 | One baseline per module at `config/detekt/baseline/<module>.xml`. CI fails only on new findings. A PR that grows a baseline requires a label. | It is predictable, reviewable, and needs no merge scripts. |
 | D7 | **The single source of truth for principles is `detekt.yml`.** Every forbidden or customised entry carries a `reason:` that states the positive alternative. `AGENTS.md` points to the tool and does not restate the rules. | One-place edits. The finding message itself tells the agent the fix. |
-| D8 | Express principles through configuration first (`Forbidden*` rules). Write in-repo custom rules only where configuration can't express the principle. | Custom rules cost upkeep across Detekt alphas. |
+| D8 | Express principles through configuration first (`Forbidden*` rules). Write in-repo custom rules only where configuration can't express the principle. Custom rules live in the **`detekt-rules` included build on Kotlin 2.5.0**, consumed via `detektPlugins("com.sap.ec.detekt:detekt-rules")`. | Custom rules cost upkeep across Detekt alphas. `detekt-api` alpha.8 has Kotlin 2.5 metadata, which the repo's Kotlin 2.3.10 cannot read. |
 | D9 | The convention lives in a `build-logic` included build (plugin `ec.detekt`). Each module applies it with one line. | It keeps module build files clean and gives one place to change the Detekt setup. |
 
 ## Rule set selection
@@ -62,6 +62,23 @@ Adopt Detekt as the single static-analysis and formatting tool for all seven Kot
 | P8 | Keep `@JsExport` in JS facade packages | `ForbiddenAnnotation` with path excludes |
 | P9 | Sample apps use the public API only | `ForbiddenImport` of `@InternalSdkApi` in `detekt-samples.yml` |
 | P10 | Give a reason with every Detekt `@Suppress` | Custom `SuppressWithReason` |
+
+## Spike results (Phase 0, 2026-12, macOS arm64, JDK 25 launcher, Gradle 9.4.1, AGP 9.1.0, Kotlin 2.3.10)
+
+| Check | Result |
+|---|---|
+| alpha.8 plugin on the current toolchain | ✅ It configures with the configuration cache, so **no Gradle bump is needed** (Task 3 skipped). |
+| Plain analysis of `engagement-cloud-sdk`, all `src/*/kotlin` | ✅ 1,003 files, zero analysis or parse errors, no compile tasks pulled in. |
+| Run time | 56 s cold (daemon start and configuration), **2.5 s warm** with `--rerun-tasks`. The daemon heap used about 560 MB after the run. |
+| `check` wiring | `check` depends only on the plain `detekt` task. The generated per-source-set and type-resolved tasks are not wired in. |
+| Built-in findings (defaults, before tuning) | 1,760: `NewLineAtEndOfFile` 736, `MaxLineLength` 386, `FunctionNaming` 219, `EmptyFunctionBlock` 95, `MagicNumber` 83, `TooGenericExceptionCaught` 82, and others |
+| Compose rules 0.7.0 | ✅ 49 findings (`ParameterNaming` 21, `ComposableParamOrder` 6, `LambdaParameterInRestartableEffect` 6, `MutableStateParam` 5, and others) |
+| ktlint wrapper alpha.8 | ⚠️ 7,977 findings once one rule is disabled. Largest: `TrailingCommaOnCallSite` 2,576, `FinalNewline` 736, `ArgumentListWrapping` 676, `FunctionSignature` 601. **Bug:** `NoConsecutiveBlankLines` crashes the whole run (`KtlintRule.emitFinding`: `checkNotNull(root.findElementAt(offset))` is null when ktlint reports at EOF). The trigger is a file ending in a blank line; 6 files today. Workaround: keep the rule inactive and file the issue upstream. |
+| Doist rules | ❌ Built against Detekt 1.23.8 and published only to authenticated GitHub Packages |
+| Custom rule on Kotlin 2.3.10 | ❌ `detekt-api` metadata is 2.5.0, and the 2.3 compiler reads up to 2.4 |
+| Custom rule as an included build on Kotlin 2.5.0 | ✅ It compiles, the `detekt-test` tests pass, and it loads through `detektPlugins` next to the root's KGP 2.3.10. The rule set must be activated in the config (`ec: active: true`). `NoClockSystem` found 14 hits, one of them in main code (`embeddedmessaging/util/TimeStampFormatter.kt`). |
+| Linux | Not run locally. Plain analysis needs no host tooling, and CI already configures the project on Ubuntu. Task 10 verifies it. |
+| Notes | `check --dry-run` prints "Configuration 'detekt'/'detektPlugins' was resolved during configuration time". This is a Gradle deprecation; check it in Task 4. |
 
 ## Phases and PRs
 

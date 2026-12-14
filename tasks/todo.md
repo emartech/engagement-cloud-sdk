@@ -4,7 +4,7 @@ The design is in `tasks/plan.md`. The Definition of Done applies to every task. 
 
 ## Phase 0: Spike (risk-first, time-boxed to one day; notes go to `tasks/plan.md` § Spike results)
 
-- [ ] **Task 1: Run alpha.8 plain analysis on the current toolchain**
+- [x] **Task 1: Run alpha.8 plain analysis on the current toolchain**
   - **Description:** Apply `dev.detekt` 2.0.0-alpha.8 to `engagement-cloud-sdk` only (throwaway). Set `source` to all `src/*/kotlin` dirs, and run on Gradle 9.4.1, AGP 9.1.0 and Kotlin 2.3.10.
   - **Acceptance:**
     - Configuration succeeds with the configuration cache.
@@ -13,7 +13,7 @@ The design is in `tasks/plan.md`. The Definition of Done applies to every task. 
   - **Verify:** `./gradlew :engagement-cloud-sdk:detekt --configuration-cache --info`. Check that the file count in the report matches `find engagement-cloud-sdk/src -name '*.kt' | wc -l`.
   - **Dependencies:** none. **Files:** `gradle/libs.versions.toml`, `engagement-cloud-sdk/build.gradle.kts`. **Size:** S
 
-- [ ] **Task 2: Plugin and custom-rule compatibility**
+- [x] **Task 2: Plugin and custom-rule compatibility**
   - **Description:** Load Compose rules 0.7.0 and the ktlint wrapper. Check whether Doist supports 2.x. Compile a throwaway one-rule module against `detekt-api` alpha.8 and test it with `detekt-test`.
   - **Acceptance:**
     - Both plugins report findings.
@@ -22,7 +22,7 @@ The design is in `tasks/plan.md`. The Definition of Done applies to every task. 
   - **Verify:** the rule's `./gradlew :<spike>:test`, and the plugin rule IDs appear in `build/reports/detekt/detekt.md`.
   - **Dependencies:** 1. **Files:** spike-only. **Size:** S
 
-- [ ] **Task 3: Gradle-only bump with client-compat proof (only if Task 1 fails on 9.4.1)**
+- [x] ~~**Task 3: Gradle-only bump with client-compat proof (only if Task 1 fails on 9.4.1)**~~ Skipped, because alpha.8 works on Gradle 9.4.1.
   - **Description:** Bump the wrapper to the lowest Gradle version alpha.8 accepts. Prove that published artifacts are unchanged for clients.
   - **Acceptance:**
     - `publishToMavenLocal` before and after: the `.pom` and `.module` files of all four published libraries differ only in `createdBy`.
@@ -32,9 +32,9 @@ The design is in `tasks/plan.md`. The Definition of Done applies to every task. 
   - **Dependencies:** 1. **Files:** `gradle/wrapper/gradle-wrapper.properties`, `gradle/wrapper/gradle-wrapper.jar`, `gradlew`, `gradlew.bat`. **Size:** S
 
 ### Checkpoint 0
-- [ ] Spike results written into `tasks/plan.md`.
+- [x] Spike results written into `tasks/plan.md`.
 - [ ] **Human decision:** proceed on alpha.8 (with or without the Gradle bump), or take the `detekt-cli` `JavaExec` fallback.
-- [ ] Spike code reverted. Only the wrapper bump survives, and only if approved.
+- [x] Spike code reverted. No wrapper bump was needed.
 
 ## Phase 1: Tooling (PR 1)
 
@@ -60,6 +60,7 @@ The design is in `tasks/plan.md`. The Definition of Done applies to every task. 
     - `MaxLineLength` off;
     - the comments rule set limited to `com.sap.ec.api.**`;
     - the configuration-expressible principles P2, P4 (import) and P8;
+    - `ktlint.NoConsecutiveBlankLines` inactive, with a `reason` that links the upstream issue;
     - Compose rule settings.
 
     `.editorconfig` uses `ktlint_official`, `max_line_length = 140`, a Composable naming exception, and relaxed filename rules for `*.android.kt`, `*.ios.kt` and `*.js.kt`.
@@ -201,12 +202,12 @@ The design is in `tasks/plan.md`. The Definition of Done applies to every task. 
 ## Phase 5: Custom rules and typed analysis (PR 5+)
 
 - [ ] **Task 16: `detekt-rules` module and the first rule, `NoClockSystem` (P4)**
-  - **Description:** A JVM module (or included build, per Task 2) that is not published. Wire it with `detektPlugins(project(":detekt-rules"))` in `ec.detekt`. The `ruleauthors` rule set runs on the module itself.
+  - **Description:** An unpublished included build, `detekt-rules/`, on Kotlin 2.5.0 (Task 2 proved that Kotlin 2.3.10 cannot compile against `detekt-api` alpha.8). Wire it with `detektPlugins(project(":detekt-rules"))` in `ec.detekt`. The `ruleauthors` rule set runs on the module itself.
   - **Acceptance:**
     - The rule's tests cover a positive case, a negative case and the allowlisted `TimestampProvider.kt`.
     - The SDK `detekt` run applies it, and existing hits go into the baseline.
   - **Verify:** `./gradlew :detekt-rules:test :detekt-rules:detekt :engagement-cloud-sdk:detekt`
-  - **Dependencies:** 9. **Files:** `settings.gradle.kts`, `detekt-rules/build.gradle.kts`, the rule-set provider, `NoClockSystem.kt`, its test. **Size:** M
+  - **Dependencies:** 9. **Files:** `settings.gradle.kts`, `detekt-rules/{settings,build}.gradle.kts`, the rule-set provider and service file, `NoClockSystem.kt`, its test, plus `ec: active: true` in `detekt.yml`. **Size:** M
 
 - [ ] **Task 17: `DispatchersOnlyInDi` (P3) and `KoinOnlyInDi` (P7)**
   - **Acceptance:**
