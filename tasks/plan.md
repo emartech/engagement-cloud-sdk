@@ -1,9 +1,9 @@
 # Implementation Plan: Detekt quality gate for engagement-cloud-sdk
 
 - **Worktree:** `../engagement-cloud-sdk-detekt`
-- **Branch:** `chore/detekt-integration`, created from `dev` @ `b200124b`
+- **Branch:** `chore/SDK-660-detekt-integration`, created from `dev` @ `b200124b`
 - **Task list:** `tasks/todo.md`
-- **Status:** Phases 0 and 1 are done. Waiting for the human review at Checkpoint 2.
+- **Status:** Phases 0–2 are done (PR #294, draft). Next is Phase 3 (the formatting commit). The Checkpoint 3 manual step is pending: a repo admin makes the detekt checks required.
 
 ## Overview
 
@@ -102,7 +102,7 @@ Adopt Detekt as the single static-analysis and formatting tool for all seven Kot
 | 7 | Linux check done locally in Docker (`eclipse-temurin:17-jdk-noble`, amd64, empty Android SDK dir, a `git archive` copy of the branch): `detektAll` ran all seven `detekt` tasks green against the committed baselines. | Shows that no task needs macOS tooling or the Android SDK, and that the baselines are path-independent (`basePath` = repo root). CI (Task 10) remains the authoritative check. |
 | 9 | Root `build.gradle.kts`, `settings.gradle.kts` and `build-logic/**` are not analysed. | Only module sources and module build scripts are in scope (D2). Add them with Task 16 if wanted. |
 | 10 | The aggregates moved from the root `build.gradle.kts` into a third precompiled plugin, `ec.detekt.root`, applied in the root `plugins {}` block. It also registers `detektSarif` (`ReportMergeTask`), which writes the merged `build/reports/detekt/detekt.sarif`. | The root build script cannot see Detekt classes; build-logic can. `upload-sarif` takes one run per tool and category, so the seven module reports are merged into one (verified: one `run`, repo-relative URIs, zero results when clean). A single-module `detekt` run locally merges whatever stale reports the other modules left; CI starts clean. |
-| 10 | `detektSarif` finalizes every module's `detekt` task, not `detektAll`; `make detekt` passes `--continue`. | Measured: when one module fails on findings, Gradle skips `detektAll` and its finalizer, so the merged file would be stale or missing exactly when it matters. Without `--continue` the modules after the failing one do not run and are missing from the report. |
+| 10 | `detektSarif` finalizes every module's `detekt` task, not `detektAll` (wired in `ec.detekt` as `tasks.named("detekt") { finalizedBy(":detektSarif") }`; the merge task in `ec.detekt.root` still reads the subprojects' report paths); `make detekt` passes `--continue`. | Measured: when one module fails on findings, Gradle skips `detektAll` and its finalizer, so the merged file would be stale or missing exactly when it matters. Without `--continue` the modules after the failing one do not run and are missing from the report. |
 | 10 | The SARIF upload step is skipped for fork PRs and Dependabot PRs; the report artifact is still uploaded. | Fork PRs always get a read-only `GITHUB_TOKEN`, so the upload would fail the job although detekt passed. Dependabot runs also get a read-only token by default, and `permissions` may raise it; excluding them is conservative and unverified (a failed upload would block Dependabot auto-merge). Findings still fail the `make detekt` step; only the annotations are missing. |
 | 10 | `make lint` already depends on `detekt` (Task 6), so the existing `lint` jobs run detekt a second time next to the new `detekt` job. Left as is. | Measured locally: 4–8 s for a warm `detektAll`; a cold CI run is not measured yet. The parent decides whether to drop the dependency. |
 | 11 | The guard is its own workflow, `detekt_baseline_guard.yml`, not a step in `on_push_workflow.yml`; it diffs `origin/<base branch>...head.sha` (net-new IDs only: added and not removed, so moved entries pass) and reads the label from the event payload. | The push workflow triggers on `opened, reopened, synchronize`, so adding the label would not re-run it. Tested locally against real history: this branch against `origin/dev` fails without the label (4,428 added IDs) and passes with it; a removal-only commit passes; a one-ID addition fails. |
