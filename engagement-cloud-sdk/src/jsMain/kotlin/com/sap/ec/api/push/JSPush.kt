@@ -10,7 +10,7 @@ internal class JSPush(
         jsPushWrapperApi.subscribe().getOrThrow()
     }
 
-    override suspend fun unsubscribe() {
+    override suspend fun unsubscribeNow() {
         jsPushWrapperApi.unsubscribe().getOrThrow()
     }
 
