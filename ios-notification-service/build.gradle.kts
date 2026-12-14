@@ -10,6 +10,7 @@ plugins {
     alias(libs.plugins.skie)
     alias(libs.plugins.kmmbridge) apply false
     `maven-publish`
+    id("ec.detekt")
 }
 
 group = "com.sap.engagement-cloud"

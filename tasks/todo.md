@@ -71,7 +71,7 @@ The design is in `tasks/plan.md`. The Definition of Done applies to every task. 
   - **Verify:** validation runs as part of Task 6's `detekt`. Review the `reason:` text manually.
   - **Dependencies:** 4. **Files:** `config/detekt/detekt.yml`, `.editorconfig`. **Size:** S
 
-- [ ] **Task 6: Apply to `engagement-cloud-sdk` and baseline it (vertical slice)**
+- [x] **Task 6: Apply to `engagement-cloud-sdk` and baseline it (vertical slice)**
   - **Description:** Apply `ec.detekt` to the main SDK module and generate its baseline.
   - **Acceptance:**
     - `:engagement-cloud-sdk:detekt` passes with the baseline.

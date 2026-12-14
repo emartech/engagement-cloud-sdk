@@ -7,6 +7,7 @@ plugins {
     alias(libs.plugins.agconnect)
     alias(libs.plugins.builtInKotlin)
     alias(libs.plugins.mavenPublish)
+    id("ec.detekt")
 }
 
 dependencies {

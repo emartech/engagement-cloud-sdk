@@ -95,6 +95,10 @@ Adopt Detekt as the single static-analysis and formatting tool for all seven Kot
 | 5 | The `ktlint.NoConsecutiveBlankLines` comment describes the crash instead of linking an upstream issue. | No upstream issue will be filed (decision at Phase 1 start). |
 | 5 | `ktlint.StringTemplate` keeps reporting but has `autoCorrect: false`. | Its autocorrect crashes the whole `detektFormat` run in alpha.8 (found by bisecting the ktlint rules). |
 
+### Checkpoint 1 finding counts (`engagement-cloud-sdk`, tuned config, no baseline)
+
+8,265 findings; the baseline holds 4,227 IDs. Every rule above 300 is a ktlint layout rule that `detektFormat` fixes in Phase 3: `TrailingCommaOnCallSite` 2,562, `FunctionSignature` 823, `FinalNewline` 736, `ClassSignature` 610, `TrailingCommaOnDeclarationSite` 575, `ArgumentListWrapping` 425, `Wrapping` 368, `FunctionExpressionBody` 341, `Indentation` 331. Largest non-ktlint rules: `UndocumentedPublicProperty` 121, `UndocumentedPublicFunction` 108, `TooGenericExceptionCaught` 82, `UndocumentedPublicClass` 80, `MagicNumber` 33, Compose `ParameterNaming` 21, `MatchingDeclarationName` 16, `LongMethod` 16. Principles: `ForbiddenImport` 2 (P2 `BroadcastReceiver.kt`, P4 `TimeStampFormatter.kt`).
+
 ## Phases and PRs
 
 | Phase | Tasks | PR | Exit |
