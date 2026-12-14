@@ -119,7 +119,7 @@ The design is in `tasks/plan.md`. The Definition of Done applies to every task. 
 
 ## Phase 2: CI (PR 1)
 
-- [ ] **Task 10: Detekt job in the CI workflows**
+- [x] **Task 10: Detekt job in the CI workflows**
   - **Description:** Add a `detekt` job to `on_push_workflow.yml` and `nightly_workflow.yml`:
     - `ubuntu-latest`, JDK 17 and `gradle/actions/setup-gradle`;
     - no `needs`, so it runs first and in parallel (shift left);
@@ -132,9 +132,10 @@ The design is in `tasks/plan.md`. The Definition of Done applies to every task. 
     - A clean PR passes in under 5 min warm.
     - Publish jobs don't start when `detekt` fails.
   - **Verify:** a throwaway PR with one violation goes red with an annotation. After reverting it, the PR goes green.
+  - **Result (#295):** a `GlobalScope` import failed `Detekt` and the code-scanning check `detekt` annotated line 3 with the P2 reason; after the revert all detekt checks passed. The job took 2–2.5 min cold. The publish jobs wait for `detekt` through `needs` (they run only on `main`/`dev`, so not exercised).
   - **Dependencies:** 9. **Files:** `.github/workflows/on_push_workflow.yml`, `.github/workflows/nightly_workflow.yml`. **Size:** S
 
-- [ ] **Task 11: Baseline-growth guard and dependabot ignore**
+- [x] **Task 11: Baseline-growth guard and dependabot ignore**
   - **Description:**
     - Add a PR-only step that fails when the diff against the base branch adds `<ID>` lines under `config/detekt/baseline/`, unless the PR has the label `detekt-baseline-update`.
     - Make dependabot ignore `dev.detekt*` and `io.nlopez.compose.rules*`.
@@ -142,6 +143,7 @@ The design is in `tasks/plan.md`. The Definition of Done applies to every task. 
     - A PR that adds a baseline entry fails without the label and passes with it.
     - A PR that removes entries passes.
   - **Verify:** two throwaway PRs, one adding an entry and one removing one.
+  - **Result (#295):** one added ID failed the guard, the label made it pass, removing the label failed it again. The removal and move cases were tested locally against real history (a removal in CI would resurface a finding and fail `detekt`). #294 carries the label because it adds all baselines.
   - **Dependencies:** 10. **Files:** `.github/workflows/on_push_workflow.yml`, `.github/dependabot.yml`. **Size:** S
 
 ### Checkpoint 3
