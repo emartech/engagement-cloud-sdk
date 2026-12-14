@@ -102,7 +102,7 @@ test-android-firebase: check-env
 
 # The detekt targets need no credentials, so they skip check-env.
 detekt:
-	@./gradlew detektAll
+	@./gradlew detektAll --continue
 
 detekt-files:
 	@test -n "$(FILES)" || { echo "Usage: make detekt-files FILES=\"path/A.kt path/B.kt\""; exit 1; }
