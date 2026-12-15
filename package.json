@@ -1,7 +1,7 @@
 {
   "type": "commonjs",
   "scripts": {
-    "test": "node --test engagement-cloud-sdk/engagement-cloud-sdk-loader/*.spec.js"
+    "test": "node --test engagement-cloud-sdk/engagement-cloud-sdk-entry/*.spec.js"
   },
   "devDependencies": {
     "jsdom": "^27.2.0"
