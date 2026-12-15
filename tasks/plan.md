@@ -3,7 +3,7 @@
 - **Worktree:** `../engagement-cloud-sdk-detekt`
 - **Branch:** `chore/SDK-660-detekt-integration`, created from `dev` @ `b200124b`
 - **Task list:** `tasks/todo.md`
-- **Status:** Phases 0–2 are done (PR #294, draft). Next is Phase 3 (the formatting commit). The Checkpoint 3 manual step is pending: a repo admin makes the detekt checks required.
+- **Status:** Phases 0–4 are on PR #294 (draft); the Task 13 and 15 live-agent checks and the required status checks are open. Next: Phase 5.
 
 ## Overview
 

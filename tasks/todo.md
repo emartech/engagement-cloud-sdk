@@ -151,11 +151,12 @@ The design is in `tasks/plan.md`. The Definition of Done applies to every task. 
 
 ## Phase 3: Formatting (PR 1)
 
-- [ ] **Task 12: One-shot formatting commit**
+- [x] **Task 12: One-shot formatting commit**
   - **Description:**
     1. Run `make detekt-format` and commit it as a single commit: `style: apply ktlint_official formatting`.
     2. In a second commit, add its SHA to `.git-blame-ignore-revs` and regenerate the baselines. They must only shrink.
     3. Add the `make detekt-format` line to the `AGENTS.md` Detekt section.
+  - **Result:** 1,018 files (12,304+/13,429−). `make detekt-format` needed two passes to converge (the second pass changed 5 files; a third changed nothing). Baselines: 4,428 → 601 IDs, 3,835 removed and 8 added. Six of the added IDs are existing findings whose ID text changed with the formatting (a signature or condition gained a trailing comma or spaces); two are new `LongMethod` findings, because wrapping pushed two Composables (`getDefaultColorScheme`, `mapColorScheme`) past 60 lines. Verified locally: Android host tests, `compileAndroidDeviceTest`, JS and iOS-simulator main and test compilations of the SDK, `ios-notification-service` and `web-push-service-worker`, `composeApp` Android and iOS compilation. `composeApp:compileKotlinJs` fails with the same 7 errors before and after formatting (pre-existing; the Makefile excludes it). Full CI on #294 (`dd4f624e`, run 49512074336) passed: build, Android/web/iOS tests and lint on all three platforms.
   - **Acceptance:**
     - The formatting commit contains formatting changes only (`git diff -w --stat` is near-empty, apart from import order and wrapping).
     - The baseline diff removes entries only.
