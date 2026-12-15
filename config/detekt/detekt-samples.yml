@@ -1,6 +1,6 @@
 # Overlay for the sample apps (androidApp, composeApp), layered on detekt.yml by the ec.detekt.samples plugin.
 # Samples are demo code: documentation and size limits are off; bug, coroutine, naming, formatting and Compose
-# rules still apply, and so do P2 and P9 (P9 in androidApp only).
+# rules still apply, and so do the GlobalScope ban and, in androidApp, the public-API-only import rule.
 
 comments:
   active: false
@@ -15,17 +15,17 @@ complexity:
 
 style:
   ForbiddenImport:
-    # Replaces the shared list: P2 stays, P4 does not apply to samples.
+    # Replaces the shared list: the GlobalScope ban stays, the system-clock ban does not apply to samples.
     forbiddenImports:
       - value: 'kotlinx.coroutines.GlobalScope'
-        reason: 'P2: launch coroutines in an injected CoroutineScope (see CoroutineScopeTypes), so they are cancelled with their owner.'
+        reason: 'Launch coroutines in an injected CoroutineScope (see CoroutineScopeTypes), so they are cancelled with their owner.'
   ForbiddenImport/PublicApiOnly:
-    # P9, as a second instance of ForbiddenImport so it can skip composeApp: that sample opts in to InternalSdkApi
+    # Public API only, as a second instance of ForbiddenImport so it can skip composeApp: that sample opts in to InternalSdkApi
     # in its build script on purpose.
     active: true
     forbiddenImports:
       - value: 'com.sap.ec.InternalSdkApi'
-        reason: 'P9: samples show integrators the public API; use the public EngagementCloud API instead of internal SDK members.'
+        reason: 'Samples show integrators the public API; use the public EngagementCloud API instead of internal SDK members.'
     excludes: ['**/composeApp/**']
   MagicNumber:
     active: false

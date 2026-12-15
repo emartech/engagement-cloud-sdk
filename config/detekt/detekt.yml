@@ -61,7 +61,7 @@ potential-bugs:
 
 style:
   ForbiddenAnnotation:
-    # P8, typed. JsExport stays in the JS facade, so the exported surface is reviewed in one place.
+    # Typed. JsExport stays in the JS facade, so the exported surface is reviewed in one place.
     # The excludes are the facade: the JS API packages plus the exported types they expose.
     active: true
     annotations:
@@ -75,19 +75,19 @@ style:
       - '**/jsMain/kotlin/com/sap/ec/mobileengage/push/model/WebPushNotificationData.kt'
       - '**/jsHtml/kotlin/com/sap/ec/mobileengage/embeddedmessaging/ui/CustomElements.kt'
   ForbiddenImport:
-    # P2 and P4. Tests and the one TimestampProvider implementation may use the clock directly.
+    # GlobalScope and the system clock. Tests and the one TimestampProvider implementation may use the clock directly.
     active: true
     forbiddenImports:
       - value: 'kotlinx.coroutines.GlobalScope'
-        reason: 'P2: launch coroutines in an injected CoroutineScope (see CoroutineScopeTypes), so they are cancelled with their owner.'
+        reason: 'Launch coroutines in an injected CoroutineScope (see CoroutineScopeTypes), so they are cancelled with their owner.'
       - value: 'kotlin.time.Clock'
-        reason: 'P4: read the time from the injected InstantProvider, so tests control it.'
+        reason: 'Read the time from the injected InstantProvider, so tests control it.'
       - value: 'kotlin.time.Clock.*'
-        reason: 'P4: read the time from the injected InstantProvider, so tests control it.'
+        reason: 'Read the time from the injected InstantProvider, so tests control it.'
       - value: 'kotlinx.datetime.Clock'
-        reason: 'P4: read the time from the injected InstantProvider, so tests control it.'
+        reason: 'Read the time from the injected InstantProvider, so tests control it.'
       - value: 'kotlinx.datetime.Clock.*'
-        reason: 'P4: read the time from the injected InstantProvider, so tests control it.'
+        reason: 'Read the time from the injected InstantProvider, so tests control it.'
     excludes:
       - '**/test/**'
       - '**/*Test/**'
@@ -95,7 +95,7 @@ style:
   MagicNumber:
     excludes: ['**/test/**', '**/*Test/**', '**/*.kts']
   MaxLineLength:
-    # D4: ktlint's MaximumLineLength enforces the 140-column limit.
+    # ktlint's MaximumLineLength enforces the 140-column limit.
     active: false
   NewLineAtEndOfFile:
     # ktlint's FinalNewline reports and fixes this.

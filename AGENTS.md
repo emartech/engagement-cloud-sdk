@@ -9,4 +9,5 @@
 - The baselines in `config/detekt/baseline/` hold findings that predate Detekt. They grow only when the person you work for accepts a finding, or when renamed or moved code already had baselined findings: then run `make detekt-baseline`, commit the baseline files, and state why in the PR.
 - A growing baseline fails the `Detekt baseline must not grow` check until a reviewer adds the label `detekt-baseline-update`.
 - Rule and build changes (`config/detekt/`, `build-logic/`) go to sdk-team review: propose them instead of editing the rules to get a change through.
-- Humans: `make install-hooks` runs `detekt-files` on staged Kotlin files before each commit (`SKIP_DETEKT=1` skips once). `make detekt-format` formats all modules.
+- If the clone has the pre-commit hook (`make install-hooks`, a choice for the person who owns the clone), a commit runs `detekt-files` on the staged Kotlin files; when it blocks the commit, fix the findings. `SKIP_DETEKT=1` is for people who commit knowingly.
+- `make detekt-format` formats all modules; use it for repo-wide formatting only.
