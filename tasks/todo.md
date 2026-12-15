@@ -194,7 +194,7 @@ The design is in `tasks/plan.md`. The Definition of Done applies to every task. 
   - **Dependencies:** 9. **Files:** `.githooks/pre-commit`, `Makefile`. **Size:** XS
   - **Result:** with `git -c core.hooksPath=.githooks`, a staged `GlobalScope` import blocked the commit and printed `file:3:1 … [ForbiddenImport]` (5 s warm); a commit without Kotlin files took 0.06 s. `make install-hooks` sets `core.hooksPath` in the clone's shared config, so it applies to every worktree; `make uninstall-hooks` removes it.
 
-- [ ] **Task 15: Claude Code `PostToolUse` hook**
+- [x] ~~**Task 15: Claude Code `PostToolUse` hook**~~ Dropped at Checkpoint 5 (decision): no Claude Code hook in the repo.
   - **Description:** A committed `.claude/settings.json` hook on Edit and Write of `*.kt`/`*.kts` files. It runs `make detekt-files FILES=$file` and returns the findings to the agent. It does not touch `.claude/settings.local.json`.
   - **Acceptance:**
     - An agent edit that introduces a violation gets the finding back in the same turn.
