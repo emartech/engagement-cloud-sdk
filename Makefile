@@ -1,4 +1,4 @@
-.PHONY: build build-pipeline build-android build-ios build-ios-all-archtypes build-js-html build-web check-env clean create-apks detekt detekt-baseline detekt-files detekt-format help lint lint-android pipeline-android pipeline-js pipeline-ios prepare-release prepare-local-spm publish-android publish-ios-spm publish-npm release release-locally stage-maven-central test test-android test-android-firebase test-ios test-sdk-loader test-web add-privacy-manifest-to-frameworks assemble-npm-package fix-npm-typescript-brand-fields
+.PHONY: build build-pipeline build-android build-ios build-ios-all-archtypes build-js-html build-web check-env clean create-apks detekt detekt-baseline detekt-files detekt-format help install-hooks lint lint-android pipeline-android pipeline-js pipeline-ios prepare-release prepare-local-spm publish-android publish-ios-spm publish-npm release release-locally stage-maven-central test test-android test-android-firebase test-ios test-sdk-loader test-web uninstall-hooks add-privacy-manifest-to-frameworks assemble-npm-package fix-npm-typescript-brand-fields
 .DEFAULT_GOAL := help
 SHELL := /bin/bash
 
@@ -31,6 +31,7 @@ help:
 	@echo "  detekt-files FILES=<paths>  - Run detekt on the given files only"
 	@echo "  detekt-format               - Apply the ktlint formatting rules to all Kotlin sources"
 	@echo "  detekt-baseline             - Regenerate the baselines in config/detekt/baseline"
+	@echo "  install-hooks               - Run detekt on staged Kotlin files before each commit"
 	@echo "  test                        - Run all tests"
 	@echo "  prepare-local-spm           - Build local iOS frameworks for iosApp testing (no Privacy Manifest)"
 	@echo "  add-privacy-manifest-to-frameworks - Add Privacy Manifest to release XCFrameworks (run after building release frameworks)"
@@ -114,6 +115,13 @@ detekt-format:
 
 detekt-baseline:
 	@./gradlew detektBaselineAll
+
+# core.hooksPath is shared by all worktrees of this clone.
+install-hooks:
+	@git config core.hooksPath .githooks && echo "Git hooks enabled from .githooks (skip once with SKIP_DETEKT=1)."
+
+uninstall-hooks:
+	@git config --unset core.hooksPath || true
 
 lint: detekt lint-android
 

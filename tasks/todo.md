@@ -184,13 +184,14 @@ The design is in `tasks/plan.md`. The Definition of Done applies to every task. 
   - **Verify:** run each listed command. A fresh agent session, asked to add a log call to commonMain, uses `Logger` and runs `make detekt-files`.
   - **Dependencies:** 9. **Files:** `AGENTS.md`, `CLAUDE.md`. **Size:** XS
 
-- [ ] **Task 14: Opt-in pre-commit hook**
+- [x] **Task 14: Opt-in pre-commit hook**
   - **Description:** `.githooks/pre-commit` runs `make detekt-files` on staged `.kt`/`.kts` files. `make install-hooks` sets `core.hooksPath`. `SKIP_DETEKT=1` bypasses it locally, and CI stays authoritative.
   - **Acceptance:**
     - A commit with a staged violation is blocked, and the output names the file, line and rule.
     - A commit with no Kotlin files skips the hook in under 1 s.
   - **Verify:** stage a violation and commit (blocked). Stage a `.md` file and commit (fast).
   - **Dependencies:** 9. **Files:** `.githooks/pre-commit`, `Makefile`. **Size:** XS
+  - **Result:** with `git -c core.hooksPath=.githooks`, a staged `GlobalScope` import blocked the commit and printed `file:3:1 … [ForbiddenImport]` (5 s warm); a commit without Kotlin files took 0.06 s. `make install-hooks` sets `core.hooksPath` in the clone's shared config, so it applies to every worktree; `make uninstall-hooks` removes it.
 
 - [ ] **Task 15: Claude Code `PostToolUse` hook**
   - **Description:** A committed `.claude/settings.json` hook on Edit and Write of `*.kt`/`*.kts` files. It runs `make detekt-files FILES=$file` and returns the findings to the agent. It does not touch `.claude/settings.local.json`.
