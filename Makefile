@@ -216,7 +216,7 @@ pipeline-js: check-env
 fix-npm-typescript-declarations:
 	@echo "Fixing TypeScript declarations in .d.mts (optional brand fields, no duplicate initHook)..."
 	@mkdir -p dist/npm
-	@sed -e 's/readonly __doNotUseOrImplementIt/__doNotUseOrImplementIt?/g' \
+	@set -o pipefail; sed -e 's/readonly __doNotUseOrImplementIt/__doNotUseOrImplementIt?/g' \
 		engagement-cloud-sdk/build/compileSync/js/main/productionExecutable/kotlin/EngagementCloudSDK-engagement-cloud-sdk.d.mts \
 	| awk ' \
 		/^\/\*\* @deprecated *\*\/$$/ { if (held != "") print held; held = $$0; next } \
