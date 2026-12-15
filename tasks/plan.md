@@ -3,7 +3,7 @@
 - **Worktree:** `../engagement-cloud-sdk-detekt`
 - **Branch:** `chore/SDK-660-detekt-integration`, created from `dev` @ `b200124b`
 - **Task list:** `tasks/todo.md`
-- **Status:** Phases 0–4 are on PR #294 (draft); the Task 13 live-agent check and the required status checks are open. Task 15 (Claude Code hook) was dropped. Next: Phase 5.
+- **Status:** Phases 0–4 are on PR #294 (draft); the Task 13 live-agent check and the required status checks are open. Task 15 (Claude Code hook) was dropped. Next: Task 20; Phase 5 follows in a second PR.
 
 ## Overview
 
@@ -114,7 +114,7 @@ Adopt Detekt as the single static-analysis and formatting tool for all seven Kot
 
 ## Phases and PRs
 
-All phases ship in one PR (#294), decided at Checkpoint 2. The checkpoints stay as review points within it.
+All phases except Phase 5 ship in one PR (#294), decided at Checkpoint 2. Phase 5 (custom rules and typed analysis) gets a second PR. The checkpoints stay as review points.
 
 | Phase | Tasks | PR | Exit |
 |---|---|---|---|
@@ -123,7 +123,7 @@ All phases ship in one PR (#294), decided at Checkpoint 2. The checkpoints stay 
 | 2. CI | 10–11 | PR 1 | A violation fails the PR and shows an annotation |
 | 3. Formatting | 12 | PR 1 | One whitespace-only commit, ignored in blame |
 | 4. Agent and developer feedback loop | 13–14 (15 dropped) | PR 1 | Findings on commit through the opt-in hook |
-| 5. Custom rules and typed analysis | 16–19 | PR 1 | P1–P10 enforced |
+| 5. Custom rules and typed analysis | 16–19 | PR 2 | P1–P10 enforced |
 | 6. Burn-down visibility | 20 | PR 1 | Nightly baseline metrics |
 
 ## Risks and Mitigations

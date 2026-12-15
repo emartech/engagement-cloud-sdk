@@ -82,7 +82,7 @@ The design is in `tasks/plan.md`. The Definition of Done applies to every task. 
 
 ### Checkpoint 1
 - [x] The SDK module is green. The build and `make test-android` are unchanged. (Verified at Checkpoint 2 with the Gradle tasks behind `make build-android` and `make test-android`, without `connectedAndroidDeviceTest`, which needs a device.)
-- [ ] The finding counts per rule look sane. A rule with more than 300 findings gets a quick human look: tune it, or accept it into the baseline.
+- [x] The finding counts per rule look sane. A rule with more than 300 findings gets a quick human look: tune it, or accept it into the baseline. (Accepted at Checkpoint 2, including the 309 `Undocumented*` findings on `com.sap.ec.api` in the baseline.)
 
 - [x] **Task 7: Apply to the remaining library modules**
   - **Description:** Apply the plugin to `-android-fcm`, `-android-hms`, `ios-notification-service` and `web-push-service-worker`, with baselines.
@@ -205,7 +205,7 @@ The design is in `tasks/plan.md`. The Definition of Done applies to every task. 
 ### Checkpoint 5
 - [ ] Human review of the agent docs and hooks.
 
-## Phase 5: Custom rules and typed analysis (PR 1)
+## Phase 5: Custom rules and typed analysis (PR 2)
 
 - [ ] **Task 16: `detekt-rules` module and the first rule, `NoClockSystem` (P4)**
   - **Description:** An unpublished included build, `detekt-rules/`, on Kotlin 2.5.0 (Task 2 proved that Kotlin 2.3.10 cannot compile against `detekt-api` alpha.8). Consume it from `ec.detekt` as `detektPlugins("com.sap.ec.detekt:detekt-rules")`, resolved by dependency substitution of the included build (plan D8). The `ruleauthors` rule set runs on the module itself.
