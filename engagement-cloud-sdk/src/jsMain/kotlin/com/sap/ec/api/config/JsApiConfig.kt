@@ -9,10 +9,8 @@ import kotlinx.serialization.Serializable
  * @property serviceWorkerOptions Options for configuring the service worker for receiving web push messages.
  */
 @Serializable
-data class JsApiConfig(
-    override val applicationCode: String,
-    override val serviceWorkerOptions: ServiceWorkerOptions? = null
-) : EngagementCloudConfig
+data class JsApiConfig(override val applicationCode: String, override val serviceWorkerOptions: ServiceWorkerOptions? = null) :
+    EngagementCloudConfig
 
 /**
  * Configuration class for the Web Push service worker.
@@ -59,6 +57,5 @@ sealed external interface EngagementCloudCServiceWorkerOptions {
     val serviceWorkerScope: String?
 }
 
-fun EngagementCloudCServiceWorkerOptions.toServiceWorkerOptions(): ServiceWorkerOptions {
-    return ServiceWorkerOptions(applicationServerKey, serviceWorkerPath, serviceWorkerScope)
-}
+fun EngagementCloudCServiceWorkerOptions.toServiceWorkerOptions(): ServiceWorkerOptions =
+    ServiceWorkerOptions(applicationServerKey, serviceWorkerPath, serviceWorkerScope)

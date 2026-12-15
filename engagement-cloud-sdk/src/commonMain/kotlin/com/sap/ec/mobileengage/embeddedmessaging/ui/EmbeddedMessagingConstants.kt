@@ -101,14 +101,9 @@ internal object EmbeddedMessagingConstants {
         const val TERTIARY_FIXED_DIM = "#eae5d2"
         const val ON_TERTIARY_FIXED = "#000000"
         const val ON_TERTIARY_FIXED_VARIANT = "#19160b"
-
     }
 }
 
-internal fun String.toReadTagId(): String {
-    return "${EmbeddedMessagingConstants.Prefixes.READ_TAG_ID_PREFIX}$this"
-}
+internal fun String.toReadTagId(): String = "${EmbeddedMessagingConstants.Prefixes.READ_TAG_ID_PREFIX}$this"
 
-internal fun String.toDismissId(): String {
-    return "${EmbeddedMessagingConstants.Prefixes.DISMISS_ID_PREFIX}$this"
-}
+internal fun String.toDismissId(): String = "${EmbeddedMessagingConstants.Prefixes.DISMISS_ID_PREFIX}$this"

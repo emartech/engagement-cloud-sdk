@@ -9,10 +9,7 @@ import org.jetbrains.compose.web.dom.Span
 import org.jetbrains.compose.web.dom.Text
 
 @Composable
-internal fun DeleteMessageDialogView(
-    onApplyClicked: () -> Unit,
-    onDismiss: () -> Unit
-) {
+internal fun DeleteMessageDialogView(onApplyClicked: () -> Unit, onDismiss: () -> Unit) {
     Div({
         classes(EmbeddedMessagingStyleSheet.dialogOverlay)
         onClick { onDismiss() }
@@ -43,7 +40,7 @@ internal fun DeleteMessageDialogView(
                         }
                         classes(
                             EmbeddedMessagingStyleSheet.dialogButton,
-                            EmbeddedMessagingStyleSheet.deleteDialogCancelButton
+                            EmbeddedMessagingStyleSheet.deleteDialogCancelButton,
                         )
                     }) {
                         Text(LocalStringResources.current.deleteMessageDialogCancelButtonLabel)
@@ -55,13 +52,12 @@ internal fun DeleteMessageDialogView(
                         }
                         classes(
                             EmbeddedMessagingStyleSheet.dialogButton,
-                            EmbeddedMessagingStyleSheet.deleteDialogApplyButton
+                            EmbeddedMessagingStyleSheet.deleteDialogApplyButton,
                         )
                     }) {
                         Text(LocalStringResources.current.deleteMessageDialogConfirmButtonLabel)
                     }
                 }
-
             }
         }
     }

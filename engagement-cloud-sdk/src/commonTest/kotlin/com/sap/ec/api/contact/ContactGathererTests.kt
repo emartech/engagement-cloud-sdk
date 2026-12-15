@@ -31,7 +31,7 @@ class ContactGathererTests {
             unlinkContact,
             linkContact,
             unlinkContact,
-            linkAuthenticatedContact
+            linkAuthenticatedContact,
         )
     }
 
@@ -46,17 +46,17 @@ class ContactGathererTests {
         threadSafePersistentStore = ThreadSafePersistentStore(
             TEST_STORE_ID,
             mockStorage,
-            ContactCall.serializer()
+            ContactCall.serializer(),
         )
         mockSdkContext = mock(MockMode.autofill)
         everySuspend { mockSdkContext.getSdkConfig() } returns TestEngagementCloudSDKConfig(
-            APPLICATION_CODE
+            APPLICATION_CODE,
         )
         contactGatherer =
             ContactGatherer(
                 mockSdkContext,
                 threadSafePersistentStore,
-                sdkLogger = mock(MockMode.autofill)
+                sdkLogger = mock(MockMode.autofill),
             )
     }
 
@@ -71,5 +71,4 @@ class ContactGathererTests {
 
         threadSafePersistentStore.items shouldBe expected
     }
-
 }

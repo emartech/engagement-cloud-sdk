@@ -2,7 +2,6 @@ package com.sap.ec.core.watchdog.lifecycle
 
 import com.sap.ec.core.lifecycle.LifecycleEvent
 import com.sap.ec.watchdog.lifecycle.LifecycleWatchDog
-
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -21,7 +20,7 @@ internal class IosLifecycleWatchdog : LifecycleWatchDog {
         NSNotificationCenter.defaultCenter.addObserverForName(
             name = UIApplicationDidBecomeActiveNotification,
             `object` = null,
-            queue = null
+            queue = null,
         ) { _ ->
             notifyLifecycleEvent(LifecycleEvent.OnForeground)
         }
@@ -29,7 +28,7 @@ internal class IosLifecycleWatchdog : LifecycleWatchDog {
         NSNotificationCenter.defaultCenter.addObserverForName(
             name = UIApplicationDidEnterBackgroundNotification,
             `object` = null,
-            queue = null
+            queue = null,
         ) { _ ->
             notifyLifecycleEvent(LifecycleEvent.OnBackground)
         }

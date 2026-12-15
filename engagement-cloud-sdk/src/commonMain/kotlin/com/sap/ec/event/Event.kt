@@ -66,7 +66,7 @@ sealed interface OnlineSdkEvent : SdkEvent {
                 buildJsonObject {
                     put("event", this.toString())
                 },
-                isRemoteLog = this !is SdkEvent.Internal.LogEvent
+                isRemoteLog = this !is SdkEvent.Internal.LogEvent,
             )
         }
     }
@@ -87,7 +87,7 @@ sealed interface OnlineSdkEvent : SdkEvent {
                 buildJsonObject {
                     put("event", this.toString())
                 },
-                isRemoteLog = this !is SdkEvent.Internal.LogEvent
+                isRemoteLog = this !is SdkEvent.Internal.LogEvent,
             )
         }
     }
@@ -131,22 +131,27 @@ sealed interface SdkEvent {
                 timestamp = this.timestamp,
                 attributes = attributes,
                 trackingInfo = null,
-                reporting = null
+                reporting = null,
             )
 
         fun toDeviceEvent(
             platformCategory: String = SdkConstants.MOBILE_PLATFORM_CATEGORY,
-            pageLocation: String
+            pageLocation: String,
         ): com.sap.ec.networking.clients.event.model.DeviceEvent {
             val pageLocation = if (platformCategory == SdkConstants.WEB_PLATFORM_CATEGORY) {
                 SdkConstants.PAGE_LOCATION_ATTRIBUTE_KEY to pageLocation
-            } else null
+            } else {
+                null
+            }
             val attributesMap = createAttributesMap()
             val extendedAttributesMap: Map<String, String>? =
-                if (attributesMap == null && pageLocation == null) null
-                else buildMap {
-                    attributesMap?.let { putAll(it) }
-                    pageLocation?.let { put(it.first, it.second) }
+                if (attributesMap == null && pageLocation == null) {
+                    null
+                } else {
+                    buildMap {
+                        attributesMap?.let { putAll(it) }
+                        pageLocation?.let { put(it.first, it.second) }
+                    }
                 }
             return createDeviceEventFromAttributesMap(extendedAttributesMap)
         }
@@ -164,7 +169,10 @@ sealed interface SdkEvent {
 
     sealed interface External : SdkEvent {
 
-        sealed interface RecommendationTrackEvent : External, OnlineSdkEvent, RecommendationEvent {
+        sealed interface RecommendationTrackEvent :
+            External,
+            OnlineSdkEvent,
+            RecommendationEvent {
             override val type: String get() = "RecommendationTrackEvent"
 
             @Serializable
@@ -172,7 +180,7 @@ sealed interface SdkEvent {
                 val itemId: String,
                 override val id: String = UUIDProvider().provide(),
                 override val timestamp: Instant = TimestampProvider().provide(),
-                override var nackCount: Int = 0
+                override var nackCount: Int = 0,
             ) : RecommendationTrackEvent
 
             @Serializable
@@ -180,7 +188,7 @@ sealed interface SdkEvent {
                 val items: List<CartItem>,
                 override val id: String = UUIDProvider().provide(),
                 override val timestamp: Instant = TimestampProvider().provide(),
-                override var nackCount: Int = 0
+                override var nackCount: Int = 0,
             ) : RecommendationTrackEvent
 
             @Serializable
@@ -189,7 +197,7 @@ sealed interface SdkEvent {
                 val items: List<CartItem>,
                 override val id: String = UUIDProvider().provide(),
                 override val timestamp: Instant = TimestampProvider().provide(),
-                override var nackCount: Int = 0
+                override var nackCount: Int = 0,
             ) : RecommendationTrackEvent
 
             @Serializable
@@ -197,7 +205,7 @@ sealed interface SdkEvent {
                 val categoryPath: String,
                 override val id: String = UUIDProvider().provide(),
                 override val timestamp: Instant = TimestampProvider().provide(),
-                override var nackCount: Int = 0
+                override var nackCount: Int = 0,
             ) : RecommendationTrackEvent
 
             @Serializable
@@ -205,7 +213,7 @@ sealed interface SdkEvent {
                 val searchTerm: String,
                 override val id: String = UUIDProvider().provide(),
                 override val timestamp: Instant = TimestampProvider().provide(),
-                override var nackCount: Int = 0
+                override var nackCount: Int = 0,
             ) : RecommendationTrackEvent
 
             @Serializable
@@ -214,7 +222,7 @@ sealed interface SdkEvent {
                 val attributes: Map<String, String>? = null,
                 override val id: String = UUIDProvider().provide(),
                 override val timestamp: Instant = TimestampProvider().provide(),
-                override var nackCount: Int = 0
+                override var nackCount: Int = 0,
             ) : RecommendationTrackEvent
         }
 
@@ -224,8 +232,10 @@ sealed interface SdkEvent {
             override val name: String,
             override val attributes: JsonObject? = null,
             override val timestamp: Instant = TimestampProvider().provide(),
-            override var nackCount: Int = 0
-        ) : External, OnlineSdkEvent, DeviceEventWithCustomAttributes {
+            override var nackCount: Int = 0,
+        ) : External,
+            OnlineSdkEvent,
+            DeviceEventWithCustomAttributes {
             override val type: String = "custom"
         }
 
@@ -234,8 +244,10 @@ sealed interface SdkEvent {
             override val id: String = UUIDProvider().provide(),
             override val timestamp: Instant,
             val location: String,
-            override var nackCount: Int = 0
-        ) : External, OnlineSdkEvent, DeviceEvent {
+            override var nackCount: Int = 0,
+        ) : External,
+            OnlineSdkEvent,
+            DeviceEvent {
             override val type: String = "internal"
             override val name: String = "navigate"
 
@@ -249,14 +261,16 @@ sealed interface SdkEvent {
     @Serializable
     sealed interface Internal : SdkEvent {
 
-        sealed interface EmbeddedMessaging : Internal, OnlineSdkEvent {
+        sealed interface EmbeddedMessaging :
+            Internal,
+            OnlineSdkEvent {
 
             @Serializable
             data class FetchBadgeCount(
                 override val id: String = UUIDProvider().provide(),
                 override val type: String = "fetchBadgeCount",
                 override val timestamp: Instant = TimestampProvider().provide(),
-                override var nackCount: Int
+                override var nackCount: Int,
             ) : EmbeddedMessaging
 
             @Serializable
@@ -267,7 +281,7 @@ sealed interface SdkEvent {
                 override var nackCount: Int,
                 val offset: Int,
                 val filterUnopenedMessages: Boolean = false,
-                val categoryIds: List<String> = emptyList()
+                val categoryIds: List<String> = emptyList(),
             ) : EmbeddedMessaging
 
             @Serializable
@@ -278,7 +292,7 @@ sealed interface SdkEvent {
                 override var nackCount: Int,
                 val offset: Int,
                 val categoryIds: List<String>,
-                val filterUnopenedMessages: Boolean = false
+                val filterUnopenedMessages: Boolean = false,
             ) : EmbeddedMessaging
 
 
@@ -286,7 +300,7 @@ sealed interface SdkEvent {
             data class TriggerRefresh(
                 override val type: String = "triggerRefresh",
                 override val id: String = UUIDProvider().provide(),
-                override val timestamp: Instant = TimestampProvider().provide()
+                override val timestamp: Instant = TimestampProvider().provide(),
             ) : Internal
 
             @Serializable
@@ -294,8 +308,9 @@ sealed interface SdkEvent {
                 override val id: String = UUIDProvider().provide(),
                 override val type: String = "fetchMeta",
                 override val timestamp: Instant = TimestampProvider().provide(),
-                override var nackCount: Int = 0
-            ) : EmbeddedMessaging, SetupFlowEvent
+                override var nackCount: Int = 0,
+            ) : EmbeddedMessaging,
+                SetupFlowEvent
 
             @Serializable
             data class UpdateTagsForMessages(
@@ -303,39 +318,51 @@ sealed interface SdkEvent {
                 override val type: String = "updateTagsForMessages",
                 override val timestamp: Instant = TimestampProvider().provide(),
                 override var nackCount: Int,
-                val updateData: MessageTagUpdate
+                val updateData: MessageTagUpdate,
             ) : EmbeddedMessaging
         }
 
-        sealed interface Reporting : Internal, OnlineSdkEvent, DeviceEventWithCustomAttributes {
+        sealed interface Reporting :
+            Internal,
+            OnlineSdkEvent,
+            DeviceEventWithCustomAttributes {
             val reporting: String?
             val trackingInfo: String
 
-            override fun createDeviceEventFromAttributesMap(attributes: Map<String, String>?): com.sap.ec.networking.clients.event.model.DeviceEvent {
-                return DeviceEvent(
-                    type = this.type,
-                    name = this.name,
-                    timestamp = this.timestamp,
-                    attributes = attributes,
-                    trackingInfo = this.trackingInfo,
-                    reporting = this.reporting
-                )
-            }
+            override fun createDeviceEventFromAttributesMap(
+                attributes: Map<String, String>?,
+            ): com.sap.ec.networking.clients.event.model.DeviceEvent = DeviceEvent(
+                type = this.type,
+                name = this.name,
+                timestamp = this.timestamp,
+                attributes = attributes,
+                trackingInfo = this.trackingInfo,
+                reporting = this.reporting,
+            )
         }
 
-        sealed interface Custom : Internal, OnlineSdkEvent, DeviceEventWithCustomAttributes
+        sealed interface Custom :
+            Internal,
+            OnlineSdkEvent,
+            DeviceEventWithCustomAttributes
 
-        sealed interface LogEvent : Internal, OnlineSdkEvent {
+        sealed interface LogEvent :
+            Internal,
+            OnlineSdkEvent {
             val level: LogLevel
             val attributes: JsonObject?
         }
 
-        sealed interface SetupFlowEvent : Internal, OnlineSdkEvent
+        sealed interface SetupFlowEvent :
+            Internal,
+            OnlineSdkEvent
 
         /**
          * Use this interface for events that should be processed even then the SDK is not in at least OnHold state.
          */
-        sealed interface OperationalEvent : Internal, OnlineSdkEvent {
+        sealed interface OperationalEvent :
+            Internal,
+            OnlineSdkEvent {
             val applicationCode: String?
             val targetUrl: Url?
 
@@ -351,8 +378,9 @@ sealed interface SdkEvent {
                 override val type: String = "internal",
                 override val timestamp: Instant = TimestampProvider().provide(),
                 val options: RecommendationOptions,
-                val contextEvent: External.RecommendationTrackEvent? = null
-            ) : Sdk(), RecommendationEvent
+                val contextEvent: External.RecommendationTrackEvent? = null,
+            ) : Sdk(),
+                RecommendationEvent
 
             sealed class Answer : Sdk() {
 
@@ -360,10 +388,7 @@ sealed interface SdkEvent {
                 abstract val originId: String
                 override val timestamp: Instant = TimestampProvider().provide()
 
-                data class Response<T>(
-                    override val originId: String,
-                    val result: Result<T>
-                ) : Answer()
+                data class Response<T>(override val originId: String, val result: Result<T>) : Answer()
             }
 
             @Serializable
@@ -373,8 +398,9 @@ sealed interface SdkEvent {
                 override val timestamp: Instant = TimestampProvider().provide(),
                 override var nackCount: Int = 0,
                 override val attributes: JsonObject? = null,
-                val name: String = LOG_EVENT_NAME
-            ) : Sdk(), LogEvent
+                val name: String = LOG_EVENT_NAME,
+            ) : Sdk(),
+                LogEvent
 
             @Serializable
             data class Metric(
@@ -383,21 +409,22 @@ sealed interface SdkEvent {
                 override val timestamp: Instant = TimestampProvider().provide(),
                 override var nackCount: Int = 0,
                 override val attributes: JsonObject? = null,
-                val name: String = METRIC_EVENT_NAME
-            ) : Sdk(), LogEvent
+                val name: String = METRIC_EVENT_NAME,
+            ) : Sdk(),
+                LogEvent
 
             @Serializable
             data class Dismiss(
                 override val id: String = UUIDProvider().provide(),
                 override val timestamp: Instant = TimestampProvider().provide(),
-                val name: String = DISMISS_EVENT_NAME
+                val name: String = DISMISS_EVENT_NAME,
             ) : Sdk()
 
             @Serializable
             data class ReregistrationRequired(
                 override val id: String = UUIDProvider().provide(),
                 override val timestamp: Instant = TimestampProvider().provide(),
-                val name: String = REREGISTRATION_REQUIRED_EVENT_NAME
+                val name: String = REREGISTRATION_REQUIRED_EVENT_NAME,
             ) : Sdk()
 
             @Serializable
@@ -405,16 +432,19 @@ sealed interface SdkEvent {
                 override val id: String = UUIDProvider().provide(),
                 override val timestamp: Instant = TimestampProvider().provide(),
                 override var nackCount: Int = 0,
-                val name: String = REGISTER_DEVICE_INFO_EVENT_NAME
-            ) : Sdk(), OnlineSdkEvent, SetupFlowEvent
+                val name: String = REGISTER_DEVICE_INFO_EVENT_NAME,
+            ) : Sdk(),
+                OnlineSdkEvent,
+                SetupFlowEvent
 
             @Serializable
             data class ChangeLanguage(
                 override val id: String = UUIDProvider().provide(),
                 override val timestamp: Instant = TimestampProvider().provide(),
                 override var nackCount: Int = 0,
-                val name: String = CHANGE_LANGUAGE_EVENT_NAME
-            ) : Sdk(), OnlineSdkEvent
+                val name: String = CHANGE_LANGUAGE_EVENT_NAME,
+            ) : Sdk(),
+                OnlineSdkEvent
 
             @Serializable
             data class RegisterPushToken(
@@ -422,8 +452,10 @@ sealed interface SdkEvent {
                 override val timestamp: Instant = TimestampProvider().provide(),
                 override var nackCount: Int = 0,
                 val pushToken: String,
-                val name: String = REGISTER_PUSH_TOKEN_EVENT_NAME
-            ) : Sdk(), OnlineSdkEvent, SetupFlowEvent
+                val name: String = REGISTER_PUSH_TOKEN_EVENT_NAME,
+            ) : Sdk(),
+                OnlineSdkEvent,
+                SetupFlowEvent
 
             @Serializable
             data class ClearPushToken(
@@ -432,18 +464,18 @@ sealed interface SdkEvent {
                 override var nackCount: Int = 0,
                 val name: String = CLEAR_PUSH_TOKEN_EVENT_NAME,
                 override val applicationCode: String?,
-                override val targetUrl: Url? = null
-            ) : Sdk(), OnlineSdkEvent, OperationalEvent {
-                override fun withUrl(url: Url): OperationalEvent {
-                    return this.copy(targetUrl = url)
-                }
+                override val targetUrl: Url? = null,
+            ) : Sdk(),
+                OnlineSdkEvent,
+                OperationalEvent {
+                override fun withUrl(url: Url): OperationalEvent = this.copy(targetUrl = url)
             }
 
             @Serializable
             data class RemoteConfigUpdateRequired(
                 override val id: String = UUIDProvider().provide(),
                 override val timestamp: Instant = TimestampProvider().provide(),
-                val name: String = REMOTE_CONFIG_UPDATE_REQUIRED_EVENT_NAME
+                val name: String = REMOTE_CONFIG_UPDATE_REQUIRED_EVENT_NAME,
             ) : Sdk()
 
             @Serializable
@@ -451,8 +483,10 @@ sealed interface SdkEvent {
                 override val id: String = UUIDProvider().provide(),
                 override val timestamp: Instant = TimestampProvider().provide(),
                 override var nackCount: Int = 0,
-                val name: String = APPLY_APPCODE_BASED_REMOTE_CONFIG_EVENT_NAME
-            ) : Sdk(), OnlineSdkEvent, SetupFlowEvent
+                val name: String = APPLY_APPCODE_BASED_REMOTE_CONFIG_EVENT_NAME,
+            ) : Sdk(),
+                OnlineSdkEvent,
+                SetupFlowEvent
 
             @Serializable
             data class ApplyGlobalRemoteConfig(
@@ -461,11 +495,11 @@ sealed interface SdkEvent {
                 override var nackCount: Int = 0,
                 val name: String = APPLY_GLOBAL_REMOTE_CONFIG_EVENT_NAME,
                 override val applicationCode: String? = null,
-                override val targetUrl: Url? = null
-            ) : Sdk(), OperationalEvent, SetupFlowEvent {
-                override fun withUrl(url: Url): OperationalEvent {
-                    return this
-                }
+                override val targetUrl: Url? = null,
+            ) : Sdk(),
+                OperationalEvent,
+                SetupFlowEvent {
+                override fun withUrl(url: Url): OperationalEvent = this
             }
 
             @Serializable
@@ -474,10 +508,14 @@ sealed interface SdkEvent {
                 override val timestamp: Instant = TimestampProvider().provide(),
                 override var nackCount: Int = 0,
                 val applicationCode: String,
-                val name: String = CHANGE_APP_CODE_NAME
-            ) : Sdk(), OnlineSdkEvent
+                val name: String = CHANGE_APP_CODE_NAME,
+            ) : Sdk(),
+                OnlineSdkEvent
 
-            sealed interface LinkContactEvent : Internal, OnlineSdkEvent, SetupFlowEvent
+            sealed interface LinkContactEvent :
+                Internal,
+                OnlineSdkEvent,
+                SetupFlowEvent
 
             @Serializable
             data class LinkContact(
@@ -485,8 +523,10 @@ sealed interface SdkEvent {
                 override val timestamp: Instant = TimestampProvider().provide(),
                 override var nackCount: Int = 0,
                 val contactFieldValue: String,
-                val name: String = LINK_CONTACT_NAME
-            ) : Sdk(), OnlineSdkEvent, LinkContactEvent
+                val name: String = LINK_CONTACT_NAME,
+            ) : Sdk(),
+                OnlineSdkEvent,
+                LinkContactEvent
 
             @Serializable
             data class LinkAuthenticatedContact(
@@ -494,8 +534,10 @@ sealed interface SdkEvent {
                 override val timestamp: Instant = TimestampProvider().provide(),
                 override var nackCount: Int = 0,
                 val openIdToken: String,
-                val name: String = LINK_AUTHENTICATED_CONTACT_NAME
-            ) : Sdk(), OnlineSdkEvent, LinkContactEvent
+                val name: String = LINK_AUTHENTICATED_CONTACT_NAME,
+            ) : Sdk(),
+                OnlineSdkEvent,
+                LinkContactEvent
 
             @Serializable
             data class UnlinkContact(
@@ -504,11 +546,11 @@ sealed interface SdkEvent {
                 override var nackCount: Int = 0,
                 val name: String = UNLINK_CONTACT_NAME,
                 override val applicationCode: String?,
-                override val targetUrl: Url? = null
-            ) : Sdk(), OnlineSdkEvent, OperationalEvent {
-                override fun withUrl(url: Url): OperationalEvent {
-                    return this.copy(targetUrl = url)
-                }
+                override val targetUrl: Url? = null,
+            ) : Sdk(),
+                OnlineSdkEvent,
+                OperationalEvent {
+                override fun withUrl(url: Url): OperationalEvent = this.copy(targetUrl = url)
             }
 
             @Serializable
@@ -517,8 +559,9 @@ sealed interface SdkEvent {
                 override val timestamp: Instant = TimestampProvider().provide(),
                 override var nackCount: Int = 0,
                 val trackingId: String,
-                val name: String = TRACK_DEEPLINK_NAME
-            ) : Sdk(), OnlineSdkEvent
+                val name: String = TRACK_DEEPLINK_NAME,
+            ) : Sdk(),
+                OnlineSdkEvent
 
             @Serializable
             data class AppStart(
@@ -526,8 +569,10 @@ sealed interface SdkEvent {
                 override val attributes: JsonObject? = null,
                 override val timestamp: Instant = TimestampProvider().provide(),
                 override var nackCount: Int = 0,
-                override val name: String = APP_START_EVENT_NAME
-            ) : Sdk(), Custom, SetupFlowEvent
+                override val name: String = APP_START_EVENT_NAME,
+            ) : Sdk(),
+                Custom,
+                SetupFlowEvent
 
             @Serializable
             data class SessionStart(
@@ -535,8 +580,9 @@ sealed interface SdkEvent {
                 override val attributes: JsonObject? = null,
                 override val timestamp: Instant = TimestampProvider().provide(),
                 override var nackCount: Int = 0,
-                override val name: String = SESSION_START_EVENT_NAME
-            ) : Sdk(), Custom
+                override val name: String = SESSION_START_EVENT_NAME,
+            ) : Sdk(),
+                Custom
 
             @Serializable
             data class SessionEnd(
@@ -545,14 +591,13 @@ sealed interface SdkEvent {
                 override val timestamp: Instant = TimestampProvider().provide(),
                 override var nackCount: Int = 0,
                 val duration: Long,
-                override val name: String = SESSION_END_EVENT_NAME
-            ) : Sdk(), Custom
+                override val name: String = SESSION_END_EVENT_NAME,
+            ) : Sdk(),
+                Custom
         }
 
         @Serializable
-        sealed class Push(
-            val name: String
-        ) : Internal {
+        sealed class Push(val name: String) : Internal {
             override val type: String = "internal"
 
             @Serializable
@@ -579,7 +624,8 @@ sealed interface SdkEvent {
             override var nackCount: Int = 0,
             override val name: String = ON_EVENT_ACTION_REPORTING_EVENT_NAME,
             val origin: String = ON_EVENT_ACTION_ORIGIN,
-        ) : Internal, Reporting
+        ) : Internal,
+            Reporting
 
         @Serializable
         sealed class InApp(val name: String) : Internal {
@@ -606,14 +652,15 @@ sealed interface SdkEvent {
                 override val attributes: JsonObject? = null,
                 override val timestamp: Instant = TimestampProvider().provide(),
                 override var nackCount: Int = 0,
-            ) : InApp(reportingName), Reporting
+            ) : InApp(reportingName),
+                Reporting
 
             @Serializable
             data class Present(
                 override val id: String = UUIDProvider().provide(),
                 override val timestamp: Instant = TimestampProvider().provide(),
                 override val type: String = "inAppPresent",
-                val inAppMessage: InAppMessage
+                val inAppMessage: InAppMessage,
             ) : Internal
         }
 
@@ -637,6 +684,5 @@ sealed interface SdkEvent {
             override val id: String = UUIDProvider().provide(),
             override val timestamp: Instant,
         ) : Internal
-
     }
 }

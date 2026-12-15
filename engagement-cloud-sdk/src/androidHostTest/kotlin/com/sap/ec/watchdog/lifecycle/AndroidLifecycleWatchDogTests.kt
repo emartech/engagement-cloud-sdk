@@ -35,7 +35,7 @@ class AndroidLifecycleWatchDogTests {
             AndroidLifecycleWatchDog(
                 mockProcessLifecycleOwnerLifecycle,
                 processLifecycleOwnerScope,
-                lifecycleWatchDogScope
+                lifecycleWatchDogScope,
             )
     }
 
@@ -83,5 +83,4 @@ class AndroidLifecycleWatchDogTests {
 
         events shouldBe listOf(LifecycleEvent.OnBackground)
     }
-
 }

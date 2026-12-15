@@ -8,5 +8,5 @@ import kotlinx.serialization.json.JsonObject
 internal data class RecommendationResponse(
     val cohort: String?,
     val features: Map<String, Feature> = emptyMap(),
-    val products: Map<String, JsonObject> = emptyMap()
+    val products: Map<String, JsonObject> = emptyMap(),
 )

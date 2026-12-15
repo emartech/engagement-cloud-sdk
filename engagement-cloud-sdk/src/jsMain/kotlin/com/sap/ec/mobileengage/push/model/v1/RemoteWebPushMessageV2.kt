@@ -7,10 +7,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 
 @Serializable
-internal data class RemoteWebPushMessageV2(
-    val notification: RemoteWebPushNotificationV2,
-    val ems: EmsPushData
-)
+internal data class RemoteWebPushMessageV2(val notification: RemoteWebPushNotificationV2, val ems: EmsPushData)
 
 @Serializable
 internal data class RemoteWebPushNotificationV2(
@@ -22,7 +19,7 @@ internal data class RemoteWebPushNotificationV2(
     val imageUrl: String? = null,
     val defaultAction: BasicActionModel? = null,
     val actions: List<PresentableActionModel>? = null,
-    val badgeCount: BadgeCount? = null
+    val badgeCount: BadgeCount? = null,
 )
 
 @Serializable
@@ -30,5 +27,5 @@ internal data class EmsPushData(
     val version: String,
     val trackingInfo: String,
     val rootParams: JsonObject? = null,
-    val customData: JsonObject? = null
+    val customData: JsonObject? = null,
 )

@@ -52,7 +52,7 @@ internal fun CategoriesDialogView(
     categories: List<Category>,
     selectedCategoriesOnDialogOpen: Set<String>,
     onApplyClicked: (Set<String>) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
 ) {
     val selectedCategories = rememberSaveable { mutableStateOf(selectedCategoriesOnDialogOpen) }
 
@@ -60,44 +60,44 @@ internal fun CategoriesDialogView(
         Dialog(
             properties = DialogProperties(
                 dismissOnBackPress = true,
-                dismissOnClickOutside = true
+                dismissOnClickOutside = true,
             ),
-            onDismissRequest = { onDismiss() }
+            onDismissRequest = { onDismiss() },
         ) {
             Card(
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
+                    containerColor = MaterialTheme.colorScheme.surface,
                 ),
                 modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.medium
+                shape = MaterialTheme.shapes.medium,
             ) {
                 Column(
                     modifier = Modifier.padding(DIALOG_CONTAINER_PADDING),
                     verticalArrangement = Arrangement.spacedBy(
                         DEFAULT_SPACING,
-                        Alignment.CenterVertically
-                    )
+                        Alignment.CenterVertically,
+                    ),
                 ) {
                     DialogHeader(
-                        onDismiss
+                        onDismiss,
                     )
 
                     CategoryFilterChipsList(
                         categories,
-                        selectedCategories
+                        selectedCategories,
                     )
 
                     HorizontalDivider(
                         color = MaterialTheme.colorScheme.outlineVariant,
                         modifier = Modifier.padding(
                             start = DEFAULT_PADDING,
-                            end = DEFAULT_PADDING
-                        )
+                            end = DEFAULT_PADDING,
+                        ),
                     )
 
                     DialogActionButtons(
                         selectedCategories,
-                        onApplyClicked = onApplyClicked
+                        onApplyClicked = onApplyClicked,
                     )
                 }
             }
@@ -113,7 +113,7 @@ private fun DialogHeader(onDismiss: () -> Unit) {
                 Text(
                     text = LocalStringResources.current.categoriesFilterDialogTitle,
                     style = MaterialTheme.typography.titleLarge,
-                    fontWeight = LARGE_FONT_WEIGHT
+                    fontWeight = LARGE_FONT_WEIGHT,
                 )
 
                 Spacer(modifier = Modifier.weight(1f))
@@ -121,7 +121,7 @@ private fun DialogHeader(onDismiss: () -> Unit) {
                 IconButton(onClick = { onDismiss() }) {
                     Icon(
                         imageVector = Icons.Outlined.Close,
-                        contentDescription = LocalStringResources.current.closeIconButtonAltText
+                        contentDescription = LocalStringResources.current.closeIconButtonAltText,
                     )
                 }
             }
@@ -131,30 +131,27 @@ private fun DialogHeader(onDismiss: () -> Unit) {
                 text = LocalStringResources.current.categoriesFilterDialogSubtitle,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = MEDIUM_FONT_WEIGHT,
-                letterSpacing = 0.16.sp
+                letterSpacing = 0.16.sp,
             )
         }
     }
 }
 
 @Composable
-private fun CategoryFilterChipsList(
-    categories: List<Category>,
-    selectedCategories: MutableState<Set<String>>
-) {
+private fun CategoryFilterChipsList(categories: List<Category>, selectedCategories: MutableState<Set<String>>) {
     EmbeddedMessagingTheme {
         FlowRow(
             verticalArrangement = Arrangement.spacedBy(DEFAULT_SPACING, Alignment.CenterVertically),
             horizontalArrangement = Arrangement.spacedBy(DEFAULT_SPACING),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(DEFAULT_PADDING)
+                .padding(DEFAULT_PADDING),
         ) {
             categories.forEach { (id, text) ->
                 FilterChip(
                     border = filterChipBorderSettings(
                         selectedCategories,
-                        id
+                        id,
                     ),
                     colors = filterChipColors(),
                     elevation = FilterChipDefaults.filterChipElevation(
@@ -172,22 +169,22 @@ private fun CategoryFilterChipsList(
                     label = {
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(DEFAULT_SPACING),
-                            verticalAlignment = Alignment.CenterVertically
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
                             if (selectedCategories.value.contains(id)) {
                                 Icon(
                                     Icons.Outlined.Check,
-                                    contentDescription = "$text ${LocalStringResources.current.selectedCategoryFilterChipIconAltText}"
+                                    contentDescription = "$text ${LocalStringResources.current.selectedCategoryFilterChipIconAltText}",
                                 )
                             }
                             Text(
                                 text = text,
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = MEDIUM_FONT_WEIGHT,
-                                letterSpacing = 0.11.sp
+                                letterSpacing = 0.11.sp,
                             )
                         }
-                    }
+                    },
                 )
             }
         }
@@ -195,13 +192,10 @@ private fun CategoryFilterChipsList(
 }
 
 @Composable
-private fun DialogActionButtons(
-    selectedCategories: MutableState<Set<String>>,
-    onApplyClicked: (Set<String>) -> Unit
-) {
+private fun DialogActionButtons(selectedCategories: MutableState<Set<String>>, onApplyClicked: (Set<String>) -> Unit) {
     EmbeddedMessagingTheme {
         Row(
-            modifier = Modifier.padding(DEFAULT_PADDING)
+            modifier = Modifier.padding(DEFAULT_PADDING),
         ) {
             Button(
                 elevation = ButtonDefaults.buttonElevation(ZERO_ELEVATION, hoveredElevation = 0.dp),
@@ -221,7 +215,7 @@ private fun DialogActionButtons(
                 shape = MaterialTheme.shapes.small,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
                 ),
                 onClick = {
                     onApplyClicked(selectedCategories.value)
@@ -247,18 +241,16 @@ private fun filterChipColors(): SelectableChipColors = SelectableChipColors(
     disabledSelectedContainerColor = Color.Unspecified,
     selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
     selectedLeadingIconColor = Color.Unspecified,
-    selectedTrailingIconColor = Color.Unspecified
+    selectedTrailingIconColor = Color.Unspecified,
 )
 
 @Composable
-private fun filterChipBorderSettings(
-    selectedCategories: MutableState<Set<String>>,
-    id: String
-): BorderStroke = FilterChipDefaults.filterChipBorder(
-    enabled = true,
-    borderColor = MaterialTheme.colorScheme.outline,
-    selectedBorderColor = Color.Transparent,
-    selectedBorderWidth = 0.dp,
-    borderWidth = 1.dp,
-    selected = selectedCategories.value.contains(id)
-)
+private fun filterChipBorderSettings(selectedCategories: MutableState<Set<String>>, id: String): BorderStroke =
+    FilterChipDefaults.filterChipBorder(
+        enabled = true,
+        borderColor = MaterialTheme.colorScheme.outline,
+        selectedBorderColor = Color.Transparent,
+        selectedBorderWidth = 0.dp,
+        borderWidth = 1.dp,
+        selected = selectedCategories.value.contains(id),
+    )

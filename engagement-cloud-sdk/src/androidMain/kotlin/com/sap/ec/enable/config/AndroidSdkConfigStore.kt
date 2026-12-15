@@ -6,16 +6,14 @@ import com.sap.ec.core.storage.StorageConstants
 import com.sap.ec.core.storage.TypedStorageApi
 import kotlinx.serialization.KSerializer
 
-internal class AndroidSdkConfigStore(
-    override val typedStorage: TypedStorageApi,
-) : SdkConfigStoreApi<AndroidEngagementCloudSDKConfig> {
+internal class AndroidSdkConfigStore(override val typedStorage: TypedStorageApi) : SdkConfigStoreApi<AndroidEngagementCloudSDKConfig> {
     override val deserializer: KSerializer<AndroidEngagementCloudSDKConfig> = AndroidEngagementCloudSDKConfig.serializer()
 
     override suspend fun store(config: SdkConfig) {
         typedStorage.put(
             StorageConstants.SDK_CONFIG_STORAGE_KEY,
             AndroidEngagementCloudSDKConfig.serializer(),
-            config as AndroidEngagementCloudSDKConfig
+            config as AndroidEngagementCloudSDKConfig,
         )
     }
 

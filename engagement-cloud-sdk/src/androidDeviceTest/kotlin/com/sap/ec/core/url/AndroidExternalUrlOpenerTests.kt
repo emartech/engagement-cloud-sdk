@@ -35,7 +35,7 @@ class AndroidExternalUrlOpenerTests {
     @Test
     fun testOpen_shouldOpenValidUrl() = runTest {
         val testActionModel = BasicOpenExternalUrlActionModel(
-            url = "https://www.sap.com"
+            url = "https://www.sap.com",
         )
         val intentCaptor = slot<Intent>()
         every { mockContext.startActivity(capture(intentCaptor)) } returns Unit
@@ -51,7 +51,7 @@ class AndroidExternalUrlOpenerTests {
     @Test
     fun testOpen_shouldNotOpenInvalidUrl() = runTest {
         val testActionModel = BasicOpenExternalUrlActionModel(
-            url = "invalid"
+            url = "invalid",
         )
 
         androidExternalUrlOpener.open(testActionModel)
@@ -64,7 +64,7 @@ class AndroidExternalUrlOpenerTests {
     fun testOpen_shouldNotOpenValidUrlWhenActivityIsNotFound() = runTest {
         val url = "https://www.sap.com"
         val testActionModel = BasicOpenExternalUrlActionModel(
-            url = url
+            url = url,
         )
         val exception = ActivityNotFoundException()
         every { mockContext.startActivity(any()) } throws exception
@@ -75,9 +75,8 @@ class AndroidExternalUrlOpenerTests {
             mockLogger.error(
                 "AndroidExternalUrlOpener",
                 exception,
-                buildJsonObject { put("url", JsonPrimitive(url)) }
+                buildJsonObject { put("url", JsonPrimitive(url)) },
             )
         }
     }
-
 }

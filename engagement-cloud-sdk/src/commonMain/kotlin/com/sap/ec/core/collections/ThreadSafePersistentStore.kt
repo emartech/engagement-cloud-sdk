@@ -6,11 +6,8 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.ListSerializer
 
-internal class ThreadSafePersistentStore<Item>(
-    private val id: String,
-    private val storage: StorageApi,
-    itemSerializer: KSerializer<Item>
-) : ThreadSafePersistentStoreApi<Item> {
+internal class ThreadSafePersistentStore<Item>(private val id: String, private val storage: StorageApi, itemSerializer: KSerializer<Item>) :
+    ThreadSafePersistentStoreApi<Item> {
 
     private val itemsSerializer = ListSerializer(itemSerializer)
     private val mutex = Mutex()
@@ -44,7 +41,7 @@ internal class ThreadSafePersistentStore<Item>(
         }
     }
 
-    override suspend fun clear(){
+    override suspend fun clear() {
         mutex.withLock {
             this.items.clear()
             persist()

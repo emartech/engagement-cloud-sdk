@@ -21,7 +21,7 @@ internal class MessageChannelProvider(
     private val applicationScope: CoroutineScope,
     private val iframeContainerResizer: IframeContainerResizerApi,
     private val logger: Logger,
-    private val json: Json
+    private val json: Json,
 ) : MessageChannelProviderApi {
     private companion object {
         const val CONNECTED_EVENT = "connected"
@@ -37,14 +37,9 @@ internal class MessageChannelProvider(
         }
     }
 
-    override fun provide(inAppMessage: InAppMessage): MessageChannel {
-        return registerMessageHandler(MessageChannel(), inAppMessage)
-    }
+    override fun provide(inAppMessage: InAppMessage): MessageChannel = registerMessageHandler(MessageChannel(), inAppMessage)
 
-    private fun registerMessageHandler(
-        messageChannel: MessageChannel,
-        message: InAppMessage
-    ): MessageChannel {
+    private fun registerMessageHandler(messageChannel: MessageChannel, message: InAppMessage): MessageChannel {
         messageChannel.port1.onmessage = EventHandler { messageEvent ->
             if (messageEvent.data == CONNECTED_EVENT) {
                 return@EventHandler
@@ -70,23 +65,20 @@ internal class MessageChannelProvider(
         return messageChannel
     }
 
-    private fun BasicActionModel.amend(message: InAppMessage) =
-        this.amendForJsBridge(
-            InAppJsBridgeData(
-                message.dismissId,
-                message.trackingInfo,
-                message.type
-            )
-        )
+    private fun BasicActionModel.amend(message: InAppMessage) = this.amendForJsBridge(
+        InAppJsBridgeData(
+            message.dismissId,
+            message.trackingInfo,
+            message.type,
+        ),
+    )
 
-    private fun handleResizeEvent(messageData: String, dismissId: String): Boolean {
-        return try {
-            val resizeMessage = json.decodeFromString<IframeResizeMessage>(messageData)
-            iframeContainerResizer.resize(dismissId.toIframeId(), resizeMessage.height)
-            true
-        } catch (_: Throwable) {
-            false
-        }
+    private fun handleResizeEvent(messageData: String, dismissId: String): Boolean = try {
+        val resizeMessage = json.decodeFromString<IframeResizeMessage>(messageData)
+        iframeContainerResizer.resize(dismissId.toIframeId(), resizeMessage.height)
+        true
+    } catch (_: Throwable) {
+        false
     }
 }
 

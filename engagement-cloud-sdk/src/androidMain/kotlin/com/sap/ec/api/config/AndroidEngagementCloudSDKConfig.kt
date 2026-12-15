@@ -22,17 +22,10 @@ import kotlinx.serialization.json.jsonPrimitive
  * @property launchActivityClass The class of the activity to be launched when a launch application action is performed.
  */
 @Serializable(with = AndroidECConfigSerializer::class)
-data class AndroidEngagementCloudSDKConfig(
-    override val applicationCode: String,
-    val launchActivityClass: Class<*>? = null
-) : SdkConfig {
-    override fun copyWith(
-        applicationCode: String
-    ): SdkConfig {
-        return copy(
-            applicationCode = applicationCode
-        )
-    }
+data class AndroidEngagementCloudSDKConfig(override val applicationCode: String, val launchActivityClass: Class<*>? = null) : SdkConfig {
+    override fun copyWith(applicationCode: String): SdkConfig = copy(
+        applicationCode = applicationCode,
+    )
 }
 
 object AndroidECConfigSerializer : KSerializer<AndroidEngagementCloudSDKConfig> {
@@ -45,7 +38,7 @@ object AndroidECConfigSerializer : KSerializer<AndroidEngagementCloudSDKConfig> 
             applicationCode = jsonObject["applicationCode"]?.jsonPrimitive?.content!!,
             launchActivityClass = jsonObject["launchActivityClass"]?.jsonPrimitive?.contentOrNull?.let {
                 Class.forName(it)
-            }
+            },
         )
     }
 

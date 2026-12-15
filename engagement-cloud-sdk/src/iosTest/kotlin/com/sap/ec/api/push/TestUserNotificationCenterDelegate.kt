@@ -11,64 +11,36 @@ import platform.darwin.NSObject
 import platform.darwin.NSUInteger
 
 @OptIn(ExperimentalForeignApi::class)
-class TestUserNotificationCenterDelegate: NSObject(), UNUserNotificationCenterDelegateProtocol {
-    override fun description(): String? {
-        return null
-    }
+class TestUserNotificationCenterDelegate :
+    NSObject(),
+    UNUserNotificationCenterDelegateProtocol {
+    override fun description(): String? = null
 
     @OptIn(BetaInteropApi::class)
-    override fun `class`(): ObjCClass? {
-        return null
-    }
+    override fun `class`(): ObjCClass? = null
 
-    override fun conformsToProtocol(aProtocol: Protocol?): Boolean {
-        return true
-    }
+    override fun conformsToProtocol(aProtocol: Protocol?): Boolean = true
 
-    override fun hash(): NSUInteger {
-        return 0u
-    }
+    override fun hash(): NSUInteger = 0u
 
-    override fun isEqual(`object`: Any?): Boolean {
-        return true
-    }
+    override fun isEqual(`object`: Any?): Boolean = true
 
     @OptIn(BetaInteropApi::class)
-    override fun isKindOfClass(aClass: ObjCClass?): Boolean {
-        return true
-    }
+    override fun isKindOfClass(aClass: ObjCClass?): Boolean = true
 
     @OptIn(BetaInteropApi::class)
-    override fun isMemberOfClass(aClass: ObjCClass?): Boolean {
-        return true
-    }
+    override fun isMemberOfClass(aClass: ObjCClass?): Boolean = true
 
-    override fun isProxy(): Boolean {
-        return true
-    }
+    override fun isProxy(): Boolean = true
 
-    override fun performSelector(aSelector: COpaquePointer?, withObject: Any?): Any? {
-        return null
-    }
+    override fun performSelector(aSelector: COpaquePointer?, withObject: Any?): Any? = null
 
-    override fun performSelector(aSelector: COpaquePointer?): Any? {
-        return null
-    }
+    override fun performSelector(aSelector: COpaquePointer?): Any? = null
 
-    override fun performSelector(
-        aSelector: COpaquePointer?,
-        withObject: Any?,
-        _withObject: Any?
-    ): Any? {
-        return null
-    }
+    override fun performSelector(aSelector: COpaquePointer?, withObject: Any?, _withObject: Any?): Any? = null
 
-    override fun respondsToSelector(aSelector: COpaquePointer?): Boolean {
-        return true
-    }
+    override fun respondsToSelector(aSelector: COpaquePointer?): Boolean = true
 
     @OptIn(BetaInteropApi::class)
-    override fun superclass(): ObjCClass? {
-        return null
-    }
+    override fun superclass(): ObjCClass? = null
 }

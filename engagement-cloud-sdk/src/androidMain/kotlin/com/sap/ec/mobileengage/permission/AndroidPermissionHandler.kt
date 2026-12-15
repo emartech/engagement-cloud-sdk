@@ -22,16 +22,15 @@ internal class AndroidPermissionHandler(
         if (isTiramisuOrAbove) {
             val isPushPermissionGranted = ContextCompat.checkSelfPermission(
                 applicationContext,
-                Manifest.permission.POST_NOTIFICATIONS
+                Manifest.permission.POST_NOTIFICATIONS,
             )
             if (isPushPermissionGranted != PackageManager.PERMISSION_GRANTED) {
                 ActivityCompat.requestPermissions(
                     currentActivityWatchdog.waitForActivity(),
                     arrayOf(Manifest.permission.POST_NOTIFICATIONS),
-                    PERMISSION_REQUEST_CODE
+                    PERMISSION_REQUEST_CODE,
                 )
             }
         }
     }
-
 }

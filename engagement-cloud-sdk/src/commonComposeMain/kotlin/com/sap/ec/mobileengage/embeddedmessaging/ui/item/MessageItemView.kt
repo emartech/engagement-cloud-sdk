@@ -49,11 +49,7 @@ import kotlinx.coroutines.ensureActive
 
 
 @Composable
-internal fun MessageItemView(
-    viewModel: MessageItemViewModelApi,
-    isSelected: Boolean = false,
-    onClick: () -> Unit
-) {
+internal fun MessageItemView(viewModel: MessageItemViewModelApi, isSelected: Boolean = false, onClick: () -> Unit) {
     var imageBitmap by remember { mutableStateOf<ImageBitmap?>(null) }
     val hasThumbnailImage = viewModel.imageUrl != null
 
@@ -74,27 +70,30 @@ internal fun MessageItemView(
         Card(
             shape = RoundedCornerShape(LocalDesignValues.current.messageItemCardCornerRadius),
             elevation = CardDefaults.cardElevation(LocalDesignValues.current.messageItemCardElevation),
-            colors = if (isSelected) CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-            else CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surface
-            ),
-            modifier = Modifier.clickable(onClick = { onClick() })
+            colors = if (isSelected) {
+                CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+            } else {
+                CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                )
+            },
+            modifier = Modifier.clickable(onClick = { onClick() }),
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(
                     MESSAGE_ITEM_HORIZONTAL_PADDING,
-                    MESSAGE_ITEM_VERTICAL_PADDING
-                )
+                    MESSAGE_ITEM_VERTICAL_PADDING,
+                ),
             ) {
                 if (hasThumbnailImage) {
                     imageBitmap?.let {
                         Box(
                             modifier = Modifier
                                 .size(MESSAGE_ITEM_IMAGE_SIZE)
-                                .padding(DEFAULT_PADDING)
+                                .padding(DEFAULT_PADDING),
                         ) {
-                           val alignment=  if (it.height > it.width) {
+                            val alignment = if (it.height > it.width) {
                                 Alignment.Center
                             } else {
                                 Alignment.TopCenter
@@ -106,7 +105,7 @@ internal fun MessageItemView(
                                 modifier = Modifier
                                     .fillMaxSize(1f)
                                     .clip(imageClipShape()),
-                                alignment = alignment
+                                alignment = alignment,
                             )
                         }
                     }
@@ -118,8 +117,8 @@ internal fun MessageItemView(
                         .weight(1f)
                         .padding(
                             if (hasThumbnailImage) MESSAGE_ITEM_HORIZONTAL_PADDING else ZERO_PADDING,
-                            MESSAGE_ITEM_VERTICAL_PADDING
-                        )
+                            MESSAGE_ITEM_VERTICAL_PADDING,
+                        ),
                 ) {
                     Text(
                         text = viewModel.title,
@@ -156,8 +155,11 @@ private fun imageClipShape(): RoundedCornerShape {
     val fallbackShape = RoundedCornerShape(ZERO_CORNER_RADIUS)
     return when (LocalDesignValues.current.messageItemImageClipShape) {
         "Rectangle" -> fallbackShape
+
         "Circle" -> CircleShape
+
         "Rounded" -> RoundedCornerShape(LocalDesignValues.current.messageItemImageCornerRadius)
+
         "Custom" -> {
             val customShape = LocalDesignValues.current.messageItemCustomShape
             customShape?.let {
@@ -165,7 +167,7 @@ private fun imageClipShape(): RoundedCornerShape {
                     topStart = customShape.topStart.dp,
                     topEnd = customShape.topEnd.dp,
                     bottomStart = customShape.bottomStart.dp,
-                    bottomEnd = customShape.bottomEnd.dp
+                    bottomEnd = customShape.bottomEnd.dp,
                 )
             } ?: fallbackShape
         }
@@ -178,7 +180,7 @@ private fun imageClipShape(): RoundedCornerShape {
 internal fun LoadingSpinner() {
     EmbeddedMessagingTheme {
         CircularProgressIndicator(
-            modifier = Modifier.size(MESSAGE_ITEM_IMAGE_SIZE)
+            modifier = Modifier.size(MESSAGE_ITEM_IMAGE_SIZE),
         )
     }
 }

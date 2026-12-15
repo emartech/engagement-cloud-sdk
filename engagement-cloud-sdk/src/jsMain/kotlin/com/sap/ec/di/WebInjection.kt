@@ -38,9 +38,9 @@ import com.sap.ec.core.db.EngagementCloudIndexedDb
 import com.sap.ec.core.db.EngagementCloudObjectStoreConfig
 import com.sap.ec.core.db.events.EventsDaoApi
 import com.sap.ec.core.db.events.JSEventsDao
+import com.sap.ec.core.device.DeviceCategoryProvider
 import com.sap.ec.core.device.DeviceInfoCollector
 import com.sap.ec.core.device.DeviceInfoCollectorApi
-import com.sap.ec.core.device.DeviceCategoryProvider
 import com.sap.ec.core.device.WebPlatformInfoCollector
 import com.sap.ec.core.device.notification.WebNotificationSettingsCollector
 import com.sap.ec.core.device.notification.WebNotificationSettingsCollectorApi
@@ -118,7 +118,7 @@ internal object WebInjection {
         single<StringStorageApi> { StringStorage(window.localStorage) }
         single<SdkConfigStoreApi<JsEngagementCloudSDKConfig>> {
             JsECConfigStore(
-                typedStorage = get()
+                typedStorage = get(),
             )
         }
         single<LanguageProviderApi> { WebLanguageProvider() }
@@ -127,17 +127,18 @@ internal object WebInjection {
         single<EventsDaoApi> {
             val engagementCloudIndexedDb = EngagementCloudIndexedDb(
                 indexedDBFactory = indexedDB,
-                sdkLogger = get { parametersOf(EngagementCloudIndexedDb::class.simpleName) })
+                sdkLogger = get { parametersOf(EngagementCloudIndexedDb::class.simpleName) },
+            )
             val ECIndexedDbObjectStore = ECIndexedDbObjectStore(
                 engagementCloudIndexedDb,
                 EngagementCloudObjectStoreConfig.Events,
                 json = get<Json>(),
                 logger = get { parametersOf(ECIndexedDbObjectStore::class.simpleName) },
-                get(named(DispatcherTypes.Sdk))
+                get(named(DispatcherTypes.Sdk)),
             )
             JSEventsDao(
                 ecIndexedDbObjectStore = ECIndexedDbObjectStore,
-                logger = get { parametersOf(JSEventsDao::class.simpleName) }
+                logger = get { parametersOf(JSEventsDao::class.simpleName) },
             )
         }
         single<PlatformCategoryProviderApi> { PlatformCategoryProvider() }
@@ -152,8 +153,8 @@ internal object WebInjection {
                     deviceCategoryProvider = DeviceCategoryProvider(
                         window.navigator.userAgent,
                         window.navigator.asDynamic().userAgentData,
-                        sdkLogger = get { parametersOf(DeviceCategoryProvider::class.simpleName) }
-                    )
+                        sdkLogger = get { parametersOf(DeviceCategoryProvider::class.simpleName) },
+                    ),
                 ),
                 applicationVersionProvider = get(),
                 languageProvider = get(),
@@ -162,7 +163,7 @@ internal object WebInjection {
                 json = get(),
                 stringStorage = get(),
                 sdkContext = get(),
-                platformCategoryProvider = get()
+                platformCategoryProvider = get(),
             )
         }
         single<State>(named(InitStateTypes.LegacySDKMigration)) {
@@ -170,20 +171,20 @@ internal object WebInjection {
                 requestContext = get(),
                 sdkContext = get(),
                 stringStorage = get(),
-                sdkLogger = get { parametersOf(LegacySDKMigrationState::class.simpleName) }
+                sdkLogger = get { parametersOf(LegacySDKMigrationState::class.simpleName) },
             )
         }
         single<PushServiceApi> {
             val serviceWorkerManager = ServiceWorkerManager(
                 sdkContext = get(),
                 sdkLogger = get { parametersOf(ServiceWorkerManager::class.simpleName) },
-                serviceWorkerContainer = navigator.serviceWorker
+                serviceWorkerContainer = navigator.serviceWorker,
             )
             PushService(
                 serviceWorkerManager = serviceWorkerManager,
                 webPermissionHandler = get(),
                 storage = get<StringStorageApi>(),
-                sdkLogger = get { parametersOf(PushService::class.simpleName) }
+                sdkLogger = get { parametersOf(PushService::class.simpleName) },
             )
         }
         single<PushNotificationClickHandlerApi> {
@@ -191,20 +192,20 @@ internal object WebInjection {
                 actionFactory = get(),
                 actionHandler = get(),
                 onNotificationClickedBroadcastChannel = BroadcastChannel(
-                    WEB_PUSH_ON_NOTIFICATION_CLICKED_CHANNEL_NAME
+                    WEB_PUSH_ON_NOTIFICATION_CLICKED_CHANNEL_NAME,
                 ),
                 coroutineScope = CoroutineScope(Dispatchers.Default + SupervisorJob()),
-                sdkLogger = get { parametersOf(PushNotificationClickHandler::class.simpleName) }
+                sdkLogger = get { parametersOf(PushNotificationClickHandler::class.simpleName) },
             )
         }
         single<WebBadgeCountHandlerApi> {
             WebBadgeCountHandler(
                 onBadgeCountUpdateReceivedBroadcastChannel = BroadcastChannel(
-                    WEB_PUSH_ON_BADGE_COUNT_UPDATE_RECEIVED
+                    WEB_PUSH_ON_BADGE_COUNT_UPDATE_RECEIVED,
                 ),
                 sdkEventDistributor = get(),
                 coroutineScope = CoroutineScope(Dispatchers.Default + SupervisorJob()),
-                sdkLogger = get { parametersOf(WebBadgeCountHandler::class.simpleName) }
+                sdkLogger = get { parametersOf(WebBadgeCountHandler::class.simpleName) },
 
             )
         }
@@ -216,25 +217,26 @@ internal object WebInjection {
                 onceListeners = mutableMapOf(),
                 uuidProvider = get(),
                 json = get(),
-                logger = get { parametersOf(EventEmitter::class.simpleName) }
+                logger = get { parametersOf(EventEmitter::class.simpleName) },
             )
         }
         single<PlatformInitializerApi> {
             PlatformInitializer(
                 pushNotificationClickHandler = get(),
-                webBadgeCountHandler = get()
+                webBadgeCountHandler = get(),
             )
         }
         single<ExternalUrlOpenerApi> {
             WebExternalUrlOpener(
                 window = window,
-                sdkLogger = get { parametersOf(WebExternalUrlOpener::class.simpleName) })
+                sdkLogger = get { parametersOf(WebExternalUrlOpener::class.simpleName) },
+            )
         }
         single<ConnectionWatchDog> { WebConnectionWatchDog(window) }
         single<LifecycleWatchDog> {
             WebLifeCycleWatchDog(
                 document = document,
-                CoroutineScope(Dispatchers.Default)
+                CoroutineScope(Dispatchers.Default),
             )
         }
         single<FileCacheApi> { WebFileCache() }
@@ -245,7 +247,7 @@ internal object WebInjection {
                 applicationScope = get(named(CoroutineScopeTypes.Application)),
                 iframeContainerResizer = get(),
                 logger = get { parametersOf(MessageChannelProvider::class.simpleName) },
-                json = get()
+                json = get(),
             )
         }
         single<InAppViewProviderApi> {
@@ -253,14 +255,14 @@ internal object WebInjection {
                 timestampProvider = get(),
                 contentReplacer = get(),
                 iframeFactory = get(),
-                messageChannelProvider = get()
+                messageChannelProvider = get(),
             )
         }
         single<InAppPresenterApi> {
             WebInAppPresenter(
                 sdkEventDistributor = get(),
                 sdkDispatcher = get(named(DispatcherTypes.Sdk)),
-                logger = get { parametersOf(WebInAppPresenter::class.simpleName) }
+                logger = get { parametersOf(WebInAppPresenter::class.simpleName) },
             )
         }
         single<IframeFactoryApi> { IframeFactory() }
@@ -270,7 +272,7 @@ internal object WebInjection {
         single<LanguageTagValidatorApi> { WebLanguageTagValidator() }
         single<SdkConfigStoreApi<JsEngagementCloudSDKConfig>>(named(SdkConfigStoreTypes.Web)) {
             JsECConfigStore(
-                typedStorage = get()
+                typedStorage = get(),
             )
         }
         single<JsPushInstance>(named(InstanceType.Internal)) {
@@ -305,26 +307,26 @@ internal object WebInjection {
             )
         } binds arrayOf(
             JsPushWrapperApi::class,
-            PushApi::class
+            PushApi::class,
         )
         single<JsSetupApi> { JsSetup(get()) }
         single<WebNotificationSettingsCollectorApi> {
             WebNotificationSettingsCollector(
                 pushService = get(),
-                jsPushWrapperApi = get()
+                jsPushWrapperApi = get(),
             )
         }
         single<JSConfigApi> {
             JSConfig(
                 configApi = get(),
-                webNotificationSettingsCollector = get()
+                webNotificationSettingsCollector = get(),
             )
         }
         single<JSContactApi> { JSContact(contactApi = get()) }
         single<JSTrackingApi> {
             JSTracking(
                 trackingApi = get(),
-                sdkLogger = get { parametersOf(JSTracking::class.simpleName) }
+                sdkLogger = get { parametersOf(JSTracking::class.simpleName) },
             )
         }
         single<JSPushApi> {
@@ -338,17 +340,13 @@ internal object WebInjection {
         single<JsRecommendationApi> { JsRecommendation(recommendationApi = get()) }
     }
 
-    private fun getNavigatorData(): String {
-        return listOf(
-            window.navigator.platform,
-            window.navigator.userAgent,
-            window.navigator.appVersion,
-            window.navigator.vendor,
-        ).joinToString(" ")
-    }
+    private fun getNavigatorData(): String = listOf(
+        window.navigator.platform,
+        window.navigator.userAgent,
+        window.navigator.appVersion,
+        window.navigator.vendor,
+    ).joinToString(" ")
 }
 
 @OptIn(InternalSdkApi::class)
-internal actual fun SdkKoinIsolationContext.loadPlatformModules(): List<Module> {
-    return listOf(WebInjection.webModules)
-}
+internal actual fun SdkKoinIsolationContext.loadPlatformModules(): List<Module> = listOf(WebInjection.webModules)

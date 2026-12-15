@@ -31,10 +31,7 @@ interface IosSetupApi {
      * containing SdkAlreadyEnabledException if tracking is already enabled.
      */
     @Throws(SdkAlreadyEnabledException::class, InvalidApplicationCodeException::class, CancellationException::class)
-    suspend fun enable(
-        config: IosEngagementCloudSDKConfig,
-        onContactLinkingFailed: OnContactLinkingFailed
-    )
+    suspend fun enable(config: IosEngagementCloudSDKConfig, onContactLinkingFailed: OnContactLinkingFailed)
 
     /**
      * Disables the SDK and it will no longer send or track any events.

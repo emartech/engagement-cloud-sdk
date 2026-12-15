@@ -5,16 +5,10 @@ import kotlinx.cinterop.cValue
 import platform.Foundation.NSOperatingSystemVersion
 import platform.Foundation.NSProcessInfo
 
-internal class UIDevice(
-    private val processInfo: NSProcessInfo
-) : UIDeviceApi {
-    override fun osVersion(): String {
-        return platform.UIKit.UIDevice.currentDevice.systemVersion
-    }
+internal class UIDevice(private val processInfo: NSProcessInfo) : UIDeviceApi {
+    override fun osVersion(): String = platform.UIKit.UIDevice.currentDevice.systemVersion
 
-    override fun deviceModel(): String {
-        return platform.UIKit.UIDevice.currentDevice.model
-    }
+    override fun deviceModel(): String = platform.UIKit.UIDevice.currentDevice.model
 
     @OptIn(ExperimentalForeignApi::class)
     override fun hasOsVersionAtLeast(majorVersion: Int): Boolean {
@@ -25,6 +19,4 @@ internal class UIDevice(
         }
         return processInfo.isOperatingSystemAtLeastVersion(systemVersion)
     }
-
-
 }

@@ -9,6 +9,6 @@ import com.sap.ec.api.tracking.model.JsRecommendationEvent
 interface JsRecommendationApi {
     suspend fun requestRecommendation(
         recommendationOptions: JsRecommendationOptions,
-        contextEvent: JsRecommendationEvent? = null
+        contextEvent: JsRecommendationEvent? = null,
     ): JsRecommendationResult
 }

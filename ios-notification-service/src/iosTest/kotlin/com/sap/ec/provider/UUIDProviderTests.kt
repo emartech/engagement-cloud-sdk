@@ -29,5 +29,4 @@ class UUIDProviderTests {
 
         uuid shouldNotBe uuid2
     }
-
 }

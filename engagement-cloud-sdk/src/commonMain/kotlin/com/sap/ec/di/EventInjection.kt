@@ -26,7 +26,7 @@ internal object EventInjection {
             ThreadSafePersistentStore(
                 id = PersistentStoreIds.EVENT_TRACKER_CONTEXT_PERSISTENT_ID,
                 storage = get(),
-                itemSerializer = EventTrackerCall.serializer()
+                itemSerializer = EventTrackerCall.serializer(),
             )
         }
         single<EventTrackerInstance>(named(InstanceType.Logging)) {
@@ -56,7 +56,7 @@ internal object EventInjection {
                 loggingApi = get(named(InstanceType.Logging)),
                 gathererApi = get(named(InstanceType.Gatherer)),
                 internalApi = get(named(InstanceType.Internal)),
-                sdkContext = get()
+                sdkContext = get(),
             )
         }
         single<SessionApi> {
@@ -68,7 +68,8 @@ internal object EventInjection {
                 sdkContext = get(),
                 sdkEventDistributor = get(),
                 sdkDispatcher = get(named(DispatcherTypes.Sdk)),
-                sdkLogger = get { parametersOf(ECSdkSession::class.simpleName) })
+                sdkLogger = get { parametersOf(ECSdkSession::class.simpleName) },
+            )
         }
         single<Flow<EngagementCloudEvent>>(named(EventFlowTypes.Public)) {
             get<SdkEventDistributorApi>().sdkPublicEventFlow

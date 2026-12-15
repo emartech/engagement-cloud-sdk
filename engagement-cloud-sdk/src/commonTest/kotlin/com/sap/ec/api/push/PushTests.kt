@@ -50,7 +50,7 @@ class PushTests {
             mockLoggingPush,
             mockGathererPush,
             mockPushInternal,
-            mockSdkContext
+            mockSdkContext,
         )
     }
 

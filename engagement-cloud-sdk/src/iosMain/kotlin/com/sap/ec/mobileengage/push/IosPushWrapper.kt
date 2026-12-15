@@ -20,7 +20,7 @@ internal class IosPushWrapper<Logging : IosPushInstance, Gatherer : IosPushInsta
     gathererApi: Gatherer,
     internalApi: Internal,
     sdkContext: SdkContextApi,
-    private val sdkLogger: Logger
+    private val sdkLogger: Logger,
 ) : GenericApi<Logging, Gatherer, Internal>(loggingApi, gathererApi, internalApi, sdkContext),
     IosPushWrapperApi {
     override suspend fun registerToken(token: String): Result<Unit> = runCatchingWithoutCancellation {
@@ -35,16 +35,14 @@ internal class IosPushWrapper<Logging : IosPushInstance, Gatherer : IosPushInsta
         }
     }
 
-    override suspend fun getToken(): Result<String?> {
-        return runCatchingWithoutCancellation { activeInstance<PushInternalApi>().getPushToken() }
-    }
+    override suspend fun getToken(): Result<String?> = runCatchingWithoutCancellation { activeInstance<PushInternalApi>().getPushToken() }
 
     override val registeredNotificationCenterDelegates: List<NotificationCenterDelegateRegistration>
         get() = activeInstance<IosPushInstance>().registeredNotificationCenterDelegates
 
     override fun registerNotificationCenterDelegate(
         delegate: UNUserNotificationCenterDelegateProtocol,
-        options: NotificationCenterDelegateRegistrationOptions
+        options: NotificationCenterDelegateRegistrationOptions,
     ) {
         activeInstance<IosPushInstance>().registerNotificationCenterDelegate(delegate, options)
     }
@@ -56,21 +54,20 @@ internal class IosPushWrapper<Logging : IosPushInstance, Gatherer : IosPushInsta
     override val userNotificationCenterDelegate: UNUserNotificationCenterDelegateProtocol
         get() = activeInstance<IosPushInstance>().userNotificationCenterDelegate
 
-    override suspend fun handleSilentMessageWithUserInfo(rawUserInfo: Map<String, Any>): Result<Unit> =
-        runCatchingWithoutCancellation {
-            withContext(sdkContext.sdkDispatcher) {
-                try {
-                    val pushUserInfo = rawUserInfo.toSilentPushUserInfo(JsonUtil.json)
-                    pushUserInfo?.let {
-                        activeInstance<IosPushInstance>().handleSilentMessageWithUserInfo(
-                            pushUserInfo
-                        )
-                    }
-                } catch (e: Exception) {
-                    currentCoroutineContext().ensureActive()
-                    sdkLogger.error("IosPush - handleSilentMessageWithUserInfo", e)
-                    throw PreconditionFailedException("Error while handling silent push message, the userInfo can't be parsed")
+    override suspend fun handleSilentMessageWithUserInfo(rawUserInfo: Map<String, Any>): Result<Unit> = runCatchingWithoutCancellation {
+        withContext(sdkContext.sdkDispatcher) {
+            try {
+                val pushUserInfo = rawUserInfo.toSilentPushUserInfo(JsonUtil.json)
+                pushUserInfo?.let {
+                    activeInstance<IosPushInstance>().handleSilentMessageWithUserInfo(
+                        pushUserInfo,
+                    )
                 }
+            } catch (e: Exception) {
+                currentCoroutineContext().ensureActive()
+                sdkLogger.error("IosPush - handleSilentMessageWithUserInfo", e)
+                throw PreconditionFailedException("Error while handling silent push message, the userInfo can't be parsed")
             }
         }
+    }
 }

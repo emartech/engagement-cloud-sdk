@@ -27,14 +27,14 @@ internal fun EmbeddedMessagingTheme(content: @Composable () -> Unit) {
 
         CompositionLocalProvider(
             LocalDesignValues provides designValues,
-            LocalStringResources provides stringValues
+            LocalStringResources provides stringValues,
         ) {
             content()
         }
     } ?: run {
         CompositionLocalProvider(
             LocalDesignValues provides EmbeddedMessagingDesignValues(),
-            LocalStringResources provides StringResources()
+            LocalStringResources provides StringResources(),
         ) {
             content()
         }

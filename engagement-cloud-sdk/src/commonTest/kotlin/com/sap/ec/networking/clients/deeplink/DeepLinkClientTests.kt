@@ -94,18 +94,17 @@ class DeepLinkClientTests {
         }
     }
 
-    private fun createDeepLinkClient(applicationScope: CoroutineScope) =
-        DeepLinkClient(
-            mockNetworkClient,
-            mockClientExceptionHandler,
-            mockSdkEventManager,
-            mockUrlFactory,
-            mockUserAgentProvider,
-            mockEventsDao,
-            json,
-            mockLogger,
-            applicationScope
-        )
+    private fun createDeepLinkClient(applicationScope: CoroutineScope) = DeepLinkClient(
+        mockNetworkClient,
+        mockClientExceptionHandler,
+        mockSdkEventManager,
+        mockUrlFactory,
+        mockUserAgentProvider,
+        mockEventsDao,
+        json,
+        mockLogger,
+        applicationScope,
+    )
 
     @AfterTest
     fun tearDown() {
@@ -122,18 +121,18 @@ class DeepLinkClientTests {
             TEST_BASE_URL,
             method = HttpMethod.Post,
             headers = mapOf(UserAgentProvider.USER_AGENT_HEADER_NAME to TEST_USER_AGENT),
-            bodyString = json.encodeToString(buildJsonObject { put("ems_dl", TRACKING_ID) })
+            bodyString = json.encodeToString(buildJsonObject { put("ems_dl", TRACKING_ID) }),
         )
         val response = Response(
             UrlRequest(TEST_BASE_URL, HttpMethod.Post),
             HttpStatusCode.OK,
             Headers.Empty,
-            bodyAsText = "{}"
+            bodyAsText = "{}",
         )
         everySuspend { mockNetworkClient.send(expectedRequest) } returns Result.success(response)
         val trackDeepLink = SdkEvent.Internal.Sdk.TrackDeepLink(
             id = "trackDeepLink",
-            trackingId = TRACKING_ID
+            trackingId = TRACKING_ID,
         )
         val onlineSdkEvents = backgroundScope.async {
             onlineEvents.take(1).toList()
@@ -151,8 +150,8 @@ class DeepLinkClientTests {
             mockSdkEventManager.emitEvent(
                 SdkEvent.Internal.Sdk.Answer.Response(
                     originId = trackDeepLink.id,
-                    Result.success(response)
-                )
+                    Result.success(response),
+                ),
             )
         }
     }
@@ -168,7 +167,7 @@ class DeepLinkClientTests {
 
         val trackDeepLink = SdkEvent.Internal.Sdk.TrackDeepLink(
             id = "trackDeepLink",
-            trackingId = TRACKING_ID
+            trackingId = TRACKING_ID,
         )
         val onlineSdkEvents = backgroundScope.async {
             onlineEvents.take(1).toList()
@@ -185,20 +184,20 @@ class DeepLinkClientTests {
             mockClientExceptionHandler.handleException(
                 testException,
                 any(),
-                trackDeepLink
+                trackDeepLink,
             )
         }
         verifySuspend {
             mockSdkEventManager.emitEvent(
-                trackDeepLink
+                trackDeepLink,
             )
         }
         verifySuspend(VerifyMode.exactly(0)) {
             mockSdkEventManager.emitEvent(
                 SdkEvent.Internal.Sdk.Answer.Response(
                     originId = trackDeepLink.id,
-                    Result.success(Unit)
-                )
+                    Result.success(Unit),
+                ),
             )
         }
     }
@@ -211,7 +210,7 @@ class DeepLinkClientTests {
         everySuspend { mockNetworkClient.send(any()) } throws Exception("Request error")
         val trackDeepLink = SdkEvent.Internal.Sdk.TrackDeepLink(
             id = "trackDeepLink",
-            trackingId = TRACKING_ID
+            trackingId = TRACKING_ID,
         )
         val onlineSdkEvents = backgroundScope.async {
             onlineEvents.take(1).toList()
@@ -230,8 +229,8 @@ class DeepLinkClientTests {
             mockSdkEventManager.emitEvent(
                 SdkEvent.Internal.Sdk.Answer.Response(
                     originId = trackDeepLink.id,
-                    Result.success(Unit)
-                )
+                    Result.success(Unit),
+                ),
             )
         }
     }
@@ -245,7 +244,7 @@ class DeepLinkClientTests {
         everySuspend { mockNetworkClient.send(any()) } returns Result.failure(testException)
         val trackDeepLink = SdkEvent.Internal.Sdk.TrackDeepLink(
             id = "trackDeepLink",
-            trackingId = TRACKING_ID
+            trackingId = TRACKING_ID,
         )
         val onlineSdkEvents = backgroundScope.async {
             onlineEvents.take(1).toList()
@@ -260,15 +259,15 @@ class DeepLinkClientTests {
             mockSdkEventManager.emitEvent(
                 SdkEvent.Internal.Sdk.Answer.Response(
                     originId = trackDeepLink.id,
-                    Result.failure<Exception>(testException)
-                )
+                    Result.failure<Exception>(testException),
+                ),
             )
         }
         verifySuspend {
             mockClientExceptionHandler.handleException(
                 testException,
                 "DeepLinkClient - trackDeepLink(trackId: $TRACKING_ID)",
-                trackDeepLink
+                trackDeepLink,
             )
         }
         verifySuspend(VerifyMode.exactly(0)) {
@@ -283,7 +282,7 @@ class DeepLinkClientTests {
         everySuspend { mockUrlFactory.create(ECUrlType.DeepLink) } throws testException
         val trackDeepLink = SdkEvent.Internal.Sdk.TrackDeepLink(
             id = "trackDeepLink",
-            trackingId = TRACKING_ID
+            trackingId = TRACKING_ID,
         )
 
         val onlineSdkEvents = backgroundScope.async {
@@ -300,15 +299,15 @@ class DeepLinkClientTests {
             mockSdkEventManager.emitEvent(
                 SdkEvent.Internal.Sdk.Answer.Response(
                     originId = trackDeepLink.id,
-                    Result.success(Unit)
-                )
+                    Result.success(Unit),
+                ),
             )
         }
         verifySuspend {
             mockClientExceptionHandler.handleException(
                 testException,
                 "DeepLinkClient - trackDeepLink(trackId: $TRACKING_ID)",
-                trackDeepLink
+                trackDeepLink,
             )
         }
     }

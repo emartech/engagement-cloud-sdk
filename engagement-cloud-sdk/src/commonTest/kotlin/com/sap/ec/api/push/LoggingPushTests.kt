@@ -56,7 +56,7 @@ class LoggingPushTests {
         everySuspend {
             mockStringStorage.put(
                 PushConstants.PUSH_TOKEN_STORAGE_KEY,
-                PUSH_TOKEN
+                PUSH_TOKEN,
             )
         } returns Unit
 
@@ -109,5 +109,4 @@ class LoggingPushTests {
         val capturedLogEntry = slot.get()
         capturedLogEntry.topic shouldBe "log_method_not_allowed"
     }
-
 }

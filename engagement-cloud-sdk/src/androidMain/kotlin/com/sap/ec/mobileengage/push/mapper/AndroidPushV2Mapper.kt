@@ -24,11 +24,8 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 
-internal class AndroidPushV2Mapper(
-    private val uuidProvider: UuidProviderApi,
-    private val logger: Logger,
-    private val json: Json
-) : Mapper<JsonObject, AndroidPushMessage> {
+internal class AndroidPushV2Mapper(private val uuidProvider: UuidProviderApi, private val logger: Logger, private val json: Json) :
+    Mapper<JsonObject, AndroidPushMessage> {
 
     companion object {
         private const val DEFAULT_CHANNEL_ID = "Missing Channel Id"
@@ -47,65 +44,59 @@ internal class AndroidPushV2Mapper(
         private const val TRACKING_INFO = "ems.trackingInfo"
     }
 
-    override suspend fun map(from: JsonObject): AndroidPushMessage? {
-        return try {
-            val trackingInfo: String = from[TRACKING_INFO]?.jsonPrimitive?.content ?: "{}"
-            val reporting: String =
-                from[REPORTING]?.jsonPrimitive?.contentOrNull ?: PUSH_DEFAULT_REPORTING
-            val defaultTapAction: BasicActionModel? =
-                from[DEFAULT_ACTION]?.jsonPrimitive?.contentOrNull.fromString<BasicActionModel>(json)
+    override suspend fun map(from: JsonObject): AndroidPushMessage? = try {
+        val trackingInfo: String = from[TRACKING_INFO]?.jsonPrimitive?.content ?: "{}"
+        val reporting: String =
+            from[REPORTING]?.jsonPrimitive?.contentOrNull ?: PUSH_DEFAULT_REPORTING
+        val defaultTapAction: BasicActionModel? =
+            from[DEFAULT_ACTION]?.jsonPrimitive?.contentOrNull.fromString<BasicActionModel>(json)
 
-            addSource(defaultTapAction)
+        addSource(defaultTapAction)
 
-            val actions: List<PresentableActionModel>? =
-                from[ACTIONS]?.jsonPrimitive?.contentOrNull.fromString<List<PresentableActionModel>>(
-                    json
-                )?.addAppEventSource(EventSource.Push)
+        val actions: List<PresentableActionModel>? =
+            from[ACTIONS]?.jsonPrimitive?.contentOrNull.fromString<List<PresentableActionModel>>(
+                json,
+            )?.addAppEventSource(EventSource.Push)
 
-            val actionableData =
-                ActionableData(actions = actions, defaultTapAction = defaultTapAction)
+        val actionableData =
+            ActionableData(actions = actions, defaultTapAction = defaultTapAction)
 
-            AndroidPushMessage(
-                trackingInfo = trackingInfo,
-                reporting = reporting,
-                platformData = AndroidPlatformData(
-                    channelId = from[CHANNEL_ID]?.jsonPrimitive?.contentOrNull
-                        ?: DEFAULT_CHANNEL_ID,
-                    notificationMethod = NotificationMethod(
-                        collapseId = from[COLLAPSE_ID]?.jsonPrimitive?.contentOrNull
-                            ?: uuidProvider.provide(),
-                        operation = from[OPERATION]?.jsonPrimitive?.contentOrNull?.let {
-                            NotificationOperation.valueOf(it.uppercase())
-                        } ?: NotificationOperation.INIT
-                    ),
-                    style = from[STYLE]?.jsonPrimitive?.contentOrNull?.let {
-                        NotificationStyle.valueOf(it)
-                    }
+        AndroidPushMessage(
+            trackingInfo = trackingInfo,
+            reporting = reporting,
+            platformData = AndroidPlatformData(
+                channelId = from[CHANNEL_ID]?.jsonPrimitive?.contentOrNull
+                    ?: DEFAULT_CHANNEL_ID,
+                notificationMethod = NotificationMethod(
+                    collapseId = from[COLLAPSE_ID]?.jsonPrimitive?.contentOrNull
+                        ?: uuidProvider.provide(),
+                    operation = from[OPERATION]?.jsonPrimitive?.contentOrNull?.let {
+                        NotificationOperation.valueOf(it.uppercase())
+                    } ?: NotificationOperation.INIT,
                 ),
-                badgeCount = from[BADGE_COUNT]?.jsonPrimitive?.contentOrNull.fromString(json),
-                displayableData = DisplayableData(
-                    from.getValue(TITLE).jsonPrimitive.content,
-                    from.getValue(BODY).jsonPrimitive.content,
-                    iconUrlString = from[ICON]?.jsonPrimitive?.contentOrNull,
-                    imageUrlString = from[IMAGE_URL]?.jsonPrimitive?.contentOrNull
-                ),
-                actionableData = actionableData
-            )
-        } catch (e: Exception) {
-            currentCoroutineContext().ensureActive()
-            logger.error("push mapping failed", e)
-            null
-        }
+                style = from[STYLE]?.jsonPrimitive?.contentOrNull?.let {
+                    NotificationStyle.valueOf(it)
+                },
+            ),
+            badgeCount = from[BADGE_COUNT]?.jsonPrimitive?.contentOrNull.fromString(json),
+            displayableData = DisplayableData(
+                from.getValue(TITLE).jsonPrimitive.content,
+                from.getValue(BODY).jsonPrimitive.content,
+                iconUrlString = from[ICON]?.jsonPrimitive?.contentOrNull,
+                imageUrlString = from[IMAGE_URL]?.jsonPrimitive?.contentOrNull,
+            ),
+            actionableData = actionableData,
+        )
+    } catch (e: Exception) {
+        currentCoroutineContext().ensureActive()
+        logger.error("push mapping failed", e)
+        null
     }
 }
 
-private fun addSource(action: BasicActionModel?): BasicActionModel? {
-    return when (action) {
-        is BasicAppEventActionModel -> action.addSource(EventSource.Push)
-        else -> action
-    }
+private fun addSource(action: BasicActionModel?): BasicActionModel? = when (action) {
+    is BasicAppEventActionModel -> action.addSource(EventSource.Push)
+    else -> action
 }
 
-inline fun <reified T> String?.fromString(json: Json): T? {
-    return this?.let { json.decodeFromString<T>(it) }
-}
+inline fun <reified T> String?.fromString(json: Json): T? = this?.let { json.decodeFromString<T>(it) }

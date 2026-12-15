@@ -56,19 +56,19 @@ internal class DeepLinkClient(
                         urlFactory.create(ECUrlType.DeepLink),
                         method = HttpMethod.Post,
                         headers = headers,
-                        bodyString = json.encodeToString(requestBody)
+                        bodyString = json.encodeToString(requestBody),
                     )
 
                     val response = networkClient.send(
-                        request
+                        request,
                     )
                     response.onSuccess {
                         sdkEvent.ack(eventsDao, sdkLogger)
                         sdkEventManager.emitEvent(
                             SdkEvent.Internal.Sdk.Answer.Response(
                                 originId = sdkEvent.id,
-                                Result.success(it)
-                            )
+                                Result.success(it),
+                            ),
                         )
                     }
                     response.onFailure { error ->
@@ -80,10 +80,7 @@ internal class DeepLinkClient(
             }
     }
 
-    private suspend fun handleException(
-        exception: Throwable,
-        sdkEvent: SdkEvent.Internal.Sdk.TrackDeepLink
-    ) {
+    private suspend fun handleException(exception: Throwable, sdkEvent: SdkEvent.Internal.Sdk.TrackDeepLink) {
         currentCoroutineContext().ensureActive()
         if (exception is NetworkIOException) {
             sdkEventManager.emitEvent(sdkEvent)
@@ -91,14 +88,14 @@ internal class DeepLinkClient(
             sdkEventManager.emitEvent(
                 SdkEvent.Internal.Sdk.Answer.Response(
                     originId = sdkEvent.id,
-                    Result.failure<Exception>(exception)
-                )
+                    Result.failure<Exception>(exception),
+                ),
             )
         }
         clientExceptionHandler.handleException(
             exception,
             "DeepLinkClient - trackDeepLink(trackId: ${sdkEvent.trackingId})",
-            sdkEvent
+            sdkEvent,
         )
     }
 }

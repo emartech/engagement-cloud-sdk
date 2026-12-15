@@ -6,15 +6,12 @@ import com.sap.ec.self
 import web.serviceworker.showNotification
 
 @InternalSdkApi
-class WebPushNotificationPresenter: WebPushNotificationPresenterApi {
+class WebPushNotificationPresenter : WebPushNotificationPresenterApi {
 
-    override suspend fun showNotification(
-        webPushNotificationData: WebPushNotificationData
-    ) {
+    override suspend fun showNotification(webPushNotificationData: WebPushNotificationData) {
         self.registration.showNotification(
             webPushNotificationData.title,
-            webPushNotificationData.options.unsafeCast<web.notifications.NotificationOptions>()
+            webPushNotificationData.options.unsafeCast<web.notifications.NotificationOptions>(),
         )
     }
-
 }

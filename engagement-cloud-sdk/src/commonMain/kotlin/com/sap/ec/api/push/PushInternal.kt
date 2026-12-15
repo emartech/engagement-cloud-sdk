@@ -21,7 +21,7 @@ internal open class PushInternal(
     private val sdkEventDistributor: SdkEventDistributorApi,
     private val operationalEventDistributor: OperationalEventDistributorApi,
     private val sdkContext: SdkContextApi,
-    private val sdkLogger: Logger
+    private val sdkLogger: Logger,
 ) : PushInstance {
 
     override suspend fun registerPushToken(pushToken: String) {
@@ -30,8 +30,8 @@ internal open class PushInternal(
         if (lastSentPushToken != pushToken) {
             sdkEventDistributor.registerEvent(
                 SdkEvent.Internal.Sdk.RegisterPushToken(
-                    pushToken = pushToken
-                )
+                    pushToken = pushToken,
+                ),
             ).await<Response>()
                 .result
                 .fold(
@@ -40,7 +40,7 @@ internal open class PushInternal(
                     },
                     onFailure = {
                         sdkLogger.error("Register push token failed", it)
-                    }
+                    },
                 )
         } else {
             sdkLogger.debug("Push token hasn't changed")
@@ -50,38 +50,37 @@ internal open class PushInternal(
     override suspend fun clearPushToken() {
         operationalEventDistributor.registerEvent(
             SdkEvent.Internal.Sdk.ClearPushToken(
-                applicationCode = sdkContext.getSdkConfig()?.applicationCode
-            )
+                applicationCode = sdkContext.getSdkConfig()?.applicationCode,
+            ),
         )
         storage.put(LAST_SENT_PUSH_TOKEN_STORAGE_KEY, null)
     }
 
-    override suspend fun getPushToken(): String? {
-        return storage.get(LAST_SENT_PUSH_TOKEN_STORAGE_KEY)
-    }
+    override suspend fun getPushToken(): String? = storage.get(LAST_SENT_PUSH_TOKEN_STORAGE_KEY)
 
     override suspend fun activate() {
         threadSafePersistentStore.dequeue { call ->
             when (call) {
                 is RegisterPushToken -> sdkEventDistributor.registerEvent(
                     SdkEvent.Internal.Sdk.RegisterPushToken(
-                        pushToken = call.pushToken
-                    )
+                        pushToken = call.pushToken,
+                    ),
                 )
 
                 is ClearPushToken -> operationalEventDistributor.registerEvent(
                     SdkEvent.Internal.Sdk.ClearPushToken(
-                        applicationCode = call.applicationCode
-                    )
+                        applicationCode = call.applicationCode,
+                    ),
                 )
 
                 is PushCall.HandleSilentMessageWithUserInfo -> {
                     sdkLogger.debug(
-                        "Common PushInternal: shouldn't handle silent message with user info: $call"
+                        "Common PushInternal: shouldn't handle silent message with user info: $call",
                     )
                 }
 
                 PushCall.Subscribe -> {}
+
                 PushCall.Unsubscribe -> {}
             }
         }

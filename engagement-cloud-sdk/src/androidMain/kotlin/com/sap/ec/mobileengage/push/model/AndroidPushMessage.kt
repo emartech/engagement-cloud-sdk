@@ -20,8 +20,10 @@ internal data class AndroidPushMessage(
     override val platformData: AndroidPlatformData,
     override val badgeCount: BadgeCount? = null,
     override val displayableData: DisplayableData,
-    override val actionableData: ActionableData<PresentableActionModel>? = null
-) : AndroidPush(), DisplayablePush, ActionablePush<PresentableActionModel>
+    override val actionableData: ActionableData<PresentableActionModel>? = null,
+) : AndroidPush(),
+    DisplayablePush,
+    ActionablePush<PresentableActionModel>
 
 @Serializable
 internal data class SilentAndroidPushMessage(
@@ -29,5 +31,6 @@ internal data class SilentAndroidPushMessage(
     override val reporting: String,
     override val platformData: AndroidPlatformData,
     override val badgeCount: BadgeCount?,
-    override val actionableData: ActionableData<BasicActionModel>?
-) : AndroidPush(), ActionablePush<BasicActionModel>
+    override val actionableData: ActionableData<BasicActionModel>?,
+) : AndroidPush(),
+    ActionablePush<BasicActionModel>

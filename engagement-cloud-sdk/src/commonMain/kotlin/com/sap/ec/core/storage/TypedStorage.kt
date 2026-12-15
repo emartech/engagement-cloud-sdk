@@ -7,11 +7,7 @@ import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
 
 
-internal class TypedStorage(
-    val stringStorage: StringStorageApi,
-    val json: Json,
-    val sdkLogger: Logger
-) : TypedStorageApi {
+internal class TypedStorage(val stringStorage: StringStorageApi, val json: Json, val sdkLogger: Logger) : TypedStorageApi {
     override suspend fun <Value> put(key: String, serializer: KSerializer<Value>, value: Value) {
         try {
             val stringValue = json.encodeToString(serializer, value)
@@ -22,16 +18,14 @@ internal class TypedStorage(
         }
     }
 
-    override suspend fun <Value> get(key: String, serializer: KSerializer<Value>): Value? {
-        return try {
-            stringStorage.get(key)?.let {
-                json.decodeFromString(serializer, it)
-            }
-        } catch (exception: Exception) {
-            currentCoroutineContext().ensureActive()
-            sdkLogger.error("get", exception)
-            null
+    override suspend fun <Value> get(key: String, serializer: KSerializer<Value>): Value? = try {
+        stringStorage.get(key)?.let {
+            json.decodeFromString(serializer, it)
         }
+    } catch (exception: Exception) {
+        currentCoroutineContext().ensureActive()
+        sdkLogger.error("get", exception)
+        null
     }
 
     override suspend fun remove(key: String) {

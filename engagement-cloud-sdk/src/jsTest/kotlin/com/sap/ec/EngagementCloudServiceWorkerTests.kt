@@ -6,9 +6,9 @@ import com.sap.ec.core.mapper.Mapper
 import com.sap.ec.mobileengage.action.models.BadgeCount
 import com.sap.ec.mobileengage.action.models.BadgeCountMethod
 import com.sap.ec.mobileengage.push.DisplayableData
-import com.sap.ec.mobileengage.push.presentation.PushMessagePresenter
 import com.sap.ec.mobileengage.push.model.JsPlatformData
 import com.sap.ec.mobileengage.push.model.JsPushMessage
+import com.sap.ec.mobileengage.push.presentation.PushMessagePresenter
 import com.sap.ec.util.JsonUtil
 import dev.mokkery.answering.returns
 import dev.mokkery.everySuspend
@@ -57,7 +57,7 @@ class EngagementCloudServiceWorkerTests {
             mockPushMessageWebV1Mapper,
             onBadgeCountUpdateReceivedBroadcastChannel,
             mockJson,
-            ConsoleLogger()
+            ConsoleLogger(),
         )
     }
 
@@ -89,27 +89,26 @@ class EngagementCloudServiceWorkerTests {
     }
 
     @Test
-    fun onPush_shouldSerializeBadgeCount_whenPushMessageIsValid_andBadgeCountIsPresent(): TestResult =
-        runTest {
-            val testBadgeCount = BadgeCount(BadgeCountMethod.ADD, 1)
-            val testJsPushMessage = getJsPushMessage(testBadgeCount)
-            everySuspend { mockPushMessageWebV1Mapper.map(TEST_PUSH_MESSAGE_STRING) } returns testJsPushMessage
-            everySuspend { mockPushMessagePresenter.present(any()) } returns Unit
-            everySuspend { mockJson.serializersModule } returns JsonUtil.json.serializersModule
-            everySuspend {
-                mockJson.encodeToString(
-                    BadgeCount.serializer(),
-                    testBadgeCount
-                )
-            } returns "testBadgeCountString"
+    fun onPush_shouldSerializeBadgeCount_whenPushMessageIsValid_andBadgeCountIsPresent(): TestResult = runTest {
+        val testBadgeCount = BadgeCount(BadgeCountMethod.ADD, 1)
+        val testJsPushMessage = getJsPushMessage(testBadgeCount)
+        everySuspend { mockPushMessageWebV1Mapper.map(TEST_PUSH_MESSAGE_STRING) } returns testJsPushMessage
+        everySuspend { mockPushMessagePresenter.present(any()) } returns Unit
+        everySuspend { mockJson.serializersModule } returns JsonUtil.json.serializersModule
+        everySuspend {
+            mockJson.encodeToString(
+                BadgeCount.serializer(),
+                testBadgeCount,
+            )
+        } returns "testBadgeCountString"
 
-            engagementCloudServiceWorker.onPush(TEST_PUSH_MESSAGE_STRING)
+        engagementCloudServiceWorker.onPush(TEST_PUSH_MESSAGE_STRING)
 
-            verifySuspend(VerifyMode.exactly(1)) {
-                mockJson.encodeToString(testBadgeCount)
-                mockPushMessagePresenter.present(testJsPushMessage)
-            }
+        verifySuspend(VerifyMode.exactly(1)) {
+            mockJson.encodeToString(testBadgeCount)
+            mockPushMessagePresenter.present(testJsPushMessage)
         }
+    }
 
     private fun getJsPushMessage(badgeCount: BadgeCount? = null) = JsPushMessage(
         trackingInfo = """{"trackingInfoKey":"trackingInfoValue"}""",
@@ -121,8 +120,7 @@ class EngagementCloudServiceWorkerTests {
             "title",
             "message",
             "icon",
-            "image"
-        )
+            "image",
+        ),
     )
-
 }

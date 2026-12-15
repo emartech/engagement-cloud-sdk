@@ -6,7 +6,7 @@ import com.huawei.hms.push.RemoteMessage
 import com.sap.ec.model.HuaweiMessagingServiceRegistrationOptions
 import org.jetbrains.annotations.ApiStatus
 
-class SAPEngagementCloudHuaweiMessagingService() : HmsMessageService() {
+class SAPEngagementCloudHuaweiMessagingService : HmsMessageService() {
 
     companion object Companion {
         const val PUSH_TOKEN_INTENT_FILTER_ACTION = "com.sap.ec.sdk.PUSH_TOKEN"
@@ -20,21 +20,16 @@ class SAPEngagementCloudHuaweiMessagingService() : HmsMessageService() {
             mutableListOf<Pair<HuaweiMessagingServiceRegistrationOptions, HmsMessageService>>()
 
         @ApiStatus.Experimental
-        fun registerMessagingService(
-            messagingService: HmsMessageService,
-            registrationOptions: HuaweiMessagingServiceRegistrationOptions
-        ) {
+        fun registerMessagingService(messagingService: HmsMessageService, registrationOptions: HuaweiMessagingServiceRegistrationOptions) {
             messagingServices.add(Pair(registrationOptions, messagingService))
         }
 
-        fun registerMessagingService(
-            messagingService: HmsMessageService
-        ) {
+        fun registerMessagingService(messagingService: HmsMessageService) {
             messagingServices.add(
                 Pair(
                     HuaweiMessagingServiceRegistrationOptions(),
-                    messagingService
-                )
+                    messagingService,
+                ),
             )
         }
     }
@@ -51,7 +46,7 @@ class SAPEngagementCloudHuaweiMessagingService() : HmsMessageService() {
         messagingServices
             .filter {
                 it.first.includeEngagementCloudMessages || !remoteMessage.dataOfMap.containsKey(
-                    EMS_KEY
+                    EMS_KEY,
                 )
             }
             .forEach { it.second.onMessageReceived(remoteMessage) }
@@ -59,17 +54,15 @@ class SAPEngagementCloudHuaweiMessagingService() : HmsMessageService() {
         val intent = createIntent(
             PUSH_MESSAGE_PAYLOAD_INTENT_FILTER_ACTION,
             PUSH_MESSAGE_PAYLOAD_INTENT_KEY,
-            remoteMessage.data
+            remoteMessage.data,
         )
 
         applicationContext.sendBroadcast(intent)
     }
 
-    private fun createIntent(action: String, extraKey: String, extraValue: String): Intent {
-        return Intent().apply {
-            this.action = action
-            putExtra(extraKey, extraValue)
-            setPackage(applicationContext.packageName)
-        }
+    private fun createIntent(action: String, extraKey: String, extraValue: String): Intent = Intent().apply {
+        this.action = action
+        putExtra(extraKey, extraValue)
+        setPackage(applicationContext.packageName)
     }
 }

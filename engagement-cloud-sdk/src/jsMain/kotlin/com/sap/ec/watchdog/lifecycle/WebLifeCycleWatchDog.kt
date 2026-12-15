@@ -13,10 +13,8 @@ import web.events.Event
 import web.events.EventType
 import web.events.addEventListener
 
-internal class WebLifeCycleWatchDog(
-    private val document: Document,
-    private val lifeCycleWatchDogScope: CoroutineScope
-) : LifecycleWatchDog {
+internal class WebLifeCycleWatchDog(private val document: Document, private val lifeCycleWatchDogScope: CoroutineScope) :
+    LifecycleWatchDog {
 
     private val _lifecycleEvents = MutableSharedFlow<LifecycleEvent>()
 
@@ -34,10 +32,11 @@ internal class WebLifeCycleWatchDog(
     }
 
     private fun mapVisibilityStateToLifeCycleEvent(visibilityState: DocumentVisibilityState) =
-        if (visibilityState == DocumentVisibilityState.visible)
+        if (visibilityState == DocumentVisibilityState.visible) {
             LifecycleEvent.OnForeground
-        else
+        } else {
             LifecycleEvent.OnBackground
+        }
 
     private fun onPageHide(event: Event) {
         lifeCycleWatchDogScope.launch {

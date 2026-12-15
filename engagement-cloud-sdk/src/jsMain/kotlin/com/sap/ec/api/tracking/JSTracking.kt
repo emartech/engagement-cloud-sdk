@@ -17,10 +17,7 @@ import com.sap.ec.core.log.Logger
 import com.sap.ec.tracking.TrackingApi
 import kotlinx.serialization.ExperimentalSerializationApi
 
-internal class JSTracking(
-    private val trackingApi: TrackingApi,
-    private val sdkLogger: Logger
-) : JSTrackingApi {
+internal class JSTracking(private val trackingApi: TrackingApi, private val sdkLogger: Logger) : JSTrackingApi {
     private val possibleEventTypes = JsEventType.entries.map { it.toString() }
     private val validEventTypesString = possibleEventTypes.joinToString(", ") { it.lowercase() }
 
@@ -36,7 +33,7 @@ internal class JSTracking(
         val eventType = event.type.uppercase()
         if (!possibleEventTypes.contains(eventType)) {
             throw IllegalArgumentException(
-                "Invalid event type: ${event.type}. Valid types are: $validEventTypesString"
+                "Invalid event type: ${event.type}. Valid types are: $validEventTypesString",
             )
         }
         val event = try {
@@ -48,7 +45,7 @@ internal class JSTracking(
                         parseAttributesMap(jsCustomEvent.attributes)
                     CustomEvent(
                         name = jsCustomEvent.name,
-                        attributes = attributesMap.ifEmpty { null }
+                        attributes = attributesMap.ifEmpty { null },
                     )
                 }
 

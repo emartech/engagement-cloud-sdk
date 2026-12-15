@@ -82,8 +82,8 @@ class SdkTestScreenViewModel {
         viewModelScope.launch {
             EngagementCloud.event.track(
                 NavigateEvent(
-                    location = "https://www.sap.com"
-                )
+                    location = "https://www.sap.com",
+                ),
             )
         }
     }
@@ -101,7 +101,7 @@ class SdkTestScreenViewModel {
 
     fun changeAppCode() {
         viewModelScope.launch {
-            EngagementCloud.config.changeApplicationCode("INS-S01-APP-ASA5A") //staging AppCode
+            EngagementCloud.config.changeApplicationCode("INS-S01-APP-ASA5A") // staging AppCode
             print("AppCode: ${EngagementCloud.config.getApplicationCode()}")
         }
     }

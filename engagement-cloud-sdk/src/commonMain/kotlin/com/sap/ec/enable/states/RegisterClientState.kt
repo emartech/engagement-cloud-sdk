@@ -7,20 +7,16 @@ import com.sap.ec.response.mapToUnitOrFailure
 import kotlin.time.ExperimentalTime
 
 @OptIn(ExperimentalTime::class)
-internal class RegisterClientState(
-    private val sdkEventDistributor: SdkEventDistributorApi
-) : State {
+internal class RegisterClientState(private val sdkEventDistributor: SdkEventDistributorApi) : State {
     override val name: String
         get() = "registerClientState"
 
     override fun prepare() {
     }
 
-    override suspend fun active(): Result<Unit> {
-        return sdkEventDistributor.registerEvent(SdkEvent.Internal.Sdk.RegisterDeviceInfo())
-            .await<Unit>()
-            .mapToUnitOrFailure()
-    }
+    override suspend fun active(): Result<Unit> = sdkEventDistributor.registerEvent(SdkEvent.Internal.Sdk.RegisterDeviceInfo())
+        .await<Unit>()
+        .mapToUnitOrFailure()
 
     override fun relax() {
     }

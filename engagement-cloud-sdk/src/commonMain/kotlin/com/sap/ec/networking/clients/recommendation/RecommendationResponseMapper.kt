@@ -13,10 +13,7 @@ import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.serializer
 
-internal class RecommendationResponseMapper(
-    val json: Json,
-    val sdkLogger: Logger
-) : RecommendationResponseMapperApi {
+internal class RecommendationResponseMapper(val json: Json, val sdkLogger: Logger) : RecommendationResponseMapperApi {
     private val productProperties: List<String> = serializer<Product>().descriptor.let { d ->
         (0 until d.elementsCount).map { d.getElementName(it) }
     }
@@ -54,32 +51,30 @@ internal class RecommendationResponseMapper(
     private suspend fun buildResultMap(
         features: Map<String, Feature>,
         products: Map<String, Product>,
-        cohort: String?
-    ): Map<String, FeatureRecommendation> =
-        features.mapNotNull { (featureName, feature) ->
-            if (feature.items == null) {
-                sdkLogger.info("Feature $featureName has no items and was omitted")
-                return@mapNotNull null
+        cohort: String?,
+    ): Map<String, FeatureRecommendation> = features.mapNotNull { (featureName, feature) ->
+        if (feature.items == null) {
+            sdkLogger.info("Feature $featureName has no items and was omitted")
+            return@mapNotNull null
+        }
+        try {
+            val featureProducts = feature.items.mapNotNull { item ->
+                products[item.id]?.copy(feature = featureName, cohort = cohort)
             }
-            try {
-                val featureProducts = feature.items.mapNotNull { item ->
-                    products[item.id]?.copy(feature = featureName, cohort = cohort)
-                }
-                featureName to FeatureRecommendation(
-                    featureName = featureName,
-                    topicLabel = feature.topicLabel,
-                    hasMore = feature.hasMore,
-                    merchants = feature.merchants,
-                    products = featureProducts
-                )
-            } catch (e: Exception) {
-                sdkLogger.info("Mapping failed for feature: $featureName", e)
-                null
-            }
-        }.toMap()
+            featureName to FeatureRecommendation(
+                featureName = featureName,
+                topicLabel = feature.topicLabel,
+                hasMore = feature.hasMore,
+                merchants = feature.merchants,
+                products = featureProducts,
+            )
+        } catch (e: Exception) {
+            sdkLogger.info("Mapping failed for feature: $featureName", e)
+            null
+        }
+    }.toMap()
 
-    private fun extractCustomFields(productObject: JsonObject): Map<String, String?> =
-        productObject
-            .filterKeys { it !in productProperties }
-            .mapValues { it.value.jsonPrimitive.contentOrNull }
+    private fun extractCustomFields(productObject: JsonObject): Map<String, String?> = productObject
+        .filterKeys { it !in productProperties }
+        .mapValues { it.value.jsonPrimitive.contentOrNull }
 }

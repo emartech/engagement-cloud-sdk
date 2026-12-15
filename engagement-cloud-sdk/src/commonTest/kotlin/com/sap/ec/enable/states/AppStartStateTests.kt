@@ -52,112 +52,109 @@ class AppStartStateTests {
     }
 
     @Test
-    fun testActivate_should_send_appStartEvent_with_eventClient_when_it_was_not_completed_yet_andReturn_Success() =
-        runTest {
-            val response = SdkEvent.Internal.Sdk.Answer.Response(
-                "0",
-                Result.success(
-                    Response(
-                        originalRequest = UrlRequest(Url("https://example.com"), HttpMethod.Post),
-                        status = HttpStatusCode.OK,
-                        headers = headersOf(),
-                        bodyAsText = "testBody"
-                    )
-                )
-            )
-            everySuspend { mockSdkEventWaiter.await<Response>() } returns response
-            val expectedEvent = SdkEvent.Internal.Sdk.AppStart(id = UUID, timestamp = timestamp)
-            everySuspend { mockSdkEventDistributor.registerEvent(expectedEvent) } returns mockSdkEventWaiter
+    fun testActivate_should_send_appStartEvent_with_eventClient_when_it_was_not_completed_yet_andReturn_Success() = runTest {
+        val response = SdkEvent.Internal.Sdk.Answer.Response(
+            "0",
+            Result.success(
+                Response(
+                    originalRequest = UrlRequest(Url("https://example.com"), HttpMethod.Post),
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(),
+                    bodyAsText = "testBody",
+                ),
+            ),
+        )
+        everySuspend { mockSdkEventWaiter.await<Response>() } returns response
+        val expectedEvent = SdkEvent.Internal.Sdk.AppStart(id = UUID, timestamp = timestamp)
+        everySuspend { mockSdkEventDistributor.registerEvent(expectedEvent) } returns mockSdkEventWaiter
 
-            val result = appStartState.active()
+        val result = appStartState.active()
 
-            everySuspend {
-                mockSdkEventDistributor.registerEvent(expectedEvent)
-            }
-
-            result shouldBe Result.success(Unit)
+        everySuspend {
+            mockSdkEventDistributor.registerEvent(expectedEvent)
         }
+
+        result shouldBe Result.success(Unit)
+    }
 
     @Test
-    fun testActivate_should_send_appStartEvent_with_eventClient_when_it_was_not_completed_yet_andReturn_Failure() =
-        runTest {
-            val testException = Exception("test exception")
-            val response = SdkEvent.Internal.Sdk.Answer.Response<Response>(
-                "0",
-                Result.failure(testException)
-            )
-            everySuspend { mockSdkEventWaiter.await<Response>() } returns response
-            val expectedEvent = SdkEvent.Internal.Sdk.AppStart(id = UUID, timestamp = timestamp)
-            everySuspend { mockSdkEventDistributor.registerEvent(expectedEvent) } returns mockSdkEventWaiter
+    fun testActivate_should_send_appStartEvent_with_eventClient_when_it_was_not_completed_yet_andReturn_Failure() = runTest {
+        val testException = Exception("test exception")
+        val response = SdkEvent.Internal.Sdk.Answer.Response<Response>(
+            "0",
+            Result.failure(testException),
+        )
+        everySuspend { mockSdkEventWaiter.await<Response>() } returns response
+        val expectedEvent = SdkEvent.Internal.Sdk.AppStart(id = UUID, timestamp = timestamp)
+        everySuspend { mockSdkEventDistributor.registerEvent(expectedEvent) } returns mockSdkEventWaiter
 
-            val result = appStartState.active()
+        val result = appStartState.active()
 
-            everySuspend {
-                mockSdkEventDistributor.registerEvent(expectedEvent)
-            }
-
-            result shouldBe Result.failure(testException)
+        everySuspend {
+            mockSdkEventDistributor.registerEvent(expectedEvent)
         }
+
+        result shouldBe Result.failure(testException)
+    }
 
     @Test
-    fun testActivate_should_not_send_appStartEvent_with_eventClient_when_it_was_already_completed() =
-        runTest {
-            val expectedEvent = SdkEvent.Internal.Sdk.AppStart(id = UUID, timestamp = timestamp)
-            val response = SdkEvent.Internal.Sdk.Answer.Response(
-                "0",
-                Result.success(
-                    Response(
-                        originalRequest = UrlRequest(Url("https://example.com"), HttpMethod.Post),
-                        status = HttpStatusCode.OK,
-                        headers = headersOf(),
-                        bodyAsText = "testBody"
-                    )
-                )
-            )
-            everySuspend { mockSdkEventWaiter.await<Response>() } returns response
-            everySuspend { mockSdkEventDistributor.registerEvent(expectedEvent) } returns mockSdkEventWaiter
+    fun testActivate_should_not_send_appStartEvent_with_eventClient_when_it_was_already_completed() = runTest {
+        val expectedEvent = SdkEvent.Internal.Sdk.AppStart(id = UUID, timestamp = timestamp)
+        val response = SdkEvent.Internal.Sdk.Answer.Response(
+            "0",
+            Result.success(
+                Response(
+                    originalRequest = UrlRequest(Url("https://example.com"), HttpMethod.Post),
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(),
+                    bodyAsText = "testBody",
+                ),
+            ),
+        )
+        everySuspend { mockSdkEventWaiter.await<Response>() } returns response
+        everySuspend { mockSdkEventDistributor.registerEvent(expectedEvent) } returns mockSdkEventWaiter
 
-            val firstResult = appStartState.active()
-            val secondResult = appStartState.active()
+        val firstResult = appStartState.active()
+        val secondResult = appStartState.active()
 
-            verifySuspend(VerifyMode.exactly(1)) {
-                mockSdkEventDistributor.registerEvent(expectedEvent)
-            }
-
-            firstResult shouldBe Result.success(Unit)
-            secondResult shouldBe Result.success(Unit)
+        verifySuspend(VerifyMode.exactly(1)) {
+            mockSdkEventDistributor.registerEvent(expectedEvent)
         }
+
+        firstResult shouldBe Result.success(Unit)
+        secondResult shouldBe Result.success(Unit)
+    }
 
     @Test
-    fun testActivate_should_send_theSecond_appStartEvent_with_eventClient_when_the_firstAppStartEventRegistration_fails() =
-        runTest {
-            val testException = Exception("failed")
-            val expectedEvent = SdkEvent.Internal.Sdk.AppStart(id = UUID, timestamp = timestamp)
-            val response = SdkEvent.Internal.Sdk.Answer.Response(
-                "0",
-                Result.success(
-                    Response(
-                        originalRequest = UrlRequest(Url("https://example.com"), HttpMethod.Post),
-                        status = HttpStatusCode.OK,
-                        headers = headersOf(),
-                        bodyAsText = "testBody"
-                    )
-                )
-            )
-            val failedResponse = response.copy(result = Result.failure(testException))
-            everySuspend { mockSdkEventWaiter.await<Response>() } sequentiallyReturns listOf(
-                failedResponse, response
-            )
-            everySuspend { mockSdkEventDistributor.registerEvent(expectedEvent) } returns mockSdkEventWaiter
+    fun testActivate_should_send_theSecond_appStartEvent_with_eventClient_when_the_firstAppStartEventRegistration_fails() = runTest {
+        val testException = Exception("failed")
+        val expectedEvent = SdkEvent.Internal.Sdk.AppStart(id = UUID, timestamp = timestamp)
+        val response = SdkEvent.Internal.Sdk.Answer.Response(
+            "0",
+            Result.success(
+                Response(
+                    originalRequest = UrlRequest(Url("https://example.com"), HttpMethod.Post),
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(),
+                    bodyAsText = "testBody",
+                ),
+            ),
+        )
+        val failedResponse = response.copy(result = Result.failure(testException))
+        everySuspend { mockSdkEventWaiter.await<Response>() } sequentiallyReturns listOf(
+            failedResponse,
+            response,
+        )
+        everySuspend { mockSdkEventDistributor.registerEvent(expectedEvent) } returns mockSdkEventWaiter
 
-            val firstResult = appStartState.active()
-            val secondResult = appStartState.active()
+        val firstResult = appStartState.active()
+        val secondResult = appStartState.active()
 
-            verifySuspend(VerifyMode.exactly(2)) {
-                mockSdkEventDistributor.registerEvent(expectedEvent)
-            }
-
-            firstResult shouldBe Result.failure(testException)
-            secondResult shouldBe Result.success(Unit)
+        verifySuspend(VerifyMode.exactly(2)) {
+            mockSdkEventDistributor.registerEvent(expectedEvent)
         }
+
+        firstResult shouldBe Result.failure(testException)
+        secondResult shouldBe Result.success(Unit)
+    }
 }

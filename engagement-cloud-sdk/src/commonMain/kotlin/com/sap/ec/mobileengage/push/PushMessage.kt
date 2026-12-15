@@ -19,24 +19,16 @@ internal interface DisplayablePush {
     val displayableData: DisplayableData?
 }
 
-internal interface ActionablePush<A: ActionModel> {
+internal interface ActionablePush<A : ActionModel> {
     val actionableData: ActionableData<A>?
 }
 
-//needs to be exposed for ServiceWorker
+// needs to be exposed for ServiceWorker
 @InternalSdkApi
 @Serializable
-data class DisplayableData(
-    val title: String,
-    val body: String,
-    val iconUrlString: String? = null,
-    val imageUrlString: String? = null
-)
+data class DisplayableData(val title: String, val body: String, val iconUrlString: String? = null, val imageUrlString: String? = null)
 
-//needs to be exposed for ServiceWorker
+// needs to be exposed for ServiceWorker
 @InternalSdkApi
 @Serializable
-data class ActionableData<A: ActionModel>(
-    val actions: List<A>? = emptyList<A>(),
-    val defaultTapAction: BasicActionModel? = null,
-)
+data class ActionableData<A : ActionModel>(val actions: List<A>? = emptyList<A>(), val defaultTapAction: BasicActionModel? = null)

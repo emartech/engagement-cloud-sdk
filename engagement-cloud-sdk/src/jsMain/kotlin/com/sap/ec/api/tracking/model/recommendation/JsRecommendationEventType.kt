@@ -6,5 +6,5 @@ enum class JsRecommendationEventType {
     SEARCH,
     CART,
     PURCHASE,
-    TAG
+    TAG,
 }

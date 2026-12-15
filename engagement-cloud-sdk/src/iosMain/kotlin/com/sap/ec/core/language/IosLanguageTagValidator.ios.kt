@@ -6,7 +6,7 @@ import platform.Foundation.NSLocale
 import platform.Foundation.countryCode
 import platform.Foundation.languageCode
 
-internal class IosLanguageTagValidator: LanguageTagValidatorApi {
+internal class IosLanguageTagValidator : LanguageTagValidatorApi {
 
     override suspend fun isValid(languageTag: String): Boolean {
         val locale = NSLocale(languageTag)

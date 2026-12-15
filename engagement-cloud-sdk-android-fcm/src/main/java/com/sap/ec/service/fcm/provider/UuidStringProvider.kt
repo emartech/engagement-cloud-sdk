@@ -4,7 +4,5 @@ import java.util.UUID
 
 class UuidStringProvider {
 
-    fun provide(): String {
-        return UUID.randomUUID().toString()
-    }
+    fun provide(): String = UUID.randomUUID().toString()
 }

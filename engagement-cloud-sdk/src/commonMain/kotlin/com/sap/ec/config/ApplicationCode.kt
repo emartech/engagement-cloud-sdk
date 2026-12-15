@@ -13,10 +13,7 @@ private val multiRegionApplicationCodeValidationRegexV1 =
 private val multiRegionApplicationCodeValidationRegexV2 =
     "^[SP]-[A-Z]{2}[0-9]{3}-[0-9A-Z]{5}\$".toRegex()
 
-internal suspend fun ApplicationCode.validate(
-    logger: Logger,
-    globalRemoteConfigApplicationCodeValidationRegex: Regex?
-) {
+internal suspend fun ApplicationCode.validate(logger: Logger, globalRemoteConfigApplicationCodeValidationRegex: Regex?) {
     logger.debug("applicationCode validation")
     if (this.value.isBlank()) {
         val exception =

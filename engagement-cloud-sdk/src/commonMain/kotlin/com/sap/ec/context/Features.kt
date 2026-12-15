@@ -4,5 +4,5 @@ internal enum class Features {
     MobileEngage,
     Recommendation,
     EmbeddedMessaging,
-    JsBridgeSignatureCheck
+    JsBridgeSignatureCheck,
 }

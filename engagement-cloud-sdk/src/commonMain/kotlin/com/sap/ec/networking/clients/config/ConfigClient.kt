@@ -38,7 +38,7 @@ internal class ConfigClient(
     private val eventsDao: EventsDaoApi,
     private val sdkLogger: Logger,
     private val applicationScope: CoroutineScope,
-    private val json: Json
+    private val json: Json,
 ) : EventBasedClientApi {
 
     override suspend fun register() {
@@ -57,9 +57,15 @@ internal class ConfigClient(
                     sdkLogger.debug("ConfigClient - consumeConfigChanges")
 
                     val url = urlFactory.create(ECUrlType.ChangeApplicationCode)
-                    val request = UrlRequest(url, HttpMethod.Post, json.encodeToString(buildJsonObject {
-                        put("to", sdkEvent.applicationCode)
-                    }))
+                    val request = UrlRequest(
+                        url,
+                        HttpMethod.Post,
+                        json.encodeToString(
+                            buildJsonObject {
+                                put("to", sdkEvent.applicationCode)
+                            },
+                        ),
+                    )
 
                     val response = ecNetworkClient.send(request)
                     response.onSuccess {
@@ -76,8 +82,8 @@ internal class ConfigClient(
                         sdkEventManager.emitEvent(
                             SdkEvent.Internal.Sdk.Answer.Response(
                                 originId = sdkEvent.id,
-                                Result.success(it)
-                            )
+                                Result.success(it),
+                            ),
                         )
                     }
                     response.onFailure { throwable ->
@@ -98,14 +104,14 @@ internal class ConfigClient(
             sdkEventManager.emitEvent(
                 SdkEvent.Internal.Sdk.Answer.Response(
                     originId = sdkEvent.id,
-                    Result.failure<Exception>(transformedException)
-                )
+                    Result.failure<Exception>(transformedException),
+                ),
             )
         }
         clientExceptionHandler.handleException(
             exception,
             "ConfigClient - consumeConfigChanges",
-            sdkEvent
+            sdkEvent,
         )
     }
 }

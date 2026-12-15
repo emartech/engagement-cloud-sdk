@@ -32,8 +32,9 @@ internal class InAppJsBridge(
     private val mainDispatcher: CoroutineDispatcher,
     private val sdkDispatcher: CoroutineDispatcher,
     private val logger: Logger,
-    private val json: Json
-) : NSObject(), WKScriptMessageHandlerProtocol {
+    private val json: Json,
+) : NSObject(),
+    WKScriptMessageHandlerProtocol {
 
     private val actionChannel = Channel<WKScriptMessage>(Channel.UNLIMITED)
 
@@ -53,7 +54,7 @@ internal class InAppJsBridge(
         "openExternalLink",
         "close",
         "copyToClipboard",
-        "handleInAppAction"
+        "handleInAppAction",
     )
 
     private suspend fun processAction(didReceiveScriptMessage: WKScriptMessage) {
@@ -69,16 +70,16 @@ internal class InAppJsBridge(
                 "Received action: body(${
                     json.encodeToString(
                         JsonElement.serializer(),
-                        bodyElement
+                        bodyElement,
                     )
-                })"
+                })",
             )
             when (name) {
                 "triggerMEEvent" -> {
                     val actionModel =
                         json.decodeFromJsonElement(
                             BasicCustomEventActionModel.serializer(),
-                            bodyElement
+                            bodyElement,
                         )
                     actionFactory.create(actionModel)()
                 }
@@ -87,7 +88,7 @@ internal class InAppJsBridge(
                     val actionModel =
                         json.decodeFromJsonElement(
                             BasicInAppButtonClickedActionModel.serializer(),
-                            bodyElement
+                            bodyElement,
                         ).amendForJsBridge(inAppJsBridgeData)
                     actionFactory.create(actionModel)()
                 }
@@ -96,7 +97,7 @@ internal class InAppJsBridge(
                     val actionModel =
                         json.decodeFromJsonElement(
                             BasicAppEventActionModel.serializer(),
-                            bodyElement
+                            bodyElement,
                         ).amendForJsBridge(inAppJsBridgeData)
                     actionFactory.create(actionModel)()
                 }
@@ -105,7 +106,7 @@ internal class InAppJsBridge(
                     val actionModel =
                         json.decodeFromJsonElement(
                             RequestPushPermissionActionModel.serializer(),
-                            bodyElement
+                            bodyElement,
                         )
                     actionFactory.create(actionModel)()
                 }
@@ -114,7 +115,7 @@ internal class InAppJsBridge(
                     val actionModel =
                         json.decodeFromJsonElement(
                             BasicOpenExternalUrlActionModel.serializer(),
-                            bodyElement
+                            bodyElement,
                         )
                     actionFactory.create(actionModel)()
                 }
@@ -123,7 +124,7 @@ internal class InAppJsBridge(
                     val actionModel =
                         json.decodeFromJsonElement(
                             BasicDismissActionModel.serializer(),
-                            bodyElement
+                            bodyElement,
                         ).amendForJsBridge(inAppJsBridgeData)
 
                     actionFactory.create(actionModel)()
@@ -133,7 +134,7 @@ internal class InAppJsBridge(
                     val actionModel =
                         json.decodeFromJsonElement(
                             BasicCopyToClipboardActionModel.serializer(),
-                            bodyElement
+                            bodyElement,
                         )
                     actionFactory.create(actionModel)()
                 }
@@ -162,10 +163,7 @@ internal class InAppJsBridge(
         return userContentController
     }
 
-    override fun userContentController(
-        userContentController: WKUserContentController,
-        didReceiveScriptMessage: WKScriptMessage
-    ) {
+    override fun userContentController(userContentController: WKUserContentController, didReceiveScriptMessage: WKScriptMessage) {
         actionChannel.trySend(didReceiveScriptMessage)
     }
 }

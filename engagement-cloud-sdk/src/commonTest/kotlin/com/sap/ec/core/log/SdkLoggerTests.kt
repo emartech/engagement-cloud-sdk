@@ -44,7 +44,7 @@ class SdkLoggerTests {
             LOGGER_NAME,
             mock(MockMode.autofill),
             remoteLogger = mockRemoteLogger,
-            logConfigHolder = mockLogConfigHolder
+            logConfigHolder = mockLogConfigHolder,
         )
     }
 
@@ -62,15 +62,17 @@ class SdkLoggerTests {
             buildJsonObject {
                 put("testField", JsonPrimitive("testValue"))
                 put("contactFieldValue", JsonPrimitive("test@test.com"))
-                put("details", buildJsonObject {
-                    put("param1", JsonPrimitive(3))
-                    put("param2", JsonPrimitive("hello"))
-                })
+                put(
+                    "details",
+                    buildJsonObject {
+                        put("param1", JsonPrimitive(3))
+                        put("param2", JsonPrimitive("hello"))
+                    },
+                )
             },
         )
 
         logger.error("some_method", Exception("thrown exception"))
-
     }
 
     @Test
@@ -82,11 +84,14 @@ class SdkLoggerTests {
 
     @Test
     fun testContext2() = runTest {
-        withLogContext(buildJsonObject {
-            put(
-                "test",
-                buildJsonObject { put("key", JsonPrimitive("value")) })
-        }) {
+        withLogContext(
+            buildJsonObject {
+                put(
+                    "test",
+                    buildJsonObject { put("key", JsonPrimitive("value")) },
+                )
+            },
+        ) {
             contextTestMethod2()
         }
     }
@@ -143,14 +148,19 @@ class SdkLoggerTests {
             put("contextKey2", "456")
             put("key1", "value")
             put("key2", buildJsonObject { put("innerKey", "innerValue") })
-            put("breadcrumbs", buildJsonObject {
-                put("entry_0", buildJsonObject {
-                    put("loggerName", LOGGER_NAME)
-                    put("message", breadcrumbTestMessage)
-                    put("level", LogLevel.Info.name.uppercase())
-                })
-            })
-
+            put(
+                "breadcrumbs",
+                buildJsonObject {
+                    put(
+                        "entry_0",
+                        buildJsonObject {
+                            put("loggerName", LOGGER_NAME)
+                            put("message", breadcrumbTestMessage)
+                            put("level", LogLevel.Info.name.uppercase())
+                        },
+                    )
+                },
+            )
         }
 
         val logContext = buildJsonObject {
@@ -164,12 +174,14 @@ class SdkLoggerTests {
                 data = buildJsonObject {
                     put("key1", "value")
                     put("key2", buildJsonObject { put("innerKey", "innerValue") })
-                })
+                },
+            )
         }
 
         verifySuspend {
             mockRemoteLogger.logToRemote(
-                LogLevel.Error, expectedLogObject
+                LogLevel.Error,
+                expectedLogObject,
             )
         }
     }
@@ -180,7 +192,7 @@ class SdkLoggerTests {
             LOGGER_NAME,
             mock(MockMode.autofill),
             remoteLogger = null,
-            logConfigHolder = mockLogConfigHolder
+            logConfigHolder = mockLogConfigHolder,
         )
 
         logger.info("test")
@@ -197,7 +209,7 @@ class SdkLoggerTests {
             LOGGER_NAME,
             mock(MockMode.autofill),
             remoteLogger = mockRemoteLogger,
-            logConfigHolder = mockLogConfigHolder
+            logConfigHolder = mockLogConfigHolder,
         )
 
         logger.info("test", isRemoteLog = false)

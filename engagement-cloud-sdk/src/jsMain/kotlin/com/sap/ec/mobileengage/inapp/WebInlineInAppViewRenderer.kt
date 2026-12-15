@@ -9,7 +9,7 @@ import kotlinx.browser.document
 import org.w3c.dom.HTMLElement
 
 internal class WebInlineInAppViewRenderer : InlineInAppViewRendererApi {
-    
+
     @Composable
     override fun Render(holder: WebViewHolder) {
         val webViewElement = holder.asDynamic().webView as? HTMLElement
@@ -24,7 +24,7 @@ internal class WebInlineInAppViewRenderer : InlineInAppViewRendererApi {
                 container.appendChild(webView)
                 document.body?.appendChild(container)
             }
-            
+
             onDispose {
                 document.getElementById(containerId)?.remove()
             }

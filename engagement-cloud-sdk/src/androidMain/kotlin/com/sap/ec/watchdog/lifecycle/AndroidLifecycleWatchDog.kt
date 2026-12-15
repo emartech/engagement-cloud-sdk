@@ -13,8 +13,9 @@ import kotlinx.coroutines.launch
 internal class AndroidLifecycleWatchDog(
     private val processLifecycleOwnerLifecycle: Lifecycle,
     private val processLifecycleOwnerScope: CoroutineScope,
-    private val lifecycleWatchDogScope: CoroutineScope
-) : DefaultLifecycleObserver, LifecycleWatchDog {
+    private val lifecycleWatchDogScope: CoroutineScope,
+) : DefaultLifecycleObserver,
+    LifecycleWatchDog {
 
     private val _lifecycleEvents = MutableSharedFlow<LifecycleEvent>()
 

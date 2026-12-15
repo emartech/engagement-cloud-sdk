@@ -20,9 +20,7 @@ import platform.Network.nw_path_uses_interface_type
 import platform.darwin.dispatch_queue_create
 import platform.darwin.dispatch_queue_t
 
-internal class NWPathMonitorWrapper(
-    private val sdkDispatcher: CoroutineDispatcher
-) : Reachability {
+internal class NWPathMonitorWrapper(private val sdkDispatcher: CoroutineDispatcher) : Reachability {
     private val pathMonitor: nw_path_monitor_t = nw_path_monitor_create()
     private var connectionStatus: NetworkConnection = NetworkConnection.None
     private var isSatisfied: Boolean = true
@@ -68,16 +66,11 @@ internal class NWPathMonitorWrapper(
         nw_path_monitor_start(pathMonitor)
     }
 
-    override fun isConnected(): Boolean {
-        return isSatisfied
-    }
+    override fun isConnected(): Boolean = isSatisfied
 
-    override fun getNetworkConnection(): NetworkConnection {
-        return connectionStatus
-    }
+    override fun getNetworkConnection(): NetworkConnection = connectionStatus
 
     fun stopObserving() {
         nw_path_monitor_cancel(pathMonitor)
     }
-
 }

@@ -42,10 +42,10 @@ private fun Long.asLocaleFormattedString(options: DateTimeFormatOptions): String
     return try {
         val date = Date(this.toDouble())
         return DateTimeFormat(
-            navigator.language, options
+            navigator.language,
+            options,
         ).format(date)
     } catch (_: Throwable) {
         ""
     }
-
 }

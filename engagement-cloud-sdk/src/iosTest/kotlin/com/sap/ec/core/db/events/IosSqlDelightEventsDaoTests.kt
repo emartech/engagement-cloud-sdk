@@ -34,8 +34,9 @@ class IosSqDelightEventsDaoTests {
 
     @BeforeTest
     fun setup() {
-        val driver = NativeSqliteDriver(SapEngagementCloudDB.Schema,
-            DB_NAME
+        val driver = NativeSqliteDriver(
+            SapEngagementCloudDB.Schema,
+            DB_NAME,
         )
         db = SapEngagementCloudDB(driver)
         eventsDao = IosSqDelightEventsDao(db, JsonUtil.json)
@@ -52,7 +53,7 @@ class IosSqDelightEventsDaoTests {
             id = "testId",
             name = "test",
             attributes = ATTRIBUTES,
-            timestamp = TIMESTAMP
+            timestamp = TIMESTAMP,
         )
 
         eventsDao.insertEvent(event)
@@ -71,7 +72,7 @@ class IosSqDelightEventsDaoTests {
             name = "test",
             attributes = ATTRIBUTES,
             timestamp = TIMESTAMP,
-            nackCount = 3
+            nackCount = 3,
         )
 
         eventsDao.insertEvent(event)
@@ -101,16 +102,18 @@ class IosSqDelightEventsDaoTests {
                 "testId",
                 "test",
                 ATTRIBUTES,
-                TIMESTAMP
-            )
+                TIMESTAMP,
+            ),
         )
     }
 
     @Test
     fun testRemoveEvent_shouldRemoveEvent_ById() = runTest {
-        val testEvent = SdkEvent.External.Custom("testId", "test",
+        val testEvent = SdkEvent.External.Custom(
+            "testId",
+            "test",
             ATTRIBUTES,
-            TIMESTAMP
+            TIMESTAMP,
         )
         eventsDao.insertEvent(testEvent)
 
@@ -122,14 +125,18 @@ class IosSqDelightEventsDaoTests {
     @Test
     fun testRemoveAll_shouldRemoveAllEvents() = runTest {
         val testEvent1 =
-            SdkEvent.External.Custom("testId", "test",
+            SdkEvent.External.Custom(
+                "testId",
+                "test",
                 ATTRIBUTES,
-                TIMESTAMP
+                TIMESTAMP,
             )
         val testEvent2 =
-            SdkEvent.External.Custom("testId", "test",
+            SdkEvent.External.Custom(
+                "testId",
+                "test",
                 ATTRIBUTES,
-                TIMESTAMP
+                TIMESTAMP,
             )
         eventsDao.insertEvent(testEvent1)
         eventsDao.insertEvent(testEvent2)

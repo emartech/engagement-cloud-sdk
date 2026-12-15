@@ -48,9 +48,9 @@ class RegisterPushTokenStateTests {
                     originalRequest = UrlRequest(Url("https://example.com"), HttpMethod.Post),
                     status = HttpStatusCode.OK,
                     headers = headersOf(),
-                    bodyAsText = "testBody"
-                )
-            )
+                    bodyAsText = "testBody",
+                ),
+            ),
         )
         val failureResult = successResult.copy(result = Result.failure(testException))
     }
@@ -80,124 +80,119 @@ class RegisterPushTokenStateTests {
     }
 
     @Test
-    fun active_shouldStorePushToken_andCallRegisterEvent_withRegisterPushToken_whenLastSentPushTokenIsMissing_TokenIsAvailable() =
-        runTest {
-            everySuspend { mockSdkEventDistributor.registerEvent(capture(eventSlot)) } returns mockWaiter
-            every { mockStringStorage.get(PushConstants.PUSH_TOKEN_STORAGE_KEY) } returns PUSH_TOKEN
-            every { mockStringStorage.get(PushConstants.LAST_SENT_PUSH_TOKEN_STORAGE_KEY) } returns null
-            every {
-                mockStringStorage.put(
-                    PushConstants.LAST_SENT_PUSH_TOKEN_STORAGE_KEY,
-                    PUSH_TOKEN
-                )
-            } returns Unit
+    fun active_shouldStorePushToken_andCallRegisterEvent_withRegisterPushToken_whenLastSentPushTokenIsMissing_TokenIsAvailable() = runTest {
+        everySuspend { mockSdkEventDistributor.registerEvent(capture(eventSlot)) } returns mockWaiter
+        every { mockStringStorage.get(PushConstants.PUSH_TOKEN_STORAGE_KEY) } returns PUSH_TOKEN
+        every { mockStringStorage.get(PushConstants.LAST_SENT_PUSH_TOKEN_STORAGE_KEY) } returns null
+        every {
+            mockStringStorage.put(
+                PushConstants.LAST_SENT_PUSH_TOKEN_STORAGE_KEY,
+                PUSH_TOKEN,
+            )
+        } returns Unit
 
 
-            val result = registerPushTokenState.active()
+        val result = registerPushTokenState.active()
 
-            result shouldBe Result.success(Unit)
-            verifySuspend {
-                mockStringStorage.put(
-                    PushConstants.LAST_SENT_PUSH_TOKEN_STORAGE_KEY,
-                    PUSH_TOKEN
-                )
-            }
-            val emitted = eventSlot.get()
-            (emitted is SdkEvent.Internal.Sdk.RegisterPushToken) shouldBe true
-            (emitted as SdkEvent.Internal.Sdk.RegisterPushToken).pushToken shouldBe PUSH_TOKEN
+        result shouldBe Result.success(Unit)
+        verifySuspend {
+            mockStringStorage.put(
+                PushConstants.LAST_SENT_PUSH_TOKEN_STORAGE_KEY,
+                PUSH_TOKEN,
+            )
         }
+        val emitted = eventSlot.get()
+        (emitted is SdkEvent.Internal.Sdk.RegisterPushToken) shouldBe true
+        (emitted as SdkEvent.Internal.Sdk.RegisterPushToken).pushToken shouldBe PUSH_TOKEN
+    }
 
     @Test
-    fun active_shouldStorePushToken_andCallRegisterEvent_withRegisterToken_whenBothAvailable_butNotTheSame() =
-        runTest {
-            everySuspend { mockSdkEventDistributor.registerEvent(capture(eventSlot)) } returns mockWaiter
-            every { mockStringStorage.get(PushConstants.PUSH_TOKEN_STORAGE_KEY) } returns PUSH_TOKEN
-            every { mockStringStorage.get(PushConstants.LAST_SENT_PUSH_TOKEN_STORAGE_KEY) } returns LAST_SENT_PUSH_TOKEN
-            every { mockStringStorage.put(any(), any()) } returns Unit
+    fun active_shouldStorePushToken_andCallRegisterEvent_withRegisterToken_whenBothAvailable_butNotTheSame() = runTest {
+        everySuspend { mockSdkEventDistributor.registerEvent(capture(eventSlot)) } returns mockWaiter
+        every { mockStringStorage.get(PushConstants.PUSH_TOKEN_STORAGE_KEY) } returns PUSH_TOKEN
+        every { mockStringStorage.get(PushConstants.LAST_SENT_PUSH_TOKEN_STORAGE_KEY) } returns LAST_SENT_PUSH_TOKEN
+        every { mockStringStorage.put(any(), any()) } returns Unit
 
 
-            val result = registerPushTokenState.active()
+        val result = registerPushTokenState.active()
 
-            result shouldBe Result.success(Unit)
-            verifySuspend {
-                mockStringStorage.put(
-                    PushConstants.LAST_SENT_PUSH_TOKEN_STORAGE_KEY,
-                    PUSH_TOKEN
-                )
-            }
-            val emitted = eventSlot.get()
-            (emitted is SdkEvent.Internal.Sdk.RegisterPushToken) shouldBe true
-            (emitted as SdkEvent.Internal.Sdk.RegisterPushToken).pushToken shouldBe PUSH_TOKEN
+        result shouldBe Result.success(Unit)
+        verifySuspend {
+            mockStringStorage.put(
+                PushConstants.LAST_SENT_PUSH_TOKEN_STORAGE_KEY,
+                PUSH_TOKEN,
+            )
         }
+        val emitted = eventSlot.get()
+        (emitted is SdkEvent.Internal.Sdk.RegisterPushToken) shouldBe true
+        (emitted as SdkEvent.Internal.Sdk.RegisterPushToken).pushToken shouldBe PUSH_TOKEN
+    }
 
     @Test
-    fun testActive_shouldNotStorePushToken_andNotCallRegisterEvent_withRegisterToken_whenBothAvailable_andTheSame() =
-        runTest {
-            everySuspend { mockSdkEventDistributor.registerEvent(any()) } returns mock(MockMode.autofill)
-            every { mockStringStorage.get(PushConstants.PUSH_TOKEN_STORAGE_KEY) } returns PUSH_TOKEN
-            every { mockStringStorage.get(PushConstants.LAST_SENT_PUSH_TOKEN_STORAGE_KEY) } returns PUSH_TOKEN
-            every { mockStringStorage.put(any(), any()) } returns Unit
+    fun testActive_shouldNotStorePushToken_andNotCallRegisterEvent_withRegisterToken_whenBothAvailable_andTheSame() = runTest {
+        everySuspend { mockSdkEventDistributor.registerEvent(any()) } returns mock(MockMode.autofill)
+        every { mockStringStorage.get(PushConstants.PUSH_TOKEN_STORAGE_KEY) } returns PUSH_TOKEN
+        every { mockStringStorage.get(PushConstants.LAST_SENT_PUSH_TOKEN_STORAGE_KEY) } returns PUSH_TOKEN
+        every { mockStringStorage.put(any(), any()) } returns Unit
 
-            registerPushTokenState.active() shouldBe Result.success(Unit)
+        registerPushTokenState.active() shouldBe Result.success(Unit)
 
-            verifySuspend(VerifyMode.exactly(0)) { mockSdkEventDistributor.registerEvent(any()) }
-            verifySuspend(VerifyMode.exactly(0)) { mockStringStorage.put(any(), any()) }
-        }
-
-    @Test
-    fun active_shouldReturnFailure_when_registerTokenFails_andShouldNotStoreToken() =
-        runTest {
-            everySuspend { mockWaiter.await<Response>() } returns failureResult
-            everySuspend { mockSdkEventDistributor.registerEvent(capture(eventSlot)) } returns mockWaiter
-            every { mockStringStorage.get(PushConstants.PUSH_TOKEN_STORAGE_KEY) } returns PUSH_TOKEN
-            every { mockStringStorage.get(PushConstants.LAST_SENT_PUSH_TOKEN_STORAGE_KEY) } returns null
-            every {
-                mockStringStorage.put(
-                    PushConstants.LAST_SENT_PUSH_TOKEN_STORAGE_KEY,
-                    PUSH_TOKEN
-                )
-            } returns Unit
-
-
-            val result = registerPushTokenState.active()
-
-            result shouldBe Result.failure(testException)
-            verifySuspend(VerifyMode.exactly(0)) {
-                mockStringStorage.put(
-                    PushConstants.LAST_SENT_PUSH_TOKEN_STORAGE_KEY,
-                    PUSH_TOKEN
-                )
-            }
-            val emitted = eventSlot.get()
-            (emitted is SdkEvent.Internal.Sdk.RegisterPushToken) shouldBe true
-            (emitted as SdkEvent.Internal.Sdk.RegisterPushToken).pushToken shouldBe PUSH_TOKEN
-        }
+        verifySuspend(VerifyMode.exactly(0)) { mockSdkEventDistributor.registerEvent(any()) }
+        verifySuspend(VerifyMode.exactly(0)) { mockStringStorage.put(any(), any()) }
+    }
 
     @Test
-    fun active_shouldReturnFailure_when_storingFails() =
-        runTest {
-            everySuspend { mockSdkEventDistributor.registerEvent(capture(eventSlot)) } returns mockWaiter
-            every { mockStringStorage.get(PushConstants.PUSH_TOKEN_STORAGE_KEY) } returns PUSH_TOKEN
-            every { mockStringStorage.get(PushConstants.LAST_SENT_PUSH_TOKEN_STORAGE_KEY) } returns null
-            every {
-                mockStringStorage.put(
-                    PushConstants.LAST_SENT_PUSH_TOKEN_STORAGE_KEY,
-                    PUSH_TOKEN
-                )
-            } throws testException
+    fun active_shouldReturnFailure_when_registerTokenFails_andShouldNotStoreToken() = runTest {
+        everySuspend { mockWaiter.await<Response>() } returns failureResult
+        everySuspend { mockSdkEventDistributor.registerEvent(capture(eventSlot)) } returns mockWaiter
+        every { mockStringStorage.get(PushConstants.PUSH_TOKEN_STORAGE_KEY) } returns PUSH_TOKEN
+        every { mockStringStorage.get(PushConstants.LAST_SENT_PUSH_TOKEN_STORAGE_KEY) } returns null
+        every {
+            mockStringStorage.put(
+                PushConstants.LAST_SENT_PUSH_TOKEN_STORAGE_KEY,
+                PUSH_TOKEN,
+            )
+        } returns Unit
 
 
-            val result = registerPushTokenState.active()
+        val result = registerPushTokenState.active()
 
-            result shouldBe Result.failure(testException)
-            verifySuspend {
-                mockStringStorage.put(
-                    PushConstants.LAST_SENT_PUSH_TOKEN_STORAGE_KEY,
-                    PUSH_TOKEN
-                )
-            }
-            val emitted = eventSlot.get()
-            (emitted is SdkEvent.Internal.Sdk.RegisterPushToken) shouldBe true
-            (emitted as SdkEvent.Internal.Sdk.RegisterPushToken).pushToken shouldBe PUSH_TOKEN
+        result shouldBe Result.failure(testException)
+        verifySuspend(VerifyMode.exactly(0)) {
+            mockStringStorage.put(
+                PushConstants.LAST_SENT_PUSH_TOKEN_STORAGE_KEY,
+                PUSH_TOKEN,
+            )
         }
+        val emitted = eventSlot.get()
+        (emitted is SdkEvent.Internal.Sdk.RegisterPushToken) shouldBe true
+        (emitted as SdkEvent.Internal.Sdk.RegisterPushToken).pushToken shouldBe PUSH_TOKEN
+    }
+
+    @Test
+    fun active_shouldReturnFailure_when_storingFails() = runTest {
+        everySuspend { mockSdkEventDistributor.registerEvent(capture(eventSlot)) } returns mockWaiter
+        every { mockStringStorage.get(PushConstants.PUSH_TOKEN_STORAGE_KEY) } returns PUSH_TOKEN
+        every { mockStringStorage.get(PushConstants.LAST_SENT_PUSH_TOKEN_STORAGE_KEY) } returns null
+        every {
+            mockStringStorage.put(
+                PushConstants.LAST_SENT_PUSH_TOKEN_STORAGE_KEY,
+                PUSH_TOKEN,
+            )
+        } throws testException
+
+
+        val result = registerPushTokenState.active()
+
+        result shouldBe Result.failure(testException)
+        verifySuspend {
+            mockStringStorage.put(
+                PushConstants.LAST_SENT_PUSH_TOKEN_STORAGE_KEY,
+                PUSH_TOKEN,
+            )
+        }
+        val emitted = eventSlot.get()
+        (emitted is SdkEvent.Internal.Sdk.RegisterPushToken) shouldBe true
+        (emitted as SdkEvent.Internal.Sdk.RegisterPushToken).pushToken shouldBe PUSH_TOKEN
+    }
 }

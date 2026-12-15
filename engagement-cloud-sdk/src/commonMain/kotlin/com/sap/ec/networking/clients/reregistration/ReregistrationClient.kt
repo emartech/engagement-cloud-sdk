@@ -20,7 +20,7 @@ internal class ReregistrationClient(
     private val sdkContext: SdkContextApi,
     private val mobileEngageReregistrationStateMachine: StateMachineApi,
     private val applicationScope: CoroutineScope,
-    private val sdkLogger: Logger
+    private val sdkLogger: Logger,
 ) : EventBasedClientApi {
 
     override suspend fun register() {
@@ -46,5 +46,4 @@ internal class ReregistrationClient(
                 sdkLogger.error("Error in re-registration flow collection", it)
             }.collect()
     }
-
 }

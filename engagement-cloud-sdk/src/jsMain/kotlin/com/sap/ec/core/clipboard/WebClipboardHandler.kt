@@ -9,5 +9,4 @@ internal class WebClipboardHandler(private val clipboard: Clipboard) : Clipboard
     override suspend fun copyToClipboard(text: String) {
         clipboard.writeText(text).await()
     }
-
 }

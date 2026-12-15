@@ -78,7 +78,7 @@ class LoggingClientTests {
             null,
             "hu_HU",
             "+0200",
-            "testClientId"
+            "testClientId",
         )
     }
 
@@ -105,19 +105,17 @@ class LoggingClientTests {
         mockClientExceptionHandler = mock(MockMode.autofill)
     }
 
-    private fun createLoggingClient(applicationScope: CoroutineScope): LoggingClient {
-        return LoggingClient(
-            mockEmarsysClient,
-            mockClientExceptionHandler,
-            mockUrlFactory,
-            mockSdkEventManager,
-            json,
-            mockSdkLogger,
-            applicationScope,
-            mockDeviceInfoCollector,
-            mockEventsDao
-        )
-    }
+    private fun createLoggingClient(applicationScope: CoroutineScope): LoggingClient = LoggingClient(
+        mockEmarsysClient,
+        mockClientExceptionHandler,
+        mockUrlFactory,
+        mockSdkEventManager,
+        json,
+        mockSdkLogger,
+        applicationScope,
+        mockDeviceInfoCollector,
+        mockEventsDao,
+    )
 
     @AfterTest
     fun tearDown() {
@@ -142,28 +140,35 @@ class LoggingClientTests {
         }
         val logEvent = SdkEvent.Internal.Sdk.Log(
             level = LogLevel.Debug,
-            attributes = testLogAttributes
+            attributes = testLogAttributes,
         )
         val expectedRequest = UrlRequest(
             TEST_BASE_URL,
             HttpMethod.Post,
             json.encodeToString(
                 buildJsonObject {
-                    put("logs", JsonArray(listOf(buildJsonObject {
-                        put("type", "log_request")
-                        put("level", logEvent.level.name.uppercase())
-                        put(
-                            "deviceInfo",
-                            json.encodeToJsonElement(deviceInfoForLogs)
-                        )
-                        testLogAttributes.forEach { attribute ->
-                            put(attribute.key, attribute.value)
-                        }
-                    })))
-                }
+                    put(
+                        "logs",
+                        JsonArray(
+                            listOf(
+                                buildJsonObject {
+                                    put("type", "log_request")
+                                    put("level", logEvent.level.name.uppercase())
+                                    put(
+                                        "deviceInfo",
+                                        json.encodeToJsonElement(deviceInfoForLogs),
+                                    )
+                                    testLogAttributes.forEach { attribute ->
+                                        put(attribute.key, attribute.value)
+                                    }
+                                },
+                            ),
+                        ),
+                    )
+                },
 
             ),
-            isLogRequest = true
+            isLogRequest = true,
         )
 
         val onlineSdkEvents = backgroundScope.async(start = CoroutineStart.UNDISPATCHED) {
@@ -197,28 +202,35 @@ class LoggingClientTests {
             put("onScreenTimeDuration", 10)
         }
         val logEvent = SdkEvent.Internal.Sdk.Metric(
-            attributes = metricAttributes
+            attributes = metricAttributes,
         )
         val expectedRequest = UrlRequest(
             TEST_BASE_URL,
             HttpMethod.Post,
             json.encodeToString(
                 buildJsonObject {
-                    put("logs", JsonArray(listOf(buildJsonObject {
-                        put("type", "log_inapp_metrics")
-                        put("level", logEvent.level.name.uppercase())
-                        put(
-                            "deviceInfo",
-                            json.encodeToJsonElement(deviceInfoForLogs)
-                        )
-                        metricAttributes.forEach { attribute ->
-                            put(attribute.key, attribute.value)
-                        }
-                    })))
-                }
+                    put(
+                        "logs",
+                        JsonArray(
+                            listOf(
+                                buildJsonObject {
+                                    put("type", "log_inapp_metrics")
+                                    put("level", logEvent.level.name.uppercase())
+                                    put(
+                                        "deviceInfo",
+                                        json.encodeToJsonElement(deviceInfoForLogs),
+                                    )
+                                    metricAttributes.forEach { attribute ->
+                                        put(attribute.key, attribute.value)
+                                    }
+                                },
+                            ),
+                        ),
+                    )
+                },
 
             ),
-            isLogRequest = true
+            isLogRequest = true,
         )
         val onlineSdkEvents = backgroundScope.async(start = CoroutineStart.UNDISPATCHED) {
             logEvents.take(1).toList()
@@ -257,7 +269,7 @@ class LoggingClientTests {
             mockClientExceptionHandler.handleException(
                 testException,
                 "LoggingClient: ConsumeLogsAndMetrics error",
-                logEvent
+                logEvent,
             )
         }
     }
@@ -284,18 +296,18 @@ class LoggingClientTests {
             mockClientExceptionHandler.handleException(
                 testException,
                 "LoggingClient: ConsumeLogsAndMetrics error",
-                logEvent
+                logEvent,
             )
         }
     }
 
-    private fun createTestResponse(
-        body: String = "{}",
-        statusCode: HttpStatusCode = HttpStatusCode.OK
-    ) = Response(
+    private fun createTestResponse(body: String = "{}", statusCode: HttpStatusCode = HttpStatusCode.OK) = Response(
         UrlRequest(
             TEST_BASE_URL,
-            HttpMethod.Post
-        ), statusCode, Headers.Empty, bodyAsText = body
+            HttpMethod.Post,
+        ),
+        statusCode,
+        Headers.Empty,
+        bodyAsText = body,
     )
 }

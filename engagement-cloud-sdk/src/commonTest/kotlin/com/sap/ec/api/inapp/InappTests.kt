@@ -51,7 +51,7 @@ class InappTests {
             mockLoggingInApp,
             mockGathererInApp,
             mockInAppInternal,
-            mockSdkContext
+            mockSdkContext,
         )
     }
 
@@ -207,5 +207,4 @@ class InappTests {
 
         result.exceptionOrNull() shouldBe TEST_EXCEPTION
     }
-
 }

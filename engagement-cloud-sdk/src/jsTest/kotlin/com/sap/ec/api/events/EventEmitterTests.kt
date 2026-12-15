@@ -53,7 +53,7 @@ class EventEmitterTests {
             BadgeCountEvent(
                 ID3,
                 badgeCount = 10,
-                method = "add"
+                method = "add",
             )
     }
 
@@ -81,271 +81,259 @@ class EventEmitterTests {
         Dispatchers.resetMain()
     }
 
-    private fun createEmitter(
-        applicationScope: CoroutineScope,
-    ): EventEmitter {
-        return EventEmitter(
-            sdkOutboundEventFLow,
-            applicationScope,
-            listeners,
-            onceListeners,
-            mockUuidProvider,
-            json,
-            mockLogger
-        )
+    private fun createEmitter(applicationScope: CoroutineScope): EventEmitter = EventEmitter(
+        sdkOutboundEventFLow,
+        applicationScope,
+        listeners,
+        onceListeners,
+        mockUuidProvider,
+        json,
+        mockLogger,
+    )
+
+    @Test
+    fun on_shouldRegisterTheListener_sendDebugLog_startCollection_andCallTheListener_whenAnEventIsEmitted() = runTest {
+        val emitter = createEmitter(backgroundScope)
+        var handledEvent: JsApiEvent? = null
+        val testListener: EngagementCloudSdkEventListener = { handledEvent = it }
+
+        emitter.on(APP_EVENT, testListener)
+
+        sdkOutboundEventFLow.emit(testAppEvent1)
+
+        advanceUntilIdle()
+
+        handledEvent shouldNotBe null
+
+        val result = handledEvent.unsafeCast<JsAppEvent>()
+        result.id shouldBe ID
+        result.name shouldBe NAME
+        stringify(result.payload) shouldBe testAttributes.toString()
+        handledEvent?.type shouldBe APP_EVENT
+
+        verifySuspend { mockLogger.debug("Registering listener for event type: $APP_EVENT") }
     }
 
     @Test
-    fun on_shouldRegisterTheListener_sendDebugLog_startCollection_andCallTheListener_whenAnEventIsEmitted() =
-        runTest {
-            val emitter = createEmitter(backgroundScope)
-            var handledEvent: JsApiEvent? = null
-            val testListener: EngagementCloudSdkEventListener = { handledEvent = it }
+    fun emitter_shouldInvokeEveryListener_forTheEmittedEventType_andNotInvokeOtherListenerTypes() = runTest {
+        val emitter = createEmitter(backgroundScope)
+        val handledAppEvents1: MutableList<JsApiEvent> = mutableListOf()
+        val handledAppEvents2: MutableList<JsApiEvent> = mutableListOf()
+        var handledBadgeCountEvent: JsApiEvent? = null
+        val testAppEventListener1: EngagementCloudSdkEventListener =
+            { handledAppEvents1.add(it) }
+        val testBadgeCountListener: EngagementCloudSdkEventListener =
+            { handledBadgeCountEvent = it }
+        val testAppEventListener2: EngagementCloudSdkEventListener =
+            { handledAppEvents2.add(it) }
 
-            emitter.on(APP_EVENT, testListener)
+        emitter.on(APP_EVENT, testAppEventListener1)
+        emitter.on(BADGE_COUNT, testBadgeCountListener)
+        emitter.on(APP_EVENT, testAppEventListener2)
 
-            sdkOutboundEventFLow.emit(testAppEvent1)
+        sdkOutboundEventFLow.emit(testAppEvent1)
+        sdkOutboundEventFLow.emit(testAppEvent2)
 
-            advanceUntilIdle()
+        advanceUntilIdle()
 
-            handledEvent shouldNotBe null
+        handledAppEvents1.size shouldBe 2
+        handledAppEvents2.size shouldBe 2
+        handledBadgeCountEvent shouldBe null
 
-            val result = handledEvent.unsafeCast<JsAppEvent>()
-            result.id shouldBe ID
-            result.name shouldBe NAME
-            stringify(result.payload) shouldBe testAttributes.toString()
-            handledEvent?.type shouldBe APP_EVENT
-
-            verifySuspend { mockLogger.debug("Registering listener for event type: $APP_EVENT") }
-        }
-
-    @Test
-    fun emitter_shouldInvokeEveryListener_forTheEmittedEventType_andNotInvokeOtherListenerTypes() =
-        runTest {
-            val emitter = createEmitter(backgroundScope)
-            val handledAppEvents1: MutableList<JsApiEvent> = mutableListOf()
-            val handledAppEvents2: MutableList<JsApiEvent> = mutableListOf()
-            var handledBadgeCountEvent: JsApiEvent? = null
-            val testAppEventListener1: EngagementCloudSdkEventListener =
-                { handledAppEvents1.add(it) }
-            val testBadgeCountListener: EngagementCloudSdkEventListener =
-                { handledBadgeCountEvent = it }
-            val testAppEventListener2: EngagementCloudSdkEventListener =
-                { handledAppEvents2.add(it) }
-
-            emitter.on(APP_EVENT, testAppEventListener1)
-            emitter.on(BADGE_COUNT, testBadgeCountListener)
-            emitter.on(APP_EVENT, testAppEventListener2)
-
-            sdkOutboundEventFLow.emit(testAppEvent1)
-            sdkOutboundEventFLow.emit(testAppEvent2)
-
-            advanceUntilIdle()
-
-            handledAppEvents1.size shouldBe 2
-            handledAppEvents2.size shouldBe 2
-            handledBadgeCountEvent shouldBe null
-
-            listOf(handledAppEvents1, handledAppEvents2).forEach { eventList ->
-                val event1 = (eventList.find { it.id == ID }).unsafeCast<JsAppEvent>()
-                event1.type shouldBe APP_EVENT
-                event1.name shouldBe NAME
-                JSON.stringify(event1.payload) shouldBe testAttributes.toString()
-
-                val event2 = (eventList.find { it.id == ID2 }).unsafeCast<JsAppEvent>()
-                event2.type shouldBe APP_EVENT
-                event2.name shouldBe NAME2
-                JSON.stringify(event2.payload) shouldBe testAttributes2.toString()
-            }
-        }
-
-    @Test
-    fun emitter_shouldStopCollection_ifNoEventListenersAreLeft_afterCalling_onceListener() =
-        runTest {
-            val emitter = createEmitter(backgroundScope)
-            val handledAppEvents: MutableList<JsApiEvent> = mutableListOf()
-            val testAppEventListener: EngagementCloudSdkEventListener = { handledAppEvents.add(it) }
-
-            emitter.once(APP_EVENT, testAppEventListener)
-
-            sdkOutboundEventFLow.emit(testAppEvent1)
-
-            advanceUntilIdle()
-
-            handledAppEvents.size shouldBe 1
-
-            val event1 = (handledAppEvents.find { it.id == ID }).unsafeCast<JsAppEvent>()
+        listOf(handledAppEvents1, handledAppEvents2).forEach { eventList ->
+            val event1 = (eventList.find { it.id == ID }).unsafeCast<JsAppEvent>()
             event1.type shouldBe APP_EVENT
             event1.name shouldBe NAME
             JSON.stringify(event1.payload) shouldBe testAttributes.toString()
 
-            handledAppEvents.find { it.id == ID2 } shouldBe null
-
-            sdkOutboundEventFLow.emit(testAppEvent2)
-
-            advanceUntilIdle()
-
-            handledAppEvents.size shouldBe 1
-            handledAppEvents.find { it.id == ID2 } shouldBe null
-        }
-
-    @Test
-    fun emitter_shouldKeepCollecting_ifErrorOccurs_onListenerInvocation_andLogTheError() =
-        runTest {
-            val emitter = createEmitter(backgroundScope)
-            val testError: Throwable = Exception("Failure")
-
-            val handledAppEvents: MutableList<JsApiEvent> = mutableListOf()
-            val handledBadgeCountEvents: MutableList<JsApiEvent> = mutableListOf()
-            val testAppEventListener: EngagementCloudSdkEventListener = { handledAppEvents.add(it) }
-            val testBadgeCountEventListener: EngagementCloudSdkEventListener =
-                { handledBadgeCountEvents.add(it) }
-            val throwingListener: EngagementCloudSdkEventListener = { throw testError }
-
-            emitter.on(APP_EVENT, testAppEventListener)
-            emitter.on(APP_EVENT, throwingListener)
-            emitter.on(BADGE_COUNT, testBadgeCountEventListener)
-
-            sdkOutboundEventFLow.emit(testAppEvent1)
-            sdkOutboundEventFLow.emit(testAppEvent2)
-            sdkOutboundEventFLow.emit(testBadgeCountEvent)
-
-            advanceUntilIdle()
-
-            handledAppEvents.size shouldBe 2
-            handledBadgeCountEvents.size shouldBe 1
-
-            val event1 = (handledAppEvents.find { it.id == ID }).unsafeCast<JsAppEvent>()
-            event1.type shouldBe APP_EVENT
-            event1.name shouldBe NAME
-            JSON.stringify(event1.payload) shouldBe testAttributes.toString()
-
-            val event2 = (handledAppEvents.find { it.id == ID2 }).unsafeCast<JsAppEvent>()
+            val event2 = (eventList.find { it.id == ID2 }).unsafeCast<JsAppEvent>()
             event2.type shouldBe APP_EVENT
             event2.name shouldBe NAME2
             JSON.stringify(event2.payload) shouldBe testAttributes2.toString()
-
-            val badgeEvent = handledBadgeCountEvents[0].unsafeCast<JsBadgeCountEvent>()
-            badgeEvent.id shouldBe testBadgeCountEvent.id
-            badgeEvent.badgeCount shouldBe testBadgeCountEvent.badgeCount
-            badgeEvent.method shouldBe testBadgeCountEvent.method
-
-            verifySuspend(VerifyMode.exactly(2)) {
-                mockLogger.error(
-                    "Listener invocation failed for event type: $APP_EVENT",
-                    testError,
-                    false
-                )
-            }
         }
+    }
 
     @Test
-    fun once_shouldInvokeTheListener_onlyOnce_andSendDebugLog() =
-        runTest {
-            val emitter = createEmitter(backgroundScope)
-            val testAppEvent1 =
-                AppEvent(ID, NAME, testAttributes)
-            val testAppEvent2 =
-                AppEvent(ID2, NAME2, testAttributes2)
-            val handledAppEvents: MutableList<JsApiEvent> = mutableListOf()
-            val testAppEventListener: EngagementCloudSdkEventListener = { handledAppEvents.add(it) }
+    fun emitter_shouldStopCollection_ifNoEventListenersAreLeft_afterCalling_onceListener() = runTest {
+        val emitter = createEmitter(backgroundScope)
+        val handledAppEvents: MutableList<JsApiEvent> = mutableListOf()
+        val testAppEventListener: EngagementCloudSdkEventListener = { handledAppEvents.add(it) }
 
-            emitter.once(APP_EVENT, testAppEventListener)
+        emitter.once(APP_EVENT, testAppEventListener)
 
-            sdkOutboundEventFLow.emit(testAppEvent1)
-            sdkOutboundEventFLow.emit(testAppEvent2)
+        sdkOutboundEventFLow.emit(testAppEvent1)
 
-            advanceUntilIdle()
+        advanceUntilIdle()
 
-            handledAppEvents.size shouldBe 1
+        handledAppEvents.size shouldBe 1
 
-            val event1 = (handledAppEvents.find { it.id == ID }).unsafeCast<JsAppEvent>()
-            event1.type shouldBe APP_EVENT
-            event1.name shouldBe NAME
-            JSON.stringify(event1.payload) shouldBe testAttributes.toString()
+        val event1 = (handledAppEvents.find { it.id == ID }).unsafeCast<JsAppEvent>()
+        event1.type shouldBe APP_EVENT
+        event1.name shouldBe NAME
+        JSON.stringify(event1.payload) shouldBe testAttributes.toString()
 
-            handledAppEvents.find { it.id == ID2 } shouldBe null
+        handledAppEvents.find { it.id == ID2 } shouldBe null
 
-            verifySuspend { mockLogger.debug("Registering once listener for event type: $APP_EVENT") }
-        }
+        sdkOutboundEventFLow.emit(testAppEvent2)
 
-    @Test
-    fun off_shouldRemoveTheListener_fromTheRegisteredListeners_andSendDebugLog() =
-        runTest {
-            val emitter = createEmitter(backgroundScope)
-            val handledAppEvents: MutableList<JsApiEvent> = mutableListOf()
-            val handledAppEvents2: MutableList<JsApiEvent> = mutableListOf()
-            val testAppEventListener: EngagementCloudSdkEventListener = { handledAppEvents.add(it) }
-            val testAppEventListener2: EngagementCloudSdkEventListener =
-                { handledAppEvents2.add(it) }
+        advanceUntilIdle()
 
-            emitter.on(APP_EVENT, testAppEventListener)
-            emitter.on(APP_EVENT, testAppEventListener2)
-
-            emitter.off(APP_EVENT, testAppEventListener)
-
-            sdkOutboundEventFLow.emit(testAppEvent1)
-
-            advanceUntilIdle()
-
-            handledAppEvents.size shouldBe 0
-            handledAppEvents2.size shouldBe 1
-
-            verifySuspend { mockLogger.debug("Removing listener for event type: $APP_EVENT") }
-        }
+        handledAppEvents.size shouldBe 1
+        handledAppEvents.find { it.id == ID2 } shouldBe null
+    }
 
     @Test
-    fun off_shouldStopCollecting_ifTheLastListenerIsRemoved() =
-        runTest {
-            val handledAppEvents: MutableList<JsApiEvent> = mutableListOf()
-            val testAppEventListener: EngagementCloudSdkEventListener = { handledAppEvents.add(it) }
-            val emitter = createEmitter(backgroundScope)
+    fun emitter_shouldKeepCollecting_ifErrorOccurs_onListenerInvocation_andLogTheError() = runTest {
+        val emitter = createEmitter(backgroundScope)
+        val testError: Throwable = Exception("Failure")
 
-            emitter.on(APP_EVENT, testAppEventListener)
-            sdkOutboundEventFLow.emit(testAppEvent1)
+        val handledAppEvents: MutableList<JsApiEvent> = mutableListOf()
+        val handledBadgeCountEvents: MutableList<JsApiEvent> = mutableListOf()
+        val testAppEventListener: EngagementCloudSdkEventListener = { handledAppEvents.add(it) }
+        val testBadgeCountEventListener: EngagementCloudSdkEventListener =
+            { handledBadgeCountEvents.add(it) }
+        val throwingListener: EngagementCloudSdkEventListener = { throw testError }
 
-            advanceUntilIdle()
-            handledAppEvents.size shouldBe 1
+        emitter.on(APP_EVENT, testAppEventListener)
+        emitter.on(APP_EVENT, throwingListener)
+        emitter.on(BADGE_COUNT, testBadgeCountEventListener)
 
-            emitter.off(APP_EVENT, testAppEventListener)
+        sdkOutboundEventFLow.emit(testAppEvent1)
+        sdkOutboundEventFLow.emit(testAppEvent2)
+        sdkOutboundEventFLow.emit(testBadgeCountEvent)
 
-            sdkOutboundEventFLow.emit(testAppEvent1)
+        advanceUntilIdle()
 
-            advanceUntilIdle()
+        handledAppEvents.size shouldBe 2
+        handledBadgeCountEvents.size shouldBe 1
 
-            handledAppEvents.size shouldBe 1
+        val event1 = (handledAppEvents.find { it.id == ID }).unsafeCast<JsAppEvent>()
+        event1.type shouldBe APP_EVENT
+        event1.name shouldBe NAME
+        JSON.stringify(event1.payload) shouldBe testAttributes.toString()
+
+        val event2 = (handledAppEvents.find { it.id == ID2 }).unsafeCast<JsAppEvent>()
+        event2.type shouldBe APP_EVENT
+        event2.name shouldBe NAME2
+        JSON.stringify(event2.payload) shouldBe testAttributes2.toString()
+
+        val badgeEvent = handledBadgeCountEvents[0].unsafeCast<JsBadgeCountEvent>()
+        badgeEvent.id shouldBe testBadgeCountEvent.id
+        badgeEvent.badgeCount shouldBe testBadgeCountEvent.badgeCount
+        badgeEvent.method shouldBe testBadgeCountEvent.method
+
+        verifySuspend(VerifyMode.exactly(2)) {
+            mockLogger.error(
+                "Listener invocation failed for event type: $APP_EVENT",
+                testError,
+                false,
+            )
         }
+    }
 
     @Test
-    fun removeAllListeners_shouldClearAllRegisteredListeners_sendDebugLog_andStopCollecting_() =
-        runTest {
-            val handledAppEvents: MutableList<JsApiEvent> = mutableListOf()
-            val handledBadgeCountEvents: MutableList<JsApiEvent> = mutableListOf()
-            val testAppEventListener: EngagementCloudSdkEventListener = { handledAppEvents.add(it) }
-            val testBadgeCountEventListener: EngagementCloudSdkEventListener =
-                { handledBadgeCountEvents.add(it) }
-            val emitter = createEmitter(backgroundScope)
+    fun once_shouldInvokeTheListener_onlyOnce_andSendDebugLog() = runTest {
+        val emitter = createEmitter(backgroundScope)
+        val testAppEvent1 =
+            AppEvent(ID, NAME, testAttributes)
+        val testAppEvent2 =
+            AppEvent(ID2, NAME2, testAttributes2)
+        val handledAppEvents: MutableList<JsApiEvent> = mutableListOf()
+        val testAppEventListener: EngagementCloudSdkEventListener = { handledAppEvents.add(it) }
 
-            emitter.on(APP_EVENT, testAppEventListener)
-            emitter.on(BADGE_COUNT, testBadgeCountEventListener)
+        emitter.once(APP_EVENT, testAppEventListener)
 
-            sdkOutboundEventFLow.emit(testAppEvent1)
-            sdkOutboundEventFLow.emit(testBadgeCountEvent)
+        sdkOutboundEventFLow.emit(testAppEvent1)
+        sdkOutboundEventFLow.emit(testAppEvent2)
 
-            advanceUntilIdle()
-            handledAppEvents.size shouldBe 1
-            handledBadgeCountEvents.size shouldBe 1
+        advanceUntilIdle()
 
-            emitter.removeAllListeners()
+        handledAppEvents.size shouldBe 1
 
-            sdkOutboundEventFLow.emit(testAppEvent1)
-            sdkOutboundEventFLow.emit(testBadgeCountEvent)
+        val event1 = (handledAppEvents.find { it.id == ID }).unsafeCast<JsAppEvent>()
+        event1.type shouldBe APP_EVENT
+        event1.name shouldBe NAME
+        JSON.stringify(event1.payload) shouldBe testAttributes.toString()
 
-            advanceUntilIdle()
+        handledAppEvents.find { it.id == ID2 } shouldBe null
 
-            handledAppEvents.size shouldBe 1
-            handledBadgeCountEvents.size shouldBe 1
+        verifySuspend { mockLogger.debug("Registering once listener for event type: $APP_EVENT") }
+    }
 
-            verifySuspend { mockLogger.debug("Registering all listeners.") }
-        }
+    @Test
+    fun off_shouldRemoveTheListener_fromTheRegisteredListeners_andSendDebugLog() = runTest {
+        val emitter = createEmitter(backgroundScope)
+        val handledAppEvents: MutableList<JsApiEvent> = mutableListOf()
+        val handledAppEvents2: MutableList<JsApiEvent> = mutableListOf()
+        val testAppEventListener: EngagementCloudSdkEventListener = { handledAppEvents.add(it) }
+        val testAppEventListener2: EngagementCloudSdkEventListener =
+            { handledAppEvents2.add(it) }
+
+        emitter.on(APP_EVENT, testAppEventListener)
+        emitter.on(APP_EVENT, testAppEventListener2)
+
+        emitter.off(APP_EVENT, testAppEventListener)
+
+        sdkOutboundEventFLow.emit(testAppEvent1)
+
+        advanceUntilIdle()
+
+        handledAppEvents.size shouldBe 0
+        handledAppEvents2.size shouldBe 1
+
+        verifySuspend { mockLogger.debug("Removing listener for event type: $APP_EVENT") }
+    }
+
+    @Test
+    fun off_shouldStopCollecting_ifTheLastListenerIsRemoved() = runTest {
+        val handledAppEvents: MutableList<JsApiEvent> = mutableListOf()
+        val testAppEventListener: EngagementCloudSdkEventListener = { handledAppEvents.add(it) }
+        val emitter = createEmitter(backgroundScope)
+
+        emitter.on(APP_EVENT, testAppEventListener)
+        sdkOutboundEventFLow.emit(testAppEvent1)
+
+        advanceUntilIdle()
+        handledAppEvents.size shouldBe 1
+
+        emitter.off(APP_EVENT, testAppEventListener)
+
+        sdkOutboundEventFLow.emit(testAppEvent1)
+
+        advanceUntilIdle()
+
+        handledAppEvents.size shouldBe 1
+    }
+
+    @Test
+    fun removeAllListeners_shouldClearAllRegisteredListeners_sendDebugLog_andStopCollecting_() = runTest {
+        val handledAppEvents: MutableList<JsApiEvent> = mutableListOf()
+        val handledBadgeCountEvents: MutableList<JsApiEvent> = mutableListOf()
+        val testAppEventListener: EngagementCloudSdkEventListener = { handledAppEvents.add(it) }
+        val testBadgeCountEventListener: EngagementCloudSdkEventListener =
+            { handledBadgeCountEvents.add(it) }
+        val emitter = createEmitter(backgroundScope)
+
+        emitter.on(APP_EVENT, testAppEventListener)
+        emitter.on(BADGE_COUNT, testBadgeCountEventListener)
+
+        sdkOutboundEventFLow.emit(testAppEvent1)
+        sdkOutboundEventFLow.emit(testBadgeCountEvent)
+
+        advanceUntilIdle()
+        handledAppEvents.size shouldBe 1
+        handledBadgeCountEvents.size shouldBe 1
+
+        emitter.removeAllListeners()
+
+        sdkOutboundEventFLow.emit(testAppEvent1)
+        sdkOutboundEventFLow.emit(testBadgeCountEvent)
+
+        advanceUntilIdle()
+
+        handledAppEvents.size shouldBe 1
+        handledBadgeCountEvents.size shouldBe 1
+
+        verifySuspend { mockLogger.debug("Registering all listeners.") }
+    }
 }

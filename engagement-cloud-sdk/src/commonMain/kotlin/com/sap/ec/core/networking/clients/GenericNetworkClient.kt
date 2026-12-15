@@ -30,19 +30,14 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.measureTime
 
-internal class GenericNetworkClient(
-    private val client: HttpClient,
-    private val sdkLogger: Logger,
-) : NetworkClientApi {
+internal class GenericNetworkClient(private val client: HttpClient, private val sdkLogger: Logger) : NetworkClientApi {
 
     private companion object {
         const val MAX_RETRY_COUNT = 5
         val RETRY_DELAY = 2.seconds
     }
 
-    override suspend fun send(
-        request: UrlRequest
-    ): Result<Response> {
+    override suspend fun send(request: UrlRequest): Result<Response> {
         var retries = 0
         return try {
             var httpResponse: HttpResponse
@@ -81,7 +76,7 @@ internal class GenericNetworkClient(
                 request,
                 httpResponse.status,
                 httpResponse.headers,
-                httpResponse.bodyAsText()
+                httpResponse.bodyAsText(),
             )
             when {
                 httpResponse.status.isSuccess() -> {
@@ -94,13 +89,13 @@ internal class GenericNetworkClient(
                         httpResponse,
                         request,
                         retries,
-                        networkDuration
+                        networkDuration,
                     )
                     Result.failure(
                         RetryLimitReachedException(
                             "Request retry limit reached!",
-                            response = response
-                        )
+                            response = response,
+                        ),
                     )
                 }
 
@@ -110,7 +105,7 @@ internal class GenericNetworkClient(
                         httpResponse,
                         request,
                         retries,
-                        networkDuration
+                        networkDuration,
                     )
                     Result.failure(FailedRequestException(response))
                 }
@@ -120,28 +115,23 @@ internal class GenericNetworkClient(
             sdkLogger.error(
                 "EventClient - consumeEvents: Exception during event consumption",
                 throwable,
-                isRemoteLog = !request.isLogRequest
+                isRemoteLog = !request.isLogRequest,
             )
             Result.failure(
                 if (currentCoroutineContext().isActive) {
                     NetworkIOException(
-                        throwable.message ?: "IOException during network request"
+                        throwable.message ?: "IOException during network request",
                     )
                 } else {
                     CoroutineException(
-                        throwable.message ?: "Coroutine cancelled during network request"
+                        throwable.message ?: "Coroutine cancelled during network request",
                     )
-                }
+                },
             )
         }
     }
 
-    private suspend fun networkInfoLog(
-        request: UrlRequest,
-        response: HttpResponse,
-        networkDuration: Duration,
-        retries: Int
-    ) {
+    private suspend fun networkInfoLog(request: UrlRequest, response: HttpResponse, networkDuration: Duration, retries: Int) {
         sdkLogger.info(
             "log_request",
             buildJsonObject {
@@ -151,15 +141,11 @@ internal class GenericNetworkClient(
                 put("networkingDuration", networkDuration.inWholeMilliseconds)
                 put("retries", retries)
             },
-            isRemoteLog = !request.isLogRequest
+            isRemoteLog = !request.isLogRequest,
         )
     }
 
-    private suspend fun networkDebugLog(
-        request: UrlRequest,
-        response: HttpResponse,
-        networkDuration: Duration
-    ) {
+    private suspend fun networkDebugLog(request: UrlRequest, response: HttpResponse, networkDuration: Duration) {
         sdkLogger.debug(
             "log_request",
             buildJsonObject {
@@ -174,7 +160,7 @@ internal class GenericNetworkClient(
                 }
                 put("networkingDuration", networkDuration.inWholeMilliseconds)
             },
-            isRemoteLog = !request.isLogRequest
+            isRemoteLog = !request.isLogRequest,
         )
     }
 
@@ -183,7 +169,7 @@ internal class GenericNetworkClient(
         response: HttpResponse,
         request: UrlRequest,
         retries: Int,
-        networkDuration: Duration
+        networkDuration: Duration,
     ) {
         sdkLogger.error(
             LogEntry(
@@ -192,17 +178,16 @@ internal class GenericNetworkClient(
                     put("status", response.status.value)
                     put(
                         "networkingDuration",
-                        networkDuration.inWholeMilliseconds
+                        networkDuration.inWholeMilliseconds,
                     )
                     put("retries", retries)
                     put("url", request.url.toString())
-                }
+                },
             ),
-            isRemoteLog = !request.isLogRequest
+            isRemoteLog = !request.isLogRequest,
         )
     }
 
-    private fun shouldRetry(response: HttpResponse): Boolean {
-        return !response.status.isSuccess() && (response.status.value == 408 || response.status.value == 429 || response.status.value !in 400..499)
-    }
+    private fun shouldRetry(response: HttpResponse): Boolean = !response.status.isSuccess() &&
+        (response.status.value == 408 || response.status.value == 429 || response.status.value !in 400..499)
 }

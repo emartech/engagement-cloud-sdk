@@ -20,19 +20,17 @@ internal class ECClient(
     private val requestContext: RequestContextApi,
     private val contactTokenRefresher: ContactTokenRefresherApi,
     private val sdkLogger: Logger,
-    private val sdkEventDistributor: SdkEventDistributorApi
+    private val sdkEventDistributor: SdkEventDistributorApi,
 ) : NetworkClientApi {
 
-    override suspend fun send(request: UrlRequest): Result<Response> {
-        return contactTokenRefresher.executeWithTokenRefresh {
-            val ecRequest = addEcHeaders(request)
-            val response = networkClient.send(ecRequest)
-            response.getOrNull()?.let {
-                handleEcResponse(it)
-                handleClientState(it)
-            }
-            response
+    override suspend fun send(request: UrlRequest): Result<Response> = contactTokenRefresher.executeWithTokenRefresh {
+        val ecRequest = addEcHeaders(request)
+        val response = networkClient.send(ecRequest)
+        response.getOrNull()?.let {
+            handleEcResponse(it)
+            handleClientState(it)
         }
+        response
     }
 
     private suspend fun handleEcResponse(response: Response) {

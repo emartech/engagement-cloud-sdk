@@ -6,6 +6,4 @@ internal object InAppConstants {
     const val IFRAME_ID_PREFIX = "ec-if-"
 }
 
-internal fun String.toIframeId(): String {
-    return "$IFRAME_ID_PREFIX$this"
-}
+internal fun String.toIframeId(): String = "$IFRAME_ID_PREFIX$this"

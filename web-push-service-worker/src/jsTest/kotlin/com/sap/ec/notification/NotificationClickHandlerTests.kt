@@ -55,5 +55,4 @@ class NotificationClickHandlerTests {
         fakeBrowserWindowHandler.openWindowWasCalled shouldBe false
         notificationClickHandler.storedNotificationClickedMessage shouldBe null
     }
-
 }

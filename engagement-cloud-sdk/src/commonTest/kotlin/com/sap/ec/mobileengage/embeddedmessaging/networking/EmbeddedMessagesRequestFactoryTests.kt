@@ -31,10 +31,18 @@ class EmbeddedMessagesRequestFactoryTests {
         json = JsonUtil.json
         mockUrlFactory = mock(MockMode.autofill)
 
-        everySuspend { mockUrlFactory.create(ECUrlType.FetchEmbeddedMessages) } returns Url("https://embedded-messaging.gservice.emarsys.net/embedded-messaging/fake-api/v1/testAppCode/messages")
-        everySuspend { mockUrlFactory.create(ECUrlType.FetchBadgeCount) } returns Url("https://embedded-messaging.gservice.emarsys.net/embedded-messaging/fake-api/v1/testAppCode/badge-count")
-        everySuspend { mockUrlFactory.create(ECUrlType.FetchMeta) } returns Url("https://embedded-messaging.gservice.emarsys.net/embedded-messaging/fake-api/v1/testAppCode/meta")
-        everySuspend { mockUrlFactory.create(ECUrlType.UpdateTagsForMessages) } returns Url("https://embedded-messaging.gservice.emarsys.net/embedded-messaging/fake-api/v1/testAppCode/tags")
+        everySuspend { mockUrlFactory.create(ECUrlType.FetchEmbeddedMessages) } returns Url(
+            "https://embedded-messaging.gservice.emarsys.net/embedded-messaging/fake-api/v1/testAppCode/messages",
+        )
+        everySuspend { mockUrlFactory.create(ECUrlType.FetchBadgeCount) } returns Url(
+            "https://embedded-messaging.gservice.emarsys.net/embedded-messaging/fake-api/v1/testAppCode/badge-count",
+        )
+        everySuspend { mockUrlFactory.create(ECUrlType.FetchMeta) } returns Url(
+            "https://embedded-messaging.gservice.emarsys.net/embedded-messaging/fake-api/v1/testAppCode/meta",
+        )
+        everySuspend { mockUrlFactory.create(ECUrlType.UpdateTagsForMessages) } returns Url(
+            "https://embedded-messaging.gservice.emarsys.net/embedded-messaging/fake-api/v1/testAppCode/tags",
+        )
 
         embeddedMessagesRequestFactory = EmbeddedMessagesRequestFactory(mockUrlFactory, json)
     }
@@ -45,8 +53,8 @@ class EmbeddedMessagesRequestFactoryTests {
             SdkEvent.Internal.EmbeddedMessaging.FetchMessages(
                 nackCount = 0,
                 offset = 0,
-                categoryIds = emptyList()
-            )
+                categoryIds = emptyList(),
+            ),
         )
 
         result.method shouldBe HttpMethod.Get
@@ -54,19 +62,19 @@ class EmbeddedMessagesRequestFactoryTests {
     }
 
     @Test
-    fun create_should_return_request_for_fetchMessages_endpoint_whenOffset_isSmallerThanZero() =
-        runTest {
-            val result = embeddedMessagesRequestFactory.create(
-                SdkEvent.Internal.EmbeddedMessaging.FetchMessages(
-                    nackCount = 0,
-                    offset = -12,
-                    categoryIds = emptyList()
-                )
-            )
+    fun create_should_return_request_for_fetchMessages_endpoint_whenOffset_isSmallerThanZero() = runTest {
+        val result = embeddedMessagesRequestFactory.create(
+            SdkEvent.Internal.EmbeddedMessaging.FetchMessages(
+                nackCount = 0,
+                offset = -12,
+                categoryIds = emptyList(),
+            ),
+        )
 
-            result.method shouldBe HttpMethod.Get
-            result.url.toString() shouldBe "https://embedded-messaging.gservice.emarsys.net/embedded-messaging/fake-api/v1/testAppCode/messages"
-        }
+        result.method shouldBe HttpMethod.Get
+        result.url.toString() shouldBe
+            "https://embedded-messaging.gservice.emarsys.net/embedded-messaging/fake-api/v1/testAppCode/messages"
+    }
 
     @Test
     fun create_should_return_request_for_fetchMessages_withOffsetAndCategoryIds() = runTest {
@@ -74,12 +82,13 @@ class EmbeddedMessagesRequestFactoryTests {
             SdkEvent.Internal.EmbeddedMessaging.FetchMessages(
                 nackCount = 0,
                 offset = 40,
-                categoryIds = listOf("1", "2")
-            )
+                categoryIds = listOf("1", "2"),
+            ),
         )
 
         result.method shouldBe HttpMethod.Get
-        result.url.toString() shouldBe "https://embedded-messaging.gservice.emarsys.net/embedded-messaging/fake-api/v1/testAppCode/messages?%24skip=40&filterCategoryIds=1%2C2"
+        result.url.toString() shouldBe
+            "https://embedded-messaging.gservice.emarsys.net/embedded-messaging/fake-api/v1/testAppCode/messages?%24skip=40&filterCategoryIds=1%2C2"
     }
 
     @Test
@@ -89,28 +98,30 @@ class EmbeddedMessagesRequestFactoryTests {
                 nackCount = 0,
                 offset = 40,
                 categoryIds = listOf("1", "2"),
-                filterUnopenedMessages = true
-            )
+                filterUnopenedMessages = true,
+            ),
         )
 
         result.method shouldBe HttpMethod.Get
-        result.url.toString() shouldBe "https://embedded-messaging.gservice.emarsys.net/embedded-messaging/fake-api/v1/testAppCode/messages?%24skip=40&filterCategoryIds=1%2C2&filterUnopened=true"
+        result.url.toString() shouldBe
+            "https://embedded-messaging.gservice.emarsys.net/embedded-messaging/fake-api/v1/testAppCode/messages?%24skip=40&filterCategoryIds=1%2C2&filterUnopened=true"
     }
 
     @Test
     fun create_should_return_request_for_fetchBadgeCount() = runTest {
         val result = embeddedMessagesRequestFactory.create(
-            SdkEvent.Internal.EmbeddedMessaging.FetchBadgeCount(nackCount = 0)
+            SdkEvent.Internal.EmbeddedMessaging.FetchBadgeCount(nackCount = 0),
         )
 
         result.method shouldBe HttpMethod.Get
-        result.url.toString() shouldBe "https://embedded-messaging.gservice.emarsys.net/embedded-messaging/fake-api/v1/testAppCode/badge-count"
+        result.url.toString() shouldBe
+            "https://embedded-messaging.gservice.emarsys.net/embedded-messaging/fake-api/v1/testAppCode/badge-count"
     }
 
     @Test
     fun create_should_return_request_for_fetchMeta() = runTest {
         val result = embeddedMessagesRequestFactory.create(
-            SdkEvent.Internal.EmbeddedMessaging.FetchMeta(nackCount = 0)
+            SdkEvent.Internal.EmbeddedMessaging.FetchMeta(nackCount = 0),
         )
 
         result.method shouldBe HttpMethod.Get
@@ -124,15 +135,15 @@ class EmbeddedMessagesRequestFactoryTests {
             messageId = "messageId",
             operation = TagOperation.Add,
             tag = "seen",
-            trackingInfo = trackingInfo
+            trackingInfo = trackingInfo,
         )
 
 
         val result = embeddedMessagesRequestFactory.create(
             SdkEvent.Internal.EmbeddedMessaging.UpdateTagsForMessages(
                 nackCount = 0,
-                updateData = updateData
-            )
+                updateData = updateData,
+            ),
         )
 
         result.method shouldBe HttpMethod.Patch
@@ -147,27 +158,27 @@ class EmbeddedMessagesRequestFactoryTests {
             messageId = "messageId",
             operation = TagOperation.Add,
             tag = "read",
-            trackingInfo = trackingInfo
+            trackingInfo = trackingInfo,
         )
 
         val updateData2 = MessageTagUpdate(
             messageId = "messageId2",
             operation = TagOperation.Add,
             tag = "seen",
-            trackingInfo = trackingInfo
+            trackingInfo = trackingInfo,
         )
 
         val result = embeddedMessagesRequestFactory.createBatched(
             listOf(
                 SdkEvent.Internal.EmbeddedMessaging.UpdateTagsForMessages(
                     nackCount = 0,
-                    updateData = updateData1
+                    updateData = updateData1,
                 ),
                 SdkEvent.Internal.EmbeddedMessaging.UpdateTagsForMessages(
                     nackCount = 0,
-                    updateData = updateData2
-                )
-            )
+                    updateData = updateData2,
+                ),
+            ),
         )
         val expectedBody = JsonUtil.json.encodeToString(listOf(updateData1, updateData2))
 
@@ -183,12 +194,13 @@ class EmbeddedMessagesRequestFactoryTests {
             SdkEvent.Internal.EmbeddedMessaging.FetchNextPage(
                 nackCount = 0,
                 offset = offset,
-                categoryIds = emptyList()
-            )
+                categoryIds = emptyList(),
+            ),
         )
 
         result.method shouldBe HttpMethod.Get
-        result.url.toString() shouldBe "https://embedded-messaging.gservice.emarsys.net/embedded-messaging/fake-api/v1/testAppCode/messages?%24skip=$offset"
+        result.url.toString() shouldBe
+            "https://embedded-messaging.gservice.emarsys.net/embedded-messaging/fake-api/v1/testAppCode/messages?%24skip=$offset"
     }
 
     @Test
@@ -198,12 +210,13 @@ class EmbeddedMessagesRequestFactoryTests {
             SdkEvent.Internal.EmbeddedMessaging.FetchNextPage(
                 nackCount = 0,
                 offset = offset,
-                categoryIds = listOf("1", "2")
-            )
+                categoryIds = listOf("1", "2"),
+            ),
         )
 
         result.method shouldBe HttpMethod.Get
-        result.url.toString() shouldBe "https://embedded-messaging.gservice.emarsys.net/embedded-messaging/fake-api/v1/testAppCode/messages?%24skip=$offset&filterCategoryIds=1%2C2"
+        result.url.toString() shouldBe
+            "https://embedded-messaging.gservice.emarsys.net/embedded-messaging/fake-api/v1/testAppCode/messages?%24skip=$offset&filterCategoryIds=1%2C2"
     }
 
     @Test
@@ -215,30 +228,30 @@ class EmbeddedMessagesRequestFactoryTests {
                 nackCount = 0,
                 offset = offset,
                 categoryIds = emptyList(),
-                filterUnopenedMessages = filterUnopenedMessages
-            )
+                filterUnopenedMessages = filterUnopenedMessages,
+            ),
         )
 
         result.method shouldBe HttpMethod.Companion.Get
-        result.url.toString() shouldBe "https://embedded-messaging.gservice.emarsys.net/embedded-messaging/fake-api/v1/testAppCode/messages?%24skip=$offset&filterUnopened=$filterUnopenedMessages"
+        result.url.toString() shouldBe
+            "https://embedded-messaging.gservice.emarsys.net/embedded-messaging/fake-api/v1/testAppCode/messages?%24skip=$offset&filterUnopened=$filterUnopenedMessages"
     }
 
     @Test
-    fun create_should_return_request_for_fetchNextPage_withFilterUnopenedTrue_and_NotEmptyCategoryIds() =
-        runTest {
-            val offset = 20
-            val filterUnopenedMessages = true
-            val result = embeddedMessagesRequestFactory.create(
-                SdkEvent.Internal.EmbeddedMessaging.FetchNextPage(
-                    nackCount = 0,
-                    offset = offset,
-                    categoryIds = listOf("1", "2"),
-                    filterUnopenedMessages = filterUnopenedMessages
-                )
-            )
+    fun create_should_return_request_for_fetchNextPage_withFilterUnopenedTrue_and_NotEmptyCategoryIds() = runTest {
+        val offset = 20
+        val filterUnopenedMessages = true
+        val result = embeddedMessagesRequestFactory.create(
+            SdkEvent.Internal.EmbeddedMessaging.FetchNextPage(
+                nackCount = 0,
+                offset = offset,
+                categoryIds = listOf("1", "2"),
+                filterUnopenedMessages = filterUnopenedMessages,
+            ),
+        )
 
-            result.method shouldBe HttpMethod.Companion.Get
-            result.url.toString() shouldBe "https://embedded-messaging.gservice.emarsys.net/embedded-messaging/fake-api/v1/testAppCode/messages?%24skip=$offset&filterCategoryIds=1%2C2&filterUnopened=$filterUnopenedMessages"
-        }
-
+        result.method shouldBe HttpMethod.Companion.Get
+        result.url.toString() shouldBe
+            "https://embedded-messaging.gservice.emarsys.net/embedded-messaging/fake-api/v1/testAppCode/messages?%24skip=$offset&filterCategoryIds=1%2C2&filterUnopened=$filterUnopenedMessages"
+    }
 }

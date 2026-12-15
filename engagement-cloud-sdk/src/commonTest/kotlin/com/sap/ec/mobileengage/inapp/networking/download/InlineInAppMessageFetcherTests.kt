@@ -28,7 +28,6 @@ import io.ktor.http.Headers
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.Url
-import io.ktor.http.HttpHeaders as KtorHttpHeaders
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -40,6 +39,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import io.ktor.http.HttpHeaders as KtorHttpHeaders
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class InlineInAppMessageFetcherTests {
@@ -67,7 +67,7 @@ class InlineInAppMessageFetcherTests {
             mockECNetworkClient,
             mockUrlFactory,
             json,
-            mockLogger
+            mockLogger,
         )
 
         everySuspend { mockUrlFactory.create(any()) } returns testUrl
@@ -92,7 +92,7 @@ class InlineInAppMessageFetcherTests {
             originalRequest = UrlRequest(testUrl, HttpMethod.Post),
             status = HttpStatusCode.OK,
             headers = Headers.Empty,
-            bodyAsText = responseJson
+            bodyAsText = responseJson,
         )
 
         everySuspend { mockECNetworkClient.send(any()) } returns Result.success(response)
@@ -128,7 +128,7 @@ class InlineInAppMessageFetcherTests {
             originalRequest = UrlRequest(testUrl, HttpMethod.Post),
             status = HttpStatusCode.OK,
             headers = Headers.Empty,
-            bodyAsText = responseJson
+            bodyAsText = responseJson,
         )
 
         everySuspend { mockECNetworkClient.send(any()) } returns Result.success(response)
@@ -157,7 +157,7 @@ class InlineInAppMessageFetcherTests {
             originalRequest = UrlRequest(testUrl, HttpMethod.Post),
             status = HttpStatusCode.OK,
             headers = Headers.Empty,
-            bodyAsText = responseJson
+            bodyAsText = responseJson,
         )
 
         everySuspend { mockECNetworkClient.send(any()) } returns Result.success(response)
@@ -186,7 +186,7 @@ class InlineInAppMessageFetcherTests {
             originalRequest = UrlRequest(testUrl, HttpMethod.Post),
             status = HttpStatusCode.OK,
             headers = Headers.Empty,
-            bodyAsText = responseJson
+            bodyAsText = responseJson,
         )
 
         everySuspend { mockECNetworkClient.send(any()) } returns Result.success(response)
@@ -204,7 +204,7 @@ class InlineInAppMessageFetcherTests {
             originalRequest = UrlRequest(testUrl, HttpMethod.Post),
             status = HttpStatusCode.NoContent,
             headers = Headers.Empty,
-            bodyAsText = responseJson
+            bodyAsText = responseJson,
         )
 
         everySuspend { mockECNetworkClient.send(any()) } returns Result.success(response)
@@ -237,7 +237,7 @@ class InlineInAppMessageFetcherTests {
             originalRequest = UrlRequest(testUrl, HttpMethod.Post),
             status = HttpStatusCode.OK,
             headers = Headers.Empty,
-            bodyAsText = "invalid json"
+            bodyAsText = "invalid json",
         )
 
         everySuspend { mockECNetworkClient.send(any()) } returns Result.success(response)
@@ -263,19 +263,19 @@ class InlineInAppMessageFetcherTests {
             originalRequest = UrlRequest(testRichContentUrl, HttpMethod.Get),
             status = HttpStatusCode.OK,
             headers = Headers.Empty,
-            bodyAsText = urlHolderJson
+            bodyAsText = urlHolderJson,
         )
 
         val richContentResponse = Response(
             originalRequest = UrlRequest(Url(contentUrl), HttpMethod.Get),
             status = HttpStatusCode.OK,
             headers = Headers.Empty,
-            bodyAsText = htmlContent
+            bodyAsText = htmlContent,
         )
 
         everySuspend { mockECNetworkClient.send(any()) } returns Result.success(urlHolderResponse)
         everySuspend { mockGenericNetworkClient.send(any()) } returns Result.success(
-            richContentResponse
+            richContentResponse,
         )
 
         val result = fetcher.fetch(testRichContentUrl, testTrackingInfo)
@@ -301,7 +301,7 @@ class InlineInAppMessageFetcherTests {
             originalRequest = UrlRequest(testRichContentUrl, HttpMethod.Get),
             status = HttpStatusCode.OK,
             headers = Headers.Empty,
-            bodyAsText = urlHolderJson
+            bodyAsText = urlHolderJson,
         )
 
         everySuspend { mockECNetworkClient.send(any()) } returns Result.success(urlHolderResponse)
@@ -326,7 +326,7 @@ class InlineInAppMessageFetcherTests {
             originalRequest = UrlRequest(testRichContentUrl, HttpMethod.Get),
             status = HttpStatusCode.OK,
             headers = Headers.Empty,
-            bodyAsText = urlHolderJson
+            bodyAsText = urlHolderJson,
         )
 
         everySuspend { mockECNetworkClient.send(any()) } returns Result.success(urlHolderResponse)
@@ -351,7 +351,7 @@ class InlineInAppMessageFetcherTests {
             originalRequest = UrlRequest(testRichContentUrl, HttpMethod.Get),
             status = HttpStatusCode.OK,
             headers = Headers.Empty,
-            bodyAsText = urlHolderJson
+            bodyAsText = urlHolderJson,
         )
 
         everySuspend { mockECNetworkClient.send(any()) } returns Result.success(urlHolderResponse)
@@ -393,7 +393,7 @@ class InlineInAppMessageFetcherTests {
             originalRequest = UrlRequest(contentUrl, HttpMethod.Get),
             status = HttpStatusCode.OK,
             headers = Headers.Empty,
-            bodyAsText = ""
+            bodyAsText = "",
         )
 
         everySuspend { mockECNetworkClient.send(any()) } returns Result.success(response)
@@ -415,14 +415,14 @@ class InlineInAppMessageFetcherTests {
             originalRequest = UrlRequest(testRichContentUrl, HttpMethod.Get),
             status = HttpStatusCode.OK,
             headers = Headers.Empty,
-            bodyAsText = urlHolderJson
+            bodyAsText = urlHolderJson,
         )
 
         val richContentResponse = Response(
             originalRequest = UrlRequest(Url(contentUrl), HttpMethod.Get),
             status = HttpStatusCode.OK,
             headers = Headers.Empty,
-            bodyAsText = htmlContent
+            bodyAsText = htmlContent,
         )
 
         everySuspend { mockECNetworkClient.send(any()) } returns Result.success(urlHolderResponse)
@@ -442,51 +442,49 @@ class InlineInAppMessageFetcherTests {
     }
 
     @Test
-    fun fetch_byViewId_shouldPropagateCancellationException_whenCoroutineIsCancelled() =
-        runTest {
-            val testJob = Job()
-            val testScope = CoroutineScope(StandardTestDispatcher(testScheduler) + testJob)
+    fun fetch_byViewId_shouldPropagateCancellationException_whenCoroutineIsCancelled() = runTest {
+        val testJob = Job()
+        val testScope = CoroutineScope(StandardTestDispatcher(testScheduler) + testJob)
 
-            everySuspend { mockECNetworkClient.send(any()) } calls {
-                testJob.cancel()
-                throw CancellationException("Job was cancelled")
-            }
-
-            testScope.launch {
-                fetcher.fetch(testViewId)
-            }
-            advanceUntilIdle()
-
-            verifySuspend(VerifyMode.exactly(0)) {
-                mockLogger.error(
-                    "Exception occurred while fetching or decoding inline message for viewId: $testViewId",
-                    any<Throwable>()
-                )
-            }
+        everySuspend { mockECNetworkClient.send(any()) } calls {
+            testJob.cancel()
+            throw CancellationException("Job was cancelled")
         }
+
+        testScope.launch {
+            fetcher.fetch(testViewId)
+        }
+        advanceUntilIdle()
+
+        verifySuspend(VerifyMode.exactly(0)) {
+            mockLogger.error(
+                "Exception occurred while fetching or decoding inline message for viewId: $testViewId",
+                any<Throwable>(),
+            )
+        }
+    }
 
     @Test
-    fun fetch_byUrl_shouldPropagateCancellationException_whenCoroutineIsCancelled() =
-        runTest {
-            val testJob = Job()
-            val testScope = CoroutineScope(StandardTestDispatcher(testScheduler) + testJob)
-            val contentUrl = Url("https://sap.com/inline-content")
+    fun fetch_byUrl_shouldPropagateCancellationException_whenCoroutineIsCancelled() = runTest {
+        val testJob = Job()
+        val testScope = CoroutineScope(StandardTestDispatcher(testScheduler) + testJob)
+        val contentUrl = Url("https://sap.com/inline-content")
 
-            everySuspend { mockECNetworkClient.send(any()) } calls {
-                testJob.cancel()
-                throw CancellationException("Job was cancelled")
-            }
-
-            testScope.launch {
-                fetcher.fetch(contentUrl, testTrackingInfo)
-            }
-            advanceUntilIdle()
-
-            verifySuspend(VerifyMode.exactly(0)) {
-                mockLogger.error(
-                    "Exception occurred while fetching inline message from url: $contentUrl",
-                    any<Throwable>()
-                )
-            }
+        everySuspend { mockECNetworkClient.send(any()) } calls {
+            testJob.cancel()
+            throw CancellationException("Job was cancelled")
         }
+
+        testScope.launch {
+            fetcher.fetch(contentUrl, testTrackingInfo)
+        }
+        advanceUntilIdle()
+
+        verifySuspend(VerifyMode.exactly(0)) {
+            mockLogger.error(
+                "Exception occurred while fetching inline message from url: $contentUrl",
+                any<Throwable>(),
+            )
+        }
+    }
 }

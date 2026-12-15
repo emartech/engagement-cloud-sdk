@@ -27,5 +27,4 @@ class PlatformInitializerTests {
         verifySuspend { pushNotificationClickHandler.register() }
         verifySuspend { webBadgeCountHandler.register() }
     }
-
 }

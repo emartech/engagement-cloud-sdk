@@ -15,7 +15,7 @@ class DefaultUrlTests {
         "embeddedMessagingBaseUrl - origin",
         "ecJsBridgeUrl - origin",
         "jsBridgeSignatureUrl - origin",
-        "recommendationBaseUrl - origin"
+        "recommendationBaseUrl - origin",
     )
 
     @Test
@@ -29,7 +29,7 @@ class DefaultUrlTests {
             "embeddedMessagingBaseUrl - origin",
             "ecJsBridgeUrl - origin",
             "jsBridgeSignatureUrl - origin",
-            "recommendationBaseUrl - origin"
+            "recommendationBaseUrl - origin",
         )
         val result = defaultUrls.copyWith(
             clientServiceBaseUrl = "clientServiceBaseUrl - new",
@@ -38,5 +38,4 @@ class DefaultUrlTests {
 
         result shouldBe expected
     }
-
 }

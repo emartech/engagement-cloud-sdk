@@ -55,14 +55,13 @@ class EmbeddedMessagingPagingSourceTests {
 
         everySuspend { mockLogger.trace(any()) } returns Unit
         everySuspend { mockLogger.error(any(), any<Throwable>()) } returns Unit
-
     }
 
     private fun createEmbeddedMessagingPagingSource(
         filterUnopenedOnly: Boolean = false,
         selectedCategoryIds: List<String> = emptyList(),
         setCategories: (List<Category>) -> Unit = { },
-        hasContactToken: () -> Boolean = { true }
+        hasContactToken: () -> Boolean = { true },
     ) = EmbeddedMessagingPagingSource(
         listPageModel = mockListPageModel,
         filterUnopenedOnly = filterUnopenedOnly,
@@ -73,7 +72,7 @@ class EmbeddedMessagingPagingSourceTests {
         sdkEventDistributor = mockSdkEventDistributor,
         mockSdkContext,
         logger = mockLogger,
-        hasContactToken = hasContactToken
+        hasContactToken = hasContactToken,
     )
 
     @Test
@@ -81,212 +80,232 @@ class EmbeddedMessagingPagingSourceTests {
         val embeddedMessagingPagingSource = createEmbeddedMessagingPagingSource()
         everySuspend {
             mockListPageModel.fetchMessagesWithCategories(
-                false, emptyList()
+                false,
+                emptyList(),
             )
         } returns Result.success(
             MessagesWithCategories(
-                messages = emptyList(), categories = emptyList(), isEndReached = false
-            )
+                messages = emptyList(),
+                categories = emptyList(),
+                isEndReached = false,
+            ),
         )
         val result: PagingSource.LoadResult<Int, MessageItemViewModelApi> =
             embeddedMessagingPagingSource.load(
                 PagingSource.LoadParams.Refresh(
-                    key = null, loadSize = 20, placeholdersEnabled = false
-                )
+                    key = null,
+                    loadSize = 20,
+                    placeholdersEnabled = false,
+                ),
             )
 
         verifySuspend {
             mockListPageModel.fetchMessagesWithCategories(
-                filterUnopenedOnly = false, categoryIds = emptyList()
+                filterUnopenedOnly = false,
+                categoryIds = emptyList(),
             )
         }
         (result is PagingSource.LoadResult.Error) shouldBe false
     }
 
     @Test
-    fun testLoad_shouldNot_call_fetchMessagesWithCategories_when_contactTokenIsNotAvailable() =
-        runTest {
-            val embeddedMessagingPagingSource =
-                createEmbeddedMessagingPagingSource(hasContactToken = { false })
+    fun testLoad_shouldNot_call_fetchMessagesWithCategories_when_contactTokenIsNotAvailable() = runTest {
+        val embeddedMessagingPagingSource =
+            createEmbeddedMessagingPagingSource(hasContactToken = { false })
 
-            val result =
-                embeddedMessagingPagingSource.load(
-                    PagingSource.LoadParams.Refresh(
-                        key = null, loadSize = 20, placeholdersEnabled = false
-                    )
-                )
-
-            verifySuspend(VerifyMode.exactly(0)) {
-                mockListPageModel.fetchMessagesWithCategories(
-                    filterUnopenedOnly = any(), categoryIds = any()
-                )
-            }
-            verifySuspend(VerifyMode.exactly(0)) {
-                mockListPageModel.fetchNextPage()
-            }
-
-            with(result as PagingSource.LoadResult.Page) {
-                data shouldBe emptyList()
-                prevKey shouldBe null
-                nextKey shouldBe null
-            }
-        }
-
-    @Test
-    fun testLoad_shouldNot_call_fetchMessagesWithCategories_when_SdkIsNotActive() =
-        runTest {
-            everySuspend { mockSdkContext.currentSdkState } returns MutableStateFlow(SdkState.Initialized)
-            val embeddedMessagingPagingSource =
-                createEmbeddedMessagingPagingSource(hasContactToken = { true })
-
-            val result =
-                embeddedMessagingPagingSource.load(
-                    PagingSource.LoadParams.Refresh(
-                        key = null, loadSize = 20, placeholdersEnabled = false
-                    )
-                )
-
-            verifySuspend(VerifyMode.exactly(0)) {
-                mockListPageModel.fetchMessagesWithCategories(
-                    filterUnopenedOnly = any(), categoryIds = any()
-                )
-            }
-            verifySuspend(VerifyMode.exactly(0)) {
-                mockListPageModel.fetchNextPage()
-            }
-
-            with(result as PagingSource.LoadResult.Page) {
-                data shouldBe emptyList()
-                prevKey shouldBe null
-                nextKey shouldBe null
-            }
-        }
-
-    @Test
-    fun testLoad_shouldNot_call_fetchMessagesWithCategories_when_EmbeddedMessagingDisabled() =
-        runTest {
-            everySuspend { mockSdkContext.features } returns mutableSetOf()
-            val embeddedMessagingPagingSource =
-                createEmbeddedMessagingPagingSource(hasContactToken = { true })
-
-            val result =
-                embeddedMessagingPagingSource.load(
-                    PagingSource.LoadParams.Refresh(
-                        key = null, loadSize = 20, placeholdersEnabled = false
-                    )
-                )
-
-            verifySuspend(VerifyMode.exactly(0)) {
-                mockListPageModel.fetchMessagesWithCategories(
-                    filterUnopenedOnly = any(), categoryIds = any()
-                )
-            }
-            verifySuspend(VerifyMode.exactly(0)) {
-                mockListPageModel.fetchNextPage()
-            }
-
-            with(result as PagingSource.LoadResult.Page) {
-                data shouldBe emptyList()
-                prevKey shouldBe null
-                nextKey shouldBe null
-            }
-        }
-
-    @Test
-    fun testLoad_should_call_fetchMessagesWithCategories_when_invokedFirstTime_and_HandleErrors_WhenResultFailed() =
-        runTest {
-            val embeddedMessagingPagingSource = createEmbeddedMessagingPagingSource()
-            everySuspend {
-                mockListPageModel.fetchMessagesWithCategories(
-                    false, emptyList()
-                )
-            } returns Result.failure(
-                Exception("Test Exception")
+        val result =
+            embeddedMessagingPagingSource.load(
+                PagingSource.LoadParams.Refresh(
+                    key = null,
+                    loadSize = 20,
+                    placeholdersEnabled = false,
+                ),
             )
-            val result: PagingSource.LoadResult<Int, MessageItemViewModelApi> =
-                embeddedMessagingPagingSource.load(
-                    PagingSource.LoadParams.Refresh(
-                        key = null, loadSize = 20, placeholdersEnabled = false
-                    )
-                )
 
-            verifySuspend {
-                mockListPageModel.fetchMessagesWithCategories(
-                    filterUnopenedOnly = false, categoryIds = emptyList()
-                )
-            }
-            (result is PagingSource.LoadResult.Error) shouldBe true
+        verifySuspend(VerifyMode.exactly(0)) {
+            mockListPageModel.fetchMessagesWithCategories(
+                filterUnopenedOnly = any(),
+                categoryIds = any(),
+            )
         }
+        verifySuspend(VerifyMode.exactly(0)) {
+            mockListPageModel.fetchNextPage()
+        }
+
+        with(result as PagingSource.LoadResult.Page) {
+            data shouldBe emptyList()
+            prevKey shouldBe null
+            nextKey shouldBe null
+        }
+    }
+
+    @Test
+    fun testLoad_shouldNot_call_fetchMessagesWithCategories_when_SdkIsNotActive() = runTest {
+        everySuspend { mockSdkContext.currentSdkState } returns MutableStateFlow(SdkState.Initialized)
+        val embeddedMessagingPagingSource =
+            createEmbeddedMessagingPagingSource(hasContactToken = { true })
+
+        val result =
+            embeddedMessagingPagingSource.load(
+                PagingSource.LoadParams.Refresh(
+                    key = null,
+                    loadSize = 20,
+                    placeholdersEnabled = false,
+                ),
+            )
+
+        verifySuspend(VerifyMode.exactly(0)) {
+            mockListPageModel.fetchMessagesWithCategories(
+                filterUnopenedOnly = any(),
+                categoryIds = any(),
+            )
+        }
+        verifySuspend(VerifyMode.exactly(0)) {
+            mockListPageModel.fetchNextPage()
+        }
+
+        with(result as PagingSource.LoadResult.Page) {
+            data shouldBe emptyList()
+            prevKey shouldBe null
+            nextKey shouldBe null
+        }
+    }
+
+    @Test
+    fun testLoad_shouldNot_call_fetchMessagesWithCategories_when_EmbeddedMessagingDisabled() = runTest {
+        everySuspend { mockSdkContext.features } returns mutableSetOf()
+        val embeddedMessagingPagingSource =
+            createEmbeddedMessagingPagingSource(hasContactToken = { true })
+
+        val result =
+            embeddedMessagingPagingSource.load(
+                PagingSource.LoadParams.Refresh(
+                    key = null,
+                    loadSize = 20,
+                    placeholdersEnabled = false,
+                ),
+            )
+
+        verifySuspend(VerifyMode.exactly(0)) {
+            mockListPageModel.fetchMessagesWithCategories(
+                filterUnopenedOnly = any(),
+                categoryIds = any(),
+            )
+        }
+        verifySuspend(VerifyMode.exactly(0)) {
+            mockListPageModel.fetchNextPage()
+        }
+
+        with(result as PagingSource.LoadResult.Page) {
+            data shouldBe emptyList()
+            prevKey shouldBe null
+            nextKey shouldBe null
+        }
+    }
+
+    @Test
+    fun testLoad_should_call_fetchMessagesWithCategories_when_invokedFirstTime_and_HandleErrors_WhenResultFailed() = runTest {
+        val embeddedMessagingPagingSource = createEmbeddedMessagingPagingSource()
+        everySuspend {
+            mockListPageModel.fetchMessagesWithCategories(
+                false,
+                emptyList(),
+            )
+        } returns Result.failure(
+            Exception("Test Exception"),
+        )
+        val result: PagingSource.LoadResult<Int, MessageItemViewModelApi> =
+            embeddedMessagingPagingSource.load(
+                PagingSource.LoadParams.Refresh(
+                    key = null,
+                    loadSize = 20,
+                    placeholdersEnabled = false,
+                ),
+            )
+
+        verifySuspend {
+            mockListPageModel.fetchMessagesWithCategories(
+                filterUnopenedOnly = false,
+                categoryIds = emptyList(),
+            )
+        }
+        (result is PagingSource.LoadResult.Error) shouldBe true
+    }
 
     @Test
     fun testLoad_should_catch_Exception_onFailure() = runTest {
         val embeddedMessagingPagingSource = createEmbeddedMessagingPagingSource()
         everySuspend {
             mockListPageModel.fetchMessagesWithCategories(
-                false, emptyList()
+                false,
+                emptyList(),
             )
         } throws Exception("Test Exception")
 
         val result: PagingSource.LoadResult<Int, MessageItemViewModelApi> =
             embeddedMessagingPagingSource.load(
                 PagingSource.LoadParams.Refresh(
-                    key = null, loadSize = 20, placeholdersEnabled = false
-                )
+                    key = null,
+                    loadSize = 20,
+                    placeholdersEnabled = false,
+                ),
             )
 
         (result is PagingSource.LoadResult.Error) shouldBe true
     }
 
     @Test
-    fun testLoad_should_call_fetchNextPage_when_notOnFirstPage_andHandleError_whenResultFailed() =
-        runTest {
-            val embeddedMessagingPagingSource = createEmbeddedMessagingPagingSource()
-            everySuspend {
-                mockListPageModel.fetchNextPage()
-            } returns Result.failure(
-                Exception("Test Exception")
+    fun testLoad_should_call_fetchNextPage_when_notOnFirstPage_andHandleError_whenResultFailed() = runTest {
+        val embeddedMessagingPagingSource = createEmbeddedMessagingPagingSource()
+        everySuspend {
+            mockListPageModel.fetchNextPage()
+        } returns Result.failure(
+            Exception("Test Exception"),
+        )
+        val result: PagingSource.LoadResult<Int, MessageItemViewModelApi> =
+            embeddedMessagingPagingSource.load(
+                PagingSource.LoadParams.Refresh(
+                    key = 1,
+                    loadSize = 20,
+                    placeholdersEnabled = false,
+                ),
             )
-            val result: PagingSource.LoadResult<Int, MessageItemViewModelApi> =
-                embeddedMessagingPagingSource.load(
-                    PagingSource.LoadParams.Refresh(
-                        key = 1, loadSize = 20, placeholdersEnabled = false
-                    )
-                )
 
-            verifySuspend {
-                mockListPageModel.fetchNextPage()
-            }
-            (result is PagingSource.LoadResult.Error) shouldBe true
+        verifySuspend {
+            mockListPageModel.fetchNextPage()
         }
+        (result is PagingSource.LoadResult.Error) shouldBe true
+    }
 
     @Test
-    fun testLoad_should_return_EmptyLoadResultPageWithNullNextKeyAndEmptyData_when_LastPageReachedExceptionThrown() =
-        runTest {
-            val embeddedMessagingPagingSource = createEmbeddedMessagingPagingSource()
-            everySuspend {
-                mockListPageModel.fetchNextPage()
-            } returns Result.failure(LastPageReachedException("Can't fetch more pages because last page reached"))
+    fun testLoad_should_return_EmptyLoadResultPageWithNullNextKeyAndEmptyData_when_LastPageReachedExceptionThrown() = runTest {
+        val embeddedMessagingPagingSource = createEmbeddedMessagingPagingSource()
+        everySuspend {
+            mockListPageModel.fetchNextPage()
+        } returns Result.failure(LastPageReachedException("Can't fetch more pages because last page reached"))
 
-            val actualPageNumber = 7
+        val actualPageNumber = 7
 
-            everySuspend { mockLogger.debug(any<String>()) } returns Unit
+        everySuspend { mockLogger.debug(any<String>()) } returns Unit
 
-            val result: PagingSource.LoadResult<Int, MessageItemViewModelApi> =
-                embeddedMessagingPagingSource.load(
-                    PagingSource.LoadParams.Append(
-                        key = actualPageNumber, loadSize = -1, placeholdersEnabled = true
-                    )
-                )
-
-            verifySuspend {
-                mockListPageModel.fetchNextPage()
-            }
-            result shouldBe PagingSource.LoadResult.Page(
-                data = emptyList(),
-                prevKey = actualPageNumber - 1,
-                nextKey = null
+        val result: PagingSource.LoadResult<Int, MessageItemViewModelApi> =
+            embeddedMessagingPagingSource.load(
+                PagingSource.LoadParams.Append(
+                    key = actualPageNumber,
+                    loadSize = -1,
+                    placeholdersEnabled = true,
+                ),
             )
+
+        verifySuspend {
+            mockListPageModel.fetchNextPage()
         }
+        result shouldBe PagingSource.LoadResult.Page(
+            data = emptyList(),
+            prevKey = actualPageNumber - 1,
+            nextKey = null,
+        )
+    }
 
     @Test
     fun testLoad_should_call_fetchNextPage_when_notOnFirstPage() = runTest {
@@ -295,14 +314,18 @@ class EmbeddedMessagingPagingSourceTests {
             mockListPageModel.fetchNextPage()
         } returns Result.success(
             MessagesWithCategories(
-                messages = emptyList(), categories = emptyList(), isEndReached = false
-            )
+                messages = emptyList(),
+                categories = emptyList(),
+                isEndReached = false,
+            ),
         )
         val result: PagingSource.LoadResult<Int, MessageItemViewModelApi> =
             embeddedMessagingPagingSource.load(
                 PagingSource.LoadParams.Refresh(
-                    key = 1, loadSize = 20, placeholdersEnabled = false
-                )
+                    key = 1,
+                    loadSize = 20,
+                    placeholdersEnabled = false,
+                ),
             )
 
         verifySuspend {
@@ -312,36 +335,38 @@ class EmbeddedMessagingPagingSourceTests {
     }
 
     @Test
-    fun testLoad_shouldPropagateCancellationException_whenFetchThrowsCancellationException() =
-        runTest {
-            val embeddedMessagingPagingSource = createEmbeddedMessagingPagingSource()
-            everySuspend {
-                mockListPageModel.fetchMessagesWithCategories(false, emptyList())
-            } throws CancellationException("coroutine cancelled")
+    fun testLoad_shouldPropagateCancellationException_whenFetchThrowsCancellationException() = runTest {
+        val embeddedMessagingPagingSource = createEmbeddedMessagingPagingSource()
+        everySuspend {
+            mockListPageModel.fetchMessagesWithCategories(false, emptyList())
+        } throws CancellationException("coroutine cancelled")
 
-            shouldThrow<CancellationException> {
-                embeddedMessagingPagingSource.load(
-                    PagingSource.LoadParams.Refresh(
-                        key = null, loadSize = 20, placeholdersEnabled = false
-                    )
-                )
-            }
+        shouldThrow<CancellationException> {
+            embeddedMessagingPagingSource.load(
+                PagingSource.LoadParams.Refresh(
+                    key = null,
+                    loadSize = 20,
+                    placeholdersEnabled = false,
+                ),
+            )
         }
+    }
 
     @Test
-    fun testLoad_shouldPropagateCancellationException_whenFetchNextPageThrowsCancellationException() =
-        runTest {
-            val embeddedMessagingPagingSource = createEmbeddedMessagingPagingSource()
-            everySuspend { mockListPageModel.fetchNextPage() } throws CancellationException("coroutine cancelled")
+    fun testLoad_shouldPropagateCancellationException_whenFetchNextPageThrowsCancellationException() = runTest {
+        val embeddedMessagingPagingSource = createEmbeddedMessagingPagingSource()
+        everySuspend { mockListPageModel.fetchNextPage() } throws CancellationException("coroutine cancelled")
 
-            shouldThrow<CancellationException> {
-                embeddedMessagingPagingSource.load(
-                    PagingSource.LoadParams.Refresh(
-                        key = 1, loadSize = 20, placeholdersEnabled = false
-                    )
-                )
-            }
+        shouldThrow<CancellationException> {
+            embeddedMessagingPagingSource.load(
+                PagingSource.LoadParams.Refresh(
+                    key = 1,
+                    loadSize = 20,
+                    placeholdersEnabled = false,
+                ),
+            )
         }
+    }
 
     @Test
     fun testGetRefreshKey_should_return_0() = runTest {
@@ -352,11 +377,10 @@ class EmbeddedMessagingPagingSourceTests {
                 pages = emptyList(),
                 anchorPosition = null,
                 config = PagingConfig(pageSize = 20),
-                leadingPlaceholderCount = 0
-            )
+                leadingPlaceholderCount = 0,
+            ),
         )
 
         result shouldBe 0
     }
-
 }

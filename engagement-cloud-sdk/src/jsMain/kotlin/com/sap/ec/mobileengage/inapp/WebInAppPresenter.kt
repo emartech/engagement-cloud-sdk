@@ -22,13 +22,13 @@ import web.html.HTMLElement
 internal class WebInAppPresenter(
     private val sdkEventDistributor: SdkEventDistributorApi,
     private val sdkDispatcher: CoroutineDispatcher,
-    private val logger: Logger
+    private val logger: Logger,
 ) : InAppPresenterApi {
     override suspend fun trackMetric(
         trackingInfo: String,
         loadingMetric: InAppLoadingMetric,
         onScreenTimeStart: Long,
-        onScreenTimeEnd: Long
+        onScreenTimeEnd: Long,
     ) {
         logger.metric(
             message = "InAppMetric",
@@ -36,23 +36,23 @@ internal class WebInAppPresenter(
                 put("trackingInfo", JsonPrimitive(trackingInfo))
                 put(
                     "loadingTimeStart",
-                    JsonPrimitive(loadingMetric.loadingStarted)
+                    JsonPrimitive(loadingMetric.loadingStarted),
                 )
                 put(
                     "loadingTimeEnd",
-                    JsonPrimitive(loadingMetric.loadingEnded)
+                    JsonPrimitive(loadingMetric.loadingEnded),
                 )
                 put(
                     "loadingTimeDuration",
-                    JsonPrimitive(loadingMetric.loadingEnded - loadingMetric.loadingStarted)
+                    JsonPrimitive(loadingMetric.loadingEnded - loadingMetric.loadingStarted),
                 )
                 put("onScreenTimeStart", JsonPrimitive(onScreenTimeStart))
                 put("onScreenTimeEnd", JsonPrimitive(onScreenTimeEnd))
                 put(
                     "onScreenTimeDuration",
-                    JsonPrimitive(onScreenTimeEnd - onScreenTimeStart)
+                    JsonPrimitive(onScreenTimeEnd - onScreenTimeStart),
                 )
-            }
+            },
         )
     }
 
@@ -60,7 +60,7 @@ internal class WebInAppPresenter(
         inAppView: InAppViewApi,
         webViewHolder: WebViewHolder,
         mode: InAppPresentationMode,
-        animation: InAppPresentationAnimation?
+        animation: InAppPresentationAnimation?,
     ) {
         val inAppMessage = inAppView.inAppMessage
         if (inAppMessage.type == InAppType.INLINE || inAppMessage.type.name == "INLINE") {
@@ -78,8 +78,8 @@ internal class WebInAppPresenter(
         sdkEventDistributor.registerEvent(
             SdkEvent.Internal.InApp.Viewed(
                 trackingInfo = inAppView.inAppMessage.trackingInfo,
-                attributes = null
-            )
+                attributes = null,
+            ),
         )
         CoroutineScope(sdkDispatcher).launch {
             sdkEventDistributor.sdkEventFlow.first { it is SdkEvent.Internal.Sdk.Dismiss && it.id == inAppView.inAppMessage.dismissId }
@@ -89,33 +89,29 @@ internal class WebInAppPresenter(
         styledInAppView.let { document.body.appendChild(it) }
     }
 
-    private fun applyOverlayStyle(viewContainer: HTMLElement): HTMLElement {
-        return viewContainer.apply {
-            this.style.position = "fixed"
-            this.style.width = "100%"
-            this.style.height = "100%"
-            this.style.top = "0"
-            this.style.left = "0"
-            this.style.right = "0"
-            this.style.bottom = "0"
-            this.style.backgroundColor = "rgba(0,0,0,0.5)"
-            this.style.zIndex = "${Int.MAX_VALUE}"
-            this.style.cursor = "pointer"
-        }
+    private fun applyOverlayStyle(viewContainer: HTMLElement): HTMLElement = viewContainer.apply {
+        this.style.position = "fixed"
+        this.style.width = "100%"
+        this.style.height = "100%"
+        this.style.top = "0"
+        this.style.left = "0"
+        this.style.right = "0"
+        this.style.bottom = "0"
+        this.style.backgroundColor = "rgba(0,0,0,0.5)"
+        this.style.zIndex = "${Int.MAX_VALUE}"
+        this.style.cursor = "pointer"
     }
 
-    private fun applyRibbonStyle(viewContainer: HTMLElement): HTMLElement {
-        return viewContainer.apply {
-            this.style.position = "fixed"
-            this.style.width = "100%"
-            this.style.height = "20%"
-            this.style.top = "0"
-            this.style.left = "0"
-            this.style.right = "0"
-            this.style.bottom = "0"
-            this.style.backgroundColor = "rgba(0,0,0,0.5)"
-            this.style.zIndex = "${Int.MAX_VALUE - 1}"
-            this.style.cursor = "pointer"
-        }
+    private fun applyRibbonStyle(viewContainer: HTMLElement): HTMLElement = viewContainer.apply {
+        this.style.position = "fixed"
+        this.style.width = "100%"
+        this.style.height = "20%"
+        this.style.top = "0"
+        this.style.left = "0"
+        this.style.right = "0"
+        this.style.bottom = "0"
+        this.style.backgroundColor = "rgba(0,0,0,0.5)"
+        this.style.zIndex = "${Int.MAX_VALUE - 1}"
+        this.style.cursor = "pointer"
     }
 }

@@ -12,11 +12,9 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 
-internal class AndroidConnectionWatchDog(
-    private val connectivityManager: ConnectivityManager,
-    private val logger: Logger
-) :
-    ConnectionWatchDog, ConnectivityManager.NetworkCallback() {
+internal class AndroidConnectionWatchDog(private val connectivityManager: ConnectivityManager, private val logger: Logger) :
+    ConnectivityManager.NetworkCallback(),
+    ConnectionWatchDog {
 
     private val _isOnline = MutableStateFlow(isConnected())
 
@@ -52,12 +50,11 @@ internal class AndroidConnectionWatchDog(
                 buildJsonObject {
                     put(
                         "message",
-                        JsonPrimitive(ignored.message ?: "Error getting network connection")
+                        JsonPrimitive(ignored.message ?: "Error getting network connection"),
                     )
-                }
+                },
             )
         }
         false
     }
-
 }

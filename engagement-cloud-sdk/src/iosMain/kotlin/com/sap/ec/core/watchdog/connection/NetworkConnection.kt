@@ -6,5 +6,5 @@ internal enum class NetworkConnection {
     Cellular,
     Wired,
     Loopback,
-    Other
+    Other,
 }

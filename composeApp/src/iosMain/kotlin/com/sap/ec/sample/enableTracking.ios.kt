@@ -9,5 +9,6 @@ actual suspend fun enableTracking() {
         IosEngagementCloudSDKConfig("EMSE3-B4341"),
         onContactLinkingFailed = { onSuccess, onError ->
             LinkContactData.ContactFieldValueData("test@test.com")
-        })
+        },
+    )
 }

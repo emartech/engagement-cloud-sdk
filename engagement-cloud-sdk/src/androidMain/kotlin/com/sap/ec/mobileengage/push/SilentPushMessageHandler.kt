@@ -12,7 +12,7 @@ import kotlin.time.ExperimentalTime
 @OptIn(ExperimentalTime::class)
 internal class SilentPushMessageHandler(
     private val pushActionFactory: PushActionFactoryApi,
-    private val sdkEventDistributor: SdkEventDistributorApi
+    private val sdkEventDistributor: SdkEventDistributorApi,
 ) : PushHandler<AndroidPlatformData, SilentAndroidPushMessage> {
 
     override suspend fun handle(pushMessage: SilentAndroidPushMessage) {
@@ -23,8 +23,8 @@ internal class SilentPushMessageHandler(
         sdkEventDistributor.registerPublicEvent(
             AppEvent(
                 name = SILENT_PUSH_RECEIVED_EVENT_NAME,
-                source = EventSource.Push
-            )
+                source = EventSource.Push,
+            ),
         )
     }
 }

@@ -3,7 +3,5 @@ package com.sap.ec.core.providers.pagelocation
 import kotlinx.browser.window
 
 internal actual class PageLocationProvider : PageLocationProviderApi {
-    actual override fun provide(): String {
-        return window.location.href
-    }
+    actual override fun provide(): String = window.location.href
 }

@@ -10,7 +10,8 @@ internal class LoggingInApp(private val sdkContext: SdkContextApi, private val l
     override val isPaused: Boolean
         get() {
             val entry = LogEntry.createMethodNotAllowed<LoggingInApp>(
-                this, this::isPaused.name
+                this,
+                this::isPaused.name,
             )
             CoroutineScope(sdkContext.sdkDispatcher).launch {
                 logger.debug(entry)
@@ -20,14 +21,16 @@ internal class LoggingInApp(private val sdkContext: SdkContextApi, private val l
 
     override suspend fun pause() {
         val entry = LogEntry.createMethodNotAllowed(
-            this, this::pause.name
+            this,
+            this::pause.name,
         )
         logger.debug(entry)
     }
 
     override suspend fun resume() {
         val entry = LogEntry.createMethodNotAllowed(
-            this, this::resume.name
+            this,
+            this::resume.name,
         )
         logger.debug(entry)
     }

@@ -12,7 +12,7 @@ internal class EnableOrganizer(
     override val meStateMachine: StateMachineApi,
     override val sdkContext: SdkContextApi,
     private val ecSdkSession: SessionApi,
-    private val sdkLogger: Logger
+    private val sdkLogger: Logger,
 ) : EnableOrganizerApi {
 
     override suspend fun enableWithValidation(config: SdkConfig) {

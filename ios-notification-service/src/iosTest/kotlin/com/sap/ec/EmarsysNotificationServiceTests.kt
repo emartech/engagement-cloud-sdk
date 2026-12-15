@@ -40,11 +40,11 @@ class EngagementCloudNotificationServiceTests {
                             "id" to "testId",
                             "reporting" to """{"reportingKey":"reportingValue"}""",
                             "title" to "testTitle",
-                            "type" to "Dismiss"
-                        )
-                    )
-                )
-            )
+                            "type" to "Dismiss",
+                        ),
+                    ),
+                ),
+            ),
         )
         content.categoryIdentifier shouldBe ""
 
@@ -62,9 +62,9 @@ class EngagementCloudNotificationServiceTests {
         content.setUserInfo(
             mapOf(
                 "notification" to mapOf(
-                    "imageUrl" to "https://mobile-sdk-config-staging.gservice.emarsys.com/testing/Emarsys.png"
-                )
-            )
+                    "imageUrl" to "https://mobile-sdk-config-staging.gservice.emarsys.com/testing/Emarsys.png",
+                ),
+            ),
         )
         content.attachments shouldBe expectedAttachments
 

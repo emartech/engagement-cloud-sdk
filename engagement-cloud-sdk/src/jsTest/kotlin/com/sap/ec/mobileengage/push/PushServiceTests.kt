@@ -31,7 +31,7 @@ class PushServiceTests {
             mockServiceWorkerManager,
             mockWebPermissionHandler,
             mockStorage,
-            mockLogger
+            mockLogger,
         )
     }
 

@@ -6,17 +6,10 @@ import com.sap.ec.networking.clients.embedded.messaging.serializer.MessagesRespo
 import kotlinx.serialization.Serializable
 
 @Serializable(with = MessagesResponseSerializer::class)
-internal data class MessagesResponse(
-    val version: String,
-    val top: Int,
-    val meta: Meta,
-    val messages: List<EmbeddedMessage>,
-)
+internal data class MessagesResponse(val version: String, val top: Int, val meta: Meta, val messages: List<EmbeddedMessage>)
 
 @Serializable
-internal data class Meta(
-    val categories: List<MessageCategory>,
-)
+internal data class Meta(val categories: List<MessageCategory>)
 
 @Serializable
 internal data class EmbeddedMessage(
@@ -35,13 +28,7 @@ internal data class EmbeddedMessage(
 )
 
 @Serializable
-internal data class ListThumbnailImage(
-    val src: String,
-    val alt: String?
-)
+internal data class ListThumbnailImage(val src: String, val alt: String?)
 
 @Serializable
-data class Category(
-    val id: String,
-    val text: String
-)
+data class Category(val id: String, val text: String)

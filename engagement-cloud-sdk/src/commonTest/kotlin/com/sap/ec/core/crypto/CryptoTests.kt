@@ -19,7 +19,7 @@ class CryptoTests {
         const val TEST_SECRET = "test secret"
     }
     private val sdkLogger = SdkLogger("TestLoggerName", mock(MockMode.autofill), logConfigHolder = mock())
-    private val crypto = Crypto(sdkLogger,PUBLIC_KEY)
+    private val crypto = Crypto(sdkLogger, PUBLIC_KEY)
 
     @Test
     fun testVerify_should_returnTrue() = runTest {

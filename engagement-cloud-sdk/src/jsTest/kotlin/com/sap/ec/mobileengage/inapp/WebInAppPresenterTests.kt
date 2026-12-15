@@ -52,7 +52,7 @@ class WebInAppPresenterTests {
         presenter = WebInAppPresenter(
             sdkEventDistributor = mockSdkEventDistributor,
             sdkDispatcher = StandardTestDispatcher(),
-            logger = mockLogger
+            logger = mockLogger,
         )
     }
 
@@ -67,7 +67,7 @@ class WebInAppPresenterTests {
             dismissId = "testDismissId",
             type = type,
             trackingInfo = trackingInfo,
-            content = "testContent"
+            content = "testContent",
         )
         return mockView
     }
@@ -76,7 +76,7 @@ class WebInAppPresenterTests {
         val element = document.createElement("div")
         return WebWebViewHolder(
             webView = element,
-            metrics = InAppLoadingMetric(0, 0)
+            metrics = InAppLoadingMetric(0, 0),
         )
     }
 

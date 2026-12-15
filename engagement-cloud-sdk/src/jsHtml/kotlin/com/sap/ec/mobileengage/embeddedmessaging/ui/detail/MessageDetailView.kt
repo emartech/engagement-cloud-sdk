@@ -18,11 +18,7 @@ import web.intersection.IntersectionObserver
 import web.intersection.IntersectionObserverInit
 
 @Composable
-internal fun MessageDetailView(
-    viewModel: MessageItemViewModelApi,
-    onClose: () -> Unit,
-    onLoaded: ((String) -> Unit)? = null
-) {
+internal fun MessageDetailView(viewModel: MessageItemViewModelApi, onClose: () -> Unit, onLoaded: ((String) -> Unit)? = null) {
     val scope = rememberCoroutineScope()
 
     viewModel.richContentUrl?.let {
@@ -35,7 +31,7 @@ internal fun MessageDetailView(
                     val observer =
                         observeDetailedMessageVisibility(
                             viewModel,
-                            scope
+                            scope,
                         )
                     onDispose {
                         observer.disconnect()
@@ -49,17 +45,14 @@ internal fun MessageDetailView(
                     it,
                     viewModel.trackingInfo,
                     onClose = { onClose() },
-                    onLoaded = onLoaded
+                    onLoaded = onLoaded,
                 )
             }
         }
     }
 }
 
-private fun observeDetailedMessageVisibility(
-    viewModel: MessageItemViewModelApi,
-    scope: CoroutineScope
-): IntersectionObserver {
+private fun observeDetailedMessageVisibility(viewModel: MessageItemViewModelApi, scope: CoroutineScope): IntersectionObserver {
     val reportReadAfterMillis = 3000L
     val target = document.getElementById(ElementId(viewModel.id.toReadTagId()))
     var applyReadTagJob: Job? = null
@@ -78,7 +71,7 @@ private fun observeDetailedMessageVisibility(
         },
         options = js("{}").unsafeCast<IntersectionObserverInit>().apply {
             threshold = arrayOf(0.5)
-        }
+        },
     )
 
     if (target != null) {

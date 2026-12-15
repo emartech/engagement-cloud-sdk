@@ -24,7 +24,7 @@ internal class PushNotificationClickHandler(
     private val actionHandler: ActionHandlerApi,
     private val onNotificationClickedBroadcastChannel: BroadcastChannel,
     private val coroutineScope: CoroutineScope,
-    private val sdkLogger: Logger
+    private val sdkLogger: Logger,
 ) : PushNotificationClickHandlerApi {
 
     override suspend fun register() {
@@ -45,7 +45,7 @@ internal class PushNotificationClickHandler(
             } else {
                 findAction(
                     jsNotificationClickedData.actionId,
-                    jsNotificationClickedData.jsPushMessage.actionableData?.actions
+                    jsNotificationClickedData.jsPushMessage.actionableData?.actions,
                 )
             }
             val triggeredAction = actionModel?.let {
@@ -53,7 +53,6 @@ internal class PushNotificationClickHandler(
             }
             val mandatoryActions = createMandatoryActions(jsNotificationClickedData, actionModel)
             actionHandler.handleActions(mandatoryActions, triggeredAction)
-
         } catch (e: Exception) {
             currentCoroutineContext().ensureActive()
             sdkLogger.error("PushNotificationClickHandler - handleNotificationClick", e)
@@ -62,52 +61,43 @@ internal class PushNotificationClickHandler(
 
     private suspend fun createMandatoryActions(
         jsNotificationClickedData: JsNotificationClickedData,
-        actionModel: ActionModel?
-    ): List<Action<*>> {
-        return when (actionModel) {
-
-            is PresentableActionModel -> {
-                val model = BasicPushButtonClickedActionModel(
-                    actionModel.reporting,
-                    jsNotificationClickedData.jsPushMessage.trackingInfo
-                )
-                listOf(actionFactory.create(model))
-            }
-
-            is BasicActionModel -> {
-                listOf(
-                    actionFactory.create(
-                        NotificationOpenedActionModel(
-                            actionModel.reporting,
-                            jsNotificationClickedData.jsPushMessage.trackingInfo
-                        )
-                    )
-                )
-            }
-
-            null -> {
-                listOf(
-                    actionFactory.create(
-                        NotificationOpenedActionModel(
-                            jsNotificationClickedData.jsPushMessage.reporting,
-                            jsNotificationClickedData.jsPushMessage.trackingInfo
-                        )
-                    )
-                )
-            }
-
-            else -> emptyList()
+        actionModel: ActionModel?,
+    ): List<Action<*>> = when (actionModel) {
+        is PresentableActionModel -> {
+            val model = BasicPushButtonClickedActionModel(
+                actionModel.reporting,
+                jsNotificationClickedData.jsPushMessage.trackingInfo,
+            )
+            listOf(actionFactory.create(model))
         }
+
+        is BasicActionModel -> {
+            listOf(
+                actionFactory.create(
+                    NotificationOpenedActionModel(
+                        actionModel.reporting,
+                        jsNotificationClickedData.jsPushMessage.trackingInfo,
+                    ),
+                ),
+            )
+        }
+
+        null -> {
+            listOf(
+                actionFactory.create(
+                    NotificationOpenedActionModel(
+                        jsNotificationClickedData.jsPushMessage.reporting,
+                        jsNotificationClickedData.jsPushMessage.trackingInfo,
+                    ),
+                ),
+            )
+        }
+
+        else -> emptyList()
     }
 
-    private fun triggeredByDefaultTap(jsNotificationClickedData: JsNotificationClickedData) =
-        jsNotificationClickedData.actionId.isEmpty()
+    private fun triggeredByDefaultTap(jsNotificationClickedData: JsNotificationClickedData) = jsNotificationClickedData.actionId.isEmpty()
 
-    private fun findAction(
-        actionId: String,
-        actionModels: List<PresentableActionModel>?
-    ): ActionModel? {
-        return actionModels
-            ?.find { it.id == actionId }
-    }
+    private fun findAction(actionId: String, actionModels: List<PresentableActionModel>?): ActionModel? = actionModels
+        ?.find { it.id == actionId }
 }

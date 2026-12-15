@@ -43,67 +43,63 @@ class InitOrganizerTests {
         initOrganizer = InitOrganizer(
             mockStateMachine,
             mockSdkContext,
-            mockLogger
+            mockLogger,
         )
     }
 
     @Test
-    fun init_should_call_activate_onStateMachine_and_set_config_and_state_on_context() =
-        runTest {
-            everySuspend { mockStateMachine.activate() } returns Result.success(Unit)
+    fun init_should_call_activate_onStateMachine_and_set_config_and_state_on_context() = runTest {
+        everySuspend { mockStateMachine.activate() } returns Result.success(Unit)
 
-            initOrganizer.init()
+        initOrganizer.init()
 
-            verifySuspend {
-                mockStateMachine.activate()
-            }
-            verifySuspend { mockSdkContext.setSdkState(SdkState.Initialized) }
+        verifySuspend {
+            mockStateMachine.activate()
         }
+        verifySuspend { mockSdkContext.setSdkState(SdkState.Initialized) }
+    }
 
     @Test
-    fun init_should_only_call_activate_onStateMachine_when_the_sdkState_is_unInitialized() =
-        runTest {
-            everySuspend { mockStateMachine.activate() } returns Result.success(Unit)
+    fun init_should_only_call_activate_onStateMachine_when_the_sdkState_is_unInitialized() = runTest {
+        everySuspend { mockStateMachine.activate() } returns Result.success(Unit)
 
-            initOrganizer.init()
+        initOrganizer.init()
 
-            verifySuspend { mockSdkContext.setSdkState(SdkState.Initialized) }
+        verifySuspend { mockSdkContext.setSdkState(SdkState.Initialized) }
 
-            everySuspend { mockSdkContext.currentSdkState } returns MutableStateFlow(SdkState.Initialized)
+        everySuspend { mockSdkContext.currentSdkState } returns MutableStateFlow(SdkState.Initialized)
 
-            initOrganizer.init()
+        initOrganizer.init()
 
-            verifySuspend(VerifyMode.exactly(1)) { mockStateMachine.activate() }
-        }
-
-    @Test
-    fun init_should_not_move_sdkState_backwards_whenInitStateMachine_alreadyActivatedTheSDK() =
-        runTest {
-            everySuspend { mockStateMachine.activate() } returns Result.success(Unit)
-            everySuspend { mockSdkContext.currentSdkState } sequentiallyReturns listOf(
-                MutableStateFlow(SdkState.UnInitialized),
-                MutableStateFlow(SdkState.OnHold)
-            )
-
-            initOrganizer.init()
-
-            verifySuspend(VerifyMode.exactly(1)) { mockStateMachine.activate() }
-            verifySuspend(VerifyMode.exactly(0)) { mockSdkContext.setSdkState(SdkState.UnInitialized) }
-            verifySuspend(VerifyMode.exactly(0)) { mockSdkContext.setSdkState(SdkState.OnHold) }
-            verifySuspend(VerifyMode.exactly(0)) { mockSdkContext.setSdkState(SdkState.Initialized) }
-        }
+        verifySuspend(VerifyMode.exactly(1)) { mockStateMachine.activate() }
+    }
 
     @Test
-    fun init_should_throwException_ifStateMachineActivation_throws() =
-        runTest {
-            val testException = Exception("failure")
-            everySuspend { mockStateMachine.activate() } returns Result.failure(testException)
+    fun init_should_not_move_sdkState_backwards_whenInitStateMachine_alreadyActivatedTheSDK() = runTest {
+        everySuspend { mockStateMachine.activate() } returns Result.success(Unit)
+        everySuspend { mockSdkContext.currentSdkState } sequentiallyReturns listOf(
+            MutableStateFlow(SdkState.UnInitialized),
+            MutableStateFlow(SdkState.OnHold),
+        )
 
-            val exception = shouldThrow<Exception> { initOrganizer.init() }
+        initOrganizer.init()
 
-            verifySuspend { mockStateMachine.activate() }
-            verifySuspend(VerifyMode.exactly(0)) { mockSdkContext.setSdkState(SdkState.Active) }
-            exception shouldBe testException
-            verifySuspend { mockLogger.debug("SDK initialization failed.", testException) }
-        }
+        verifySuspend(VerifyMode.exactly(1)) { mockStateMachine.activate() }
+        verifySuspend(VerifyMode.exactly(0)) { mockSdkContext.setSdkState(SdkState.UnInitialized) }
+        verifySuspend(VerifyMode.exactly(0)) { mockSdkContext.setSdkState(SdkState.OnHold) }
+        verifySuspend(VerifyMode.exactly(0)) { mockSdkContext.setSdkState(SdkState.Initialized) }
+    }
+
+    @Test
+    fun init_should_throwException_ifStateMachineActivation_throws() = runTest {
+        val testException = Exception("failure")
+        everySuspend { mockStateMachine.activate() } returns Result.failure(testException)
+
+        val exception = shouldThrow<Exception> { initOrganizer.init() }
+
+        verifySuspend { mockStateMachine.activate() }
+        verifySuspend(VerifyMode.exactly(0)) { mockSdkContext.setSdkState(SdkState.Active) }
+        exception shouldBe testException
+        verifySuspend { mockLogger.debug("SDK initialization failed.", testException) }
+    }
 }

@@ -1,8 +1,8 @@
 package com.sap.ec.core.badge
 
+import com.sap.ec.api.event.model.BadgeCountEvent
 import com.sap.ec.core.channel.SdkEventDistributorApi
 import com.sap.ec.core.log.Logger
-import com.sap.ec.api.event.model.BadgeCountEvent
 import com.sap.ec.mobileengage.action.models.BadgeCount
 import com.sap.ec.util.JsonUtil
 import kotlinx.coroutines.CoroutineScope
@@ -18,7 +18,7 @@ internal class WebBadgeCountHandler(
     private val onBadgeCountUpdateReceivedBroadcastChannel: BroadcastChannel,
     private val sdkEventDistributor: SdkEventDistributorApi,
     private val coroutineScope: CoroutineScope,
-    private val sdkLogger: Logger
+    private val sdkLogger: Logger,
 ) : WebBadgeCountHandlerApi {
 
     override suspend fun register() {
@@ -37,7 +37,7 @@ internal class WebBadgeCountHandler(
                 BadgeCountEvent(
                     badgeCount = badgeCount.value,
                     method = badgeCount.method.name,
-                )
+                ),
             )
         } catch (e: Exception) {
             currentCoroutineContext().ensureActive()

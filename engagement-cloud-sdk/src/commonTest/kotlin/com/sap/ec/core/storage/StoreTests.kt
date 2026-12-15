@@ -21,7 +21,7 @@ class StoreTests {
             fakeStringStorage,
             JsonUtil.json,
             "testKey",
-            String.serializer()
+            String.serializer(),
         )
     }
 

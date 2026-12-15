@@ -8,5 +8,5 @@ internal data class WindowHeaderData(
     val osVersion: String,
     val browserName: String,
     val browserVersion: String,
-    val deviceCategory: DeviceCategory
+    val deviceCategory: DeviceCategory,
 )

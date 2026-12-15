@@ -71,15 +71,14 @@ class ContactLinkingIntegrationTests {
     }
 
     @Test
-    fun linkAuthenticated_should_not_register_an_event_when_the_same_contact_is_already_linked() =
-        runTest {
-            val openIdToken = uniqueValue()
-            markLinked(openIdToken)
+    fun linkAuthenticated_should_not_register_an_event_when_the_same_contact_is_already_linked() = runTest {
+        val openIdToken = uniqueValue()
+        markLinked(openIdToken)
 
-            EngagementCloud.contact.linkAuthenticated(openIdToken)
+        EngagementCloud.contact.linkAuthenticated(openIdToken)
 
-            linkAuthenticatedContactEventCount(openIdToken) shouldBe 0
-        }
+        linkAuthenticatedContactEventCount(openIdToken) shouldBe 0
+    }
 
     private fun uniqueValue(): String = "contact-${Random.nextLong()}"
 
@@ -88,13 +87,11 @@ class ContactLinkingIntegrationTests {
         requestContext.linkedContactHash = crypto.hash(value)
     }
 
-    private fun linkContactEventCount(contactFieldValue: String): Int =
-        sdkEventDistributor.sdkEventFlow.replayCache
-            .filterIsInstance<SdkEvent.Internal.Sdk.LinkContact>()
-            .count { it.contactFieldValue == contactFieldValue }
+    private fun linkContactEventCount(contactFieldValue: String): Int = sdkEventDistributor.sdkEventFlow.replayCache
+        .filterIsInstance<SdkEvent.Internal.Sdk.LinkContact>()
+        .count { it.contactFieldValue == contactFieldValue }
 
-    private fun linkAuthenticatedContactEventCount(openIdToken: String): Int =
-        sdkEventDistributor.sdkEventFlow.replayCache
-            .filterIsInstance<SdkEvent.Internal.Sdk.LinkAuthenticatedContact>()
-            .count { it.openIdToken == openIdToken }
+    private fun linkAuthenticatedContactEventCount(openIdToken: String): Int = sdkEventDistributor.sdkEventFlow.replayCache
+        .filterIsInstance<SdkEvent.Internal.Sdk.LinkAuthenticatedContact>()
+        .count { it.openIdToken == openIdToken }
 }

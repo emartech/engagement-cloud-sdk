@@ -78,14 +78,14 @@ class SdkEventDistributorTests {
             level = LogLevel.Info,
             attributes = buildJsonObject {
                 put("message", "Test log message")
-            }
+            },
         )
         val logEventsFlow = MutableSharedFlow<SdkEvent.Internal.LogEvent>()
         every { mockLogEventRegistryApi.logEvents } returns logEventsFlow
 
         val sdkEventDistributor = createEventDistributor(
             MutableStateFlow(true),
-            mockSdkContext
+            mockSdkContext,
         )
 
         val emittedEvents = backgroundScope.async {
@@ -109,98 +109,93 @@ class SdkEventDistributorTests {
     }
 
     @Test
-    fun distributor_shouldSendAllEvents_toOnlineFlow_whenConnection_isOnline_andSdkState_isActive() =
-        runTest {
-            everySuspend { mockEventsDao.getEvents() } returns flowOf()
-            val testEvent = SdkEvent.External.Custom(id = "testId", name = "testEventName")
-            val testEvent2 = SdkEvent.Internal.Sdk.AppStart(id = "testId2")
-            val testEvents = listOf(testEvent, testEvent2)
-            val testConnectionState = MutableStateFlow(true)
-            val sdkEventDistributor = createEventDistributor(testConnectionState, mockSdkContext)
-            every { mockSdkContext.currentSdkState } returns MutableStateFlow(SdkState.Active)
+    fun distributor_shouldSendAllEvents_toOnlineFlow_whenConnection_isOnline_andSdkState_isActive() = runTest {
+        everySuspend { mockEventsDao.getEvents() } returns flowOf()
+        val testEvent = SdkEvent.External.Custom(id = "testId", name = "testEventName")
+        val testEvent2 = SdkEvent.Internal.Sdk.AppStart(id = "testId2")
+        val testEvents = listOf(testEvent, testEvent2)
+        val testConnectionState = MutableStateFlow(true)
+        val sdkEventDistributor = createEventDistributor(testConnectionState, mockSdkContext)
+        every { mockSdkContext.currentSdkState } returns MutableStateFlow(SdkState.Active)
 
-            val emittedEvents = backgroundScope.async {
-                sdkEventDistributor.onlineSdkEvents.take(2).toList()
-            }
-
-            testEvents.forEach {
-                sdkEventDistributor.registerEvent(it)
-            }
-
-            emittedEvents.await() shouldContainExactlyInAnyOrder testEvents
+        val emittedEvents = backgroundScope.async {
+            sdkEventDistributor.onlineSdkEvents.take(2).toList()
         }
+
+        testEvents.forEach {
+            sdkEventDistributor.registerEvent(it)
+        }
+
+        emittedEvents.await() shouldContainExactlyInAnyOrder testEvents
+    }
 
     @Test
-    fun distributor_shouldSendEvent_toOnlineFlow_whenConnection_isOnline_andSdkState_isOnHold_andEventIsSetupFlowEvent() =
-        runTest {
-            everySuspend { mockEventsDao.getEvents() } returns flowOf()
-            val testEvent = SdkEvent.External.Custom(id = "testId", name = "testEventName")
-            val testSetupFlowEvent = SdkEvent.Internal.Sdk.AppStart(id = "testId2")
-            val testConnectionState = MutableStateFlow(true)
-            val sdkEventDistributor = createEventDistributor(testConnectionState, mockSdkContext)
-            every { mockSdkContext.currentSdkState } returns MutableStateFlow(SdkState.OnHold)
+    fun distributor_shouldSendEvent_toOnlineFlow_whenConnection_isOnline_andSdkState_isOnHold_andEventIsSetupFlowEvent() = runTest {
+        everySuspend { mockEventsDao.getEvents() } returns flowOf()
+        val testEvent = SdkEvent.External.Custom(id = "testId", name = "testEventName")
+        val testSetupFlowEvent = SdkEvent.Internal.Sdk.AppStart(id = "testId2")
+        val testConnectionState = MutableStateFlow(true)
+        val sdkEventDistributor = createEventDistributor(testConnectionState, mockSdkContext)
+        every { mockSdkContext.currentSdkState } returns MutableStateFlow(SdkState.OnHold)
 
-            val emittedEvents = backgroundScope.async {
-                sdkEventDistributor.onlineSdkEvents.take(1).toList()
-            }
-
-            sdkEventDistributor.registerEvent(testEvent)
-            sdkEventDistributor.registerEvent(testSetupFlowEvent)
-
-            emittedEvents.await() shouldBe listOf(testSetupFlowEvent)
+        val emittedEvents = backgroundScope.async {
+            sdkEventDistributor.onlineSdkEvents.take(1).toList()
         }
+
+        sdkEventDistributor.registerEvent(testEvent)
+        sdkEventDistributor.registerEvent(testSetupFlowEvent)
+
+        emittedEvents.await() shouldBe listOf(testSetupFlowEvent)
+    }
 
     @Test
-    fun registerAndStoreEvent_shouldPersistOnlineEventsToDb_andEmitSdkEvent_toSdkEventFlow() =
-        runTest {
-            val testEvent = SdkEvent.External.Custom(id = "testId", name = "testEventName")
-            val sdkEventDistributor =
-                createEventDistributor(MutableStateFlow(false), mockSdkContext)
+    fun registerAndStoreEvent_shouldPersistOnlineEventsToDb_andEmitSdkEvent_toSdkEventFlow() = runTest {
+        val testEvent = SdkEvent.External.Custom(id = "testId", name = "testEventName")
+        val sdkEventDistributor =
+            createEventDistributor(MutableStateFlow(false), mockSdkContext)
 
-            val emittedEvents = backgroundScope.async {
-                sdkEventDistributor.sdkEventFlow.take(1).toList()
-            }
-
-            sdkEventDistributor.registerEvent(testEvent)
-
-            emittedEvents.await() shouldBe listOf(testEvent)
-            verifySuspend {
-                mockEventsDao.insertEvent(testEvent)
-            }
+        val emittedEvents = backgroundScope.async {
+            sdkEventDistributor.sdkEventFlow.take(1).toList()
         }
+
+        sdkEventDistributor.registerEvent(testEvent)
+
+        emittedEvents.await() shouldBe listOf(testEvent)
+        verifySuspend {
+            mockEventsDao.insertEvent(testEvent)
+        }
+    }
 
     @Test
-    fun registerAndStoreEvent_shouldLogError_andNotEmitIntoSdkEventFlow_whenPersistingEventFails() =
-        runTest {
-            val testEvent = SdkEvent.External.Custom(id = "testId", name = "testEventName")
-            val testException = RuntimeException("DB error")
-            everySuspend { mockEventsDao.insertEvent(testEvent) } throws testException
-            val sdkEventDistributor =
-                createEventDistributor(MutableStateFlow(false), mockSdkContext)
+    fun registerAndStoreEvent_shouldLogError_andNotEmitIntoSdkEventFlow_whenPersistingEventFails() = runTest {
+        val testEvent = SdkEvent.External.Custom(id = "testId", name = "testEventName")
+        val testException = RuntimeException("DB error")
+        everySuspend { mockEventsDao.insertEvent(testEvent) } throws testException
+        val sdkEventDistributor =
+            createEventDistributor(MutableStateFlow(false), mockSdkContext)
 
-            sdkEventDistributor.registerEvent(testEvent)
+        sdkEventDistributor.registerEvent(testEvent)
 
-            verifySuspend {
-                mockEventsDao.insertEvent(testEvent)
-                mockSdkLogger.error(any(), testException, any(), true)
-            }
+        verifySuspend {
+            mockEventsDao.insertEvent(testEvent)
+            mockSdkLogger.error(any(), testException, any(), true)
         }
+    }
 
     @Test
-    fun registerAndStoreLogEvent_shouldLogError_andNotEmitIntoSdkEventFlow_whenPersistingEventFails() =
-        runTest {
-            val testEvent = SdkEvent.External.Custom(id = "testId", name = "testEventName")
-            val testException = RuntimeException("DB error")
-            everySuspend { mockEventsDao.insertEvent(testEvent) } throws testException
-            val sdkEventDistributor =
-                createEventDistributor(MutableStateFlow(false), mockSdkContext)
+    fun registerAndStoreLogEvent_shouldLogError_andNotEmitIntoSdkEventFlow_whenPersistingEventFails() = runTest {
+        val testEvent = SdkEvent.External.Custom(id = "testId", name = "testEventName")
+        val testException = RuntimeException("DB error")
+        everySuspend { mockEventsDao.insertEvent(testEvent) } throws testException
+        val sdkEventDistributor =
+            createEventDistributor(MutableStateFlow(false), mockSdkContext)
 
-            sdkEventDistributor.registerEvent(testEvent)
+        sdkEventDistributor.registerEvent(testEvent)
 
-            verifySuspend {
-                mockEventsDao.insertEvent(testEvent)
-            }
+        verifySuspend {
+            mockEventsDao.insertEvent(testEvent)
         }
+    }
 
     @Test
     fun emitEvent_shouldEmitSdkEvent_toSdkEventFlow() = runTest {
@@ -218,99 +213,93 @@ class SdkEventDistributorTests {
 
     @OptIn(FlowPreview::class)
     @Test
-    fun distributor_shouldPauseOnlineEvents_whenSdkStateIsActive_andConnection_isOffline() =
-        runTest {
-            everySuspend { mockEventsDao.getEvents() } returns flowOf()
-            val connectionState = MutableStateFlow(false)
-            val sdkEventDistributor =
-                createEventDistributor(connectionState = connectionState, mockSdkContext)
-            val testEvent = SdkEvent.External.Custom(id = "testId", name = "testEventName")
-            every { mockSdkContext.currentSdkState } returns MutableStateFlow(SdkState.Active)
+    fun distributor_shouldPauseOnlineEvents_whenSdkStateIsActive_andConnection_isOffline() = runTest {
+        everySuspend { mockEventsDao.getEvents() } returns flowOf()
+        val connectionState = MutableStateFlow(false)
+        val sdkEventDistributor =
+            createEventDistributor(connectionState = connectionState, mockSdkContext)
+        val testEvent = SdkEvent.External.Custom(id = "testId", name = "testEventName")
+        every { mockSdkContext.currentSdkState } returns MutableStateFlow(SdkState.Active)
 
-            val offlineCollected = backgroundScope.async {
-                try {
-                    sdkEventDistributor.onlineSdkEvents.timeout(500.milliseconds).firstOrNull()
-                } catch (e: TimeoutCancellationException) {
-                    null
-                }
+        val offlineCollected = backgroundScope.async {
+            try {
+                sdkEventDistributor.onlineSdkEvents.timeout(500.milliseconds).firstOrNull()
+            } catch (e: TimeoutCancellationException) {
+                null
             }
-
-            sdkEventDistributor.registerEvent(testEvent)
-
-            offlineCollected.await() shouldBe null
-
-            val emittedOnlineEventsWhenOnline = backgroundScope.async {
-                sdkEventDistributor.onlineSdkEvents.take(1).toList()
-            }
-
-            connectionState.value = true
-            advanceUntilIdle()
-
-            emittedOnlineEventsWhenOnline.await() shouldBe listOf(testEvent)
         }
+
+        sdkEventDistributor.registerEvent(testEvent)
+
+        offlineCollected.await() shouldBe null
+
+        val emittedOnlineEventsWhenOnline = backgroundScope.async {
+            sdkEventDistributor.onlineSdkEvents.take(1).toList()
+        }
+
+        connectionState.value = true
+        advanceUntilIdle()
+
+        emittedOnlineEventsWhenOnline.await() shouldBe listOf(testEvent)
+    }
 
     @OptIn(FlowPreview::class)
     @Test
-    fun distributor_shouldPauseOnlineEvents_whenSdkStateIsOnHold_andConnection_isOffline() =
-        runTest {
-            val sdkStateFlow = MutableStateFlow(SdkState.OnHold)
-            everySuspend { mockEventsDao.getEvents() } returns flowOf()
-            val connectionState = MutableStateFlow(false)
-            val sdkEventDistributor =
-                createEventDistributor(connectionState = connectionState, mockSdkContext)
-            val testEvent = SdkEvent.External.Custom(id = "testId", name = "testEventName")
-            every { mockSdkContext.currentSdkState } returns sdkStateFlow
+    fun distributor_shouldPauseOnlineEvents_whenSdkStateIsOnHold_andConnection_isOffline() = runTest {
+        val sdkStateFlow = MutableStateFlow(SdkState.OnHold)
+        everySuspend { mockEventsDao.getEvents() } returns flowOf()
+        val connectionState = MutableStateFlow(false)
+        val sdkEventDistributor =
+            createEventDistributor(connectionState = connectionState, mockSdkContext)
+        val testEvent = SdkEvent.External.Custom(id = "testId", name = "testEventName")
+        every { mockSdkContext.currentSdkState } returns sdkStateFlow
 
-            val offlineCollected = backgroundScope.async {
-                try {
-                    sdkEventDistributor.onlineSdkEvents.timeout(500.milliseconds).firstOrNull()
-                } catch (e: TimeoutCancellationException) {
-                    null
-                }
+        val offlineCollected = backgroundScope.async {
+            try {
+                sdkEventDistributor.onlineSdkEvents.timeout(500.milliseconds).firstOrNull()
+            } catch (e: TimeoutCancellationException) {
+                null
             }
-
-            sdkEventDistributor.registerEvent(testEvent)
-
-            offlineCollected.await() shouldBe null
-
-            val emittedOnlineEventsWhenOnline = backgroundScope.async {
-                sdkEventDistributor.onlineSdkEvents.take(1).toList()
-            }
-
-            connectionState.value = true
-            advanceUntilIdle()
-
-            delay(5000)
-
-            sdkStateFlow.value = SdkState.Active
-
-            emittedOnlineEventsWhenOnline.await() shouldBe listOf(testEvent)
         }
+
+        sdkEventDistributor.registerEvent(testEvent)
+
+        offlineCollected.await() shouldBe null
+
+        val emittedOnlineEventsWhenOnline = backgroundScope.async {
+            sdkEventDistributor.onlineSdkEvents.take(1).toList()
+        }
+
+        connectionState.value = true
+        advanceUntilIdle()
+
+        delay(5000)
+
+        sdkStateFlow.value = SdkState.Active
+
+        emittedOnlineEventsWhenOnline.await() shouldBe listOf(testEvent)
+    }
 
     @Test
-    fun registerPublicEvent_shouldEmitEvent_toSdkPublicEventFlow() =
-        runTest {
-            val testPublicEvent = BadgeCountEvent(
-                badgeCount = 1234,
-                method = "set"
-            )
-            val sdkEventDistributor =
-                createEventDistributor(MutableStateFlow(false), mockSdkContext)
+    fun registerPublicEvent_shouldEmitEvent_toSdkPublicEventFlow() = runTest {
+        val testPublicEvent = BadgeCountEvent(
+            badgeCount = 1234,
+            method = "set",
+        )
+        val sdkEventDistributor =
+            createEventDistributor(MutableStateFlow(false), mockSdkContext)
 
-            val emittedEvents = backgroundScope.async {
-                sdkEventDistributor.sdkPublicEventFlow.take(1).toList()
-            }
-
-            sdkEventDistributor.registerPublicEvent(testPublicEvent)
-
-            emittedEvents.await() shouldBe listOf(testPublicEvent)
+        val emittedEvents = backgroundScope.async {
+            sdkEventDistributor.sdkPublicEventFlow.take(1).toList()
         }
 
-    private fun createEventDistributor(
-        connectionState: MutableStateFlow<Boolean>,
-        sdkContext: SdkContextApi,
-    ): SdkEventDistributor {
-        return SdkEventDistributor(
+        sdkEventDistributor.registerPublicEvent(testPublicEvent)
+
+        emittedEvents.await() shouldBe listOf(testPublicEvent)
+    }
+
+    private fun createEventDistributor(connectionState: MutableStateFlow<Boolean>, sdkContext: SdkContextApi): SdkEventDistributor =
+        SdkEventDistributor(
             connectionState,
             sdkContext,
             mockEventsDao,
@@ -318,5 +307,4 @@ class SdkEventDistributorTests {
             applicationScope,
             mockSdkLogger,
         )
-    }
 }

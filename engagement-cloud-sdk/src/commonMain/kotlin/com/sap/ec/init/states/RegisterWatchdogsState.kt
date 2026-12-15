@@ -8,9 +8,8 @@ import com.sap.ec.util.runCatchingWithoutCancellation
 internal class RegisterWatchdogsState(
     private val lifecycleWatchDog: Registerable,
     private val connectionWatchDog: Registerable,
-    private val sdkLogger: Logger
-) :
-    State {
+    private val sdkLogger: Logger,
+) : State {
     override val name: String = "registerWatchdogsState"
 
     override fun prepare() {

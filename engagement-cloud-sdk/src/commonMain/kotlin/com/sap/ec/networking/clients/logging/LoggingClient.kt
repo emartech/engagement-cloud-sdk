@@ -35,7 +35,7 @@ internal class LoggingClient(
     private val applicationScope: CoroutineScope,
     private val deviceInfoCollector: DeviceInfoCollectorApi,
     private val eventsDao: EventsDaoApi,
-    private val batchSize: Int = 10
+    private val batchSize: Int = 10,
 ) : EventBasedClientApi {
 
     override suspend fun register() {
@@ -66,7 +66,7 @@ internal class LoggingClient(
                                     put("level", sdkEvent.level.name.uppercase())
                                     put(
                                         "deviceInfo",
-                                        json.encodeToJsonElement(deviceInfoCollector.collectAsDeviceInfoForLogs())
+                                        json.encodeToJsonElement(deviceInfoCollector.collectAsDeviceInfoForLogs()),
                                     )
                                     sdkEvent.attributes?.forEach { attribute ->
                                         put(attribute.key, attribute.value)
@@ -77,12 +77,13 @@ internal class LoggingClient(
                         }
 
                     val request = UrlRequest(
-                        url, HttpMethod.Post,
+                        url,
+                        HttpMethod.Post,
                         json.encodeToString(logRequestsJson),
-                        isLogRequest = true
+                        isLogRequest = true,
                     )
                     val response = genericNetworkClient.send(
-                        request
+                        request,
                     )
                     response.onSuccess {
                         sdkEvents.forEach { it.ack(eventsDao, sdkLogger) }
@@ -100,15 +101,12 @@ internal class LoggingClient(
             }
     }
 
-    private suspend fun handleException(
-        exception: Throwable,
-        sdkEvents: List<SdkEvent.Internal.LogEvent>
-    ) {
+    private suspend fun handleException(exception: Throwable, sdkEvents: List<SdkEvent.Internal.LogEvent>) {
         currentCoroutineContext().ensureActive()
         clientExceptionHandler.handleException(
             exception,
             "LoggingClient: ConsumeLogsAndMetrics error",
-            *sdkEvents.toTypedArray()
+            *sdkEvents.toTypedArray(),
         )
     }
 }

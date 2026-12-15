@@ -15,7 +15,7 @@ internal class InAppEventConsumer(
     private val sdkEventManager: SdkEventManagerApi,
     private val sdkLogger: Logger,
     private val inAppPresenter: InAppPresenterApi,
-    private val inAppViewProvider: InAppViewProviderApi
+    private val inAppViewProvider: InAppViewProviderApi,
 ) : Registerable {
     override suspend fun register() {
         applicationScope.launch(start = CoroutineStart.UNDISPATCHED) {

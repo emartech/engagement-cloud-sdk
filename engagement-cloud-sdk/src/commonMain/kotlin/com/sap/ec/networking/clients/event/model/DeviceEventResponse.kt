@@ -9,22 +9,14 @@ import kotlinx.serialization.Serializable
 internal data class DeviceEventResponse(
     val contentCampaigns: List<ContentCampaign>? = null,
     val actionCampaigns: List<OnEventActionCampaign>? = null,
-    val deviceEventState: String? = null
+    val deviceEventState: String? = null,
 )
 
 @Serializable
-internal data class OnEventActionCampaign(
-    val trackingInfo: String,
-    val actions: List<BasicActionModel>
-)
+internal data class OnEventActionCampaign(val trackingInfo: String, val actions: List<BasicActionModel>)
 
 @Serializable
-internal data class ContentCampaign(
-    val type: InAppType,
-    val trackingInfo: String,
-    val content: String
-)
+internal data class ContentCampaign(val type: InAppType, val trackingInfo: String, val content: String)
 
-internal fun ContentCampaign.asInAppMessage(): InAppMessage {
-    return InAppMessage(type = this.type, trackingInfo = this.trackingInfo, content = this.content)
-}
+internal fun ContentCampaign.asInAppMessage(): InAppMessage =
+    InAppMessage(type = this.type, trackingInfo = this.trackingInfo, content = this.content)

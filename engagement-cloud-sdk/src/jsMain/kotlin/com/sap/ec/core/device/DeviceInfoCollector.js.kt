@@ -27,12 +27,10 @@ internal actual class DeviceInfoCollector(
     private val json: Json,
     private val stringStorage: StringStorageApi,
     private val sdkContext: SdkContextApi,
-    private val platformCategoryProvider: PlatformCategoryProviderApi
+    private val platformCategoryProvider: PlatformCategoryProviderApi,
 ) : DeviceInfoCollectorApi {
 
-    actual override suspend fun collect(): String {
-        return json.encodeToString(collectAsDeviceInfo())
-    }
+    actual override suspend fun collect(): String = json.encodeToString(collectAsDeviceInfo())
 
     actual override suspend fun collectAsDeviceInfo(): DeviceInfo {
         val headerData = webPlatformInfoCollector.collect()
@@ -50,7 +48,7 @@ internal actual class DeviceInfoCollector(
             language = stringStorage.get(SdkConstants.LANGUAGE_STORAGE_KEY)
                 ?: languageProvider.provide(),
             timezone = timezoneProvider.provide(),
-            clientId = getClientId()
+            clientId = getClientId(),
         )
     }
 
@@ -70,25 +68,17 @@ internal actual class DeviceInfoCollector(
             applicationCode = sdkContext.getSdkConfig()?.applicationCode,
             language = deviceInfo.language,
             timezone = deviceInfo.timezone,
-            clientId = deviceInfo.clientId
+            clientId = deviceInfo.clientId,
         )
     }
 
-    private suspend fun getWrapperInfo(): WrapperInfo? {
-        return wrapperInfoStorage.get(StorageConstants.WRAPPER_INFO_KEY, WrapperInfo.serializer())
-    }
+    private suspend fun getWrapperInfo(): WrapperInfo? = wrapperInfoStorage.get(StorageConstants.WRAPPER_INFO_KEY, WrapperInfo.serializer())
 
-    actual override suspend fun getClientId(): String {
-        return clientIdProvider.provide()
-    }
+    actual override suspend fun getClientId(): String = clientIdProvider.provide()
 
-    actual override suspend fun getNotificationSettings(): NotificationSettings {
-        return NotificationSettings(
-            webNotificationSettingsCollector.collect().permissionState == PermissionState.Granted
-        )
-    }
+    actual override suspend fun getNotificationSettings(): NotificationSettings = NotificationSettings(
+        webNotificationSettingsCollector.collect().permissionState == PermissionState.Granted,
+    )
 
-    actual override fun getPlatformCategory(): String {
-        return platformCategoryProvider.provide()
-    }
+    actual override fun getPlatformCategory(): String = platformCategoryProvider.provide()
 }

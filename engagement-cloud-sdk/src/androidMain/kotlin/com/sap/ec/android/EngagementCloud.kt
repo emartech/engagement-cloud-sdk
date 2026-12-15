@@ -4,14 +4,14 @@ import com.sap.ec.api.config.AndroidConfigApi
 import com.sap.ec.api.contact.ContactApi
 import com.sap.ec.api.deeplink.AndroidDeepLinkApi
 import com.sap.ec.api.embeddedmessaging.EmbeddedMessagingApi
+import com.sap.ec.api.event.model.EngagementCloudEvent
 import com.sap.ec.api.inapp.InAppApi
 import com.sap.ec.api.push.PushApi
+import com.sap.ec.api.recommendation.RecommendationApi
 import com.sap.ec.api.setup.AndroidSetupApi
 import com.sap.ec.di.EventFlowTypes
 import com.sap.ec.di.SdkKoinIsolationContext
 import com.sap.ec.di.SdkKoinIsolationContext.koin
-import com.sap.ec.api.event.model.EngagementCloudEvent
-import com.sap.ec.api.recommendation.RecommendationApi
 import com.sap.ec.tracking.TrackingApi
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive

@@ -53,7 +53,7 @@ class WebInappViewTests {
             mockTimestampProvider,
             mockContentReplacer,
             iframeFactory,
-            mockMessageChannelProvider
+            mockMessageChannelProvider,
         )
     }
 
@@ -75,7 +75,7 @@ class WebInappViewTests {
             dismissId = UUID,
             type = InAppType.OVERLAY,
             trackingInfo = TRACKING_INFO,
-            content = testHtml
+            content = testHtml,
         )
 
         val webViewHolder: WebWebViewHolder = webInappView.load(testMessage) as WebWebViewHolder

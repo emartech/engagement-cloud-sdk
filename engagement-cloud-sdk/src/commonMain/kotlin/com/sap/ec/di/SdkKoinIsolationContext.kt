@@ -35,7 +35,7 @@ object SdkKoinIsolationContext {
             InAppInjection.inAppModules,
             DeepLinkInjection.deepLinkModules,
             EmbeddedMessagingInjection.embeddedMessagingModules,
-            RecommendationInjection.recommendationModules
+            RecommendationInjection.recommendationModules,
         )
     }
 
@@ -72,7 +72,6 @@ object SdkKoinIsolationContext {
     private fun initKoin() {
         koinApp.koin.loadModules(loadPlatformModules())
         runningApp = koinApp
-
     }
 }
 

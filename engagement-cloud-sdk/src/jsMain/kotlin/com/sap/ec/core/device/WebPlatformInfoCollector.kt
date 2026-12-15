@@ -3,10 +3,7 @@ package com.sap.ec.core.device
 import com.sap.ec.core.device.constants.BrowserInfo
 import com.sap.ec.core.device.constants.OsInfo
 
-internal class WebPlatformInfoCollector(
-    private val navigatorData: String,
-    private val deviceCategoryProvider: DeviceCategoryProviderApi
-) :
+internal class WebPlatformInfoCollector(private val navigatorData: String, private val deviceCategoryProvider: DeviceCategoryProviderApi) :
     WebPlatformInfoCollectorApi {
     private companion object {
         const val DEFAULT_BROWSER_VERSION = "0"
@@ -21,7 +18,7 @@ internal class WebPlatformInfoCollector(
             headerData.osVersion,
             headerData.browserName.lowercase(),
             headerData.browserVersion,
-            headerData.deviceCategory
+            headerData.deviceCategory,
         )
     }
 
@@ -43,7 +40,7 @@ internal class WebPlatformInfoCollector(
             osVersion,
             browserInfo.name,
             browserVersion,
-            deviceCategory
+            deviceCategory,
         )
     }
 
@@ -53,6 +50,8 @@ internal class WebPlatformInfoCollector(
         return if (!versionMatches.isNullOrEmpty()) {
             val versionNumbers = versionMatches.drop(1)
             versionNumbers.first().replace("_", ".")
-        } else DEFAULT_BROWSER_VERSION
+        } else {
+            DEFAULT_BROWSER_VERSION
+        }
     }
 }

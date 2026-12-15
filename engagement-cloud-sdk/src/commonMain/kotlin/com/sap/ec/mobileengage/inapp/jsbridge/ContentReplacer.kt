@@ -7,7 +7,7 @@ import com.sap.ec.core.storage.StringStorageApi
 internal class ContentReplacer(
     private val sdkVersionProvider: SdkVersionProviderApi,
     private val jsBridgeVerifier: JsBridgeVerifierApi,
-    private val stringStorage: StringStorageApi
+    private val stringStorage: StringStorageApi,
 ) : ContentReplacerApi {
     private companion object {
         const val JS_BRIDGE_PLACEHOLDER = "<!-- EC-JS-BRIDGE-SCRIPT -->"

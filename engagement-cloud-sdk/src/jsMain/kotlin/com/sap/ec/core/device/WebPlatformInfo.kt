@@ -10,5 +10,5 @@ internal data class WebPlatformInfo(
     val osVersion: String,
     val browserName: String,
     val browserVersion: String,
-    val deviceCategory: DeviceCategory
+    val deviceCategory: DeviceCategory,
 )

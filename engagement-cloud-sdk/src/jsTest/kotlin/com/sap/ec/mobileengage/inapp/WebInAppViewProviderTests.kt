@@ -28,7 +28,7 @@ class WebInAppViewProviderTests {
                 TimestampProvider(),
                 mockContentReplacer,
                 mockIframeFactory,
-                mockMessageChannelProvider
+                mockMessageChannelProvider,
             )
 
         val view = webInappViewProvider.provide()

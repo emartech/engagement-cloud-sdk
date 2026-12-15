@@ -31,7 +31,7 @@ class StringStorageTests {
     fun testStorage_usesInjectedUserDefaults() = runTest {
         storage.put(
             TEST_KEY,
-            TEST_VALUE
+            TEST_VALUE,
         )
 
         storage.get(TEST_KEY) shouldBe TEST_VALUE
@@ -41,7 +41,7 @@ class StringStorageTests {
     fun testStorage_withNull() = runTest {
         storage.put(
             TEST_KEY,
-            TEST_VALUE
+            TEST_VALUE,
         )
         storage.put(TEST_KEY, null)
 

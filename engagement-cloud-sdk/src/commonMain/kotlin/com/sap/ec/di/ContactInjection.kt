@@ -22,7 +22,7 @@ internal object ContactInjection {
         single<ContactTokenHandlerApi> {
             ContactTokenHandler(
                 requestContext = get(),
-                sdkLogger = get { parametersOf(ContactTokenHandler::class.simpleName) }
+                sdkLogger = get { parametersOf(ContactTokenHandler::class.simpleName) },
             )
         }
         single<EventBasedClientApi>(named(EventBasedClientTypes.Contact)) {
@@ -45,7 +45,7 @@ internal object ContactInjection {
             ThreadSafePersistentStore(
                 id = PersistentStoreIds.CONTACT_CONTEXT_PERSISTENT_ID,
                 storage = get(),
-                itemSerializer = ContactCall.serializer()
+                itemSerializer = ContactCall.serializer(),
             )
         }
         single<ContactInstance>(named(InstanceType.Logging)) {
@@ -68,7 +68,7 @@ internal object ContactInjection {
                 threadSafePersistentStore = get(named(ThreadSafePersistentStoreTypes.ContactCall)),
                 requestContext = get(),
                 crypto = get(),
-                sdkLogger = get { parametersOf(ContactInternal::class.simpleName) }
+                sdkLogger = get { parametersOf(ContactInternal::class.simpleName) },
             )
         }
         single<ContactApi> {
@@ -76,7 +76,7 @@ internal object ContactInjection {
                 loggingApi = get(named(InstanceType.Logging)),
                 gathererApi = get(named(InstanceType.Gatherer)),
                 internalApi = get(named(InstanceType.Internal)),
-                sdkContext = get()
+                sdkContext = get(),
             )
         }
     }

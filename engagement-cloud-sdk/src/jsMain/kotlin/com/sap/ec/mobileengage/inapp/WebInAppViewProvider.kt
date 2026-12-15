@@ -13,12 +13,10 @@ internal class WebInAppViewProvider(
     private val iframeFactory: IframeFactoryApi,
     private val messageChannelProvider: MessageChannelProviderApi,
 ) : InAppViewProviderApi {
-    override suspend fun provide(): InAppViewApi {
-        return WebInAppView(
-            timestampProvider,
-            contentReplacer,
-            iframeFactory,
-            messageChannelProvider
-        )
-    }
+    override suspend fun provide(): InAppViewApi = WebInAppView(
+        timestampProvider,
+        contentReplacer,
+        iframeFactory,
+        messageChannelProvider,
+    )
 }

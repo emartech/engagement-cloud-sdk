@@ -11,7 +11,7 @@ internal class SdkLogger(
     private val loggerName: String,
     private val consoleLogger: ConsoleLoggerApi,
     private val remoteLogger: RemoteLoggerApi? = null,
-    private val logConfigHolder: LogConfigHolderApi? = null
+    private val logConfigHolder: LogConfigHolderApi? = null,
 ) : Logger {
 
     companion object {
@@ -39,11 +39,7 @@ internal class SdkLogger(
         log(LogLevel.Trace, message, isRemoteLog = isRemoteLog)
     }
 
-    override suspend fun trace(
-        message: String,
-        data: JsonObject,
-        isRemoteLog: Boolean
-    ) {
+    override suspend fun trace(message: String, data: JsonObject, isRemoteLog: Boolean) {
         log(LogLevel.Trace, message, data = data, isRemoteLog = isRemoteLog)
     }
 
@@ -52,7 +48,7 @@ internal class SdkLogger(
             LogLevel.Debug,
             message = logEntry.topic,
             data = logEntry.data,
-            isRemoteLog = isRemoteLog
+            isRemoteLog = isRemoteLog,
         )
     }
 
@@ -73,7 +69,7 @@ internal class SdkLogger(
             LogLevel.Error,
             message = logEntry.topic,
             data = logEntry.data,
-            isRemoteLog = isRemoteLog
+            isRemoteLog = isRemoteLog,
         )
     }
 
@@ -89,25 +85,17 @@ internal class SdkLogger(
         log(LogLevel.Error, throwable = throwable, message = message, isRemoteLog = isRemoteLog)
     }
 
-    override suspend fun error(
-        message: String,
-        throwable: Throwable,
-        data: JsonObject,
-        isRemoteLog: Boolean
-    ) {
+    override suspend fun error(message: String, throwable: Throwable, data: JsonObject, isRemoteLog: Boolean) {
         log(
             LogLevel.Error,
             message = message,
             throwable = throwable,
             data = data,
-            isRemoteLog = isRemoteLog
+            isRemoteLog = isRemoteLog,
         )
     }
 
-    override suspend fun metric(
-        message: String,
-        data: JsonObject
-    ) {
+    override suspend fun metric(message: String, data: JsonObject) {
         log(LogLevel.Metric, message = message, data = data, isRemoteLog = true)
     }
 
@@ -116,7 +104,7 @@ internal class SdkLogger(
         message: String? = null,
         throwable: Throwable? = null,
         data: JsonObject = JsonObject(mapOf()),
-        isRemoteLog: Boolean = true
+        isRemoteLog: Boolean = true,
     ) {
         val contextMap = currentCoroutineContext()[LogContext.Key]?.contextMap
         val extendedData = mergeContext(data, contextMap)
@@ -140,10 +128,7 @@ internal class SdkLogger(
         consoleLogger.logToConsole(loggerName, level, message, throwable, extendedData)
     }
 
-    private fun mergeContext(
-        data: JsonObject,
-        contextMap: JsonObject?
-    ) = buildJsonObject {
+    private fun mergeContext(data: JsonObject, contextMap: JsonObject?) = buildJsonObject {
         data.forEach {
             put(it.key, it.value)
         }
@@ -160,7 +145,7 @@ internal class SdkLogger(
         message: String?,
         throwable: Throwable?,
         data: JsonObject,
-        includeBreadcrumbs: Boolean = false
+        includeBreadcrumbs: Boolean = false,
     ) = buildJsonObject {
         put("loggerName", loggerName)
         put("level", level.name.uppercase())
@@ -174,12 +159,14 @@ internal class SdkLogger(
             put(it.key, it.value)
         }
         if (includeBreadcrumbs && level == LogLevel.Error && breadcrumbsQueue.isNotEmpty()) {
-            put("breadcrumbs", buildJsonObject {
-                breadcrumbsQueue.forEachIndexed { index, entry ->
-                    put("entry_$index", entry.second)
-                }
-            })
+            put(
+                "breadcrumbs",
+                buildJsonObject {
+                    breadcrumbsQueue.forEachIndexed { index, entry ->
+                        put("entry_$index", entry.second)
+                    }
+                },
+            )
         }
-
     }
 }

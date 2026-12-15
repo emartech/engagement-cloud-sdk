@@ -51,7 +51,7 @@ class EventTrackerTests {
                 mockLoggingEventTracker,
                 mockEventTrackerGatherer,
                 mockEventTrackerInternal,
-                mockSdkContext
+                mockSdkContext,
             )
     }
 

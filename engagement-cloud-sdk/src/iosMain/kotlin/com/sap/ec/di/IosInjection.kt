@@ -113,7 +113,7 @@ internal object IosInjection {
         single<IosConfigApi> {
             IosConfig(
                 configApi = get(),
-                iosNotificationSettingsCollector = get()
+                iosNotificationSettingsCollector = get(),
             )
         }
         single<IosDeepLinkApi> { IosDeepLink() }
@@ -124,7 +124,7 @@ internal object IosInjection {
         single<UIDeviceApi> { UIDevice(NSProcessInfo()) }
         single<IosNotificationSettingsCollectorApi> {
             IosNotificationSettingsCollector(
-                json = get()
+                json = get(),
             )
         }
         single<PageLocationProviderApi> { PageLocationProvider() }
@@ -142,7 +142,7 @@ internal object IosInjection {
                 json = get(),
                 stringStorage = get(),
                 sdkContext = get(),
-                platformCategoryProvider = get()
+                platformCategoryProvider = get(),
             )
         }
         single<State>(named(InitStateTypes.LegacySDKMigration)) {
@@ -151,13 +151,14 @@ internal object IosInjection {
                 sdkContext = get(),
                 stringStorage = get(),
                 keychainStorage = KeychainStorage(),
-                sdkLogger = get { parametersOf(LegacySDKMigrationState::class.simpleName) }
+                sdkLogger = get { parametersOf(LegacySDKMigrationState::class.simpleName) },
             )
         }
         single<EventsDaoApi> {
             val driver = NativeSqliteDriver(SapEngagementCloudDB.Schema, DB_NAME)
             IosSqDelightEventsDao(
-                db = SapEngagementCloudDB(driver), json = get()
+                db = SapEngagementCloudDB(driver),
+                json = get(),
             )
         }
         single<ApplicationVersionProviderApi> { IosApplicationVersionProvider() }
@@ -168,14 +169,14 @@ internal object IosInjection {
                 uiApplication = UIApplication.sharedApplication,
                 mainDispatcher = get(named(DispatcherTypes.Main)),
                 sdkDispatcher = get(named(DispatcherTypes.Sdk)),
-                sdkLogger = get { parametersOf(IosExternalUrlOpener::class.simpleName) }
+                sdkLogger = get { parametersOf(IosExternalUrlOpener::class.simpleName) },
             )
         }
         single<ConnectionWatchDog> {
             IosConnectionWatchdog(
                 NWPathMonitorWrapper(
-                    sdkDispatcher = get(named(DispatcherTypes.Sdk))
-                )
+                    sdkDispatcher = get(named(DispatcherTypes.Sdk)),
+                ),
             )
         }
         single<LifecycleWatchDog> { IosLifecycleWatchdog() }
@@ -186,31 +187,31 @@ internal object IosInjection {
                 json = get(),
                 mainDispatcher = get(named(DispatcherTypes.Main)),
                 sdkDispatcher = get(named(DispatcherTypes.Sdk)),
-                sdkLogger = get { parametersOf(InAppJsBridgeFactory::class.simpleName) }
+                sdkLogger = get { parametersOf(InAppJsBridgeFactory::class.simpleName) },
             )
             val iosWebViewFactory = IosWebViewFactory(
                 mainDispatcher = get(named(DispatcherTypes.Main)),
-                inAppJsBridgeFactory = inAppJsBridgeFactory
+                inAppJsBridgeFactory = inAppJsBridgeFactory,
             )
             InAppViewProvider(
                 mainDispatcher = get(named(DispatcherTypes.Main)),
                 webViewProvider = iosWebViewFactory,
                 timestampProvider = get(),
-                contentReplacer = get()
+                contentReplacer = get(),
             )
         }
         single<InAppPresenterApi> {
             val windowProvider = WindowProvider(
                 sceneProvider = SceneProvider(UIApplication.sharedApplication),
                 viewControllerProvider = ViewControllerProvider(),
-                mainDispatcher = get(named(DispatcherTypes.Main))
+                mainDispatcher = get(named(DispatcherTypes.Main)),
             )
             IosInAppPresenter(
                 windowProvider = windowProvider,
                 mainDispatcher = get(named(DispatcherTypes.Main)),
                 sdkDispatcher = get(named(DispatcherTypes.Sdk)),
                 sdkEventDistributor = get(),
-                logger = get { parametersOf(IosInAppPresenter::class.simpleName) }
+                logger = get { parametersOf(IosInAppPresenter::class.simpleName) },
             )
         }
         single<ClipboardHandlerApi> { IosClipboardHandler(UIPasteboard.generalPasteboard) }
@@ -223,8 +224,8 @@ internal object IosInjection {
                 notificationCenter = get(),
                 uiDevice = get(),
                 mainCoroutineDispatcher = get(
-                    named(DispatcherTypes.Main)
-                )
+                    named(DispatcherTypes.Main),
+                ),
             )
             IosPushInternal(
                 storage = get(),
@@ -254,7 +255,7 @@ internal object IosInjection {
                 storage = get(),
                 logger = get { parametersOf(IosLoggingPush::class.simpleName) },
                 dispatcher = get<SdkContextApi>().sdkDispatcher,
-                iosPushInternal = get(named(InstanceType.Internal))
+                iosPushInternal = get(named(InstanceType.Internal)),
             )
         }
         single<PushApi> {
@@ -263,16 +264,14 @@ internal object IosInjection {
                 gathererApi = get(named(InstanceType.Gatherer)),
                 internalApi = get(named(InstanceType.Internal)),
                 sdkContext = get(),
-                sdkLogger = get { parametersOf(IosPushWrapper::class.simpleName) }
+                sdkLogger = get { parametersOf(IosPushWrapper::class.simpleName) },
             )
         } binds arrayOf(
             IosPushWrapperApi::class,
-            PushApi::class
+            PushApi::class,
         )
         single<IosEmbeddedMessagingApi> { IosEmbeddedMessaging(embeddedMessaging = get()) }
     }
 }
 
-internal actual fun SdkKoinIsolationContext.loadPlatformModules(): List<Module> {
-    return listOf(IosInjection.iosModules)
-}
+internal actual fun SdkKoinIsolationContext.loadPlatformModules(): List<Module> = listOf(IosInjection.iosModules)

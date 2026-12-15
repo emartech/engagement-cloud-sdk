@@ -37,7 +37,7 @@ class InAppViewProviderTests {
                     Dispatchers.Main,
                     WebViewProvider(it.applicationContext, Dispatchers.Main),
                     TimestampProvider(),
-                    contentReplacer = mockContentReplacer
+                    contentReplacer = mockContentReplacer,
                 )
         }
     }

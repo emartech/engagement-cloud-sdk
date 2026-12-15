@@ -14,7 +14,7 @@ import kotlin.time.ExperimentalTime
 internal class LinkContactState(
     private val sdkContext: SdkContextApi,
     private val sdkEventDistributor: SdkEventDistributorApi,
-    private val sdkLogger: Logger
+    private val sdkLogger: Logger,
 ) : State {
     override val name = "linkContactState"
 

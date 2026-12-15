@@ -15,8 +15,8 @@ class BrowserWindowHandler : BrowserWindowHandlerApi {
             options =
                 ClientQueryOptions(
                     type = ClientTypes.window,
-                    includeUncontrolled = true
-                )
+                    includeUncontrolled = true,
+                ),
         )
 
         val openWindow = openWindows.find { windowClient ->
@@ -25,8 +25,5 @@ class BrowserWindowHandler : BrowserWindowHandlerApi {
         return openWindow?.unsafeCast<WindowClient>()
     }
 
-    override suspend fun openWindow(url: String): WindowClient? {
-        return self.clients.openWindow(self.location.origin)
-    }
-
+    override suspend fun openWindow(url: String): WindowClient? = self.clients.openWindow(self.location.origin)
 }

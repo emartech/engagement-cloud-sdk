@@ -31,7 +31,7 @@ internal object EmbeddedMessagingInjection {
         single<EmbeddedMessagingRequestFactoryApi> {
             EmbeddedMessagesRequestFactory(
                 urlFactory = get(),
-                json = get()
+                json = get(),
             )
         }
         single<EmbeddedMessagingContextApi> {
@@ -41,7 +41,7 @@ internal object EmbeddedMessagingInjection {
             ListPageModel(
                 sdkEventDistributor = get(),
                 sdkLogger = get { parametersOf(ListPageModel::class.simpleName) },
-                paginationState = EmbeddedMessagingPaginationState()
+                paginationState = EmbeddedMessagingPaginationState(),
             )
         }
         single<PagerFactoryApi> {
@@ -52,7 +52,7 @@ internal object EmbeddedMessagingInjection {
                 actionFactory = get<EventActionFactoryApi>(),
                 sdkContext = get(),
                 logger = get { parametersOf(PagerFactory::class.simpleName) },
-                requestContext = get()
+                requestContext = get(),
             )
         }
         single<ListPageViewModelApi> {
@@ -68,13 +68,13 @@ internal object EmbeddedMessagingInjection {
                 inputModeProvider = get(),
                 sdkEventDistributor = get(),
                 _categories = MutableStateFlow(emptyList()),
-                sdkContext = get()
+                sdkContext = get(),
             )
         }
         single<EmbeddedMessagingInstance>(named(InstanceType.Logging)) {
             LoggingEmbeddedMessaging(
                 logger = get { parametersOf(LoggingEmbeddedMessaging::class.simpleName) },
-                sdkContext = get()
+                sdkContext = get(),
             )
         }
         single<EmbeddedMessagingInstance>(named(InstanceType.Internal)) {
@@ -88,7 +88,7 @@ internal object EmbeddedMessagingInjection {
                 logging = get(named(InstanceType.Logging)),
                 gatherer = get(named(InstanceType.Logging)),
                 internal = get(named(InstanceType.Internal)),
-                sdkContext = get()
+                sdkContext = get(),
             )
         }
     }

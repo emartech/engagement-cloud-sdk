@@ -20,7 +20,9 @@ import kotlin.time.ExperimentalTime
 
 @SuppressLint("SetJavaScriptEnabled")
 @OptIn(ExperimentalTime::class)
-internal class InAppView @JvmOverloads constructor(
+internal class InAppView
+@JvmOverloads
+constructor(
     context: Context,
     private val mainDispatcher: CoroutineDispatcher,
     private val webViewProvider: WebViewProvider,
@@ -28,8 +30,9 @@ internal class InAppView @JvmOverloads constructor(
     private val timestampProvider: InstantProvider,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0,
-    private val contentReplacer: ContentReplacerApi
-) : LinearLayout(context, attrs, defStyleAttr), InAppViewApi {
+    private val contentReplacer: ContentReplacerApi,
+) : LinearLayout(context, attrs, defStyleAttr),
+    InAppViewApi {
 
     companion object {
         const val JS_BRIDGE_NAME = "Android"
@@ -41,12 +44,10 @@ internal class InAppView @JvmOverloads constructor(
     override val inAppMessage: InAppMessage
         get() = mInAppMessage
 
-    private fun inAppLoadingMetric(): InAppLoadingMetric {
-        return InAppLoadingMetric(
-            loadingStarted = loadingStarted ?: 0,
-            loadingEnded = timestampProvider.provide().toEpochMilliseconds()
-        )
-    }
+    private fun inAppLoadingMetric(): InAppLoadingMetric = InAppLoadingMetric(
+        loadingStarted = loadingStarted ?: 0,
+        loadingEnded = timestampProvider.provide().toEpochMilliseconds(),
+    )
 
     override suspend fun load(message: InAppMessage): WebViewHolder {
         loadingStarted = timestampProvider.provide().toEpochMilliseconds()
@@ -63,10 +64,10 @@ internal class InAppView @JvmOverloads constructor(
                     InAppJsBridgeData(
                         message.dismissId,
                         message.trackingInfo,
-                        message.type
-                    )
+                        message.type,
+                    ),
                 ),
-                JS_BRIDGE_NAME
+                JS_BRIDGE_NAME,
             )
 
             AndroidWebViewHolder(webView, inAppLoadingMetric())

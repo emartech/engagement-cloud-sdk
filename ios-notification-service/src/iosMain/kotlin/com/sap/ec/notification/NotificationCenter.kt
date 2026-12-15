@@ -18,7 +18,6 @@ class NotificationCenter : NotificationCenterApi {
         categories.add(category)
         notificationCenter.setNotificationCategories(categories)
     }
-
 }
 
 suspend fun UNUserNotificationCenter.notificationCategories(): MutableSet<UNNotificationCategory> =

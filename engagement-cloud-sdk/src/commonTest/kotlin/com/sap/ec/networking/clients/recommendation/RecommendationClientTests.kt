@@ -73,23 +73,23 @@ class RecommendationClientTests {
 
         private val trackRequest = UrlRequest(
             url = Url("$RECOMMENDATION_BASE_URL?$CART_LIST_ITEM_QUANTITY_KEY=testSearchTerm"),
-            method = HttpMethod.Get
+            method = HttpMethod.Get,
         )
 
         private val requestRecommendationUrlRequest = UrlRequest(
             url = Url(RECOMMENDATION_BASE_URL),
-            method = HttpMethod.Get
+            method = HttpMethod.Get,
         )
 
         private val requestRecommendationEvent = SdkEvent.Internal.Sdk.RequestRecommendation(
-            options = RecommendationOptions(RecommendationLogic.Home)
+            options = RecommendationOptions(RecommendationLogic.Home),
         )
 
         private val successResponse = Response(
             status = HttpStatusCode.OK,
             headers = Headers.Empty,
             originalRequest = trackRequest,
-            bodyAsText = "{}"
+            bodyAsText = "{}",
         )
 
         private val successResult = Result.success(successResponse)
@@ -135,8 +135,8 @@ class RecommendationClientTests {
                 mockSdkEventManager.emitEvent(
                     SdkEvent.Internal.Sdk.Answer.Response(
                         searchEvent.id,
-                        successResult
-                    )
+                        successResult,
+                    ),
                 )
                 mockEventsDao.removeEvent(searchEvent)
             }
@@ -150,7 +150,7 @@ class RecommendationClientTests {
                 status = HttpStatusCode.Unauthorized,
                 headers = Headers.Empty,
                 originalRequest = trackRequest,
-                bodyAsText = "{}"
+                bodyAsText = "{}",
             )
             val exception = SdkException.FailedRequestException(failureResponse)
             val failureResult =
@@ -171,12 +171,12 @@ class RecommendationClientTests {
                 mockClientExceptionHandler.handleException(
                     exception,
                     "exception while consuming RecommendationTrackEvent events",
-                    searchEvent
+                    searchEvent,
                 )
             }
             verifySuspend(VerifyMode.exactly(0)) {
                 mockRecommendationCartStorageUpdater.updateFromEvent(
-                    any<SdkEvent.External.RecommendationTrackEvent.Search>()
+                    any<SdkEvent.External.RecommendationTrackEvent.Search>(),
                 )
             }
         }
@@ -187,7 +187,7 @@ class RecommendationClientTests {
             createRecommendationClient(backgroundScope).register()
             val request = UrlRequest(
                 url = Url(RECOMMENDATION_BASE_URL),
-                method = HttpMethod.Get
+                method = HttpMethod.Get,
             )
             val expectedProductResponse = RecommendationResult(
                 recommendationsByFeature = mapOf(
@@ -200,11 +200,11 @@ class RecommendationClientTests {
                             Product(
                                 "testId",
                                 "testTitle",
-                                "https://www.test.com"
-                            )
-                        )
-                    )
-                )
+                                "https://www.test.com",
+                            ),
+                        ),
+                    ),
+                ),
             )
             val responseCaptor = slot<SdkEvent.Internal.Sdk.Answer.Response<*>>()
             everySuspend { mockRecommendationRequestFactory.create(requestRecommendationEvent) } returns request
@@ -232,13 +232,13 @@ class RecommendationClientTests {
             createRecommendationClient(backgroundScope).register()
             val request = UrlRequest(
                 url = Url(RECOMMENDATION_BASE_URL),
-                method = HttpMethod.Get
+                method = HttpMethod.Get,
             )
             val failureResponse = Response(
                 status = HttpStatusCode.Unauthorized,
                 headers = Headers.Empty,
                 originalRequest = request,
-                bodyAsText = "{}"
+                bodyAsText = "{}",
             )
             val failureResult =
                 Result.failure<Response>(SdkException.FailedRequestException(failureResponse))
@@ -258,237 +258,230 @@ class RecommendationClientTests {
             }
             verifySuspend(VerifyMode.exactly(0)) {
                 mockRecommendationCartStorageUpdater.updateFromEvent(
-                    any<SdkEvent.Internal.Sdk.RequestRecommendation>()
+                    any<SdkEvent.Internal.Sdk.RequestRecommendation>(),
                 )
             }
         }
 
     @Test
-    fun testConsumer_shouldConsumeRequestRecommendation_and_RecommendationTrackEvent() =
-        runTest {
-            createRecommendationClient(backgroundScope).register()
-            emitInternalAndAwait(requestRecommendationEvent) shouldBe 1
-            emitOnlineAndAwait(searchEvent) shouldBe 1
-            verifySuspend(VerifyMode.exactly(1)) {
-                mockRecommendationRequestFactory.create(requestRecommendationEvent)
-                mockRecommendationRequestFactory.create(searchEvent)
-            }
+    fun testConsumer_shouldConsumeRequestRecommendation_and_RecommendationTrackEvent() = runTest {
+        createRecommendationClient(backgroundScope).register()
+        emitInternalAndAwait(requestRecommendationEvent) shouldBe 1
+        emitOnlineAndAwait(searchEvent) shouldBe 1
+        verifySuspend(VerifyMode.exactly(1)) {
+            mockRecommendationRequestFactory.create(requestRecommendationEvent)
+            mockRecommendationRequestFactory.create(searchEvent)
         }
+    }
 
     private data class FailureCase(
         val status: HttpStatusCode,
         val surfacedException: (SdkException.FailedRequestException) -> Throwable,
-        val expectsErrorLog: Boolean = false
+        val expectsErrorLog: Boolean = false,
     )
 
     private val failureCases = listOf(
         FailureCase(
             status = HttpStatusCode.BadRequest,
-            surfacedException = { SdkException.InvalidRecommendationConfigurationException() }
+            surfacedException = { SdkException.InvalidRecommendationConfigurationException() },
         ),
         FailureCase(
             status = HttpStatusCode.NotFound,
             surfacedException = { SdkException.MissingRecommendationConfigurationException() },
-            expectsErrorLog = true
+            expectsErrorLog = true,
         ),
         FailureCase(
             status = HttpStatusCode.Unauthorized,
-            surfacedException = { SdkException.RecommendationRequestFailedException() }
+            surfacedException = { SdkException.RecommendationRequestFailedException() },
         ),
         FailureCase(
             status = HttpStatusCode.InternalServerError,
-            surfacedException = { SdkException.RecommendationRequestFailedException() }
+            surfacedException = { SdkException.RecommendationRequestFailedException() },
         ),
         FailureCase(
             status = HttpStatusCode.PaymentRequired,
-            surfacedException = { SdkException.RecommendationRequestFailedException() }
-        )
+            surfacedException = { SdkException.RecommendationRequestFailedException() },
+        ),
     )
 
     @Test
-    fun testHandleFailure_trackEvent_shouldSurfaceMappedException_andHandleEvent_whenReceivingFailedRequest() =
-        runTest {
-            createRecommendationClient(backgroundScope).register()
-            failureCases.forEach { case ->
-                val exception =
-                    SdkException.FailedRequestException(
-                        createHttpResponse(
-                            case.status,
-                            trackRequest
-                        )
-                    )
-                val responseCaptor = slot<SdkEvent.Internal.Sdk.Answer.Response<*>>()
-                everySuspend { mockRecommendationRequestFactory.create(searchEvent) } returns trackRequest
-                everySuspend { mockNetworkClient.send(trackRequest) } returns Result.failure(
-                    exception
+    fun testHandleFailure_trackEvent_shouldSurfaceMappedException_andHandleEvent_whenReceivingFailedRequest() = runTest {
+        createRecommendationClient(backgroundScope).register()
+        failureCases.forEach { case ->
+            val exception =
+                SdkException.FailedRequestException(
+                    createHttpResponse(
+                        case.status,
+                        trackRequest,
+                    ),
                 )
-                everySuspend { mockSdkEventManager.emitEvent(capture(responseCaptor)) } returns Unit
-
-                emitOnlineAndAwait(searchEvent) shouldBe 1
-
-                val surfaced = responseCaptor.get().result.exceptionOrNull()
-                val expected = case.surfacedException(exception)
-                surfaced!!::class shouldBe expected::class
-                verifySuspend {
-                    mockClientExceptionHandler.handleException(
-                        exception,
-                        "exception while consuming RecommendationTrackEvent events",
-                        searchEvent
-                    )
-                }
-                if (case.expectsErrorLog) {
-                    verifySuspend {
-                        mockSdkLogger.error("recommendation request failed with 404", exception)
-                    }
-                }
-            }
-        }
-
-    @Test
-    fun testHandleFailure_trackEvent_shouldEmitFailure_andHandleEvent_whenReceivingNonFailedRequestException() =
-        runTest {
-            createRecommendationClient(backgroundScope).register()
-            val exception = sdkDisabledException
+            val responseCaptor = slot<SdkEvent.Internal.Sdk.Answer.Response<*>>()
             everySuspend { mockRecommendationRequestFactory.create(searchEvent) } returns trackRequest
-            everySuspend { mockNetworkClient.send(trackRequest) } returns Result.failure(exception)
+            everySuspend { mockNetworkClient.send(trackRequest) } returns Result.failure(
+                exception,
+            )
+            everySuspend { mockSdkEventManager.emitEvent(capture(responseCaptor)) } returns Unit
 
             emitOnlineAndAwait(searchEvent) shouldBe 1
 
+            val surfaced = responseCaptor.get().result.exceptionOrNull()
+            val expected = case.surfacedException(exception)
+            surfaced!!::class shouldBe expected::class
             verifySuspend {
-                mockSdkEventManager.emitEvent(
-                    SdkEvent.Internal.Sdk.Answer.Response(
-                        searchEvent.id,
-                        Result.failure<Response>(exception)
-                    )
-                )
                 mockClientExceptionHandler.handleException(
                     exception,
                     "exception while consuming RecommendationTrackEvent events",
-                    searchEvent
+                    searchEvent,
                 )
             }
-        }
-
-    @Test
-    fun testHandleFailure_requestRecommendation_shouldSurfaceMappedException_andLogEvent_whenReceivingFailedRequestException() =
-        runTest {
-            createRecommendationClient(backgroundScope).register()
-            failureCases.forEach { case ->
-                val exception =
-                    SdkException.FailedRequestException(
-                        createHttpResponse(
-                            case.status,
-                            requestRecommendationUrlRequest
-                        )
-                    )
-                val responseCaptor = slot<SdkEvent.Internal.Sdk.Answer.Response<*>>()
-                everySuspend { mockRecommendationRequestFactory.create(requestRecommendationEvent) } returns requestRecommendationUrlRequest
-                everySuspend { mockNetworkClient.send(requestRecommendationUrlRequest) } returns Result.failure(
-                    exception
-                )
-                everySuspend { mockSdkEventManager.emitEvent(capture(responseCaptor)) } returns Unit
-
-                emitInternalAndAwait(requestRecommendationEvent) shouldBe 1
-
-                val surfaced = responseCaptor.get().result.exceptionOrNull()
-                val expected = case.surfacedException(exception)
-                surfaced!!::class shouldBe expected::class
+            if (case.expectsErrorLog) {
                 verifySuspend {
-                    mockClientExceptionHandler.handleException(
-                        exception,
-                        "exception while consuming RequestRecommendation events"
-                    )
-                }
-                if (case.expectsErrorLog) {
-                    verifySuspend {
-                        mockSdkLogger.error("recommendation request failed with 404", exception)
-                    }
+                    mockSdkLogger.error("recommendation request failed with 404", exception)
                 }
             }
         }
+    }
 
     @Test
-    fun testHandleFailure_requestRecommendation_shouldEmitFailure_andLogEvent_whenReceivingNonFailedRequestException() =
-        runTest {
-            createRecommendationClient(backgroundScope).register()
+    fun testHandleFailure_trackEvent_shouldEmitFailure_andHandleEvent_whenReceivingNonFailedRequestException() = runTest {
+        createRecommendationClient(backgroundScope).register()
+        val exception = sdkDisabledException
+        everySuspend { mockRecommendationRequestFactory.create(searchEvent) } returns trackRequest
+        everySuspend { mockNetworkClient.send(trackRequest) } returns Result.failure(exception)
+
+        emitOnlineAndAwait(searchEvent) shouldBe 1
+
+        verifySuspend {
+            mockSdkEventManager.emitEvent(
+                SdkEvent.Internal.Sdk.Answer.Response(
+                    searchEvent.id,
+                    Result.failure<Response>(exception),
+                ),
+            )
+            mockClientExceptionHandler.handleException(
+                exception,
+                "exception while consuming RecommendationTrackEvent events",
+                searchEvent,
+            )
+        }
+    }
+
+    @Test
+    fun testHandleFailure_requestRecommendation_shouldSurfaceMappedException_andLogEvent_whenReceivingFailedRequestException() = runTest {
+        createRecommendationClient(backgroundScope).register()
+        failureCases.forEach { case ->
+            val exception =
+                SdkException.FailedRequestException(
+                    createHttpResponse(
+                        case.status,
+                        requestRecommendationUrlRequest,
+                    ),
+                )
+            val responseCaptor = slot<SdkEvent.Internal.Sdk.Answer.Response<*>>()
             everySuspend { mockRecommendationRequestFactory.create(requestRecommendationEvent) } returns requestRecommendationUrlRequest
             everySuspend { mockNetworkClient.send(requestRecommendationUrlRequest) } returns Result.failure(
-                sdkDisabledException
+                exception,
             )
+            everySuspend { mockSdkEventManager.emitEvent(capture(responseCaptor)) } returns Unit
 
             emitInternalAndAwait(requestRecommendationEvent) shouldBe 1
 
+            val surfaced = responseCaptor.get().result.exceptionOrNull()
+            val expected = case.surfacedException(exception)
+            surfaced!!::class shouldBe expected::class
             verifySuspend {
-                mockSdkEventManager.emitEvent(
-                    SdkEvent.Internal.Sdk.Answer.Response(
-                        requestRecommendationEvent.id,
-                        Result.failure<Response>(sdkDisabledException)
-                    )
-                )
                 mockClientExceptionHandler.handleException(
-                    sdkDisabledException,
-                    "exception while consuming RequestRecommendation events"
+                    exception,
+                    "exception while consuming RequestRecommendation events",
                 )
             }
+            if (case.expectsErrorLog) {
+                verifySuspend {
+                    mockSdkLogger.error("recommendation request failed with 404", exception)
+                }
+            }
         }
+    }
 
     @Test
-    fun testHandleFailure_trackEvent_shouldEmitFailureResponse_andCallHandler_whenRequestFactoryThrows() =
-        runTest {
-            createRecommendationClient(backgroundScope).register()
-            everySuspend { mockRecommendationRequestFactory.create(searchEvent) } throws sdkDisabledException
+    fun testHandleFailure_requestRecommendation_shouldEmitFailure_andLogEvent_whenReceivingNonFailedRequestException() = runTest {
+        createRecommendationClient(backgroundScope).register()
+        everySuspend { mockRecommendationRequestFactory.create(requestRecommendationEvent) } returns requestRecommendationUrlRequest
+        everySuspend { mockNetworkClient.send(requestRecommendationUrlRequest) } returns Result.failure(
+            sdkDisabledException,
+        )
 
-            emitOnlineAndAwait(searchEvent) shouldBe 1
+        emitInternalAndAwait(requestRecommendationEvent) shouldBe 1
 
-            verifySuspend {
-                mockSdkEventManager.emitEvent(
-                    SdkEvent.Internal.Sdk.Answer.Response(
-                        searchEvent.id,
-                        Result.failure<Response>(sdkDisabledException)
-                    )
-                )
-                mockClientExceptionHandler.handleException(
-                    sdkDisabledException,
-                    "exception while consuming RecommendationTrackEvent events",
-                    searchEvent
-                )
-            }
-            verifySuspend(VerifyMode.exactly(0)) {
-                mockNetworkClient.send(any())
-                mockEventsDao.removeEvent(searchEvent)
-            }
+        verifySuspend {
+            mockSdkEventManager.emitEvent(
+                SdkEvent.Internal.Sdk.Answer.Response(
+                    requestRecommendationEvent.id,
+                    Result.failure<Response>(sdkDisabledException),
+                ),
+            )
+            mockClientExceptionHandler.handleException(
+                sdkDisabledException,
+                "exception while consuming RequestRecommendation events",
+            )
         }
+    }
 
     @Test
-    fun testHandleFailure_requestRecommendation_shouldEmitFailureResponse_andLog_whenRequestFactoryThrows() =
-        runTest {
-            createRecommendationClient(backgroundScope).register()
-            everySuspend { mockRecommendationRequestFactory.create(requestRecommendationEvent) } throws sdkDisabledException
+    fun testHandleFailure_trackEvent_shouldEmitFailureResponse_andCallHandler_whenRequestFactoryThrows() = runTest {
+        createRecommendationClient(backgroundScope).register()
+        everySuspend { mockRecommendationRequestFactory.create(searchEvent) } throws sdkDisabledException
 
-            emitInternalAndAwait(requestRecommendationEvent) shouldBe 1
+        emitOnlineAndAwait(searchEvent) shouldBe 1
 
-            verifySuspend {
-                mockSdkEventManager.emitEvent(
-                    SdkEvent.Internal.Sdk.Answer.Response(
-                        requestRecommendationEvent.id,
-                        Result.failure<Response>(sdkDisabledException)
-                    )
-                )
-                mockClientExceptionHandler.handleException(
-                    sdkDisabledException,
-                    "exception while consuming RequestRecommendation events"
-                )
-            }
-            verifySuspend(VerifyMode.exactly(0)) {
-                mockNetworkClient.send(any())
-            }
+        verifySuspend {
+            mockSdkEventManager.emitEvent(
+                SdkEvent.Internal.Sdk.Answer.Response(
+                    searchEvent.id,
+                    Result.failure<Response>(sdkDisabledException),
+                ),
+            )
+            mockClientExceptionHandler.handleException(
+                sdkDisabledException,
+                "exception while consuming RecommendationTrackEvent events",
+                searchEvent,
+            )
         }
+        verifySuspend(VerifyMode.exactly(0)) {
+            mockNetworkClient.send(any())
+            mockEventsDao.removeEvent(searchEvent)
+        }
+    }
+
+    @Test
+    fun testHandleFailure_requestRecommendation_shouldEmitFailureResponse_andLog_whenRequestFactoryThrows() = runTest {
+        createRecommendationClient(backgroundScope).register()
+        everySuspend { mockRecommendationRequestFactory.create(requestRecommendationEvent) } throws sdkDisabledException
+
+        emitInternalAndAwait(requestRecommendationEvent) shouldBe 1
+
+        verifySuspend {
+            mockSdkEventManager.emitEvent(
+                SdkEvent.Internal.Sdk.Answer.Response(
+                    requestRecommendationEvent.id,
+                    Result.failure<Response>(sdkDisabledException),
+                ),
+            )
+            mockClientExceptionHandler.handleException(
+                sdkDisabledException,
+                "exception while consuming RequestRecommendation events",
+            )
+        }
+        verifySuspend(VerifyMode.exactly(0)) {
+            mockNetworkClient.send(any())
+        }
+    }
 
     private fun createHttpResponse(status: HttpStatusCode, request: UrlRequest) = Response(
         status = status,
         headers = Headers.Empty,
         originalRequest = request,
-        bodyAsText = "{}"
+        bodyAsText = "{}",
     )
 
     private suspend fun TestScope.emitOnlineAndAwait(event: OnlineSdkEvent): Int {
@@ -505,17 +498,15 @@ class RecommendationClientTests {
         return collected.await().size
     }
 
-    private fun createRecommendationClient(applicationScope: CoroutineScope): RecommendationClient {
-        return RecommendationClient(
-            mockSdkEventManager,
-            applicationScope,
-            mockNetworkClient,
-            mockRecommendationRequestFactory,
-            mockRecommendationResponseMapper,
-            mockEventsDao,
-            mockRecommendationCartStorageUpdater,
-            mockClientExceptionHandler,
-            mockSdkLogger
-        )
-    }
+    private fun createRecommendationClient(applicationScope: CoroutineScope): RecommendationClient = RecommendationClient(
+        mockSdkEventManager,
+        applicationScope,
+        mockNetworkClient,
+        mockRecommendationRequestFactory,
+        mockRecommendationResponseMapper,
+        mockEventsDao,
+        mockRecommendationCartStorageUpdater,
+        mockClientExceptionHandler,
+        mockSdkLogger,
+    )
 }

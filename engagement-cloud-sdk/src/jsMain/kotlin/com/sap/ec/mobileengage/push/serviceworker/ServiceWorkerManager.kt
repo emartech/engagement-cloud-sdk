@@ -19,14 +19,16 @@ import web.serviceworker.update
 internal class ServiceWorkerManager(
     private val sdkContext: SdkContextApi,
     private val sdkLogger: Logger,
-    private val serviceWorkerContainer: ServiceWorkerContainer
+    private val serviceWorkerContainer: ServiceWorkerContainer,
 ) : ServiceWorkerManagerApi {
 
     override suspend fun register(): Result<ServiceWorkerRegistration> {
         return try {
             val config = sdkContext.getSdkConfig() as JsEngagementCloudSDKConfig?
             config?.serviceWorkerOptions?.let { serviceWorkerOptions ->
-                println("Registering service worker with path: ${serviceWorkerOptions.serviceWorkerPath} and scope: ${serviceWorkerOptions.serviceWorkerScope}")
+                println(
+                    "Registering service worker with path: ${serviceWorkerOptions.serviceWorkerPath} and scope: ${serviceWorkerOptions.serviceWorkerScope}",
+                )
                 val options = js("{}").unsafeCast<RegistrationOptions>().apply {
                     serviceWorkerOptions.serviceWorkerScope?.let {
                         scope = it
@@ -37,7 +39,7 @@ internal class ServiceWorkerManager(
                 val registration =
                     serviceWorkerContainer.register(
                         serviceWorkerOptions.serviceWorkerPath,
-                        options
+                        options,
                     )
                 println("REGISTER DONE")
                 serviceWorkerContainer.ready.await()
@@ -61,16 +63,14 @@ internal class ServiceWorkerManager(
         return config?.serviceWorkerOptions
     }
 
-    override suspend fun getServiceWorkerRegistration(): ServiceWorkerRegistration? {
-        return try {
-            serviceWorkerContainer.getRegistration()
-                .also {
-                    it?.update()
-                }
-        } catch (e: Throwable) {
-            currentCoroutineContext().ensureActive()
-            sdkLogger.error("Failed to get service worker registration", e)
-            null
-        }
+    override suspend fun getServiceWorkerRegistration(): ServiceWorkerRegistration? = try {
+        serviceWorkerContainer.getRegistration()
+            .also {
+                it?.update()
+            }
+    } catch (e: Throwable) {
+        currentCoroutineContext().ensureActive()
+        sdkLogger.error("Failed to get service worker registration", e)
+        null
     }
 }

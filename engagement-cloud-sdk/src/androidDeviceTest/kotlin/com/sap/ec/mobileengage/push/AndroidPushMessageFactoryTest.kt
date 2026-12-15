@@ -36,7 +36,7 @@ class AndroidPushMessageFactoryTest {
                 mockV2Mapper,
                 mockSilentV2Mapper,
                 mockHuaweiPushV2Mapper,
-                mockSilentHuaweiPushV2Mapper
+                mockSilentHuaweiPushV2Mapper,
             )
     }
 
@@ -69,19 +69,18 @@ class AndroidPushMessageFactoryTest {
     }
 
     @Test
-    fun map_shouldDelegate_toSilentMapperV2_whenEmsVersion_isFCM_V2_andSilentProperty_isTrue() =
-        runTest {
-            val input = buildJsonObject {
-                put("ems.version", "FCM_V2")
-                put("notification.silent", "true")
-            }
-
-            val result = factory.create(input)
-
-            result shouldNotBe null
-
-            coVerify { mockSilentV2Mapper.map(input) }
+    fun map_shouldDelegate_toSilentMapperV2_whenEmsVersion_isFCM_V2_andSilentProperty_isTrue() = runTest {
+        val input = buildJsonObject {
+            put("ems.version", "FCM_V2")
+            put("notification.silent", "true")
         }
+
+        val result = factory.create(input)
+
+        result shouldNotBe null
+
+        coVerify { mockSilentV2Mapper.map(input) }
+    }
 
     @Test
     fun map_shouldReturnNull_whenEmsVersion_isNotFCM_V2() = runTest {
@@ -114,19 +113,18 @@ class AndroidPushMessageFactoryTest {
     }
 
     @Test
-    fun map_shouldDelegate_toSilentHuaweiMapperV2_whenEmsVersion_isHUAWEI_V2_andSilentProperty_isTrue() =
-        runTest {
-            val input = buildJsonObject {
-                put("ems", buildJsonObject { put("version", "HUAWEI_V2") })
-                put("notification", buildJsonObject { put("silent", true) })
-            }
-
-            val result = factory.create(input)
-
-            result shouldNotBe null
-
-            coVerify { mockSilentHuaweiPushV2Mapper.map(input) }
+    fun map_shouldDelegate_toSilentHuaweiMapperV2_whenEmsVersion_isHUAWEI_V2_andSilentProperty_isTrue() = runTest {
+        val input = buildJsonObject {
+            put("ems", buildJsonObject { put("version", "HUAWEI_V2") })
+            put("notification", buildJsonObject { put("silent", true) })
         }
+
+        val result = factory.create(input)
+
+        result shouldNotBe null
+
+        coVerify { mockSilentHuaweiPushV2Mapper.map(input) }
+    }
 
     @Test
     fun map_shouldReturnNull_whenEmsVersion_isNotHUAWEI_V2() = runTest {
@@ -143,5 +141,4 @@ class AndroidPushMessageFactoryTest {
         confirmVerified(mockSilentV2Mapper)
         confirmVerified(mockHuaweiPushV2Mapper)
     }
-
 }

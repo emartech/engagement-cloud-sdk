@@ -12,7 +12,7 @@ class JsBridgeUtilsTests {
         val testHeaders = headersOf(
             Pair("x-goog-hash", listOf("someGoogleHeader", "otherGoogleHeader")),
             Pair("X-Goog-Hash", listOf("md5=$md5Header")),
-            Pair("ignoreMe", listOf("someData"))
+            Pair("ignoreMe", listOf("someData")),
         )
 
         val result = parseMd5FromGoogHash(testHeaders)
@@ -24,7 +24,7 @@ class JsBridgeUtilsTests {
     fun parseMd5FromGoogHash_shouldReturnNull_whenMd5HeaderIsMissing() {
         val testHeaders = headersOf(
             Pair("x-goog-hash", listOf("someGoogleHeader", "otherGoogleHeader")),
-            Pair("ignoreMe", listOf("someData"))
+            Pair("ignoreMe", listOf("someData")),
         )
 
         val result = parseMd5FromGoogHash(testHeaders)

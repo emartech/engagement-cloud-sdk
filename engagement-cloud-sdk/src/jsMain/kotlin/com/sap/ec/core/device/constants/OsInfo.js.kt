@@ -12,5 +12,5 @@ internal enum class OsInfo(val value: String, val versionPrefix: String) {
     Macintosh(value = "Mac", versionPrefix = "OS X"),
     Linux(value = "Linux", versionPrefix = "rv"),
     Palm(value = "Palm", versionPrefix = "PalmOS"),
-    Unknown("UnknownOS", "UnknownOS")
+    Unknown("UnknownOS", "UnknownOS"),
 }

@@ -11,11 +11,10 @@ import com.sap.ec.response.mapToUnitOrFailure
 import kotlin.time.ExperimentalTime
 
 @OptIn(ExperimentalTime::class)
-
 internal class ClearPushTokenOnDisableState(
     private val operationalEventDistributor: OperationalEventDistributorApi,
     private val storage: StringStorageApi,
-    private val sdkContext: SdkContextApi
+    private val sdkContext: SdkContextApi,
 ) : State {
     override val name: String = "clearPushTokenOnDisableState"
 
@@ -27,7 +26,7 @@ internal class ClearPushTokenOnDisableState(
             return Result.success(Unit)
         }
         return operationalEventDistributor.registerEvent(
-            SdkEvent.Internal.Sdk.ClearPushToken(applicationCode = sdkContext.getSdkConfig()?.applicationCode)
+            SdkEvent.Internal.Sdk.ClearPushToken(applicationCode = sdkContext.getSdkConfig()?.applicationCode),
         ).await<Response>()
             .mapToUnitOrFailure()
     }

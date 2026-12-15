@@ -29,5 +29,4 @@ class WebLanguageTagValidatorTests {
     fun testIsValid_shouldReturnFalse() = runTest {
         webLanguageTagValidator.isValid("invalid") shouldBe false
     }
-
 }

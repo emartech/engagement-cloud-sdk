@@ -34,7 +34,7 @@ internal object AppEventSerializer : KSerializer<AppEvent> {
             source = jsonObject["source"]?.jsonPrimitive?.content?.let { sourceValue ->
                 EventSource.entries.find { it.value == sourceValue }
             },
-            type = EventType.fromValue(jsonObject["type"]?.jsonPrimitive?.content!!)
+            type = EventType.fromValue(jsonObject["type"]?.jsonPrimitive?.content!!),
         )
     }
 

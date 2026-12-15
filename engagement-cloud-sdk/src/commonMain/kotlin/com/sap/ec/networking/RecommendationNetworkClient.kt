@@ -22,14 +22,14 @@ internal class RecommendationNetworkClient(
     private val requestContext: RequestContextApi,
     private val userAgentProvider: UserAgentProviderApi,
     private val contactTokenRefresher: ContactTokenRefresherApi,
-    private val sdkLogger: Logger
+    private val sdkLogger: Logger,
 ) : NetworkClientApi {
     companion object {
         private val scarabHeaders = listOf(
             SCARAB_VISITOR_HEADER,
             SCARAB_SESSION_HEADER,
             SCARAB_USER_PROFILE_HEADER,
-            SCARAB_FORCE_COHORT_HEADER
+            SCARAB_FORCE_COHORT_HEADER,
         )
     }
 
@@ -40,8 +40,8 @@ internal class RecommendationNetworkClient(
                 sdkLogger.error("Contact token is missing")
                 return@executeWithTokenRefresh Result.failure(
                     SdkException.ContactTokenNotFoundException(
-                        "Contact token is missing"
-                    )
+                        "Contact token is missing",
+                    ),
                 )
             }
 

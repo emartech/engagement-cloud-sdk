@@ -8,7 +8,6 @@ class ViewControllerProviderTests {
 
     @Test
     fun testProvideReturnsUIViewController() {
-
         val provider = ViewControllerProvider()
 
         val viewController = provider.provide()

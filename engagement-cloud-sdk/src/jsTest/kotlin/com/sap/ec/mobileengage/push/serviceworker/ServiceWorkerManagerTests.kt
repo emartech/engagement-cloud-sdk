@@ -11,10 +11,10 @@ import dev.mokkery.mock
 import dev.mokkery.verifySuspend
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
+import js.promise.Promise
 import kotlinx.coroutines.test.runTest
 import org.w3c.workers.ServiceWorkerRegistration
 import web.serviceworker.ServiceWorkerContainer
-import js.promise.Promise
 import kotlin.js.unsafeCast
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -48,11 +48,11 @@ class ServiceWorkerManagerTests {
         val expectedOptions = ServiceWorkerOptions(
             applicationServerKey = "testKey",
             serviceWorkerPath = "/sw.js",
-            serviceWorkerScope = "/scope"
+            serviceWorkerScope = "/scope",
         )
         val config = JsEngagementCloudSDKConfig(
             applicationCode = "testApp",
-            serviceWorkerOptions = expectedOptions
+            serviceWorkerOptions = expectedOptions,
         )
         everySuspend { mockSdkContext.getSdkConfig() } returns config
 
@@ -105,11 +105,11 @@ class ServiceWorkerManagerTests {
         val expectedOptions = ServiceWorkerOptions(
             applicationServerKey = "testKey",
             serviceWorkerPath = "/sw.js",
-            serviceWorkerScope = "/scope"
+            serviceWorkerScope = "/scope",
         )
         val config = JsEngagementCloudSDKConfig(
             applicationCode = "testApp",
-            serviceWorkerOptions = expectedOptions
+            serviceWorkerOptions = expectedOptions,
         )
         everySuspend { mockSdkContext.getSdkConfig() } returns config
 

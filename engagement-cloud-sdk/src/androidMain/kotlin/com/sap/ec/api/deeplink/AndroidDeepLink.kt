@@ -10,16 +10,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 
-class AndroidDeepLink(
-    private val sdkDispatcher: CoroutineDispatcher,
-    private val deepLink: DeepLinkApi,
-    private val sdkLogger: Logger
-): AndroidDeepLinkApi {
-    override fun track(
-        activity: Activity,
-        intent: Intent
-    ): Boolean {
-        var result = false;
+class AndroidDeepLink(private val sdkDispatcher: CoroutineDispatcher, private val deepLink: DeepLinkApi, private val sdkLogger: Logger) :
+    AndroidDeepLinkApi {
+    override fun track(activity: Activity, intent: Intent): Boolean {
+        var result = false
         val uri = intent.data
         val intentFromActivity: Intent? = activity.intent
         val isLinkTracked =
@@ -30,10 +24,9 @@ class AndroidDeepLink(
         } else {
             CoroutineScope(sdkDispatcher).launch(start = CoroutineStart.UNDISPATCHED) {
                 sdkLogger.info(
-                    "Cannot track deeplink with uri: $uri"
+                    "Cannot track deeplink with uri: $uri",
                 )
             }
-
         }
         return result
     }

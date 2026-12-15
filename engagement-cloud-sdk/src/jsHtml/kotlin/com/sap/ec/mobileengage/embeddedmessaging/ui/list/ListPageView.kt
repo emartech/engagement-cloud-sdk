@@ -28,9 +28,9 @@ import com.sap.ec.mobileengage.embeddedmessaging.ui.theme.LocalDesignValues
 import com.sap.ec.mobileengage.embeddedmessaging.ui.translation.LocalStringResources
 import kotlinx.browser.window
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.web.css.padding
 import org.jetbrains.compose.web.css.Position
 import org.jetbrains.compose.web.css.left
+import org.jetbrains.compose.web.css.padding
 import org.jetbrains.compose.web.css.position
 import org.jetbrains.compose.web.css.px
 import org.jetbrains.compose.web.css.width
@@ -60,7 +60,7 @@ private const val REFRESH_ICON_PATH =
 internal fun ListPageView(
     customMessageItemElementName: String? = null,
     showFilters: Boolean = true,
-    viewModel: ListPageViewModelApi = koin.get()
+    viewModel: ListPageViewModelApi = koin.get(),
 ) {
     EmbeddedMessagingTheme {
         DisposableEffect(Unit) {
@@ -77,18 +77,14 @@ internal fun ListPageView(
             MessageList(
                 customMessageItemElementName,
                 showFilters,
-                viewModel
+                viewModel,
             )
         }
     }
 }
 
 @Composable
-internal fun MessageList(
-    customMessageItemElementName: String?,
-    showFilters: Boolean = true,
-    viewModel: ListPageViewModelApi
-) {
+internal fun MessageList(customMessageItemElementName: String?, showFilters: Boolean = true, viewModel: ListPageViewModelApi) {
     val lazyPagingMessageItems =
         viewModel.messagePagingDataFlowFiltered.collectAsLazyPagingItems()
     val filterUnopenedOnly by viewModel.filterUnopenedOnly.collectAsState()
@@ -114,13 +110,23 @@ internal fun MessageList(
 
     val hasConnection by viewModel.hasConnection.collectAsState()
 
-    val noConnectionRefreshErrorWithEmptyList by remember { derivedStateOf { !hasConnection && lazyPagingMessageItems.itemCount == 0 && lazyPagingMessageItems.hasRefreshError() } }
-    val noConnectionRefreshErrorWithMessages by remember { derivedStateOf { !hasConnection && lazyPagingMessageItems.itemCount > 0 && lazyPagingMessageItems.hasRefreshError() } }
+    val noConnectionRefreshErrorWithEmptyList by remember {
+        derivedStateOf {
+            !hasConnection && lazyPagingMessageItems.itemCount == 0 &&
+                lazyPagingMessageItems.hasRefreshError()
+        }
+    }
+    val noConnectionRefreshErrorWithMessages by remember {
+        derivedStateOf {
+            !hasConnection && lazyPagingMessageItems.itemCount > 0 &&
+                lazyPagingMessageItems.hasRefreshError()
+        }
+    }
 
     RefreshOnConnectionRestored(
         noConnectionRefreshErrorWithMessages = noConnectionRefreshErrorWithMessages,
         hasConnection = hasConnection,
-        onRefresh = { viewModel.refreshMessagesWithThrottling { viewModel.triggerRefreshFromJs() } }
+        onRefresh = { viewModel.refreshMessagesWithThrottling { viewModel.triggerRefreshFromJs() } },
     )
 
     LaunchedEffect(Unit) {
@@ -140,7 +146,8 @@ internal fun MessageList(
                 js("{ container: 'nearest' }").unsafeCast<ScrollIntoViewOptions>().apply {
                     behavior = ScrollBehavior.smooth
                     block = ScrollLogicalPosition.center
-                })
+                },
+            )
         }
     }
 
@@ -151,7 +158,7 @@ internal fun MessageList(
                     EmbeddedMessagingStyleSheet.splitViewContainerWithIslands
                 } else {
                     EmbeddedMessagingStyleSheet.splitViewContainer
-                }
+                },
             )
         }) {
             AdaptiveCardContainer(isTabletScale = isTabletScale, isLandscape = isLandscape) {
@@ -161,7 +168,7 @@ internal fun MessageList(
                             selectedCategoryIds = selectedCategoryIds,
                             filterUnopenedOnly = filterUnopenedOnly,
                             onFilterChange = { viewModel.setFilterUnopenedOnly(it) },
-                            onCategorySelectorClicked = { viewModel.openCategorySelector() }
+                            onCategorySelectorClicked = { viewModel.openCategorySelector() },
                         )
                         Hr({ classes(EmbeddedMessagingStyleSheet.divider) })
                     }
@@ -187,7 +194,7 @@ internal fun MessageList(
                         onDeleteIconClicked = {
                             messageToDelete = it
                             showDeleteMessageDialog = true
-                        }
+                        },
                     )
                 }
             }
@@ -201,14 +208,14 @@ internal fun MessageList(
             AdaptiveCardContainer(
                 isTabletScale = isTabletScale,
                 flex = true,
-                isLandscape = isLandscape
+                isLandscape = isLandscape,
             ) {
                 Div({ classes(EmbeddedMessagingStyleSheet.detailPane) }) {
                     val currentMessage = selectedMessage
                     if (currentMessage != null && currentMessage.hasRichContent()) {
                         MessageDetailView(
                             viewModel = currentMessage,
-                            onClose = { viewModel.clearMessageSelection() }
+                            onClose = { viewModel.clearMessageSelection() },
                         )
                     } else {
                         EmptyDetailState()
@@ -232,7 +239,7 @@ internal fun MessageList(
                                 selectedCategoryIds = selectedCategoryIds,
                                 filterUnopenedOnly = filterUnopenedOnly,
                                 onFilterChange = { viewModel.setFilterUnopenedOnly(it) },
-                                onCategorySelectorClicked = { viewModel.openCategorySelector() }
+                                onCategorySelectorClicked = { viewModel.openCategorySelector() },
                             )
                             Hr({ classes(EmbeddedMessagingStyleSheet.divider) })
                         }
@@ -258,7 +265,7 @@ internal fun MessageList(
                             onDeleteIconClicked = {
                                 messageToDelete = it
                                 showDeleteMessageDialog = true
-                            }
+                            },
                         )
                     }
                 }
@@ -274,7 +281,7 @@ internal fun MessageList(
                 viewModel.setSelectedCategoryIds(it)
                 viewModel.closeCategorySelector()
             },
-            onDismiss = { viewModel.closeCategorySelector() }
+            onDismiss = { viewModel.closeCategorySelector() },
         )
     }
 
@@ -293,17 +300,13 @@ internal fun MessageList(
             onDismiss = {
                 showDeleteMessageDialog = false
                 messageToDelete = null
-            }
+            },
         )
     }
 }
 
 @Composable
-private fun RefreshOnConnectionRestored(
-    noConnectionRefreshErrorWithMessages: Boolean,
-    hasConnection: Boolean,
-    onRefresh: () -> Unit
-) {
+private fun RefreshOnConnectionRestored(noConnectionRefreshErrorWithMessages: Boolean, hasConnection: Boolean, onRefresh: () -> Unit) {
     var wasInNoConnectionErrorState by remember { mutableStateOf(false) }
 
     LaunchedEffect(noConnectionRefreshErrorWithMessages) {
@@ -345,9 +348,9 @@ internal fun MessageListContent(
                     hasFiltersApplied = hasFiltersApplied,
                     onDeleteIconClicked = onDeleteIconClicked,
                     noConnectionWithEmptyList = noConnectionWithEmptyList,
-                    noConnectionWithList = noConnectionWithList
+                    noConnectionWithList = noConnectionWithList,
                 )
-            }
+            },
         )
     } else {
         ListContent(
@@ -360,7 +363,7 @@ internal fun MessageListContent(
             hasFiltersApplied = hasFiltersApplied,
             onDeleteIconClicked = onDeleteIconClicked,
             noConnectionWithEmptyList = noConnectionWithEmptyList,
-            noConnectionWithList = noConnectionWithList
+            noConnectionWithList = noConnectionWithList,
         )
     }
 }
@@ -376,7 +379,7 @@ internal fun ListContent(
     hasFiltersApplied: Boolean,
     onDeleteIconClicked: (MessageItemViewModelApi) -> Unit = {},
     noConnectionWithEmptyList: Boolean,
-    noConnectionWithList: Boolean
+    noConnectionWithList: Boolean,
 ) {
     val designValues = LocalDesignValues.current
     val isRefreshing = lazyPagingMessageItems.loadState.source.refresh is LoadState.Loading
@@ -385,7 +388,7 @@ internal fun ListContent(
         PlaceholderMessageList()
     } else if (noConnectionWithEmptyList) {
         NoConnectionErrorState(
-            onRetry = { listViewModel.refreshMessagesWithThrottling { listViewModel.triggerRefreshFromJs() } }
+            onRetry = { listViewModel.refreshMessagesWithThrottling { listViewModel.triggerRefreshFromJs() } },
         )
     } else if (lazyPagingMessageItems.isIdleButEmpty()) {
         if (hasFiltersApplied) {
@@ -415,7 +418,7 @@ internal fun ListContent(
                         Span(attrs = {
                             classes(
                                 EmbeddedMessagingStyleSheet.noConnectionEmptyStateText,
-                                EmbeddedMessagingStyleSheet.noConnectionEmptyStateRetryButton
+                                EmbeddedMessagingStyleSheet.noConnectionEmptyStateRetryButton,
                             )
                         }) {
                             Text(LocalStringResources.current.errorStateNoConnectionRetryButtonLabel)
@@ -432,7 +435,7 @@ internal fun ListContent(
                 },
                 withDeleteIcon = withDeleteIcon,
                 paginationId = "ListPageView",
-                onDeleteIconClicked = { onDeleteIconClicked(it) }
+                onDeleteIconClicked = { onDeleteIconClicked(it) },
             )
         }
     }
@@ -448,7 +451,7 @@ internal fun NoConnectionErrorState(onRetry: () -> Unit) {
         }) {
             Span({
                 classes(
-                    EmbeddedMessagingStyleSheet.emptyStateTitle
+                    EmbeddedMessagingStyleSheet.emptyStateTitle,
                 )
             }) {
                 Text(LocalStringResources.current.errorStateNoConnectionTitle)
@@ -472,10 +475,7 @@ internal fun NoConnectionErrorState(onRetry: () -> Unit) {
 }
 
 @Composable
-internal fun PullToRefreshContainer(
-    onRefresh: () -> Unit,
-    content: @Composable () -> Unit
-) {
+internal fun PullToRefreshContainer(onRefresh: () -> Unit, content: @Composable () -> Unit) {
     val pullThresholdPx = 80
     val indicatorMaxHeightPx = 56
 
@@ -625,17 +625,14 @@ internal fun EmptyDetailState() {
 }
 
 @Composable
-internal fun RefreshButton(
-    isRefreshing: Boolean,
-    viewModel: ListPageViewModelApi
-) {
+internal fun RefreshButton(isRefreshing: Boolean, viewModel: ListPageViewModelApi) {
     if (!isRefreshing) {
         Button({
             onClick { viewModel.refreshMessagesWithThrottling { viewModel.triggerRefreshFromJs() } }
             classes(EmbeddedMessagingStyleSheet.refreshButton)
         }) {
             SvgIcon(
-                path = REFRESH_ICON_PATH
+                path = REFRESH_ICON_PATH,
             )
         }
     }
@@ -646,7 +643,7 @@ internal fun FilterRow(
     selectedCategoryIds: Set<String>,
     filterUnopenedOnly: Boolean,
     onFilterChange: (Boolean) -> Unit,
-    onCategorySelectorClicked: () -> Unit
+    onCategorySelectorClicked: () -> Unit,
 ) {
     var allFilterButtonRef by remember { mutableStateOf<HTMLButtonElement?>(null) }
     var unreadFilterButtonRef by remember { mutableStateOf<HTMLButtonElement?>(null) }
@@ -657,7 +654,7 @@ internal fun FilterRow(
         classes(EmbeddedMessagingStyleSheet.filterRowContainer)
     }) {
         Div(
-            { style { position(Position.Relative) } }
+            { style { position(Position.Relative) } },
         ) {
             Button({
                 ref { buttonElement ->
@@ -667,7 +664,7 @@ internal fun FilterRow(
                 onClick { onFilterChange(false) }
                 classes(
                     EmbeddedMessagingStyleSheet.filterButton,
-                    if (!filterUnopenedOnly) EmbeddedMessagingStyleSheet.filterButtonSelected else EmbeddedMessagingStyleSheet.filterButtonUnselected
+                    if (!filterUnopenedOnly) EmbeddedMessagingStyleSheet.filterButtonSelected else EmbeddedMessagingStyleSheet.filterButtonUnselected,
                 )
             }) {
                 Text(LocalStringResources.current.allMessagesFilterButtonLabel)
@@ -680,7 +677,7 @@ internal fun FilterRow(
                 onClick { onFilterChange(true) }
                 classes(
                     EmbeddedMessagingStyleSheet.filterButton,
-                    if (filterUnopenedOnly) EmbeddedMessagingStyleSheet.filterButtonSelected else EmbeddedMessagingStyleSheet.filterButtonUnselected
+                    if (filterUnopenedOnly) EmbeddedMessagingStyleSheet.filterButtonSelected else EmbeddedMessagingStyleSheet.filterButtonUnselected,
                 )
             }) {
                 Text(LocalStringResources.current.unreadMessagesFilterButtonLabel)
@@ -689,10 +686,10 @@ internal fun FilterRow(
                 classes(EmbeddedMessagingStyleSheet.filterButtonSelectedIndicator)
                 style {
                     left(
-                        selectedFilterButton?.offsetLeft?.px ?: 0.px
+                        selectedFilterButton?.offsetLeft?.px ?: 0.px,
                     )
                     width(
-                        selectedFilterButton?.offsetWidth?.px ?: 0.px
+                        selectedFilterButton?.offsetWidth?.px ?: 0.px,
                     )
                 }
             })
@@ -723,7 +720,7 @@ internal fun EmptyState() {
         }) {
             Span({
                 classes(
-                    EmbeddedMessagingStyleSheet.emptyStateTitle
+                    EmbeddedMessagingStyleSheet.emptyStateTitle,
                 )
             }) {
                 Text(LocalStringResources.current.emptyStateTitle)
@@ -738,9 +735,7 @@ internal fun EmptyState() {
 }
 
 @Composable
-internal fun FilteredMessageItemsListEmptyState(
-    onFilterReset: () -> Unit
-) {
+internal fun FilteredMessageItemsListEmptyState(onFilterReset: () -> Unit) {
     Div({
         classes(EmbeddedMessagingStyleSheet.emptyStateContainer)
     }) {
@@ -749,7 +744,7 @@ internal fun FilteredMessageItemsListEmptyState(
         }) {
             Span({
                 classes(
-                    EmbeddedMessagingStyleSheet.emptyStateTitle
+                    EmbeddedMessagingStyleSheet.emptyStateTitle,
                 )
             }) {
                 Text(LocalStringResources.current.emptyStateFilteredTitle)
@@ -762,7 +757,7 @@ internal fun FilteredMessageItemsListEmptyState(
             Button({
                 onClick { onFilterReset() }
                 classes(
-                    EmbeddedMessagingStyleSheet.emptyStateClearFiltersButton
+                    EmbeddedMessagingStyleSheet.emptyStateClearFiltersButton,
                 )
             }) {
                 Span({
@@ -782,7 +777,7 @@ internal fun observePrefetch(paginationId: String, onTrigger: () -> Unit): Inter
             if (entries.any { it.isIntersecting }) {
                 onTrigger()
             }
-        }
+        },
     )
 
     if (target != null) {
@@ -793,17 +788,15 @@ internal fun observePrefetch(paginationId: String, onTrigger: () -> Unit): Inter
 }
 
 @Composable
-internal fun AdaptiveCardContainer(
-    isTabletScale: Boolean,
-    flex: Boolean = false,
-    isLandscape: Boolean,
-    content: @Composable () -> Unit
-) {
+internal fun AdaptiveCardContainer(isTabletScale: Boolean, flex: Boolean = false, isLandscape: Boolean, content: @Composable () -> Unit) {
     if (isLandscape && isTabletScale) {
         Div({
             classes(
-                if (flex) EmbeddedMessagingStyleSheet.islandContainerFlex
-                else EmbeddedMessagingStyleSheet.islandContainer
+                if (flex) {
+                    EmbeddedMessagingStyleSheet.islandContainerFlex
+                } else {
+                    EmbeddedMessagingStyleSheet.islandContainer
+                },
             )
         }) {
             Div({ classes(EmbeddedMessagingStyleSheet.islandCard) }) {

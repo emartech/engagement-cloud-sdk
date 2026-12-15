@@ -1,7 +1,6 @@
 package com.sap.ec.api.inapp
 
-internal class JSInApp(private val inAppApi: InAppApi) :
-    JSInAppApi {
+internal class JSInApp(private val inAppApi: InAppApi) : JSInAppApi {
     override val isPaused: Boolean = inAppApi.isPaused
 
     override suspend fun pause() {
@@ -11,5 +10,4 @@ internal class JSInApp(private val inAppApi: InAppApi) :
     override suspend fun resume() {
         inAppApi.resume().getOrThrow()
     }
-
 }

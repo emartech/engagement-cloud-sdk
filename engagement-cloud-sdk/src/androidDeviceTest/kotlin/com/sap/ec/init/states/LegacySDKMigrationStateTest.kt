@@ -62,12 +62,12 @@ class LegacySDKMigrationStateTest {
         legacySharedPreferences =
             applicationContext.getSharedPreferences(
                 LegacySharedPreferencesWrapper.EMARSYS_SECURE_SHARED_PREFERENCES_V3_NAME,
-                Context.MODE_PRIVATE
+                Context.MODE_PRIVATE,
             )
         val sharedPreferencesCrypto = SharedPreferenceCrypto(sdkLogger = mockSdkLogger)
         val sharedPreferences = applicationContext.getSharedPreferences(
             StorageConstants.SUITE_NAME,
-            Context.MODE_PRIVATE
+            Context.MODE_PRIVATE,
         )
         stringStorageSpy = spyk(StringStorage(sharedPreferences))
         stringStorageSpy.put(LEGACY_SDK_MIGRATION_DONE_KEY, null)
@@ -76,13 +76,13 @@ class LegacySDKMigrationStateTest {
         legacySDKMigrationState = LegacySDKMigrationState(
             legacySharedPreferencesWrapper = LegacySharedPreferencesWrapper(
                 legacySharedPreferences,
-                sharedPreferencesCrypto
+                sharedPreferencesCrypto,
             ),
             legacyDBOpenHelper = legacyDBOpenHelper,
             requestContext = requestContextSpy,
             stringStorage = stringStorageSpy,
             ioDispatcher = Dispatchers.IO,
-            sdkLogger = mockSdkLogger
+            sdkLogger = mockSdkLogger,
         )
 
         stringStorageSpy.put(LEGACY_SDK_MIGRATION_DONE_KEY, null)
@@ -100,30 +100,35 @@ class LegacySDKMigrationStateTest {
         legacyDBOpenHelper.writableDatabase.transaction {
             execSQL(
                 "CREATE TABLE IF NOT EXISTS hardware_identification (\n" +
-                        "hardware_id TEXT,\n" +
-                        "encrypted_hardware_id TEXT,\n" +
-                        "salt TEXT,\n" +
-                        "iv TEXT\n" +
-                        "); "
+                    "hardware_id TEXT,\n" +
+                    "encrypted_hardware_id TEXT,\n" +
+                    "salt TEXT,\n" +
+                    "iv TEXT\n" +
+                    "); ",
             )
             execSQL(
-                "INSERT INTO hardware_identification (hardware_id) VALUES ('$TEST_CLIENT_ID');"
+                "INSERT INTO hardware_identification (hardware_id) VALUES ('$TEST_CLIENT_ID');",
             )
         }
         legacySharedPreferences.edit().putString(
-            "mobile_engage_contact_token", tryEncrypt(TEST_CONTACT_TOKEN)
+            "mobile_engage_contact_token",
+            tryEncrypt(TEST_CONTACT_TOKEN),
         ).apply()
         legacySharedPreferences.edit().putString(
-            "mobile_engage_refresh_token", tryEncrypt(TEST_REFRESH_TOKEN)
+            "mobile_engage_refresh_token",
+            tryEncrypt(TEST_REFRESH_TOKEN),
         ).apply()
         legacySharedPreferences.edit().putString(
-            "mobile_engage_client_state", tryEncrypt(TEST_CLIENT_STATE)
+            "mobile_engage_client_state",
+            tryEncrypt(TEST_CLIENT_STATE),
         ).apply()
         legacySharedPreferences.edit().putString(
-            "mobile_engage_push_token", tryEncrypt(TEST_PUSH_TOKEN)
+            "mobile_engage_push_token",
+            tryEncrypt(TEST_PUSH_TOKEN),
         ).apply()
         legacySharedPreferences.edit().putString(
-            "mobile_engage_device_event_state", tryEncrypt(TEST_DEVICE_EVENT_STATE)
+            "mobile_engage_device_event_state",
+            tryEncrypt(TEST_DEVICE_EVENT_STATE),
         ).apply()
 
         legacySDKMigrationState.active()
@@ -140,39 +145,40 @@ class LegacySDKMigrationStateTest {
     }
 
     @Test
-    fun active_shouldMigrateLegacyData_evenIfPartOfTheMigrationFails_andThereIsMissingData() =
-        runTest {
-            legacyDBOpenHelper.writableDatabase.transaction {
-                execSQL(
-                    "CREATE TABLE IF NOT EXISTS hardware_identification (\n" +
-                            "hardware_id TEXT,\n" +
-                            "encrypted_hardware_id TEXT,\n" +
-                            "salt TEXT,\n" +
-                            "iv TEXT\n" +
-                            "); "
-                )
-                execSQL(
-                    "INSERT INTO hardware_identification (hardware_id) VALUES ('$TEST_CLIENT_ID');"
-                )
-            }
-            legacySharedPreferences.edit().putString(
-                "mobile_engage_contact_token", tryEncrypt(TEST_CONTACT_TOKEN)
-            ).apply()
-            legacySharedPreferences.edit().putString(
-                "mobile_engage_client_state", "INVALID_ENCRYPTED_VALUE"
-            ).apply()
-
-            legacySDKMigrationState.active()
-
-            coVerify {
-                stringStorageSpy.get(LEGACY_SDK_MIGRATION_DONE_KEY)
-                stringStorageSpy.put(CLIENT_ID_STORAGE_KEY, TEST_CLIENT_ID)
-                requestContextSpy.contactToken = TEST_CONTACT_TOKEN
-                stringStorageSpy.put(LEGACY_SDK_MIGRATION_DONE_KEY, "true")
-            }
-            confirmVerified(requestContextSpy)
-            confirmVerified(stringStorageSpy)
+    fun active_shouldMigrateLegacyData_evenIfPartOfTheMigrationFails_andThereIsMissingData() = runTest {
+        legacyDBOpenHelper.writableDatabase.transaction {
+            execSQL(
+                "CREATE TABLE IF NOT EXISTS hardware_identification (\n" +
+                    "hardware_id TEXT,\n" +
+                    "encrypted_hardware_id TEXT,\n" +
+                    "salt TEXT,\n" +
+                    "iv TEXT\n" +
+                    "); ",
+            )
+            execSQL(
+                "INSERT INTO hardware_identification (hardware_id) VALUES ('$TEST_CLIENT_ID');",
+            )
         }
+        legacySharedPreferences.edit().putString(
+            "mobile_engage_contact_token",
+            tryEncrypt(TEST_CONTACT_TOKEN),
+        ).apply()
+        legacySharedPreferences.edit().putString(
+            "mobile_engage_client_state",
+            "INVALID_ENCRYPTED_VALUE",
+        ).apply()
+
+        legacySDKMigrationState.active()
+
+        coVerify {
+            stringStorageSpy.get(LEGACY_SDK_MIGRATION_DONE_KEY)
+            stringStorageSpy.put(CLIENT_ID_STORAGE_KEY, TEST_CLIENT_ID)
+            requestContextSpy.contactToken = TEST_CONTACT_TOKEN
+            stringStorageSpy.put(LEGACY_SDK_MIGRATION_DONE_KEY, "true")
+        }
+        confirmVerified(requestContextSpy)
+        confirmVerified(stringStorageSpy)
+    }
 
     @Test
     fun active_shouldReturn_whenDataHasAlreadyBeenMigrated() = runTest {
@@ -188,7 +194,7 @@ class LegacySDKMigrationStateTest {
     @Test
     fun active_shouldNotLeakAnyException() = runTest {
         coEvery { mockSdkLogger.debug("Starting migration from legacy Android SDK") } throws Exception(
-            "Test exception"
+            "Test exception",
         )
 
         legacySDKMigrationState.active()
@@ -223,7 +229,7 @@ class LegacySDKMigrationStateTest {
             KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES)
         val keyGenParameterSpec = KeyGenParameterSpec.Builder(
             SharedPreferenceCrypto.Companion.KEYSTORE_ALIAS,
-            KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
+            KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT,
         )
             .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
             .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)

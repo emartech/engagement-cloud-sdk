@@ -59,7 +59,7 @@ class RecommendationRequestFactoryTests {
     fun setup() {
         mockUrlFactory = mock(MockMode.autofill)
         everySuspend { mockUrlFactory.create(ECUrlType.Recommendation) } returns Url(
-            RECOMMENDATION_BASE_URL
+            RECOMMENDATION_BASE_URL,
         )
         mockCartItemStorage = mock(MockMode.autofill)
         every { mockCartItemStorage.items } returns mutableListOf()
@@ -68,20 +68,19 @@ class RecommendationRequestFactoryTests {
     }
 
     @Test
-    fun test_create_ItemView_shouldReturn_itemViewUrlPath_withDoubleUrlEncodedCartItemId() =
-        runTest {
-            val itemViewEvent =
-                SdkEvent.External.RecommendationTrackEvent.ItemView(CART_ITEM_1.itemId)
-            val params = parameters {
-                append("v", "i:$CART_ITEM_1_ITEM_ID_URL_ENCODED")
-                appendEmptyCart()
-            }.formUrlEncode()
-            val expectedUrl = "$RECOMMENDATION_BASE_URL?$params"
+    fun test_create_ItemView_shouldReturn_itemViewUrlPath_withDoubleUrlEncodedCartItemId() = runTest {
+        val itemViewEvent =
+            SdkEvent.External.RecommendationTrackEvent.ItemView(CART_ITEM_1.itemId)
+        val params = parameters {
+            append("v", "i:$CART_ITEM_1_ITEM_ID_URL_ENCODED")
+            appendEmptyCart()
+        }.formUrlEncode()
+        val expectedUrl = "$RECOMMENDATION_BASE_URL?$params"
 
-            val result = recommendationRequestFactory.create(itemViewEvent)
+        val result = recommendationRequestFactory.create(itemViewEvent)
 
-            verifyResult(result, expectedUrl, shouldMockCartItemStorageBeCalled = true)
-        }
+        verifyResult(result, expectedUrl, shouldMockCartItemStorageBeCalled = true)
+    }
 
     @Test
     fun test_create_Cart_shouldReturn_cartEventUrlPath_when_trackingSingleCartItem() = runTest {
@@ -90,7 +89,7 @@ class RecommendationRequestFactoryTests {
             append("cv", "1")
             append(
                 "ca",
-                "i:${CART_ITEM_1_ITEM_ID_URL_ENCODED},p:${CART_ITEM_1.price},q:${CART_ITEM_1.quantity}"
+                "i:${CART_ITEM_1_ITEM_ID_URL_ENCODED},p:${CART_ITEM_1.price},q:${CART_ITEM_1.quantity}",
             )
         }.formUrlEncode()
         val expectedUrl =
@@ -110,7 +109,7 @@ class RecommendationRequestFactoryTests {
             append(
                 "ca",
                 "i:${CART_ITEM_1_ITEM_ID_URL_ENCODED},p:${CART_ITEM_1.price},q:${CART_ITEM_1.quantity}" +
-                        "|i:${CART_ITEM_2_ITEM_ID_URL_ENCODED},p:${CART_ITEM_2.price},q:${CART_ITEM_2.quantity}"
+                    "|i:${CART_ITEM_2_ITEM_ID_URL_ENCODED},p:${CART_ITEM_2.price},q:${CART_ITEM_2.quantity}",
             )
         }.formUrlEncode()
         val expectedUrl = "$RECOMMENDATION_BASE_URL?$params"
@@ -136,120 +135,114 @@ class RecommendationRequestFactoryTests {
     }
 
     @Test
-    fun test_create_Purchase_shouldReturn_purchaseUrlPath_withEmptyActualCart_when_trackingSinglePurchasedCartItems() =
-        runTest {
-            val purchase =
-                SdkEvent.External.RecommendationTrackEvent.Purchase(
-                    TEST_ORDER_ID,
-                    listOf(CART_ITEM_1)
-                )
-            val params = parameters {
-                append("oi", TEST_ORDER_ID)
-                append(
-                    "co",
-                    "i:${CART_ITEM_1_ITEM_ID_URL_ENCODED},p:${CART_ITEM_1.price},q:${CART_ITEM_1.quantity}"
-                )
-                appendEmptyCart()
-            }.formUrlEncode()
-            val expectedUrl =
-                "$RECOMMENDATION_BASE_URL?$params"
-
-            val result = recommendationRequestFactory.create(purchase)
-
-            verifyResult(result, expectedUrl, shouldMockCartItemStorageBeCalled = false)
-        }
-
-    @Test
-    fun test_create_Purchase_shouldReturn_purchaseUrlPath_withEmptyActualCart_when_trackingMultiplePurchasedCartItems() =
-        runTest {
-            val purchase = SdkEvent.External.RecommendationTrackEvent.Purchase(
+    fun test_create_Purchase_shouldReturn_purchaseUrlPath_withEmptyActualCart_when_trackingSinglePurchasedCartItems() = runTest {
+        val purchase =
+            SdkEvent.External.RecommendationTrackEvent.Purchase(
                 TEST_ORDER_ID,
-                listOf(CART_ITEM_1, CART_ITEM_2)
+                listOf(CART_ITEM_1),
             )
-            val params = parameters {
-                append("oi", TEST_ORDER_ID)
-                append(
-                    "co",
-                    "i:${CART_ITEM_1_ITEM_ID_URL_ENCODED},p:${CART_ITEM_1.price},q:${CART_ITEM_1.quantity}" +
-                            "|i:${CART_ITEM_2_ITEM_ID_URL_ENCODED},p:${CART_ITEM_2.price},q:${CART_ITEM_2.quantity}"
-                )
-                appendEmptyCart()
-            }.formUrlEncode()
-            val expectedUrl =
-                "$RECOMMENDATION_BASE_URL?$params"
+        val params = parameters {
+            append("oi", TEST_ORDER_ID)
+            append(
+                "co",
+                "i:${CART_ITEM_1_ITEM_ID_URL_ENCODED},p:${CART_ITEM_1.price},q:${CART_ITEM_1.quantity}",
+            )
+            appendEmptyCart()
+        }.formUrlEncode()
+        val expectedUrl =
+            "$RECOMMENDATION_BASE_URL?$params"
 
-            val result = recommendationRequestFactory.create(purchase)
+        val result = recommendationRequestFactory.create(purchase)
 
-            verifyResult(result, expectedUrl, shouldMockCartItemStorageBeCalled = false)
-        }
-
-    @Test
-    fun test_create_Search_shouldReturn_searchUrlPath_withEmptyCart_when_trackingSearch() =
-        runTest {
-            val search = SdkEvent.External.RecommendationTrackEvent.Search(SEARCH_TERM)
-            val params = parameters {
-                append("q", SEARCH_TERM)
-                appendEmptyCart()
-            }.formUrlEncode()
-            val expectedUrl = "$RECOMMENDATION_BASE_URL?$params"
-
-            val result = recommendationRequestFactory.create(search)
-
-            verifyResult(result, expectedUrl, shouldMockCartItemStorageBeCalled = true)
-        }
+        verifyResult(result, expectedUrl, shouldMockCartItemStorageBeCalled = false)
+    }
 
     @Test
-    fun test_create_Tag_shouldReturn_tagUrlPath_withEmptyCart_when_trackingTag_withoutTagAttributes() =
-        runTest {
-            val tag = SdkEvent.External.RecommendationTrackEvent.Tag(TEST_TAG)
-            val params = parameters {
-                append("t", TEST_TAG)
-                appendEmptyCart()
-            }.formUrlEncode()
-            val expectedUrl = "$RECOMMENDATION_BASE_URL?$params"
+    fun test_create_Purchase_shouldReturn_purchaseUrlPath_withEmptyActualCart_when_trackingMultiplePurchasedCartItems() = runTest {
+        val purchase = SdkEvent.External.RecommendationTrackEvent.Purchase(
+            TEST_ORDER_ID,
+            listOf(CART_ITEM_1, CART_ITEM_2),
+        )
+        val params = parameters {
+            append("oi", TEST_ORDER_ID)
+            append(
+                "co",
+                "i:${CART_ITEM_1_ITEM_ID_URL_ENCODED},p:${CART_ITEM_1.price},q:${CART_ITEM_1.quantity}" +
+                    "|i:${CART_ITEM_2_ITEM_ID_URL_ENCODED},p:${CART_ITEM_2.price},q:${CART_ITEM_2.quantity}",
+            )
+            appendEmptyCart()
+        }.formUrlEncode()
+        val expectedUrl =
+            "$RECOMMENDATION_BASE_URL?$params"
 
-            val result = recommendationRequestFactory.create(tag)
+        val result = recommendationRequestFactory.create(purchase)
 
-            verifyResult(result, expectedUrl, shouldMockCartItemStorageBeCalled = true)
-        }
-
-    @Test
-    fun test_create_Tag_shouldReturn_tagUrlPath_withEmptyCart_when_trackingTag_withTagAttributes_withSingleKeyValuePair() =
-        runTest {
-            val tagAttributes = mapOf("ke%y" to "val%ue")
-            val tagEvent = SdkEvent.External.RecommendationTrackEvent.Tag(TEST_TAG, tagAttributes)
-            val params = parameters {
-                append(
-                    "ta",
-                    "{\"name\":\"$TEST_TAG\",\"attributes\":${tagAttributes.toJsonObject()}}"
-                )
-                appendEmptyCart()
-            }.formUrlEncode()
-            val expectedUrl = "$RECOMMENDATION_BASE_URL?$params"
-
-            val result = recommendationRequestFactory.create(tagEvent)
-
-            verifyResult(result, expectedUrl, shouldMockCartItemStorageBeCalled = true)
-        }
+        verifyResult(result, expectedUrl, shouldMockCartItemStorageBeCalled = false)
+    }
 
     @Test
-    fun test_create_Tag_shouldReturn_tagUrlPath_withEmptyCart_when_trackingTag_withTagAttributes_withMultipleKeyValuePairs() =
-        runTest {
-            val tagAttributes = mapOf("ke%y" to "val%.!:ue", "ke%y2" to "val%ue2")
-            val tagEvent = SdkEvent.External.RecommendationTrackEvent.Tag(TEST_TAG, tagAttributes)
-            val params = parameters {
-                append(
-                    "ta",
-                    "{\"name\":\"$TEST_TAG\",\"attributes\":${tagAttributes.toJsonObject()}}"
-                )
-                appendEmptyCart()
-            }.formUrlEncode()
-            val expectedUrl = "$RECOMMENDATION_BASE_URL?$params"
+    fun test_create_Search_shouldReturn_searchUrlPath_withEmptyCart_when_trackingSearch() = runTest {
+        val search = SdkEvent.External.RecommendationTrackEvent.Search(SEARCH_TERM)
+        val params = parameters {
+            append("q", SEARCH_TERM)
+            appendEmptyCart()
+        }.formUrlEncode()
+        val expectedUrl = "$RECOMMENDATION_BASE_URL?$params"
 
-            val result = recommendationRequestFactory.create(tagEvent)
+        val result = recommendationRequestFactory.create(search)
 
-            verifyResult(result, expectedUrl, shouldMockCartItemStorageBeCalled = true)
-        }
+        verifyResult(result, expectedUrl, shouldMockCartItemStorageBeCalled = true)
+    }
+
+    @Test
+    fun test_create_Tag_shouldReturn_tagUrlPath_withEmptyCart_when_trackingTag_withoutTagAttributes() = runTest {
+        val tag = SdkEvent.External.RecommendationTrackEvent.Tag(TEST_TAG)
+        val params = parameters {
+            append("t", TEST_TAG)
+            appendEmptyCart()
+        }.formUrlEncode()
+        val expectedUrl = "$RECOMMENDATION_BASE_URL?$params"
+
+        val result = recommendationRequestFactory.create(tag)
+
+        verifyResult(result, expectedUrl, shouldMockCartItemStorageBeCalled = true)
+    }
+
+    @Test
+    fun test_create_Tag_shouldReturn_tagUrlPath_withEmptyCart_when_trackingTag_withTagAttributes_withSingleKeyValuePair() = runTest {
+        val tagAttributes = mapOf("ke%y" to "val%ue")
+        val tagEvent = SdkEvent.External.RecommendationTrackEvent.Tag(TEST_TAG, tagAttributes)
+        val params = parameters {
+            append(
+                "ta",
+                "{\"name\":\"$TEST_TAG\",\"attributes\":${tagAttributes.toJsonObject()}}",
+            )
+            appendEmptyCart()
+        }.formUrlEncode()
+        val expectedUrl = "$RECOMMENDATION_BASE_URL?$params"
+
+        val result = recommendationRequestFactory.create(tagEvent)
+
+        verifyResult(result, expectedUrl, shouldMockCartItemStorageBeCalled = true)
+    }
+
+    @Test
+    fun test_create_Tag_shouldReturn_tagUrlPath_withEmptyCart_when_trackingTag_withTagAttributes_withMultipleKeyValuePairs() = runTest {
+        val tagAttributes = mapOf("ke%y" to "val%.!:ue", "ke%y2" to "val%ue2")
+        val tagEvent = SdkEvent.External.RecommendationTrackEvent.Tag(TEST_TAG, tagAttributes)
+        val params = parameters {
+            append(
+                "ta",
+                "{\"name\":\"$TEST_TAG\",\"attributes\":${tagAttributes.toJsonObject()}}",
+            )
+            appendEmptyCart()
+        }.formUrlEncode()
+        val expectedUrl = "$RECOMMENDATION_BASE_URL?$params"
+
+        val result = recommendationRequestFactory.create(tagEvent)
+
+        verifyResult(result, expectedUrl, shouldMockCartItemStorageBeCalled = true)
+    }
 
     @Test
     fun test_create_shouldAlwaysReturn_recommendationUrlPath_withCartItemsAdded_andCallCartItemsStorageItems_whenEventIsRequestRecommendation() =
@@ -257,18 +250,18 @@ class RecommendationRequestFactoryTests {
             every { mockCartItemStorage.items } returns mutableListOf(CART_ITEM_1)
             val requestRecommendationEvent = SdkEvent.Internal.Sdk.RequestRecommendation(
                 options = RecommendationOptions(
-                    RecommendationLogic.Home
-                )
+                    RecommendationLogic.Home,
+                ),
             )
             val params = parameters {
                 append(
                     "f",
-                    "f:HOME,l:5,o:0"
+                    "f:HOME,l:5,o:0",
                 )
                 append("cv", "1")
                 append(
                     "ca",
-                    "i:${CART_ITEM_1_ITEM_ID_URL_ENCODED},p:${CART_ITEM_1.price},q:${CART_ITEM_1.quantity}"
+                    "i:${CART_ITEM_1_ITEM_ID_URL_ENCODED},p:${CART_ITEM_1.price},q:${CART_ITEM_1.quantity}",
                 )
             }.formUrlEncode()
             val expectedUrl = "$RECOMMENDATION_BASE_URL?$params"
@@ -279,166 +272,160 @@ class RecommendationRequestFactoryTests {
         }
 
     @Test
-    fun test_create_recommendation_withCustomLogic_shouldReturnRequestWithCustomLogicName_regardlessItsCase() =
-        runTest {
-            val expectedString = "customLogicName"
-            every { mockCartItemStorage.items } returns mutableListOf(CART_ITEM_1)
-            val requestRecommendationEvent = SdkEvent.Internal.Sdk.RequestRecommendation(
-                options = RecommendationOptions(
-                    logic = RecommendationLogic.Custom(expectedString)
-                )
+    fun test_create_recommendation_withCustomLogic_shouldReturnRequestWithCustomLogicName_regardlessItsCase() = runTest {
+        val expectedString = "customLogicName"
+        every { mockCartItemStorage.items } returns mutableListOf(CART_ITEM_1)
+        val requestRecommendationEvent = SdkEvent.Internal.Sdk.RequestRecommendation(
+            options = RecommendationOptions(
+                logic = RecommendationLogic.Custom(expectedString),
+            ),
+        )
+        val params = parameters {
+            append(
+                "f",
+                "f:$expectedString,l:5,o:0",
             )
-            val params = parameters {
-                append(
-                    "f",
-                    "f:$expectedString,l:5,o:0"
-                )
-                append("cv", "1")
-                append(
-                    "ca",
-                    "i:${CART_ITEM_1_ITEM_ID_URL_ENCODED},p:${CART_ITEM_1.price},q:${CART_ITEM_1.quantity}"
-                )
-            }.formUrlEncode()
-            val expectedUrl = "$RECOMMENDATION_BASE_URL?$params"
+            append("cv", "1")
+            append(
+                "ca",
+                "i:${CART_ITEM_1_ITEM_ID_URL_ENCODED},p:${CART_ITEM_1.price},q:${CART_ITEM_1.quantity}",
+            )
+        }.formUrlEncode()
+        val expectedUrl = "$RECOMMENDATION_BASE_URL?$params"
 
-            val result = recommendationRequestFactory.create(requestRecommendationEvent)
+        val result = recommendationRequestFactory.create(requestRecommendationEvent)
 
-            verifyResult(result, expectedUrl, shouldMockCartItemStorageBeCalled = true)
-        }
+        verifyResult(result, expectedUrl, shouldMockCartItemStorageBeCalled = true)
+    }
 
     @Test
-    fun test_create_recommendation_withVariants_shouldReturnRequestWithVariants_whenVariantIsNull() =
-        runTest {
-            every { mockCartItemStorage.items } returns mutableListOf(CART_ITEM_1)
-            val requestRecommendationEvent = SdkEvent.Internal.Sdk.RequestRecommendation(
-                options = RecommendationOptions(
-                    logic = RecommendationLogic.Home,
-                    variants = null
-                )
+    fun test_create_recommendation_withVariants_shouldReturnRequestWithVariants_whenVariantIsNull() = runTest {
+        every { mockCartItemStorage.items } returns mutableListOf(CART_ITEM_1)
+        val requestRecommendationEvent = SdkEvent.Internal.Sdk.RequestRecommendation(
+            options = RecommendationOptions(
+                logic = RecommendationLogic.Home,
+                variants = null,
+            ),
+        )
+        val params = parameters {
+            append(
+                "f",
+                "f:HOME,l:5,o:0",
             )
-            val params = parameters {
-                append(
-                    "f",
-                    "f:HOME,l:5,o:0"
-                )
-                append("cv", "1")
-                append(
-                    "ca",
-                    "i:${CART_ITEM_1_ITEM_ID_URL_ENCODED},p:${CART_ITEM_1.price},q:${CART_ITEM_1.quantity}"
-                )
-            }.formUrlEncode()
-            val expectedUrl = "$RECOMMENDATION_BASE_URL?$params"
+            append("cv", "1")
+            append(
+                "ca",
+                "i:${CART_ITEM_1_ITEM_ID_URL_ENCODED},p:${CART_ITEM_1.price},q:${CART_ITEM_1.quantity}",
+            )
+        }.formUrlEncode()
+        val expectedUrl = "$RECOMMENDATION_BASE_URL?$params"
 
-            val result = recommendationRequestFactory.create(requestRecommendationEvent)
+        val result = recommendationRequestFactory.create(requestRecommendationEvent)
 
-            verifyResult(result, expectedUrl, shouldMockCartItemStorageBeCalled = true)
-        }
+        verifyResult(result, expectedUrl, shouldMockCartItemStorageBeCalled = true)
+    }
 
     @Test
-    fun test_create_recommendation_withVariants_shouldReturnRequestWithVariants_whenVariantIsEmptyList() =
-        runTest {
-            every { mockCartItemStorage.items } returns mutableListOf(CART_ITEM_1)
-            val requestRecommendationEvent = SdkEvent.Internal.Sdk.RequestRecommendation(
-                options = RecommendationOptions(
-                    logic = RecommendationLogic.Home,
-                    variants = emptyList()
-                )
+    fun test_create_recommendation_withVariants_shouldReturnRequestWithVariants_whenVariantIsEmptyList() = runTest {
+        every { mockCartItemStorage.items } returns mutableListOf(CART_ITEM_1)
+        val requestRecommendationEvent = SdkEvent.Internal.Sdk.RequestRecommendation(
+            options = RecommendationOptions(
+                logic = RecommendationLogic.Home,
+                variants = emptyList(),
+            ),
+        )
+        val params = parameters {
+            append(
+                "f",
+                "f:HOME,l:5,o:0",
             )
-            val params = parameters {
-                append(
-                    "f",
-                    "f:HOME,l:5,o:0"
-                )
-                append("cv", "1")
-                append(
-                    "ca",
-                    "i:${CART_ITEM_1_ITEM_ID_URL_ENCODED},p:${CART_ITEM_1.price},q:${CART_ITEM_1.quantity}"
-                )
-            }.formUrlEncode()
-            val expectedUrl = "$RECOMMENDATION_BASE_URL?$params"
+            append("cv", "1")
+            append(
+                "ca",
+                "i:${CART_ITEM_1_ITEM_ID_URL_ENCODED},p:${CART_ITEM_1.price},q:${CART_ITEM_1.quantity}",
+            )
+        }.formUrlEncode()
+        val expectedUrl = "$RECOMMENDATION_BASE_URL?$params"
 
-            val result = recommendationRequestFactory.create(requestRecommendationEvent)
+        val result = recommendationRequestFactory.create(requestRecommendationEvent)
 
-            verifyResult(result, expectedUrl, shouldMockCartItemStorageBeCalled = true)
-        }
+        verifyResult(result, expectedUrl, shouldMockCartItemStorageBeCalled = true)
+    }
 
     @Test
-    fun test_create_recommendation_withVariants_shouldReturnRequestWithVariants_whenVariantListHasSingleElement() =
-        runTest {
-            every { mockCartItemStorage.items } returns mutableListOf(CART_ITEM_1)
-            val requestRecommendationEvent = SdkEvent.Internal.Sdk.RequestRecommendation(
-                options = RecommendationOptions(
-                    logic = RecommendationLogic.Home,
-                    variants = listOf("_1")
-                )
+    fun test_create_recommendation_withVariants_shouldReturnRequestWithVariants_whenVariantListHasSingleElement() = runTest {
+        every { mockCartItemStorage.items } returns mutableListOf(CART_ITEM_1)
+        val requestRecommendationEvent = SdkEvent.Internal.Sdk.RequestRecommendation(
+            options = RecommendationOptions(
+                logic = RecommendationLogic.Home,
+                variants = listOf("_1"),
+            ),
+        )
+        val params = parameters {
+            append(
+                "f",
+                "f:HOME_1,l:5,o:0",
             )
-            val params = parameters {
-                append(
-                    "f",
-                    "f:HOME_1,l:5,o:0"
-                )
-                append("cv", "1")
-                append(
-                    "ca",
-                    "i:${CART_ITEM_1_ITEM_ID_URL_ENCODED},p:${CART_ITEM_1.price},q:${CART_ITEM_1.quantity}"
-                )
-            }.formUrlEncode()
-            val expectedUrl = "$RECOMMENDATION_BASE_URL?$params"
+            append("cv", "1")
+            append(
+                "ca",
+                "i:${CART_ITEM_1_ITEM_ID_URL_ENCODED},p:${CART_ITEM_1.price},q:${CART_ITEM_1.quantity}",
+            )
+        }.formUrlEncode()
+        val expectedUrl = "$RECOMMENDATION_BASE_URL?$params"
 
-            val result = recommendationRequestFactory.create(requestRecommendationEvent)
+        val result = recommendationRequestFactory.create(requestRecommendationEvent)
 
-            verifyResult(result, expectedUrl, shouldMockCartItemStorageBeCalled = true)
-        }
+        verifyResult(result, expectedUrl, shouldMockCartItemStorageBeCalled = true)
+    }
 
     @Test
-    fun test_create_recommendation_withVariants_shouldReturnRequestWithVariants_whenVariantListHasMultipleElement() =
-        runTest {
-            every { mockCartItemStorage.items } returns mutableListOf(CART_ITEM_1)
-            val requestRecommendationEvent = SdkEvent.Internal.Sdk.RequestRecommendation(
-                options = RecommendationOptions(
-                    logic = RecommendationLogic.Home,
-                    variants = listOf("_1", "_2")
-                )
+    fun test_create_recommendation_withVariants_shouldReturnRequestWithVariants_whenVariantListHasMultipleElement() = runTest {
+        every { mockCartItemStorage.items } returns mutableListOf(CART_ITEM_1)
+        val requestRecommendationEvent = SdkEvent.Internal.Sdk.RequestRecommendation(
+            options = RecommendationOptions(
+                logic = RecommendationLogic.Home,
+                variants = listOf("_1", "_2"),
+            ),
+        )
+        val params = parameters {
+            append(
+                "f",
+                "f:HOME_1,l:5,o:0|f:HOME_2,l:5,o:0",
             )
-            val params = parameters {
-                append(
-                    "f",
-                    "f:HOME_1,l:5,o:0|f:HOME_2,l:5,o:0"
-                )
-                append("cv", "1")
-                append(
-                    "ca",
-                    "i:${CART_ITEM_1_ITEM_ID_URL_ENCODED},p:${CART_ITEM_1.price},q:${CART_ITEM_1.quantity}"
-                )
-            }.formUrlEncode()
-            val expectedUrl = "$RECOMMENDATION_BASE_URL?$params"
+            append("cv", "1")
+            append(
+                "ca",
+                "i:${CART_ITEM_1_ITEM_ID_URL_ENCODED},p:${CART_ITEM_1.price},q:${CART_ITEM_1.quantity}",
+            )
+        }.formUrlEncode()
+        val expectedUrl = "$RECOMMENDATION_BASE_URL?$params"
 
-            val result = recommendationRequestFactory.create(requestRecommendationEvent)
+        val result = recommendationRequestFactory.create(requestRecommendationEvent)
 
-            verifyResult(result, expectedUrl, shouldMockCartItemStorageBeCalled = true)
-        }
+        verifyResult(result, expectedUrl, shouldMockCartItemStorageBeCalled = true)
+    }
 
     @Test
-    fun test_create_shouldReturn_recommendationUrlPath_withEmptyCart_and_withBasicHomeLogic() =
-        runTest {
-            val requestRecommendationEvent = SdkEvent.Internal.Sdk.RequestRecommendation(
-                options = RecommendationOptions(
-                    RecommendationLogic.Home
-                )
+    fun test_create_shouldReturn_recommendationUrlPath_withEmptyCart_and_withBasicHomeLogic() = runTest {
+        val requestRecommendationEvent = SdkEvent.Internal.Sdk.RequestRecommendation(
+            options = RecommendationOptions(
+                RecommendationLogic.Home,
+            ),
+        )
+        val params = parameters {
+            append(
+                "f",
+                "f:HOME,l:5,o:0",
             )
-            val params = parameters {
-                append(
-                    "f",
-                    "f:HOME,l:5,o:0"
-                )
-                appendEmptyCart()
-            }.formUrlEncode()
-            val expectedUrl = "$RECOMMENDATION_BASE_URL?$params"
+            appendEmptyCart()
+        }.formUrlEncode()
+        val expectedUrl = "$RECOMMENDATION_BASE_URL?$params"
 
-            val result = recommendationRequestFactory.create(requestRecommendationEvent)
+        val result = recommendationRequestFactory.create(requestRecommendationEvent)
 
-            verifyResult(result, expectedUrl, shouldMockCartItemStorageBeCalled = true)
-        }
+        verifyResult(result, expectedUrl, shouldMockCartItemStorageBeCalled = true)
+    }
 
     @Test
     fun test_create_shouldReturn_recommendationUrlPath_withEmptyCart_and_withLimit10() = runTest {
@@ -446,13 +433,13 @@ class RecommendationRequestFactoryTests {
             SdkEvent.Internal.Sdk.RequestRecommendation(
                 options = RecommendationOptions(
                     logic = RecommendationLogic.Home,
-                    limit = 10
-                )
+                    limit = 10,
+                ),
             )
         val params = parameters {
             append(
                 "f",
-                "f:HOME,l:10,o:0"
+                "f:HOME,l:10,o:0",
             )
             appendEmptyCart()
         }.formUrlEncode()
@@ -469,13 +456,13 @@ class RecommendationRequestFactoryTests {
             SdkEvent.Internal.Sdk.RequestRecommendation(
                 options = RecommendationOptions(
                     logic = RecommendationLogic.Home,
-                    offset = 15
-                )
+                    offset = 15,
+                ),
             )
         val params = parameters {
             append(
                 "f",
-                "f:HOME,l:5,o:15"
+                "f:HOME,l:5,o:15",
             )
             appendEmptyCart()
         }.formUrlEncode()
@@ -487,28 +474,27 @@ class RecommendationRequestFactoryTests {
     }
 
     @Test
-    fun test_create_shouldReturn_recommendationUrlPath_withEmptyCart_withAvailabilityZone() =
-        runTest {
-            val requestRecommendationEvent = SdkEvent.Internal.Sdk.RequestRecommendation(
-                options = RecommendationOptions(
-                    logic = RecommendationLogic.Home,
-                    availabilityZone = "eu"
-                )
+    fun test_create_shouldReturn_recommendationUrlPath_withEmptyCart_withAvailabilityZone() = runTest {
+        val requestRecommendationEvent = SdkEvent.Internal.Sdk.RequestRecommendation(
+            options = RecommendationOptions(
+                logic = RecommendationLogic.Home,
+                availabilityZone = "eu",
+            ),
+        )
+        val params = parameters {
+            append(
+                "f",
+                "f:HOME,l:5,o:0",
             )
-            val params = parameters {
-                append(
-                    "f",
-                    "f:HOME,l:5,o:0"
-                )
-                append("az", "eu")
-                appendEmptyCart()
-            }.formUrlEncode()
-            val expectedUrl = "$RECOMMENDATION_BASE_URL?$params"
+            append("az", "eu")
+            appendEmptyCart()
+        }.formUrlEncode()
+        val expectedUrl = "$RECOMMENDATION_BASE_URL?$params"
 
-            val result = recommendationRequestFactory.create(requestRecommendationEvent)
+        val result = recommendationRequestFactory.create(requestRecommendationEvent)
 
-            verifyResult(result, expectedUrl, shouldMockCartItemStorageBeCalled = true)
-        }
+        verifyResult(result, expectedUrl, shouldMockCartItemStorageBeCalled = true)
+    }
 
     @Test
     fun test_create_shouldReturn_recommendationUrlPath_withEmptyCart_and_withLanguage() = runTest {
@@ -516,13 +502,13 @@ class RecommendationRequestFactoryTests {
             SdkEvent.Internal.Sdk.RequestRecommendation(
                 options = RecommendationOptions(
                     logic = RecommendationLogic.Home,
-                    language = "hu"
-                )
+                    language = "hu",
+                ),
             )
         val params = parameters {
             append(
                 "f",
-                "f:HOME,l:5,o:0"
+                "f:HOME,l:5,o:0",
             )
             append("lang", "hu")
             appendEmptyCart()
@@ -540,13 +526,13 @@ class RecommendationRequestFactoryTests {
             SdkEvent.Internal.Sdk.RequestRecommendation(
                 options = RecommendationOptions(
                     logic = RecommendationLogic.Home,
-                    displayCurrency = "EUR"
-                )
+                    displayCurrency = "EUR",
+                ),
             )
         val params = parameters {
             append(
                 "f",
-                "f:HOME,l:5,o:0"
+                "f:HOME,l:5,o:0",
             )
             append("currency", "EUR")
             appendEmptyCart()
@@ -568,19 +554,19 @@ class RecommendationRequestFactoryTests {
                     ),
                     contextEvent = SdkEvent.External.RecommendationTrackEvent.Cart(
                         items = listOf(
-                            CART_ITEM_1
-                        )
-                    )
+                            CART_ITEM_1,
+                        ),
+                    ),
                 )
             val params = parameters {
                 append(
                     "f",
-                    "f:HOME,l:5,o:0"
+                    "f:HOME,l:5,o:0",
                 )
                 append("cv", "1")
                 append(
                     "ca",
-                    "i:${CART_ITEM_1_ITEM_ID_URL_ENCODED},p:${CART_ITEM_1.price},q:${CART_ITEM_1.quantity}"
+                    "i:${CART_ITEM_1_ITEM_ID_URL_ENCODED},p:${CART_ITEM_1.price},q:${CART_ITEM_1.quantity}",
                 )
             }.formUrlEncode()
             val expectedUrl = "$RECOMMENDATION_BASE_URL?$params"
@@ -600,18 +586,18 @@ class RecommendationRequestFactoryTests {
                     ),
                     contextEvent = SdkEvent.External.RecommendationTrackEvent.Purchase(
                         TEST_ORDER_ID,
-                        listOf(CART_ITEM_1)
-                    )
+                        listOf(CART_ITEM_1),
+                    ),
                 )
             val params = parameters {
                 append(
                     "f",
-                    "f:HOME,l:5,o:0"
+                    "f:HOME,l:5,o:0",
                 )
                 append("oi", TEST_ORDER_ID)
                 append(
                     "co",
-                    "i:${CART_ITEM_1_ITEM_ID_URL_ENCODED},p:${CART_ITEM_1.price},q:${CART_ITEM_1.quantity}"
+                    "i:${CART_ITEM_1_ITEM_ID_URL_ENCODED},p:${CART_ITEM_1.price},q:${CART_ITEM_1.quantity}",
                 )
                 appendEmptyCart()
             }.formUrlEncode()
@@ -631,13 +617,13 @@ class RecommendationRequestFactoryTests {
                         logic = RecommendationLogic.Home,
                     ),
                     contextEvent = SdkEvent.External.RecommendationTrackEvent.ItemView(
-                        CART_ITEM_1.itemId
-                    )
+                        CART_ITEM_1.itemId,
+                    ),
                 )
             val params = parameters {
                 append(
                     "f",
-                    "f:HOME,l:5,o:0"
+                    "f:HOME,l:5,o:0",
                 )
                 append("v", "i:$CART_ITEM_1_ITEM_ID_URL_ENCODED")
                 appendEmptyCart()
@@ -659,19 +645,19 @@ class RecommendationRequestFactoryTests {
                         logic = RecommendationLogic.Home,
                     ),
                     contextEvent = SdkEvent.External.RecommendationTrackEvent.ItemView(
-                        CART_ITEM_1.itemId
-                    )
+                        CART_ITEM_1.itemId,
+                    ),
                 )
             val params = parameters {
                 append(
                     "f",
-                    "f:HOME,l:5,o:0"
+                    "f:HOME,l:5,o:0",
                 )
                 append("v", "i:$CART_ITEM_1_ITEM_ID_URL_ENCODED")
                 append("cv", "1")
                 append(
                     "ca",
-                    "i:${CART_ITEM_1_ITEM_ID_URL_ENCODED},p:${CART_ITEM_1.price},q:${CART_ITEM_1.quantity}"
+                    "i:${CART_ITEM_1_ITEM_ID_URL_ENCODED},p:${CART_ITEM_1.price},q:${CART_ITEM_1.quantity}",
                 )
             }.formUrlEncode()
             val expectedUrl = "$RECOMMENDATION_BASE_URL?$params"
@@ -693,7 +679,7 @@ class RecommendationRequestFactoryTests {
                         append("f", "f:HOME,l:5,o:0")
                         appendEmptyCart()
                     }.formUrlEncode()
-                }"
+                }",
             ),
             TestCase(
                 options = RecommendationOptions(RecommendationLogic.Home, filters = emptyList()),
@@ -702,7 +688,7 @@ class RecommendationRequestFactoryTests {
                         append("f", "f:HOME,l:5,o:0")
                         appendEmptyCart()
                     }.formUrlEncode()
-                }"
+                }",
             ),
             TestCase(
                 options = RecommendationOptions(
@@ -712,20 +698,20 @@ class RecommendationRequestFactoryTests {
                             FilterType.INCLUDE,
                             "category",
                             ComparisonType.IS,
-                            TEST_CATEGORY
-                        )
-                    )
+                            TEST_CATEGORY,
+                        ),
+                    ),
                 ),
                 expectedUrl = "$RECOMMENDATION_BASE_URL?${
                     parameters {
                         append("f", "f:HOME,l:5,o:0")
                         append(
                             "ex",
-                            "[{\"f\":\"category\",\"r\":\"IS\",\"v\":\"$TEST_CATEGORY\",\"n\":true}]"
+                            "[{\"f\":\"category\",\"r\":\"IS\",\"v\":\"$TEST_CATEGORY\",\"n\":true}]",
                         )
                         appendEmptyCart()
                     }.formUrlEncode()
-                }"
+                }",
             ),
             TestCase(
                 options = RecommendationOptions(
@@ -735,20 +721,20 @@ class RecommendationRequestFactoryTests {
                             FilterType.INCLUDE,
                             "category",
                             ComparisonType.HAS,
-                            TEST_CATEGORY
-                        )
-                    )
+                            TEST_CATEGORY,
+                        ),
+                    ),
                 ),
                 expectedUrl = "$RECOMMENDATION_BASE_URL?${
                     parameters {
                         append("f", "f:HOME,l:5,o:0")
                         append(
                             "ex",
-                            "[{\"f\":\"category\",\"r\":\"HAS\",\"v\":\"$TEST_CATEGORY\",\"n\":true}]"
+                            "[{\"f\":\"category\",\"r\":\"HAS\",\"v\":\"$TEST_CATEGORY\",\"n\":true}]",
                         )
                         appendEmptyCart()
                     }.formUrlEncode()
-                }"
+                }",
             ),
             TestCase(
                 options = RecommendationOptions(
@@ -758,20 +744,20 @@ class RecommendationRequestFactoryTests {
                             FilterType.INCLUDE,
                             "category",
                             ComparisonType.OVERLAPS,
-                            listOf(TEST_CATEGORY, TEST_CATEGORY2)
-                        )
-                    )
+                            listOf(TEST_CATEGORY, TEST_CATEGORY2),
+                        ),
+                    ),
                 ),
                 expectedUrl = "$RECOMMENDATION_BASE_URL?${
                     parameters {
                         append("f", "f:HOME,l:5,o:0")
                         append(
                             "ex",
-                            "[{\"f\":\"category\",\"r\":\"OVERLAPS\",\"v\":\"$TEST_CATEGORY|$TEST_CATEGORY2\",\"n\":true}]"
+                            "[{\"f\":\"category\",\"r\":\"OVERLAPS\",\"v\":\"$TEST_CATEGORY|$TEST_CATEGORY2\",\"n\":true}]",
                         )
                         appendEmptyCart()
                     }.formUrlEncode()
-                }"
+                }",
             ),
             TestCase(
                 options = RecommendationOptions(
@@ -781,20 +767,20 @@ class RecommendationRequestFactoryTests {
                             FilterType.INCLUDE,
                             "category",
                             ComparisonType.IN,
-                            listOf(TEST_CATEGORY, TEST_CATEGORY2)
-                        )
-                    )
+                            listOf(TEST_CATEGORY, TEST_CATEGORY2),
+                        ),
+                    ),
                 ),
                 expectedUrl = "$RECOMMENDATION_BASE_URL?${
                     parameters {
                         append("f", "f:HOME,l:5,o:0")
                         append(
                             "ex",
-                            "[{\"f\":\"category\",\"r\":\"IN\",\"v\":\"$TEST_CATEGORY|$TEST_CATEGORY2\",\"n\":true}]"
+                            "[{\"f\":\"category\",\"r\":\"IN\",\"v\":\"$TEST_CATEGORY|$TEST_CATEGORY2\",\"n\":true}]",
                         )
                         appendEmptyCart()
                     }.formUrlEncode()
-                }"
+                }",
             ),
             TestCase(
                 options = RecommendationOptions(
@@ -804,97 +790,100 @@ class RecommendationRequestFactoryTests {
                             FilterType.EXCLUDE,
                             "category",
                             ComparisonType.IS,
-                            TEST_CATEGORY
-                        )
-                    )
+                            TEST_CATEGORY,
+                        ),
+                    ),
                 ),
                 expectedUrl = "$RECOMMENDATION_BASE_URL?${
                     parameters {
                         append("f", "f:HOME,l:5,o:0")
                         append(
                             "ex",
-                            "[{\"f\":\"category\",\"r\":\"IS\",\"v\":\"$TEST_CATEGORY\",\"n\":false}]"
+                            "[{\"f\":\"category\",\"r\":\"IS\",\"v\":\"$TEST_CATEGORY\",\"n\":false}]",
                         )
                         appendEmptyCart()
                     }.formUrlEncode()
-                }"
+                }",
             ),
             TestCase(
                 options = RecommendationOptions(
-                    RecommendationLogic.Home, filters = listOf(
+                    RecommendationLogic.Home,
+                    filters = listOf(
                         RecommendationFilter(
                             FilterType.INCLUDE,
                             "category",
                             ComparisonType.IS,
-                            "bike"
+                            "bike",
                         ),
                         RecommendationFilter(
                             FilterType.EXCLUDE,
                             "type",
                             ComparisonType.IS,
-                            "electric"
-                        )
-                    )
+                            "electric",
+                        ),
+                    ),
                 ),
                 expectedUrl = "$RECOMMENDATION_BASE_URL?${
                     parameters {
                         append("f", "f:HOME,l:5,o:0")
                         append(
                             "ex",
-                            "[{\"f\":\"category\",\"r\":\"IS\",\"v\":\"bike\",\"n\":true},{\"f\":\"type\",\"r\":\"IS\",\"v\":\"electric\",\"n\":false}]"
+                            "[{\"f\":\"category\",\"r\":\"IS\",\"v\":\"bike\",\"n\":true},{\"f\":\"type\",\"r\":\"IS\",\"v\":\"electric\",\"n\":false}]",
                         )
                         appendEmptyCart()
                     }.formUrlEncode()
-                }"
+                }",
             ),
             TestCase(
                 options = RecommendationOptions(
-                    RecommendationLogic.Home, limit = 10, offset = 20, filters = listOf(
+                    RecommendationLogic.Home,
+                    limit = 10,
+                    offset = 20,
+                    filters = listOf(
                         RecommendationFilter(
                             FilterType.INCLUDE,
                             "category",
                             ComparisonType.IS,
-                            "bike"
+                            "bike",
                         ),
                         RecommendationFilter(
                             FilterType.EXCLUDE,
                             "type",
                             ComparisonType.IS,
-                            "electric"
-                        )
-                    ), availabilityZone = "eu", language = "hu", displayCurrency = "EUR"
+                            "electric",
+                        ),
+                    ),
+                    availabilityZone = "eu",
+                    language = "hu",
+                    displayCurrency = "EUR",
                 ),
                 expectedUrl = "$RECOMMENDATION_BASE_URL?${
                     parameters {
                         append("f", "f:HOME,l:10,o:20")
                         append(
                             "ex",
-                            "[{\"f\":\"category\",\"r\":\"IS\",\"v\":\"bike\",\"n\":true},{\"f\":\"type\",\"r\":\"IS\",\"v\":\"electric\",\"n\":false}]"
+                            "[{\"f\":\"category\",\"r\":\"IS\",\"v\":\"bike\",\"n\":true},{\"f\":\"type\",\"r\":\"IS\",\"v\":\"electric\",\"n\":false}]",
                         )
                         append("az", "eu")
                         append("lang", "hu")
                         append("currency", "EUR")
                         appendEmptyCart()
                     }.formUrlEncode()
-                }"
-            )
+                }",
+            ),
         ).forEach { (options, expectedUrl) ->
             val result =
                 recommendationRequestFactory.create(
                     SdkEvent.Internal.Sdk.RequestRecommendation(
-                        options = options
-                    )
+                        options = options,
+                    ),
                 )
             verifyResult(result, expectedUrl, shouldMockCartItemStorageBeCalled = true)
             resetCalls(mockUrlFactory)
         }
     }
 
-    private fun verifyResult(
-        result: UrlRequest,
-        expectedUrl: String,
-        shouldMockCartItemStorageBeCalled: Boolean
-    ) {
+    private fun verifyResult(result: UrlRequest, expectedUrl: String, shouldMockCartItemStorageBeCalled: Boolean) {
         result.url.toString() shouldBe expectedUrl
         result.method shouldBe HttpMethod.Get
         verifySuspend(VerifyMode.exactly(1)) { mockUrlFactory.create(ECUrlType.Recommendation) }
@@ -909,7 +898,7 @@ class RecommendationRequestFactoryTests {
         append("cv", "1")
         append(
             "ca",
-            ""
+            "",
         )
     }
 }

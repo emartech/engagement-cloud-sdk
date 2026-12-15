@@ -1,9 +1,9 @@
 package com.sap.ec.core.badge
 
+import com.sap.ec.api.event.model.BadgeCountEvent
 import com.sap.ec.api.push.PushConstants.WEB_PUSH_ON_BADGE_COUNT_UPDATE_RECEIVED
 import com.sap.ec.core.channel.SdkEventDistributorApi
 import com.sap.ec.core.log.Logger
-import com.sap.ec.api.event.model.BadgeCountEvent
 import com.sap.ec.mobileengage.action.models.BadgeCount
 import com.sap.ec.mobileengage.action.models.BadgeCountMethod
 import com.sap.ec.util.JsonUtil
@@ -60,20 +60,19 @@ class WebBadgeCountHandlerTest {
                     everySuspend {
                         error(
                             any<String>(),
-                            any<Throwable>()
+                            any<Throwable>(),
                         )
                     } returns Unit
-                }
+                },
             )
     }
 
     @Test
-    fun register_shouldRegisterOnMessageListener_onOnBadgeCountUpdateReceivedBroadcastChannel() =
-        runTest {
-            webBadgeCountHandler.register()
+    fun register_shouldRegisterOnMessageListener_onOnBadgeCountUpdateReceivedBroadcastChannel() = runTest {
+        webBadgeCountHandler.register()
 
-            onBadgeCountUpdateReceivedBroadcastChannel.onmessage shouldNotBe null
-        }
+        onBadgeCountUpdateReceivedBroadcastChannel.onmessage shouldNotBe null
+    }
 
     @Test
     fun handleBadgeCount_shouldEmitSdkEvent_whenBadgeCountReceived() = runTest {
@@ -96,34 +95,33 @@ class WebBadgeCountHandlerTest {
     }
 
     @Test
-    fun handleBadgeCount_shouldPropagateCancellationException_whenCoroutineIsCancelled() =
-        runTest {
-            val testJob = Job()
-            val testScope = CoroutineScope(StandardTestDispatcher(testScheduler) + testJob)
-            val mockLogger = mock<Logger> {
-                everySuspend { error(any<String>(), any<Throwable>()) } returns Unit
-            }
-            val handler = WebBadgeCountHandler(
-                onBadgeCountUpdateReceivedBroadcastChannel,
-                mockSdkEventDistributor,
-                testScope,
-                sdkLogger = mockLogger
-            )
-            val testBadgeCount = BadgeCount(BadgeCountMethod.SET, 1)
-            val testBadgeCountString = JsonUtil.json.encodeToString(testBadgeCount)
-
-            everySuspend { mockSdkEventDistributor.registerPublicEvent(any()) } calls {
-                testJob.cancel()
-                throw CancellationException("Job was cancelled")
-            }
-
-            testScope.launch {
-                handler.handleBadgeCount(testBadgeCountString)
-            }
-            advanceUntilIdle()
-
-            verifySuspend(VerifyMode.exactly(0)) {
-                mockLogger.error("WebBadgeCountHandler - handleBadgeCount", any<Throwable>())
-            }
+    fun handleBadgeCount_shouldPropagateCancellationException_whenCoroutineIsCancelled() = runTest {
+        val testJob = Job()
+        val testScope = CoroutineScope(StandardTestDispatcher(testScheduler) + testJob)
+        val mockLogger = mock<Logger> {
+            everySuspend { error(any<String>(), any<Throwable>()) } returns Unit
         }
+        val handler = WebBadgeCountHandler(
+            onBadgeCountUpdateReceivedBroadcastChannel,
+            mockSdkEventDistributor,
+            testScope,
+            sdkLogger = mockLogger,
+        )
+        val testBadgeCount = BadgeCount(BadgeCountMethod.SET, 1)
+        val testBadgeCountString = JsonUtil.json.encodeToString(testBadgeCount)
+
+        everySuspend { mockSdkEventDistributor.registerPublicEvent(any()) } calls {
+            testJob.cancel()
+            throw CancellationException("Job was cancelled")
+        }
+
+        testScope.launch {
+            handler.handleBadgeCount(testBadgeCountString)
+        }
+        advanceUntilIdle()
+
+        verifySuspend(VerifyMode.exactly(0)) {
+            mockLogger.error("WebBadgeCountHandler - handleBadgeCount", any<Throwable>())
+        }
+    }
 }

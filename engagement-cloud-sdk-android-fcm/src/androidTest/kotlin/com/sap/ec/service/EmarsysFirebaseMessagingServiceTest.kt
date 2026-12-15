@@ -45,7 +45,7 @@ class EmarsysFirebaseMessagingServiceTest {
             engagementCloudFirebaseMessagingService,
             engagementCloudFirebaseMessagingService::class.java,
             "mBase",
-            InstrumentationRegistry.getInstrumentation().targetContext
+            InstrumentationRegistry.getInstrumentation().targetContext,
         )
     }
 
@@ -62,7 +62,7 @@ class EmarsysFirebaseMessagingServiceTest {
         SAPEngagementCloudFirebaseMessagingService.registerMessagingService(testMessagingService1)
         SAPEngagementCloudFirebaseMessagingService.registerMessagingService(
             testMessagingService2,
-            FirebaseMessagingServiceRegistrationOptions(true)
+            FirebaseMessagingServiceRegistrationOptions(true),
         )
 
         val result = SAPEngagementCloudFirebaseMessagingService.messagingServices
@@ -82,7 +82,7 @@ class EmarsysFirebaseMessagingServiceTest {
             engagementCloudFirebaseMessagingService,
             SAPEngagementCloudFirebaseMessagingService::class.java,
             "mBase",
-            mockContext
+            mockContext,
         )
 
         engagementCloudFirebaseMessagingService.onNewToken(pushToken)
@@ -108,7 +108,7 @@ class EmarsysFirebaseMessagingServiceTest {
         verify {
             mockReceiver.onReceive(
                 InstrumentationRegistry.getInstrumentation().targetContext,
-                capture(intentSlot)
+                capture(intentSlot),
             )
         }
 
@@ -128,7 +128,7 @@ class EmarsysFirebaseMessagingServiceTest {
         every { mockMessage.data } returns mapOf()
         SAPEngagementCloudFirebaseMessagingService.registerMessagingService(
             mockMessagingService,
-            FirebaseMessagingServiceRegistrationOptions(true)
+            FirebaseMessagingServiceRegistrationOptions(true),
         )
 
         engagementCloudFirebaseMessagingService.onMessageReceived(mockMessage)
@@ -147,7 +147,7 @@ class EmarsysFirebaseMessagingServiceTest {
 
         SAPEngagementCloudFirebaseMessagingService.registerMessagingService(
             mockMessagingService,
-            FirebaseMessagingServiceRegistrationOptions(true)
+            FirebaseMessagingServiceRegistrationOptions(true),
         )
 
         engagementCloudFirebaseMessagingService.onMessageReceived(mockMessage)
@@ -155,7 +155,7 @@ class EmarsysFirebaseMessagingServiceTest {
         verify {
             mockReceiver.onReceive(
                 InstrumentationRegistry.getInstrumentation().targetContext,
-                capture(intentSlot)
+                capture(intentSlot),
             )
         }
 
@@ -177,7 +177,7 @@ class EmarsysFirebaseMessagingServiceTest {
         every { mockMessage2.data } returns mapOf()
         SAPEngagementCloudFirebaseMessagingService.registerMessagingService(
             mockMessagingService,
-            FirebaseMessagingServiceRegistrationOptions(false)
+            FirebaseMessagingServiceRegistrationOptions(false),
         )
 
         engagementCloudFirebaseMessagingService.onMessageReceived(mockMessage1)
@@ -208,13 +208,16 @@ class EmarsysFirebaseMessagingServiceTest {
             }
 
             is Field -> result
+
             else -> throw IllegalStateException("Unrecognized type: ${result.javaClass}")
         }
     }
 
     private fun registerReceiver(intentFilterAction: String) {
         InstrumentationRegistry.getInstrumentation().targetContext.registerReceiver(
-            mockReceiver, IntentFilter(intentFilterAction), 4
+            mockReceiver,
+            IntentFilter(intentFilterAction),
+            4,
         )
     }
 }

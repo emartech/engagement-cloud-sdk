@@ -25,24 +25,24 @@ internal object RecommendationInjection {
             ThreadSafePersistentStore(
                 id = PersistentStoreIds.RECOMMENDATION_CART_ITEMS_PERSISTENT_ID,
                 storage = get(),
-                itemSerializer = CartItem.serializer()
+                itemSerializer = CartItem.serializer(),
             )
         }
         single<RecommendationRequestFactoryApi> {
             RecommendationRequestFactory(
                 urlFactory = get(),
-                cartItemStorage = get(named(ThreadSafePersistentStoreTypes.RecommendationCartItems))
+                cartItemStorage = get(named(ThreadSafePersistentStoreTypes.RecommendationCartItems)),
             )
         }
         single<RecommendationResponseMapperApi> {
             RecommendationResponseMapper(
                 json = get(),
-                sdkLogger = get { parametersOf(RecommendationResponseMapper::class.simpleName) }
+                sdkLogger = get { parametersOf(RecommendationResponseMapper::class.simpleName) },
             )
         }
         single<RecommendationCartStorageUpdaterApi> {
             RecommendationCartStorageUpdater(
-                cartItemStorage = get(named(ThreadSafePersistentStoreTypes.RecommendationCartItems))
+                cartItemStorage = get(named(ThreadSafePersistentStoreTypes.RecommendationCartItems)),
             )
         }
         single<RecommendationInstance>(named(InstanceType.Logging)) {
@@ -52,7 +52,7 @@ internal object RecommendationInjection {
         }
         single<RecommendationInstance>(named(InstanceType.Gatherer)) {
             RecommendationGatherer(
-                sdkLogger = get { parametersOf(RecommendationGatherer::class.simpleName) }
+                sdkLogger = get { parametersOf(RecommendationGatherer::class.simpleName) },
             )
         }
         single<RecommendationInstance>(named(InstanceType.Internal)) {
@@ -60,7 +60,7 @@ internal object RecommendationInjection {
                 sdkEventDistributor = get(),
                 timestampProvider = get(),
                 uuidProvider = get(),
-                sdkLogger = get { parametersOf(RecommendationInternal::class.simpleName) }
+                sdkLogger = get { parametersOf(RecommendationInternal::class.simpleName) },
             )
         }
         single<RecommendationApi> {
@@ -68,7 +68,7 @@ internal object RecommendationInjection {
                 loggingApi = get(named(InstanceType.Logging)),
                 gathererApi = get(named(InstanceType.Gatherer)),
                 internalApi = get(named(InstanceType.Internal)),
-                sdkContext = get()
+                sdkContext = get(),
             )
         }
     }

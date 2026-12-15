@@ -31,7 +31,7 @@ class WebNotificationSettingsCollectorTests {
         val expectedSettings = WebNotificationSettings(
             PermissionState.Granted,
             isServiceWorkerRegistered = true,
-            isSubscribed = false
+            isSubscribed = false,
         )
 
         everySuspend { mockPushService.getPermissionState() } returns PermissionState.Granted
@@ -52,7 +52,7 @@ class WebNotificationSettingsCollectorTests {
         val expectedSettings = WebNotificationSettings(
             PermissionState.Denied,
             isServiceWorkerRegistered = false,
-            isSubscribed = true
+            isSubscribed = true,
         )
 
         val result = webNotificationSettingsCollector.collect()

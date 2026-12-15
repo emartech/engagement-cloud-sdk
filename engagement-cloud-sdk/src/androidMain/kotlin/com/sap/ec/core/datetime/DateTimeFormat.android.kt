@@ -9,17 +9,11 @@ import java.util.TimeZone
 import kotlin.time.Instant
 import kotlin.time.toJavaInstant
 
-internal actual fun Long.asLocaleFormattedHoursAndMinutes(): String {
-    return this.asLocaleFormattedString(HOUR_MINUTE)
-}
+internal actual fun Long.asLocaleFormattedHoursAndMinutes(): String = this.asLocaleFormattedString(HOUR_MINUTE)
 
-internal actual fun Long.asLocaleFormattedMonthsAndDays(): String {
-    return this.asLocaleFormattedString("MMM d")
-}
+internal actual fun Long.asLocaleFormattedMonthsAndDays(): String = this.asLocaleFormattedString("MMM d")
 
-internal actual fun Long.asLocaleFormattedFullDate(): String {
-    return this.asLocaleFormattedString("MMddyyyy")
-}
+internal actual fun Long.asLocaleFormattedFullDate(): String = this.asLocaleFormattedString("MMddyyyy")
 
 private fun Long.asLocaleFormattedString(format: String): String {
     val date = Date.from(Instant.fromEpochMilliseconds(this).toJavaInstant())

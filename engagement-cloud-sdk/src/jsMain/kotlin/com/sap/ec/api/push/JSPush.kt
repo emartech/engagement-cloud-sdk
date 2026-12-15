@@ -2,9 +2,7 @@ package com.sap.ec.api.push
 
 import com.sap.ec.mobileengage.push.JsPushWrapperApi
 
-internal class JSPush(
-    private val jsPushWrapperApi: JsPushWrapperApi
-) : JSPushApi {
+internal class JSPush(private val jsPushWrapperApi: JsPushWrapperApi) : JSPushApi {
 
     override suspend fun subscribe() {
         jsPushWrapperApi.subscribe().getOrThrow()
@@ -14,11 +12,7 @@ internal class JSPush(
         jsPushWrapperApi.unsubscribe().getOrThrow()
     }
 
-    override suspend fun isSubscribed(): Boolean {
-        return jsPushWrapperApi.isSubscribed()
-    }
+    override suspend fun isSubscribed(): Boolean = jsPushWrapperApi.isSubscribed()
 
-    override suspend fun getPermissionState(): String {
-        return jsPushWrapperApi.getPermissionState()
-    }
+    override suspend fun getPermissionState(): String = jsPushWrapperApi.getPermissionState()
 }

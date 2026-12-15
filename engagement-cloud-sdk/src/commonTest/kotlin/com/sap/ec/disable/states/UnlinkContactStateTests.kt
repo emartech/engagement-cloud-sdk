@@ -42,9 +42,9 @@ class UnlinkContactStateTests {
                     originalRequest = UrlRequest(Url("https://example.com"), HttpMethod.Post),
                     status = HttpStatusCode.OK,
                     headers = headersOf(),
-                    bodyAsText = "testBody"
-                )
-            )
+                    bodyAsText = "testBody",
+                ),
+            ),
         )
         val failedResponse = successResponse.copy(result = Result.failure(testException))
     }
@@ -63,7 +63,7 @@ class UnlinkContactStateTests {
         mockSdkEventWaiter = mock(MockMode.autofill)
         mockSdkContext = mock(MockMode.autofill)
         everySuspend { mockSdkContext.getSdkConfig() } returns TestEngagementCloudSDKConfig(
-            APPLICATION_CODE
+            APPLICATION_CODE,
         )
         mockRequestContext = mock(MockMode.autofill)
         mockOperationalEventDistributor = mock(MockMode.autofill)
@@ -73,35 +73,33 @@ class UnlinkContactStateTests {
             mockOperationalEventDistributor,
             mockRequestContext,
             mockSdkContext,
-            mockLogger
+            mockLogger,
         )
     }
 
     @Test
-    fun activate_shouldRegister_unlinkContactEvent_andReturnSuccess_ifIsContactLinked_isTrue() =
-        runTest {
-            everySuspend { mockSdkEventWaiter.await<Response>() } returns successResponse
-            every { mockRequestContext.isContactLinked } returns true
+    fun activate_shouldRegister_unlinkContactEvent_andReturnSuccess_ifIsContactLinked_isTrue() = runTest {
+        everySuspend { mockSdkEventWaiter.await<Response>() } returns successResponse
+        every { mockRequestContext.isContactLinked } returns true
 
-            val result = unlinkContactState.active()
+        val result = unlinkContactState.active()
 
-            (eventSlot.get() is SdkEvent.Internal.Sdk.UnlinkContact) shouldBe true
+        (eventSlot.get() is SdkEvent.Internal.Sdk.UnlinkContact) shouldBe true
 
-            result shouldBe Result.success(Unit)
-        }
+        result shouldBe Result.success(Unit)
+    }
 
     @Test
-    fun activate_shouldNotRegister_unlinkContactEvent_andReturnSuccess_ifIsContactLinked_isFalse() =
-        runTest {
-            every { mockRequestContext.isContactLinked } returns false
+    fun activate_shouldNotRegister_unlinkContactEvent_andReturnSuccess_ifIsContactLinked_isFalse() = runTest {
+        every { mockRequestContext.isContactLinked } returns false
 
-            val result = unlinkContactState.active()
+        val result = unlinkContactState.active()
 
-            verifySuspend(VerifyMode.exactly(0)) { mockOperationalEventDistributor.registerEvent(any()) }
-            eventSlot.isAbsent shouldBe true
+        verifySuspend(VerifyMode.exactly(0)) { mockOperationalEventDistributor.registerEvent(any()) }
+        eventSlot.isAbsent shouldBe true
 
-            result shouldBe Result.success(Unit)
-        }
+        result shouldBe Result.success(Unit)
+    }
 
     @Test
     fun activate_shouldRegister_unlinkContactEvent_andReturnFailure_ifErrorHappened() = runTest {

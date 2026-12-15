@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 internal class LogEventRegistry : LogEventRegistryApi {
     private val _logEvents: MutableSharedFlow<SdkEvent.Internal.LogEvent> = MutableSharedFlow(
         replay = 100,
-        extraBufferCapacity = Channel.UNLIMITED
+        extraBufferCapacity = Channel.UNLIMITED,
     )
     override val logEvents: Flow<SdkEvent.Internal.LogEvent> = _logEvents.asSharedFlow()
 

@@ -15,7 +15,7 @@ internal class IosExternalUrlOpener(
     private val uiApplication: UIApplication,
     private val mainDispatcher: CoroutineDispatcher,
     private val sdkDispatcher: CoroutineDispatcher,
-    private val sdkLogger: Logger
+    private val sdkLogger: Logger,
 ) : ExternalUrlOpenerApi {
 
     override suspend fun open(actionModel: OpenExternalUrlActionModel) {
@@ -30,9 +30,9 @@ internal class IosExternalUrlOpener(
                                 buildJsonObject {
                                     put(
                                         "message",
-                                        JsonPrimitive("Failed to open url: ${actionModel.url}")
+                                        JsonPrimitive("Failed to open url: ${actionModel.url}"),
                                     )
-                                }
+                                },
 
                             )
                         }
@@ -41,5 +41,4 @@ internal class IosExternalUrlOpener(
             }
         }
     }
-
 }

@@ -3,7 +3,7 @@ package com.sap.ec.api.tracking.model
 @OptIn(ExperimentalJsExport::class)
 @JsExport
 @JsName("RecommendationEvent")
-interface JsRecommendationEvent: JsTrackedEvent {
+interface JsRecommendationEvent : JsTrackedEvent {
 
     override val type: String
         get() = JsEventType.RECOMMENDATION.name

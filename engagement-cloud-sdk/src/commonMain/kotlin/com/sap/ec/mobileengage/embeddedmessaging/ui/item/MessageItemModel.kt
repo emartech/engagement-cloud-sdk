@@ -26,7 +26,7 @@ internal class MessageItemModel(
     private val downloader: DownloaderApi,
     private val sdkEventDistributor: SdkEventDistributorApi,
     private val actionFactory: ActionFactoryApi<ActionModel>,
-    private val logger: Logger
+    private val logger: Logger,
 ) : MessageItemModelApi {
 
     private companion object {
@@ -36,29 +36,18 @@ internal class MessageItemModel(
         const val DELETED_TAG = "deleted"
     }
 
-    override suspend fun downloadImage(): ByteArray {
-        return message.listThumbnailImage?.let {
-            downloader.download(it.src, getDecodedFallbackImage())
-        } ?: getDecodedFallbackImage()
-    }
+    override suspend fun downloadImage(): ByteArray = message.listThumbnailImage?.let {
+        downloader.download(it.src, getDecodedFallbackImage())
+    } ?: getDecodedFallbackImage()
 
-    override suspend fun tagMessageOpened(): Result<Unit> {
-        return updateTagsForMessage(OPENED_TAG, TagOperation.Add)
-    }
+    override suspend fun tagMessageOpened(): Result<Unit> = updateTagsForMessage(OPENED_TAG, TagOperation.Add)
 
-    override suspend fun tagMessageRead(): Result<Unit> {
-        return updateTagsForMessage(READ_TAG, TagOperation.Add)
-    }
+    override suspend fun tagMessageRead(): Result<Unit> = updateTagsForMessage(READ_TAG, TagOperation.Add)
 
-    override suspend fun deleteMessage(): Result<Unit> {
-        return updateTagsForMessage(DELETED_TAG, TagOperation.Add)
-    }
+    override suspend fun deleteMessage(): Result<Unit> = updateTagsForMessage(DELETED_TAG, TagOperation.Add)
 
     @OptIn(ExperimentalTime::class)
-    private suspend fun updateTagsForMessage(
-        tag: String,
-        operation: TagOperation
-    ): Result<Unit> {
+    private suspend fun updateTagsForMessage(tag: String, operation: TagOperation): Result<Unit> {
         if (!sdkContext.features.contains(Features.EmbeddedMessaging)) {
             logger.debug("Embedded Messaging feature is disabled, skipping tag update for message id '${message.id}'")
             return Result.failure(PreconditionFailedException("Embedded Messaging feature is disabled"))
@@ -69,12 +58,12 @@ internal class MessageItemModel(
                 messageId = message.id,
                 operation = operation,
                 tag = tag,
-                trackingInfo = message.trackingInfo
+                trackingInfo = message.trackingInfo,
             )
 
             val updateTagsEvent = SdkEvent.Internal.EmbeddedMessaging.UpdateTagsForMessages(
                 nackCount = 0,
-                updateData = updateData
+                updateData = updateData,
             )
 
             sdkEventDistributor.registerEvent(updateTagsEvent)
@@ -87,25 +76,15 @@ internal class MessageItemModel(
         }
     }
 
-    override fun isNotOpened(): Boolean {
-        return message.tags.map { it.lowercase() }.contains(OPENED_TAG).not()
-    }
+    override fun isNotOpened(): Boolean = message.tags.map { it.lowercase() }.contains(OPENED_TAG).not()
 
-    override fun isRead(): Boolean {
-        return message.tags.map { it.lowercase() }.contains(READ_TAG)
-    }
+    override fun isRead(): Boolean = message.tags.map { it.lowercase() }.contains(READ_TAG)
 
-    override fun isDeleted(): Boolean {
-        return message.tags.map { it.lowercase() }.contains(DELETED_TAG)
-    }
+    override fun isDeleted(): Boolean = message.tags.map { it.lowercase() }.contains(DELETED_TAG)
 
-    override fun isPinned(): Boolean {
-        return message.tags.map { it.lowercase() }.contains(PINNED_TAG)
-    }
+    override fun isPinned(): Boolean = message.tags.map { it.lowercase() }.contains(PINNED_TAG)
 
-    override fun hasRichContent(): Boolean {
-        return message.defaultAction is BasicRichContentDisplayActionModel
-    }
+    override fun hasRichContent(): Boolean = message.defaultAction is BasicRichContentDisplayActionModel
 
     override suspend fun handleDefaultAction() {
         message.defaultAction?.let { defaultAction ->
@@ -119,16 +98,14 @@ internal class MessageItemModel(
     }
 
 
-    override fun copyAsOpenedLocally(): MessageItemModelApi {
-        return MessageItemModel(
-            message = this.message.copy(
-                tags = message.tags + OPENED_TAG
-            ),
-            sdkContext = sdkContext,
-            downloader = downloader,
-            sdkEventDistributor = sdkEventDistributor,
-            actionFactory = actionFactory,
-            logger = logger
-        )
-    }
+    override fun copyAsOpenedLocally(): MessageItemModelApi = MessageItemModel(
+        message = this.message.copy(
+            tags = message.tags + OPENED_TAG,
+        ),
+        sdkContext = sdkContext,
+        downloader = downloader,
+        sdkEventDistributor = sdkEventDistributor,
+        actionFactory = actionFactory,
+        logger = logger,
+    )
 }

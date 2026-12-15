@@ -6,5 +6,4 @@ import kotlinx.coroutines.flow.SharedFlow
 
 internal interface LifecycleWatchDog : Registerable {
     val lifecycleEvents: SharedFlow<LifecycleEvent>
-
 }

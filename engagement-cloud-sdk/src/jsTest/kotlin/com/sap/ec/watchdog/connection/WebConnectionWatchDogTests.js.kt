@@ -40,31 +40,28 @@ class WebConnectionWatchDogTests {
     }
 
     @Test
-    fun testWatchDog_shouldSetIsOnlineToFalseThenToTrue_WhenConnection_GoesOffline_AndThen_Online() =
-        runTest {
-            webConnectionWatchDog.register()
+    fun testWatchDog_shouldSetIsOnlineToFalseThenToTrue_WhenConnection_GoesOffline_AndThen_Online() = runTest {
+        webConnectionWatchDog.register()
 
-            window.dispatchEvent(Event("offline"))
+        window.dispatchEvent(Event("offline"))
 
-            webConnectionWatchDog.isOnline.value shouldBe false
+        webConnectionWatchDog.isOnline.value shouldBe false
 
-            window.dispatchEvent(Event("online"))
+        window.dispatchEvent(Event("online"))
 
-            webConnectionWatchDog.isOnline.value shouldBe true
-        }
+        webConnectionWatchDog.isOnline.value shouldBe true
+    }
 
     @Test
-    fun testWatchDog_shouldSetIsOnlineToTrueThenToFalse_WhenConnection_GoesOnline_AndThen_Offline() =
-        runTest {
-            webConnectionWatchDog.register()
+    fun testWatchDog_shouldSetIsOnlineToTrueThenToFalse_WhenConnection_GoesOnline_AndThen_Offline() = runTest {
+        webConnectionWatchDog.register()
 
-            window.dispatchEvent(Event("online"))
+        window.dispatchEvent(Event("online"))
 
-            webConnectionWatchDog.isOnline.value shouldBe true
+        webConnectionWatchDog.isOnline.value shouldBe true
 
-            window.dispatchEvent(Event("offline"))
+        window.dispatchEvent(Event("offline"))
 
-            webConnectionWatchDog.isOnline.value shouldBe false
-        }
-
+        webConnectionWatchDog.isOnline.value shouldBe false
+    }
 }

@@ -47,7 +47,7 @@ class JsPushInternalTests {
             ThreadSafePersistentStore(STORE_ID, mockStorage, PushCall.serializer())
         mockSdkContext = mock()
         everySuspend { mockSdkContext.getSdkConfig() } returns TestEngagementCloudSDKConfig(
-            APPLICATION_CODE
+            APPLICATION_CODE,
         )
         mockSdkEventDistributor = mock(MockMode.autofill)
         mockOperationalEventDistributor = mock(MockMode.autofill)
@@ -60,7 +60,7 @@ class JsPushInternalTests {
             mockSdkEventDistributor,
             mockOperationalEventDistributor,
             mockLogger,
-            mockPushService
+            mockPushService,
         )
     }
 
@@ -81,7 +81,7 @@ class JsPushInternalTests {
     fun unsubscribe_shouldReturnFailure_whenPushServiceUnsubscribeFails() = runTest {
         everySuspend { mockStringStorage.put(LAST_SENT_PUSH_TOKEN_STORAGE_KEY, null) } returns Unit
         everySuspend { mockPushService.unsubscribe() } returns Result.failure(
-            RuntimeException("test error")
+            RuntimeException("test error"),
         )
 
         val result = jsPushInternal.unsubscribe()

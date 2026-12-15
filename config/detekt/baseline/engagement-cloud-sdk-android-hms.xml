@@ -1,28 +1,5 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <SmellBaseline>
   <ManuallySuppressedIssues/>
-  <CurrentIssues>
-    <ID>ArgumentListWrapping:EmarsysHuaweiMessagingServiceTest.kt:EmarsysHuaweiMessagingServiceTest$4</ID>
-    <ID>ArgumentListWrapping:EmarsysHuaweiMessagingServiceTest.kt:EmarsysHuaweiMessagingServiceTest$IntentFilter</ID>
-    <ID>BlankLineBetweenWhenConditions:EmarsysHuaweiMessagingServiceTest.kt:EmarsysHuaweiMessagingServiceTest$ </ID>
-    <ID>ClassSignature:HuaweiMessagingServiceRegistrationOptions.kt:HuaweiMessagingServiceRegistrationOptions$ </ID>
-    <ID>ClassSignature:HuaweiMessagingServiceRegistrationOptions.kt:HuaweiMessagingServiceRegistrationOptions$val</ID>
-    <ID>ClassSignature:SAPEngagementCloudHuaweiMessagingService.kt:SAPEngagementCloudHuaweiMessagingService$(</ID>
-    <ID>EmptyDefaultConstructor:SAPEngagementCloudHuaweiMessagingService.kt:SAPEngagementCloudHuaweiMessagingService</ID>
-    <ID>FinalNewline:EmarsysHuaweiMessagingServiceTest.kt:EmarsysHuaweiMessagingServiceTest$}</ID>
-    <ID>FinalNewline:HuaweiServiceChecker.kt:HuaweiServiceChecker$}</ID>
-    <ID>FinalNewline:SAPEngagementCloudHuaweiMessagingService.kt:SAPEngagementCloudHuaweiMessagingService$}</ID>
-    <ID>FunctionExpressionBody:HuaweiServiceChecker.kt:HuaweiServiceChecker${</ID>
-    <ID>FunctionExpressionBody:SAPEngagementCloudHuaweiMessagingService.kt:SAPEngagementCloudHuaweiMessagingService${</ID>
-    <ID>FunctionSignature:SAPEngagementCloudHuaweiMessagingService.kt:SAPEngagementCloudHuaweiMessagingService.Companion$ </ID>
-    <ID>FunctionSignature:SAPEngagementCloudHuaweiMessagingService.kt:SAPEngagementCloudHuaweiMessagingService.Companion$messagingService</ID>
-    <ID>FunctionSignature:SAPEngagementCloudHuaweiMessagingService.kt:SAPEngagementCloudHuaweiMessagingService.Companion$registrationOptions</ID>
-    <ID>SpacingAroundDot:EmarsysHuaweiMessagingServiceTest.kt:EmarsysHuaweiMessagingServiceTest$ </ID>
-    <ID>TrailingCommaOnCallSite:EmarsysHuaweiMessagingServiceTest.kt:EmarsysHuaweiMessagingServiceTest$ </ID>
-    <ID>TrailingCommaOnCallSite:SAPEngagementCloudHuaweiMessagingService.kt:SAPEngagementCloudHuaweiMessagingService$ </ID>
-    <ID>TrailingCommaOnCallSite:SAPEngagementCloudHuaweiMessagingService.kt:SAPEngagementCloudHuaweiMessagingService.Companion$ </ID>
-    <ID>TrailingCommaOnCallSite:build.gradle.kts: </ID>
-    <ID>TrailingCommaOnDeclarationSite:HuaweiMessagingServiceRegistrationOptions.kt:HuaweiMessagingServiceRegistrationOptions$ </ID>
-    <ID>TrailingCommaOnDeclarationSite:SAPEngagementCloudHuaweiMessagingService.kt:SAPEngagementCloudHuaweiMessagingService.Companion$ </ID>
-  </CurrentIssues>
+  <CurrentIssues/>
 </SmellBaseline>

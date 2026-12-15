@@ -40,7 +40,7 @@ class AndroidApplicationVersionProviderTest {
 
     @Test
     fun testApplicationVersion_should_return_applicationVersion_from_packageInfo_if_available() {
-        appVersionProvider.provide() shouldBe  APP_VERSION
+        appVersionProvider.provide() shouldBe APP_VERSION
     }
 
     @Test

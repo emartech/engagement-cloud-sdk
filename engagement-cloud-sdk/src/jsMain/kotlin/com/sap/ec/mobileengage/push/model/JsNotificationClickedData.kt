@@ -5,7 +5,4 @@ import kotlinx.serialization.Serializable
 
 @InternalSdkApi
 @Serializable
-data class JsNotificationClickedData(
-    val actionId: String,
-    val jsPushMessage: JsPushMessage
-)
+data class JsNotificationClickedData(val actionId: String, val jsPushMessage: JsPushMessage)

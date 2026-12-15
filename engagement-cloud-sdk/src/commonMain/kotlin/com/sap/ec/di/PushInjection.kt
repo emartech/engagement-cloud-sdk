@@ -28,7 +28,7 @@ internal object PushInjection {
             PushToInAppHandler(
                 downloader = get(),
                 sdkLogger = get { parametersOf(PushToInAppHandler::class.simpleName) },
-                sdkEventManager = get()
+                sdkEventManager = get(),
             )
         }
         single<EventBasedClientApi>(named(EventBasedClientTypes.Push)) {
@@ -40,7 +40,7 @@ internal object PushInjection {
                 applicationScope = get(named(CoroutineScopeTypes.Application)),
                 eventsDao = get(),
                 json = get<Json>(),
-                sdkLogger = get { parametersOf(PushClient::class.simpleName) }
+                sdkLogger = get { parametersOf(PushClient::class.simpleName) },
             )
         }
         single<ThreadSafePersistentStoreApi<PushCall>>(named(ThreadSafePersistentStoreTypes.PushCall)) {
@@ -54,5 +54,7 @@ internal object PushInjection {
 }
 
 internal enum class InstanceType {
-    Logging, Internal, Gatherer
+    Logging,
+    Internal,
+    Gatherer,
 }

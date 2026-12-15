@@ -9,10 +9,7 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlin.coroutines.suspendCoroutine
 
-internal class EngagementCloudIndexedDb(
-    private val indexedDBFactory: IDBFactory,
-    private val sdkLogger: Logger
-) {
+internal class EngagementCloudIndexedDb(private val indexedDBFactory: IDBFactory, private val sdkLogger: Logger) {
 
     companion object Companion {
         private const val DATABASE_NAME = "SAP_ENGAGEMENT_CLOUD_SDK_DB"
@@ -37,11 +34,11 @@ internal class EngagementCloudIndexedDb(
                     val database = openIndexedDBRequest.result
                     database.createObjectStore(
                         EngagementCloudObjectStoreConfig.Events.name,
-                        js("{}").unsafeCast<IDBObjectStoreParameters>()
+                        js("{}").unsafeCast<IDBObjectStoreParameters>(),
                     )
                     database.createObjectStore(
                         EngagementCloudObjectStoreConfig.ClientId.name,
-                        js("{}").unsafeCast<IDBObjectStoreParameters>()
+                        js("{}").unsafeCast<IDBObjectStoreParameters>(),
                     )
                 }
             }
@@ -56,5 +53,4 @@ internal class EngagementCloudIndexedDb(
             database.close()
         }
     }
-
 }

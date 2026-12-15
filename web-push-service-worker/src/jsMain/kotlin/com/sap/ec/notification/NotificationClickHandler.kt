@@ -1,4 +1,4 @@
- package com.sap.ec.notification
+package com.sap.ec.notification
 
 import com.sap.ec.self
 import com.sap.ec.window.BrowserWindowHandlerApi
@@ -6,9 +6,9 @@ import web.broadcast.BroadcastChannel
 import web.serviceworker.WindowClient
 import web.serviceworker.focus
 
- class NotificationClickHandler(
+class NotificationClickHandler(
     private val onNotificationClickedBroadcastChannel: BroadcastChannel,
-    private val browserWindowHandler: BrowserWindowHandlerApi
+    private val browserWindowHandler: BrowserWindowHandlerApi,
 ) {
 
     internal var storedNotificationClickedMessage: String? = null
@@ -18,7 +18,7 @@ import web.serviceworker.focus
         if (openWindow != null) {
             postMessageToOpenWindow(
                 openWindow,
-                jsNotificationClickedData
+                jsNotificationClickedData,
             )
         } else {
             storeMessageAndOpenWindow(jsNotificationClickedData)
@@ -32,19 +32,14 @@ import web.serviceworker.focus
         }
     }
 
-    private suspend fun postMessageToOpenWindow(
-        openWindow: WindowClient,
-        jsNotificationClickedData: String
-    ) {
+    private suspend fun postMessageToOpenWindow(openWindow: WindowClient, jsNotificationClickedData: String) {
         openWindow.focus()
         onNotificationClickedBroadcastChannel.postMessage(
-            jsNotificationClickedData
+            jsNotificationClickedData,
         )
     }
 
-    private suspend fun storeMessageAndOpenWindow(
-        jsNotificationClickedData: String
-    ): WindowClient? {
+    private suspend fun storeMessageAndOpenWindow(jsNotificationClickedData: String): WindowClient? {
         storedNotificationClickedMessage = jsNotificationClickedData
         val windowClient = browserWindowHandler.openWindow(self.location.origin)
         return windowClient?.focus()

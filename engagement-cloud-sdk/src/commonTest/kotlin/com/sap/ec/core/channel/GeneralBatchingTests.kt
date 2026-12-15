@@ -30,7 +30,7 @@ class GeneralBatchingTests {
         val job = launch {
             emits.batched(
                 batchSize = 10,
-                batchIntervalMillis = 10000L
+                batchIntervalMillis = 10000L,
             )
                 .collect { batch ->
                     results.add(batch)
@@ -53,7 +53,7 @@ class GeneralBatchingTests {
             flowOf(*events.toTypedArray())
                 .batched(
                     batchSize = 10,
-                    batchIntervalMillis = 10000L
+                    batchIntervalMillis = 10000L,
                 )
                 .collect { batch ->
                     results.add(batch)
@@ -76,7 +76,7 @@ class GeneralBatchingTests {
             flowOf(*events.toTypedArray())
                 .batched(
                     batchSize = 5,
-                    batchIntervalMillis = 10000L
+                    batchIntervalMillis = 10000L,
                 )
                 .collect { batch ->
                     results.add(batch)

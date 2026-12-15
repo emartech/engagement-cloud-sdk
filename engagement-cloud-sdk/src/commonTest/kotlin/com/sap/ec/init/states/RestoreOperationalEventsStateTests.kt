@@ -47,7 +47,7 @@ class RestoreOperationalEventsStateTests {
             SdkEvent.Internal.Sdk.ClearPushToken(applicationCode = TEST_APPLICATION_CODE)
 
         everySuspend { mockEventsDao.getEvents() } returns
-                flowOf(testEvent1, testEvent2, testEvent3, testEvent4)
+            flowOf(testEvent1, testEvent2, testEvent3, testEvent4)
 
         restoreOperationalEventsState.active()
 

@@ -35,7 +35,6 @@ kotlin {
             implementation(libs.kotlinx.coroutines.test)
             // Exclude Compose dependencies that come transitively from :engagement-cloud-sdk
             implementation(project(":engagement-cloud-sdk"))
-
         }
         jsMain {
             dependencies {
@@ -55,7 +54,7 @@ tasks.register<Copy>("copyServiceWorkerToEngagementCloudSDKResources") {
     println("copying service worker to engagement-cloud-sdk resources")
     from(
         layout.buildDirectory.file("dist/js/productionExecutable/ec-service-worker.js"),
-        layout.buildDirectory.file("dist/js/productionExecutable/ec-service-worker.js.map")
+        layout.buildDirectory.file("dist/js/productionExecutable/ec-service-worker.js.map"),
     )
     into(project(":engagement-cloud-sdk").layout.projectDirectory.dir("src/jsMain/resources"))
 }

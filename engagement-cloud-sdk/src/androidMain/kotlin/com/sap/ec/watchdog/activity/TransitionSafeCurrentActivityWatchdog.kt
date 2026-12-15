@@ -16,7 +16,9 @@ import kotlinx.coroutines.launch
 import java.lang.ref.WeakReference
 
 
-internal class TransitionSafeCurrentActivityWatchdog : ActivityLifecycleCallbacks, ActivityFinderApi {
+internal class TransitionSafeCurrentActivityWatchdog :
+    ActivityLifecycleCallbacks,
+    ActivityFinderApi {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var setActivityJob: Job? = null
     private var currentActivity: WeakReference<Activity?> = WeakReference(null)
@@ -78,11 +80,7 @@ internal class TransitionSafeCurrentActivityWatchdog : ActivityLifecycleCallback
         (applicationContext as Application).registerActivityLifecycleCallbacks(this)
     }
 
-    override suspend fun waitForActivity(): Activity {
-        return currentActivityFlow.first { activity -> activity != null}!!
-    }
+    override suspend fun waitForActivity(): Activity = currentActivityFlow.first { activity -> activity != null }!!
 
-    override suspend fun currentActivity(): Activity? {
-        return currentActivityFlow.first()
-    }
+    override suspend fun currentActivity(): Activity? = currentActivityFlow.first()
 }

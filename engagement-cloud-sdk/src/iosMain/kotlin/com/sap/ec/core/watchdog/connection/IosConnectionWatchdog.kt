@@ -4,9 +4,7 @@ import com.sap.ec.watchdog.connection.ConnectionWatchDog
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-internal class IosConnectionWatchdog(
-    private val reachabilityWrapper: Reachability
-) : ConnectionWatchDog {
+internal class IosConnectionWatchdog(private val reachabilityWrapper: Reachability) : ConnectionWatchDog {
 
     private val _isOnline = MutableStateFlow(true)
     override val isOnline = _isOnline.asStateFlow()

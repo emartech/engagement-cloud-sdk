@@ -53,8 +53,8 @@ object JSEngagementCloud {
     val recommendation: JsRecommendationApi by lazy { koin.get<JsRecommendationApi>() }
 
     init {
-        val isHtmlVersion = (window["engagementCloudHtmlVersion"] as? Boolean) ?: false
-                || (window["engagementCloudSdkLoaderUsed"] as? Boolean) ?: false
+        val isHtmlVersion = (window["engagementCloudHtmlVersion"] as? Boolean) ?: false ||
+            (window["engagementCloudSdkLoaderUsed"] as? Boolean) ?: false
         if (!isHtmlVersion) {
             println("Init running for canvas version")
             SdkKoinIsolationContext.init()
@@ -71,11 +71,10 @@ object JSEngagementCloud {
         val job = applicationScope.launch(start = CoroutineStart.UNDISPATCHED) {
             sdkPublicEvents.collect {
                 eventListener(
-                    JSON.parse<JsApiEvent>(JsonUtil.json.encodeToString(it))
+                    JSON.parse<JsApiEvent>(JsonUtil.json.encodeToString(it)),
                 )
             }
         }
         return SdkEventSubscription(job)
     }
-
 }

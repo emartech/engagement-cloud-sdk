@@ -12,9 +12,9 @@ import com.sap.ec.mobileengage.inapp.provider.WebViewProvider
 import com.sap.ec.mobileengage.inapp.view.InAppView
 import io.kotest.matchers.shouldBe
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
-import io.mockk.coVerify
 import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -73,7 +73,7 @@ class InAppViewTests {
             mockWebViewProvider,
             mockJsBridgeFactory,
             TimestampProvider(),
-            contentReplacer = mockContentReplacer
+            contentReplacer = mockContentReplacer,
         )
 
         inAppView.load(
@@ -81,8 +81,8 @@ class InAppViewTests {
                 dismissId = UUID,
                 type = InAppType.OVERLAY,
                 trackingInfo = TRACKING_INFO,
-                content = content
-            )
+                content = content,
+            ),
         )
 
         advanceUntilIdle()
@@ -95,7 +95,7 @@ class InAppViewTests {
                 replacedContent,
                 "text/html",
                 "UTF-8",
-                null
+                null,
             )
         }
     }

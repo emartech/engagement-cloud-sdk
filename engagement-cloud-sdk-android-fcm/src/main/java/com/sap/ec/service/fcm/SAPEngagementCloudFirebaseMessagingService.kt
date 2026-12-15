@@ -24,19 +24,17 @@ class SAPEngagementCloudFirebaseMessagingService : FirebaseMessagingService() {
         @ApiStatus.Experimental
         fun registerMessagingService(
             messagingService: FirebaseMessagingService,
-            registrationOptions: FirebaseMessagingServiceRegistrationOptions
+            registrationOptions: FirebaseMessagingServiceRegistrationOptions,
         ) {
             messagingServices.add(Pair(registrationOptions, messagingService))
         }
 
-        fun registerMessagingService(
-            messagingService: FirebaseMessagingService
-        ) {
+        fun registerMessagingService(messagingService: FirebaseMessagingService) {
             messagingServices.add(
                 Pair(
                     FirebaseMessagingServiceRegistrationOptions(),
-                    messagingService
-                )
+                    messagingService,
+                ),
             )
         }
     }
@@ -59,22 +57,17 @@ class SAPEngagementCloudFirebaseMessagingService : FirebaseMessagingService() {
             val intent = createIntent(
                 PUSH_MESSAGE_PAYLOAD_INTENT_FILTER_ACTION,
                 PUSH_MESSAGE_PAYLOAD_INTENT_KEY,
-                messagePayload
+                messagePayload,
             )
             applicationContext.sendBroadcast(intent)
         }
     }
 
-    private fun createIntent(action: String, extraKey: String, extraValue: String): Intent {
-        return Intent().apply {
-            this.action = action
-            putExtra(extraKey, extraValue)
-            setPackage(applicationContext.packageName)
-        }
+    private fun createIntent(action: String, extraKey: String, extraValue: String): Intent = Intent().apply {
+        this.action = action
+        putExtra(extraKey, extraValue)
+        setPackage(applicationContext.packageName)
     }
 
-    private fun isEmarsysMessage(remoteMessage: Map<String, String>): Boolean {
-        return remoteMessage.containsKey(EMS_VERSION_KEY)
-    }
-
+    private fun isEmarsysMessage(remoteMessage: Map<String, String>): Boolean = remoteMessage.containsKey(EMS_VERSION_KEY)
 }

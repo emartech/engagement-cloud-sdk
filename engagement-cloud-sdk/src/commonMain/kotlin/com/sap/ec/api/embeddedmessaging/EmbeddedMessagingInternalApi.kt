@@ -10,5 +10,4 @@ internal interface EmbeddedMessagingInternalApi {
     val activeCategoryFilters: Set<Category>
     fun filterUnreadOnly(filterUnreadOnly: Boolean)
     fun filterByCategories(categories: Set<Category>)
-
 }

@@ -98,10 +98,7 @@ class InAppInternalTests {
         verify(VerifyMode.exactly(0)) { mockInAppConfig.inAppDnd = any<Boolean>() }
     }
 
-    private fun createInappInternal(
-        inappDnd: Boolean = false,
-        safeStore: ThreadSafePersistentStoreApi<InAppCall>
-    ): InAppInternal =
+    private fun createInappInternal(inappDnd: Boolean = false, safeStore: ThreadSafePersistentStoreApi<InAppCall>): InAppInternal =
         InAppInternal(InAppConfig(inappDnd), safeStore)
 
     private fun createSafeStore(storage: StorageApi = mockStorage): ThreadSafePersistentStoreApi<InAppCall> =

@@ -23,37 +23,34 @@ internal class PagerFactory(
     private val actionFactory: ActionFactoryApi<ActionModel>,
     private val sdkContext: SdkContextApi,
     private val logger: Logger,
-    private val requestContext: RequestContextApi
+    private val requestContext: RequestContextApi,
 ) : PagerFactoryApi {
     override fun create(
         filterUnopenedOnly: Boolean,
         selectedCategoryIds: List<String>,
-        categories: MutableStateFlow<List<Category>>
-    ): Flow<PagingData<MessageItemViewModelApi>> {
-        return Pager(
-            config = PagingConfig(
-                pageSize = -1,  // ignored because it is set by the backend
-                prefetchDistance = 2,
-                enablePlaceholders = true,
-                initialLoadSize = -1,  // also ignored
-                maxSize = Int.MAX_VALUE,
-            ),
-            initialKey = 0,
-            pagingSourceFactory = {
-                EmbeddedMessagingPagingSource(
-                    listPageModel = model,
-                    filterUnopenedOnly = filterUnopenedOnly,
-                    selectedCategoryIds = selectedCategoryIds.toList(),
-                    setCategories = { categories.value = it },
-                    downloader = downloaderApi,
-                    actionFactory = actionFactory,
-                    sdkEventDistributor = sdkEventDistributor,
-                    sdkContext = sdkContext,
-                    logger = logger,
-                    hasContactToken = { requestContext.contactToken != null }
-                )
-            }
-        ).flow
-    }
-
+        categories: MutableStateFlow<List<Category>>,
+    ): Flow<PagingData<MessageItemViewModelApi>> = Pager(
+        config = PagingConfig(
+            pageSize = -1, // ignored because it is set by the backend
+            prefetchDistance = 2,
+            enablePlaceholders = true,
+            initialLoadSize = -1, // also ignored
+            maxSize = Int.MAX_VALUE,
+        ),
+        initialKey = 0,
+        pagingSourceFactory = {
+            EmbeddedMessagingPagingSource(
+                listPageModel = model,
+                filterUnopenedOnly = filterUnopenedOnly,
+                selectedCategoryIds = selectedCategoryIds.toList(),
+                setCategories = { categories.value = it },
+                downloader = downloaderApi,
+                actionFactory = actionFactory,
+                sdkEventDistributor = sdkEventDistributor,
+                sdkContext = sdkContext,
+                logger = logger,
+                hasContactToken = { requestContext.contactToken != null },
+            )
+        },
+    ).flow
 }

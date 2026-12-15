@@ -73,6 +73,4 @@ class WindowProviderTest {
 
         rootViewController shouldNotBe null
     }
-
-
 }

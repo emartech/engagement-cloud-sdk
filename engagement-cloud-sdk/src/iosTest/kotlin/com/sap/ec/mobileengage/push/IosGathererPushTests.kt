@@ -49,7 +49,7 @@ class IosGathererPushTests {
         mockIosPushInternal = mock()
         mockSdkContext = mock()
         everySuspend { mockSdkContext.getSdkConfig() } returns TestEngagementCloudSDKConfig(
-            TEST_APPLICATION_CODE
+            TEST_APPLICATION_CODE,
         )
         testNotificationCenterDelegateProtocol =
             object : NSObject(), UNUserNotificationCenterDelegateProtocol {}
@@ -58,7 +58,7 @@ class IosGathererPushTests {
                 mockStringStorage,
                 mockIosPushInternal,
                 mockSdkContext,
-                threadSafePersistentStore
+                threadSafePersistentStore,
             )
     }
 
@@ -80,8 +80,8 @@ class IosGathererPushTests {
                 defaultAction = null,
                 actions = null,
                 badgeCount = null,
-                reporting = """{"defaultReportingKey":"defaultReportingValue"}"""
-            )
+                reporting = """{"defaultReportingKey":"defaultReportingValue"}""",
+            ),
         )
 
         iosGathererPush.handleSilentMessageWithUserInfo(userInfo)
@@ -93,7 +93,7 @@ class IosGathererPushTests {
     @Test
     fun testRegisteredNotificationDelegates_shouldDelegateToInternal() {
         val expectedRegistrations = listOf(
-            NotificationCenterDelegateRegistration(testNotificationCenterDelegateProtocol)
+            NotificationCenterDelegateRegistration(testNotificationCenterDelegateProtocol),
         )
         every { mockIosPushInternal.registeredNotificationCenterDelegates } returns expectedRegistrations
 
@@ -111,13 +111,13 @@ class IosGathererPushTests {
 
         iosGathererPush.registerNotificationCenterDelegate(
             testNotificationCenterDelegateProtocol,
-            options
+            options,
         )
 
         verify {
             mockIosPushInternal.registerNotificationCenterDelegate(
                 testNotificationCenterDelegateProtocol,
-                options
+                options,
             )
         }
     }
@@ -130,7 +130,7 @@ class IosGathererPushTests {
 
         verify {
             mockIosPushInternal.unregisterNotificationCenterDelegate(
-                testNotificationCenterDelegateProtocol
+                testNotificationCenterDelegateProtocol,
             )
         }
     }

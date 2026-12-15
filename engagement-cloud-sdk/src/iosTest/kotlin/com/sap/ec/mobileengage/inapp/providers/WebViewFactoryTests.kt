@@ -35,18 +35,18 @@ class WebViewFactoryTests {
         Dispatchers.setMain(StandardTestDispatcher())
         mockIamJsBridgeProvider = mock()
         everySuspend { mockIamJsBridgeProvider.create(any()) } returns
-                InAppJsBridge(
-                    actionFactory = mock(),
-                    inAppJsBridgeData = InAppJsBridgeData(
-                        dismissId = DISMISS_ID,
-                        trackingInfo = TRACKING_INFO,
-                        inAppType = InAppType.OVERLAY,
-                    ),
-                    StandardTestDispatcher(),
-                    StandardTestDispatcher(),
-                    mock(),
-                    JsonUtil.json
-                )
+            InAppJsBridge(
+                actionFactory = mock(),
+                inAppJsBridgeData = InAppJsBridgeData(
+                    dismissId = DISMISS_ID,
+                    trackingInfo = TRACKING_INFO,
+                    inAppType = InAppType.OVERLAY,
+                ),
+                StandardTestDispatcher(),
+                StandardTestDispatcher(),
+                mock(),
+                JsonUtil.json,
+            )
     }
 
     @AfterTest
@@ -58,13 +58,13 @@ class WebViewFactoryTests {
     fun testProvideReturnsWebView() = runTest {
         val provider = IosWebViewFactory(
             StandardTestDispatcher(),
-            mockIamJsBridgeProvider
+            mockIamJsBridgeProvider,
         )
 
         val webView = provider.create(
             DISMISS_ID,
             TRACKING_INFO,
-            InAppType.OVERLAY
+            InAppType.OVERLAY,
         )
 
         webView.backgroundColor shouldBe UIColor.clearColor

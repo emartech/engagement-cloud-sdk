@@ -32,13 +32,13 @@ internal class IosInAppPresenter(
     private val mainDispatcher: CoroutineDispatcher,
     private val sdkDispatcher: CoroutineDispatcher,
     private val sdkEventDistributor: SdkEventDistributorApi,
-    private val logger: Logger
+    private val logger: Logger,
 ) : InAppPresenterApi {
     override suspend fun trackMetric(
         trackingInfo: String,
         loadingMetric: InAppLoadingMetric,
         onScreenTimeStart: Long,
-        onScreenTimeEnd: Long
+        onScreenTimeEnd: Long,
     ) {
         logger.metric(
             message = "InAppMetric",
@@ -46,23 +46,23 @@ internal class IosInAppPresenter(
                 put("trackingInfo", JsonPrimitive(trackingInfo))
                 put(
                     "loadingTimeStart",
-                    JsonPrimitive(loadingMetric.loadingStarted)
+                    JsonPrimitive(loadingMetric.loadingStarted),
                 )
                 put(
                     "loadingTimeEnd",
-                    JsonPrimitive(loadingMetric.loadingEnded)
+                    JsonPrimitive(loadingMetric.loadingEnded),
                 )
                 put(
                     "loadingTimeDuration",
-                    JsonPrimitive(loadingMetric.loadingEnded - loadingMetric.loadingStarted)
+                    JsonPrimitive(loadingMetric.loadingEnded - loadingMetric.loadingStarted),
                 )
                 put("onScreenTimeStart", JsonPrimitive(onScreenTimeStart))
                 put("onScreenTimeEnd", JsonPrimitive(onScreenTimeEnd))
                 put(
                     "onScreenTimeDuration",
-                    JsonPrimitive(onScreenTimeEnd - onScreenTimeStart)
+                    JsonPrimitive(onScreenTimeEnd - onScreenTimeStart),
                 )
-            }
+            },
         )
     }
 
@@ -70,7 +70,7 @@ internal class IosInAppPresenter(
         inAppView: InAppViewApi,
         webViewHolder: WebViewHolder,
         mode: InAppPresentationMode,
-        animation: InAppPresentationAnimation?
+        animation: InAppPresentationAnimation?,
     ) {
         val window = windowProvider.provide()
         val webView = (webViewHolder as IosWebViewHolder).webView
@@ -86,8 +86,8 @@ internal class IosInAppPresenter(
         sdkEventDistributor.registerEvent(
             SdkEvent.Internal.InApp.Viewed(
                 trackingInfo = inAppView.inAppMessage.trackingInfo,
-                attributes = null
-            )
+                attributes = null,
+            ),
         )
         CoroutineScope(sdkDispatcher).launch {
             sdkEventDistributor.sdkEventFlow.first { it is SdkEvent.Internal.Sdk.Dismiss && it.id == inAppView.inAppMessage.dismissId }
@@ -97,13 +97,11 @@ internal class IosInAppPresenter(
                 window.removeFromSuperview()
                 originalWindow?.makeKeyAndVisible()
             }
-
         }
     }
 
     private suspend fun UIWindow.addView(view: UIView) {
         withContext(mainDispatcher) {
-
             rootViewController?.view?.addSubview(view)
             view.translatesAutoresizingMaskIntoConstraints = false
 
@@ -114,7 +112,7 @@ internal class IosInAppPresenter(
                 rootViewController?.view,
                 NSLayoutAttributeTop,
                 1.0,
-                0.0
+                0.0,
             )
 
             val leftConstraint = NSLayoutConstraint.constraintWithItem(
@@ -124,7 +122,7 @@ internal class IosInAppPresenter(
                 rootViewController?.view,
                 NSLayoutAttributeLeft,
                 1.0,
-                0.0
+                0.0,
             )
 
             val widthConstraint = NSLayoutConstraint.constraintWithItem(
@@ -134,7 +132,7 @@ internal class IosInAppPresenter(
                 rootViewController?.view,
                 NSLayoutAttributeWidth,
                 1.0,
-                0.0
+                0.0,
             )
 
             val heightConstraint = NSLayoutConstraint.constraintWithItem(
@@ -144,7 +142,7 @@ internal class IosInAppPresenter(
                 rootViewController?.view,
                 NSLayoutAttributeHeight,
                 1.0,
-                0.0
+                0.0,
             )
 
             rootViewController?.view?.addConstraints(
@@ -152,8 +150,8 @@ internal class IosInAppPresenter(
                     topConstraint,
                     leftConstraint,
                     widthConstraint,
-                    heightConstraint
-                )
+                    heightConstraint,
+                ),
             )
             rootViewController?.view?.layoutIfNeeded()
         }

@@ -2,16 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>FinalNewline:MainActivity.kt:}</ID>
-    <ID>FinalNewline:SampleApplication.kt:SampleApplication$}</ID>
-    <ID>FunctionSignature:SampleApplication.kt:SampleApplication$ </ID>
-    <ID>FunctionSignature:SampleApplication.kt:SampleApplication$description</ID>
-    <ID>FunctionSignature:SampleApplication.kt:SampleApplication$id</ID>
-    <ID>FunctionSignature:SampleApplication.kt:SampleApplication$name</ID>
-    <ID>NoBlankLineBeforeRbrace:MainActivity.kt:MainActivity$ </ID>
     <ID>PreviewPublic:MainActivity.kt:@Preview @Composable fun AppAndroidPreview</ID>
-    <ID>TrailingCommaOnCallSite:MainActivity.kt:MainActivity$ </ID>
-    <ID>TrailingCommaOnCallSite:SampleApplication.kt:SampleApplication$ </ID>
-    <ID>TrailingCommaOnDeclarationSite:SampleApplication.kt:SampleApplication$ </ID>
   </CurrentIssues>
 </SmellBaseline>

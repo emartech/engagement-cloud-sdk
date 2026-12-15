@@ -136,22 +136,21 @@ class InAppJsBridgeTests {
     }
 
     @Test
-    fun handleInAppAction_shouldCall_actionFactory_withRequestPushPermissionActionModel() =
-        runTest {
-            val testEventString = buildJsonObject {
-                put("type", "RequestPushPermission")
-            }.toString()
+    fun handleInAppAction_shouldCall_actionFactory_withRequestPushPermissionActionModel() = runTest {
+        val testEventString = buildJsonObject {
+            put("type", "RequestPushPermission")
+        }.toString()
 
-            val expectedActionModel = RequestPushPermissionActionModel()
+        val expectedActionModel = RequestPushPermissionActionModel()
 
-            inAppJsBridge.handleInAppAction(testEventString)
+        inAppJsBridge.handleInAppAction(testEventString)
 
-            advanceUntilIdle()
+        advanceUntilIdle()
 
-            coVerify {
-                mockActionFactory.create(expectedActionModel)
-            }
+        coVerify {
+            mockActionFactory.create(expectedActionModel)
         }
+    }
 
     @Test
     fun handleInAppAction_shouldCall_actionFactory_withBasicOpenExternalUrlActionModel() = runTest {
@@ -227,7 +226,7 @@ class InAppJsBridgeTests {
         coVerify {
             mockLogger.error(
                 "Failed to parse actionModel from inapp action data.",
-                any<Throwable>()
+                any<Throwable>(),
             )
         }
     }

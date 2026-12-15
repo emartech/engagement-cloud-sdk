@@ -8,11 +8,10 @@ import com.sap.ec.mobileengage.inapp.networking.download.InAppDownloaderApi
 import kotlin.time.ExperimentalTime
 
 @OptIn(ExperimentalTime::class)
-
 internal class PushToInAppHandler(
     private val downloader: InAppDownloaderApi,
     private val sdkLogger: Logger,
-    private val sdkEventManager: SdkEventManagerApi
+    private val sdkEventManager: SdkEventManagerApi,
 
 ) : PushToInAppHandlerApi {
     override suspend fun handle(url: String) {
@@ -21,8 +20,8 @@ internal class PushToInAppHandler(
             sdkLogger.debug("Handling push-to-inApp action")
             sdkEventManager.emitEvent(
                 SdkEvent.Internal.InApp.Present(
-                    inAppMessage = inAppMessage
-                )
+                    inAppMessage = inAppMessage,
+                ),
             )
         }
     }

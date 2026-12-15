@@ -12,35 +12,27 @@ import kotlin.time.Instant
  * @property name The name of the custom event.
  * @property attributes A map of string key-value pairs representing additional attributes for the event.
  */
-data class CustomEvent(
-    val name: String,
-    val attributes: Map<String, String>? = null
-) : TrackedEvent {
+data class CustomEvent(val name: String, val attributes: Map<String, String>? = null) : TrackedEvent {
     @OptIn(ExperimentalTime::class)
-    override fun toSdkEvent(
-        uuid: String,
-        timestamp: Instant
-    ): Result<SdkEvent> {
-        return if (name.isBlank()) {
-            Result.failure(IllegalArgumentException("Custom event name cannot be blank."))
-        } else {
-            Result.success(
-                SdkEvent.External.Custom(
-                    id = uuid,
-                    name = name,
-                    attributes = attributes?.let { attributes ->
-                        buildJsonObject {
-                            attributes.forEach { (key, value) ->
-                                put(
-                                    key,
-                                    JsonPrimitive(value)
-                                )
-                            }
+    override fun toSdkEvent(uuid: String, timestamp: Instant): Result<SdkEvent> = if (name.isBlank()) {
+        Result.failure(IllegalArgumentException("Custom event name cannot be blank."))
+    } else {
+        Result.success(
+            SdkEvent.External.Custom(
+                id = uuid,
+                name = name,
+                attributes = attributes?.let { attributes ->
+                    buildJsonObject {
+                        attributes.forEach { (key, value) ->
+                            put(
+                                key,
+                                JsonPrimitive(value),
+                            )
                         }
-                    },
-                    timestamp = timestamp
-                )
-            )
-        }
+                    }
+                },
+                timestamp = timestamp,
+            ),
+        )
     }
 }

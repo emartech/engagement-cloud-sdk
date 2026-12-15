@@ -37,8 +37,8 @@ class InAppDownloaderTests {
                 testRequest,
                 HttpStatusCode.Companion.OK,
                 Headers.Companion.Empty,
-                JsonUtil.json.encodeToString(testContentCampaign)
-            )
+                JsonUtil.json.encodeToString(testContentCampaign),
+            ),
         )
     }
 
@@ -48,7 +48,6 @@ class InAppDownloaderTests {
 
     @BeforeTest
     fun setup() {
-
         mockEmarsysNetworkClient = mock()
         mockLogger = mock(MockMode.autofill)
         inAppDownloader = InAppDownloader(mockEmarsysNetworkClient, mockLogger)
@@ -69,7 +68,7 @@ class InAppDownloaderTests {
     fun download_shouldReturn_null_ifDownloadReturnsFailedRequestException() = runTest {
         val testException = SdkException.FailedRequestException(response.getOrNull()!!)
         everySuspend { mockEmarsysNetworkClient.send(testRequest) } returns Result.failure(
-            testException
+            testException,
         )
 
         val result = inAppDownloader.download(URL)
@@ -85,7 +84,7 @@ class InAppDownloaderTests {
     fun download_shouldReturn_null_ifDownloadReturnsIoException() = runTest {
         val testException = IOException("Download failed")
         everySuspend { mockEmarsysNetworkClient.send(testRequest) } returns Result.failure(
-            testException
+            testException,
         )
 
         val result = inAppDownloader.download(URL)

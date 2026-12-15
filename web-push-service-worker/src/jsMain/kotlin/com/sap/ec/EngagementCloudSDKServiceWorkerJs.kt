@@ -45,12 +45,12 @@ fun main() {
         pushMessageWebV2Mapper,
         onBadgeCountUpdateReceivedBroadcastChannel,
         JsonUtil.json,
-        consoleLogger
+        consoleLogger,
     )
 
     val notificationClickHandler = NotificationClickHandler(
         onNotificationClickedBroadcastChannel,
-        BrowserWindowHandler()
+        BrowserWindowHandler(),
     )
 
 
@@ -77,14 +77,14 @@ fun main() {
         val jsNotificationClickedData = JsonUtil.json.encodeToString(
             JsNotificationClickedData(
                 event.action.unsafeCast<String?>() ?: "",
-                jsPushMessage
-            )
+                jsPushMessage,
+            ),
         )
         event.waitUntil(
             serviceWorkerScope.promise {
                 notificationClickHandler.handleNotificationClick(jsNotificationClickedData)
                 event.notification.close()
-            }
+            },
         )
     })
 

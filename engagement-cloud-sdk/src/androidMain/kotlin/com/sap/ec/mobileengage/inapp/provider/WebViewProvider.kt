@@ -8,21 +8,16 @@ import android.widget.LinearLayout.LayoutParams.MATCH_PARENT
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 
-internal class WebViewProvider(
-    private val context: Context,
-    private val mainDispatcher: CoroutineDispatcher
-) {
+internal class WebViewProvider(private val context: Context, private val mainDispatcher: CoroutineDispatcher) {
 
-    suspend fun provide(): WebView {
-        return withContext(mainDispatcher) {
-            WebView(context).apply {
-                settings.javaScriptEnabled = true
-                settings.loadWithOverviewMode = true
-                settings.useWideViewPort = true
-                settings.domStorageEnabled = true
-                layoutParams = LayoutParams(MATCH_PARENT, MATCH_PARENT)
-                setBackgroundColor(Color.TRANSPARENT)
-            }
+    suspend fun provide(): WebView = withContext(mainDispatcher) {
+        WebView(context).apply {
+            settings.javaScriptEnabled = true
+            settings.loadWithOverviewMode = true
+            settings.useWideViewPort = true
+            settings.domStorageEnabled = true
+            layoutParams = LayoutParams(MATCH_PARENT, MATCH_PARENT)
+            setBackgroundColor(Color.TRANSPARENT)
         }
     }
 }

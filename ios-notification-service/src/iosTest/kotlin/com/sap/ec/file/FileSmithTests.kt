@@ -55,5 +55,4 @@ class FileSmithTests {
         fileManager.fileExistsAtPath(tmpUrl.path()!!) shouldBe false
         fileManager.fileExistsAtPath(tmpUrl2.path()!!) shouldBe true
     }
-
 }

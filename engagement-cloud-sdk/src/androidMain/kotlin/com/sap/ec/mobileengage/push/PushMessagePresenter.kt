@@ -31,7 +31,7 @@ internal class PushMessagePresenter(
     private val notificationCompatStyler: NotificationCompatStyler,
     private val platformInfoCollector: PlatformInfoCollectorApi,
     private val androidNotificationSettingsCollector: AndroidNotificationSettingsCollectorApi,
-    private val sdkLogger: Logger
+    private val sdkLogger: Logger,
 ) : PushPresenter<AndroidPlatformData, AndroidPushMessage> {
     private companion object {
         const val DEBUG_CHANNEL_ID = "engagement_cloud_debug"
@@ -43,7 +43,7 @@ internal class PushMessagePresenter(
         val message = handleChannelIdMismatch(
             pushMessage,
             androidNotificationSettingsCollector.collect(),
-            context
+            context,
         )
 
         val iconId =
@@ -86,55 +86,46 @@ internal class PushMessagePresenter(
         return this
     }
 
-    private fun createNotificationAction(
-        actionModel: PresentableActionModel,
-        actionIntent: Intent
-    ): NotificationCompat.Action {
-        return NotificationCompat.Action.Builder(
+    private fun createNotificationAction(actionModel: PresentableActionModel, actionIntent: Intent): NotificationCompat.Action =
+        NotificationCompat.Action.Builder(
             0,
             actionModel.title,
             PendingIntent.getActivity(
                 context,
                 (System.currentTimeMillis() % Int.MAX_VALUE).toInt(),
                 actionIntent,
-                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-            )
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            ),
         ).build()
-    }
 
-    private fun createActionIntent(
-        actionModel: PresentableActionModel,
-        pushMessage: AndroidPushMessage
-    ): Intent {
+    private fun createActionIntent(actionModel: PresentableActionModel, pushMessage: AndroidPushMessage): Intent {
         val intent = Intent(context, NotificationOpenedActivity::class.java)
         intent.setPackage(context.packageName)
         intent.action = actionModel.id
         intent.putExtra(
             INTENT_EXTRA_PAYLOAD_KEY,
-            json.encodeToString(pushMessage)
+            json.encodeToString(pushMessage),
         )
         intent.putExtra(
             INTENT_EXTRA_ACTION_KEY,
-            json.encodeToString(actionModel)
+            json.encodeToString(actionModel),
         )
         return intent
     }
 
-    private fun createTapActionPendingIntent(
-        pushMessage: AndroidPushMessage
-    ): PendingIntent {
+    private fun createTapActionPendingIntent(pushMessage: AndroidPushMessage): PendingIntent {
         val intent = Intent(context, NotificationOpenedActivity::class.java)
         intent.setPackage(context.packageName)
         intent.action = DEFAULT_TAP_ACTION_ID
         intent.putExtra(
             INTENT_EXTRA_PAYLOAD_KEY,
-            json.encodeToString(pushMessage)
+            json.encodeToString(pushMessage),
         )
 
         pushMessage.actionableData?.defaultTapAction?.let {
             intent.putExtra(
                 INTENT_EXTRA_DEFAULT_TAP_ACTION_KEY,
-                json.encodeToString(it)
+                json.encodeToString(it),
             )
         }
 
@@ -142,21 +133,18 @@ internal class PushMessagePresenter(
             context,
             (System.currentTimeMillis() % Int.MAX_VALUE).toInt(),
             intent,
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
     }
 
-    private fun shouldCreateDebugChannel(
-        channelId: String,
-        notificationSettings: AndroidNotificationSettings
-    ): Boolean {
-        return platformInfoCollector.isDebugMode() && !notificationSettings.channelSettings.any { channelSettings -> channelSettings.channelId == channelId }
-    }
+    private fun shouldCreateDebugChannel(channelId: String, notificationSettings: AndroidNotificationSettings): Boolean =
+        platformInfoCollector.isDebugMode() &&
+            !notificationSettings.channelSettings.any { channelSettings -> channelSettings.channelId == channelId }
 
     private fun handleChannelIdMismatch(
         pushMessage: AndroidPushMessage,
         notificationSettings: AndroidNotificationSettings,
-        context: Context
+        context: Context,
     ): AndroidPushMessage {
         val channelId = pushMessage.platformData.channelId
         return if (shouldCreateDebugChannel(channelId, notificationSettings)) {
@@ -178,7 +166,7 @@ internal class PushMessagePresenter(
         val notificationChannel = NotificationChannel(
             DEBUG_CHANNEL_ID,
             DEBUG_CHANNEL_NAME,
-            NotificationManager.IMPORTANCE_HIGH
+            NotificationManager.IMPORTANCE_HIGH,
         )
         notificationManager.createNotificationChannel(notificationChannel)
         return notificationChannel.id

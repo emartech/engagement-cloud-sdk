@@ -57,46 +57,42 @@ class SharedPreferenceCryptoTest {
     }
 
     @Test
-    fun decrypt_shouldReturn_null_andGenerateNewSecretKey_ifGeneralSecurityExceptionHappens() =
-        runTest {
-            val testValue = "dGVzdFZhbHVlU2hvdWxkQmVTaXh0ZWVuQ2hhcnNMb25n"
-            mockkStatic(KeyGenerator::class)
-            mockkStatic(Cipher::class)
-            every { Cipher.getInstance("AES/GCM/NoPadding") } throws GeneralSecurityException("Test exception")
+    fun decrypt_shouldReturn_null_andGenerateNewSecretKey_ifGeneralSecurityExceptionHappens() = runTest {
+        val testValue = "dGVzdFZhbHVlU2hvdWxkQmVTaXh0ZWVuQ2hhcnNMb25n"
+        mockkStatic(KeyGenerator::class)
+        mockkStatic(Cipher::class)
+        every { Cipher.getInstance("AES/GCM/NoPadding") } throws GeneralSecurityException("Test exception")
 
-            val testCrypto = SharedPreferenceCrypto(mockLogger)
+        val testCrypto = SharedPreferenceCrypto(mockLogger)
 
-            testCrypto.decrypt(testValue) shouldBe null
+        testCrypto.decrypt(testValue) shouldBe null
 
-            verify { KeyGenerator.getInstance(any()) }
-        }
-
-    @Test
-    fun decrypt_shouldReturn_encryptedValue_ifIllegalArgumentException_withBase64ErrorHappens() =
-        runTest {
-            val testValue = "testValueShouldBeSixteenCharsLong"
-
-            val testCrypto = SharedPreferenceCrypto(mockLogger)
-            testCrypto.decrypt(testValue) shouldBe testValue
-        }
+        verify { KeyGenerator.getInstance(any()) }
+    }
 
     @Test
-    fun decrypt_shouldReturn_null_ifIllegalArgumentExceptionHappens() =
-        runTest {
-            val testValue = "dGVzdFZhbHVlU2hvdWxkQmVTaXh0ZWVuQ2hhcnNMb25n"
-            mockkStatic(Cipher::class)
-            every { Cipher.getInstance("AES/GCM/NoPadding") } throws IllegalArgumentException("Test exception")
+    fun decrypt_shouldReturn_encryptedValue_ifIllegalArgumentException_withBase64ErrorHappens() = runTest {
+        val testValue = "testValueShouldBeSixteenCharsLong"
 
-            val testCrypto = SharedPreferenceCrypto(mockLogger)
-            testCrypto.decrypt(testValue) shouldBe null
-        }
+        val testCrypto = SharedPreferenceCrypto(mockLogger)
+        testCrypto.decrypt(testValue) shouldBe testValue
+    }
 
     @Test
-    fun decrypt_shouldReturn_null_ifExceptionHappens() =
-        runTest {
-            val testValue = "testValue"
+    fun decrypt_shouldReturn_null_ifIllegalArgumentExceptionHappens() = runTest {
+        val testValue = "dGVzdFZhbHVlU2hvdWxkQmVTaXh0ZWVuQ2hhcnNMb25n"
+        mockkStatic(Cipher::class)
+        every { Cipher.getInstance("AES/GCM/NoPadding") } throws IllegalArgumentException("Test exception")
 
-            val testCrypto = SharedPreferenceCrypto(mockLogger)
-            testCrypto.decrypt(testValue) shouldBe null
-        }
+        val testCrypto = SharedPreferenceCrypto(mockLogger)
+        testCrypto.decrypt(testValue) shouldBe null
+    }
+
+    @Test
+    fun decrypt_shouldReturn_null_ifExceptionHappens() = runTest {
+        val testValue = "testValue"
+
+        val testCrypto = SharedPreferenceCrypto(mockLogger)
+        testCrypto.decrypt(testValue) shouldBe null
+    }
 }

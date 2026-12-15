@@ -6,5 +6,5 @@ import com.sap.ec.networking.clients.embedded.messaging.model.EmbeddedMessage
 internal data class MessagesWithCategories(
     val categories: List<Category> = emptyList(),
     val messages: List<EmbeddedMessage> = emptyList(),
-    val isEndReached: Boolean = false
+    val isEndReached: Boolean = false,
 )

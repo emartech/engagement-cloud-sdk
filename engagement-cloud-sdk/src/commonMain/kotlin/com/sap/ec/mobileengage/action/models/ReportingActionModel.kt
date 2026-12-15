@@ -13,28 +13,26 @@ internal interface PushButtonClickedActionModel : ReportingActionModel {
 internal interface InAppButtonClickedActionModel : ReportingActionModel {
     var trackingInfo: String
     var inAppType: InAppType
-
 }
 
 @Serializable
 @SerialName("pushButtonClicked")
-internal data class BasicPushButtonClickedActionModel(
-    override val reporting: String = "",
-    override val trackingInfo: String
-) : BasicActionModel(), PushButtonClickedActionModel
+internal data class BasicPushButtonClickedActionModel(override val reporting: String = "", override val trackingInfo: String) :
+    BasicActionModel(),
+    PushButtonClickedActionModel
 
 @Serializable
 @SerialName("inAppButtonClicked")
 internal data class BasicInAppButtonClickedActionModel(
     override val reporting: String = "",
     override var trackingInfo: String = "",
-    override var inAppType: InAppType = InAppType.OVERLAY
+    override var inAppType: InAppType = InAppType.OVERLAY,
 
-) : BasicActionModel(), InAppButtonClickedActionModel
+) : BasicActionModel(),
+    InAppButtonClickedActionModel
 
 @Serializable
 @SerialName("notificationOpened")
-internal data class NotificationOpenedActionModel(
-    val reporting: String,
-    val trackingInfo: String
-) : ActionModel, ReportingActionModel
+internal data class NotificationOpenedActionModel(val reporting: String, val trackingInfo: String) :
+    ActionModel,
+    ReportingActionModel

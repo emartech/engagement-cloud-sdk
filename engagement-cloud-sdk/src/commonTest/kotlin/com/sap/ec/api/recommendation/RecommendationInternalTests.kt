@@ -58,7 +58,7 @@ class RecommendationInternalTests {
                 mockSdkEventDistributor,
                 mockUUIDProvider,
                 mockTimestampProvider,
-                sdkLogger = mock(MockMode.autofill)
+                sdkLogger = mock(MockMode.autofill),
             )
     }
 
@@ -75,22 +75,22 @@ class RecommendationInternalTests {
                         Product(
                             productId = "p1",
                             title = "Product 1",
-                            linkUrl = "https://example.com/p1"
-                        )
-                    )
-                )
-            )
+                            linkUrl = "https://example.com/p1",
+                        ),
+                    ),
+                ),
+            ),
         )
         val successResponse = SdkEvent.Internal.Sdk.Answer.Response(
             originId = "any",
-            result = Result.success(expectedRecommendationResult)
+            result = Result.success(expectedRecommendationResult),
         )
         everySuspend { mockWaiter.await<RecommendationResult>() } returns successResponse
         everySuspend { mockSdkEventDistributor.registerEvent(capture(eventSlot)) } returns mockWaiter
 
         val result = recommendationInternal.requestRecommendation(
             recommendationOptions,
-            recommendationTrackEvent
+            recommendationTrackEvent,
         )
 
         result shouldBe expectedRecommendationResult
@@ -100,7 +100,7 @@ class RecommendationInternalTests {
                 TEST_ITEM_ID,
                 UUID,
                 testTimestamp,
-                0
+                0,
             )
         }
     }
@@ -118,15 +118,15 @@ class RecommendationInternalTests {
                         Product(
                             productId = "p1",
                             title = "Product 1",
-                            linkUrl = "https://example.com/p1"
-                        )
-                    )
-                )
-            )
+                            linkUrl = "https://example.com/p1",
+                        ),
+                    ),
+                ),
+            ),
         )
         val successResponse = SdkEvent.Internal.Sdk.Answer.Response(
             originId = "any",
-            result = Result.success(recommendationResult)
+            result = Result.success(recommendationResult),
         )
         everySuspend { mockWaiter.await<RecommendationResult>() } returns successResponse
         everySuspend { mockSdkEventDistributor.registerEvent(capture(eventSlot)) } returns mockWaiter
@@ -143,14 +143,14 @@ class RecommendationInternalTests {
         val failureResponse =
             SdkEvent.Internal.Sdk.Answer.Response<RecommendationResult>(
                 originId = "any",
-                result = Result.failure(Exception("test error"))
+                result = Result.failure(Exception("test error")),
             )
         everySuspend { mockWaiter.await<RecommendationResult>() } returns failureResponse
         everySuspend { mockSdkEventDistributor.registerEvent(any()) } returns mockWaiter
 
         val result = recommendationInternal.requestRecommendation(
             recommendationOptions,
-            recommendationTrackEvent
+            recommendationTrackEvent,
         )
 
         result shouldBe RecommendationResult(emptyMap())

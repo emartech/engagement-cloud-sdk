@@ -18,7 +18,7 @@ internal class LaunchApplicationHandler(
     private val applicationContext: Context,
     private val activityFinder: ActivityFinderApi,
     private val sdkContext: SdkContextApi,
-    private val sdkLogger: Logger
+    private val sdkLogger: Logger,
 ) : LaunchApplicationHandlerApi {
 
     override suspend fun launchApplication() {
@@ -35,18 +35,20 @@ internal class LaunchApplicationHandler(
                     ActivityOptions.makeBasic().apply {
                         if (isUpsideDownCake) {
                             this.setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED)
-                        } else  {
+                        } else {
                             this.setPendingIntentCreatorBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED)
                         }
                     }.toBundle()
-                } else null
+                } else {
+                    null
+                }
 
                 PendingIntent.getActivity(
                     applicationContext,
                     0,
                     launchIntent,
                     FLAG_UPDATE_CURRENT or FLAG_IMMUTABLE,
-                    activityOptions
+                    activityOptions,
                 ).send()
             } ?: sdkLogger.debug("Could not create LaunchIntent")
         }

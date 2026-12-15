@@ -91,7 +91,7 @@ internal object CoreInjection {
         single<RemoteLoggerApi> {
             RemoteLogger(
                 logEventRegistry = get(),
-                logConfigHolder = get()
+                logConfigHolder = get(),
             )
         }
         factory<Logger> { (loggerName: String) ->
@@ -99,7 +99,7 @@ internal object CoreInjection {
                 loggerName,
                 consoleLogger = get(),
                 remoteLogger = get(),
-                logConfigHolder = get()
+                logConfigHolder = get(),
             )
         }
         singleOf(::TimestampProvider) { bind<InstantProvider>() }
@@ -111,7 +111,7 @@ internal object CoreInjection {
             TypedStorage(
                 stringStorage = get(),
                 json = get(),
-                sdkLogger = get { parametersOf(TypedStorage::class.simpleName) }
+                sdkLogger = get { parametersOf(TypedStorage::class.simpleName) },
             )
         }
         single<Json> { JsonUtil.json }
@@ -128,7 +128,7 @@ internal object CoreInjection {
                 "https://embedded-messaging.gservice.emarsys.net",
                 "https://mobile-sdk-config.gservice.emarsys.net/jsbridge/latest.min.js",
                 "https://mobile-sdk-config.gservice.emarsys.net/jsbridge/latest.min.sign",
-                "https://recommender.scarabresearch.com/app"
+                "https://recommender.scarabresearch.com/app",
             )
         }
         single<SdkEventDistributor> {
@@ -138,17 +138,17 @@ internal object CoreInjection {
                 eventsDao = get(),
                 logEventRegistry = get(),
                 applicationScope = get(named(CoroutineScopeTypes.Application)),
-                sdkLogger = get { parametersOf(SdkEventDistributor::class.simpleName) }
+                sdkLogger = get { parametersOf(SdkEventDistributor::class.simpleName) },
             )
         } binds arrayOf(
             SdkEventDistributorApi::class,
             SdkEventEmitterApi::class,
-            SdkEventManagerApi::class
+            SdkEventManagerApi::class,
         )
         single<OperationalEventDistributorApi> {
             OperationalEventDistributor(
                 sdkEventDistributor = get(),
-                urlFactory = get()
+                urlFactory = get(),
             )
         }
         single<SetupApi> {
@@ -156,7 +156,8 @@ internal object CoreInjection {
                 get(),
                 get(),
                 get(),
-                get { parametersOf(Setup::class.simpleName) })
+                get { parametersOf(Setup::class.simpleName) },
+            )
         }
         single<SdkContextApi> {
             SdkContext(
@@ -165,7 +166,7 @@ internal object CoreInjection {
                 onContactLinkingFailed = null,
                 defaultUrls = get(),
                 features = mutableSetOf(Features.JsBridgeSignatureCheck),
-                sdkConfigStore = get()
+                sdkConfigStore = get(),
             )
         }
         single<DownloaderApi> {
@@ -190,7 +191,7 @@ internal object CoreInjection {
         single<CryptoApi> {
             Crypto(
                 logger = get<Logger> { parametersOf(Crypto::class.simpleName) },
-                PUBLIC_KEY
+                PUBLIC_KEY,
             )
         }
         single<JsBridgeClientApi> {
@@ -199,38 +200,58 @@ internal object CoreInjection {
                 crypto = get(),
                 sdkContext = get(),
                 stringStorage = get(),
-                sdkLogger = get { parametersOf(JsBridgeClient::class.simpleName) }
+                sdkLogger = get { parametersOf(JsBridgeClient::class.simpleName) },
             )
         }
     }
 }
 
 internal enum class DispatcherTypes {
-    Sdk, Main
+    Sdk,
+    Main,
 }
 
 internal enum class CoroutineScopeTypes {
-    Application
+    Application,
 }
 
 internal enum class ThreadSafePersistentStoreTypes {
-    PushCall, InAppCall, ConfigCall, ContactCall, EventTrackerCall, RecommendationCartItems
+    PushCall,
+    InAppCall,
+    ConfigCall,
+    ContactCall,
+    EventTrackerCall,
+    RecommendationCartItems,
 }
 
 internal enum class NetworkClientTypes {
-    Generic, EC, Recommendation
+    Generic,
+    EC,
+    Recommendation,
 }
 
 internal enum class EventBasedClientTypes {
-    Device, Config, DeepLink, Contact, Event, Push, RemoteConfig, Logging, Reregistration, EmbeddedMessaging, Recommendation
+    Device,
+    Config,
+    DeepLink,
+    Contact,
+    Event,
+    Push,
+    RemoteConfig,
+    Logging,
+    Reregistration,
+    EmbeddedMessaging,
+    Recommendation,
 }
 
 internal enum class EventFlowTypes {
-    Public
+    Public,
 }
 
 internal enum class SdkConfigStoreTypes {
-    EC, Android, Web
+    EC,
+    Android,
+    Web,
 }
 
 internal object PersistentStoreIds {

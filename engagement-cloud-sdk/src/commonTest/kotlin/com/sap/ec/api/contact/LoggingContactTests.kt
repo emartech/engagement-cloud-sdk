@@ -35,21 +35,21 @@ class LoggingContactTests {
 
     @Test
     fun testLinkContact() = runTest {
-        loggingContact.link( CONTACT_FIELD_VALUE)
+        loggingContact.link(CONTACT_FIELD_VALUE)
 
         verifyLogging()
     }
 
     @Test
     fun testLinkAuthenticatedContact() = runTest {
-        loggingContact.linkAuthenticated( OPEN_ID_TOKEN)
+        loggingContact.linkAuthenticated(OPEN_ID_TOKEN)
 
         verifyLogging()
     }
 
     @Test
     fun testUnlinkContact() = runTest {
-        loggingContact.linkAuthenticated( OPEN_ID_TOKEN)
+        loggingContact.linkAuthenticated(OPEN_ID_TOKEN)
 
         verifyLogging()
     }

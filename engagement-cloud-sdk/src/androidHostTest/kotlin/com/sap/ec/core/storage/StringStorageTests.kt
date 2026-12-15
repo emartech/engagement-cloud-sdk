@@ -32,5 +32,4 @@ class StringStorageTests {
 
         result shouldBe expected
     }
-
 }

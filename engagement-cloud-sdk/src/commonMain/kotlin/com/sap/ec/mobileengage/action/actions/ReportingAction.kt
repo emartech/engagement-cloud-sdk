@@ -16,10 +16,8 @@ import com.sap.ec.mobileengage.inapp.presentation.InAppType
 import kotlin.time.ExperimentalTime
 
 @OptIn(ExperimentalTime::class)
-internal data class ReportingAction(
-    private val action: ReportingActionModel,
-    private val sdkEventDistributor: SdkEventDistributorApi
-) : Action<Unit> {
+internal data class ReportingAction(private val action: ReportingActionModel, private val sdkEventDistributor: SdkEventDistributorApi) :
+    Action<Unit> {
     override suspend fun invoke(value: Unit?) {
         when (action) {
             is BasicPushButtonClickedActionModel -> {
@@ -27,25 +25,27 @@ internal data class ReportingAction(
                     SdkEvent.Internal.Push.Clicked(
                         reporting = action.reporting,
                         trackingInfo = action.trackingInfo,
-                        origin = BUTTON_CLICK_ORIGIN
-                    )
+                        origin = BUTTON_CLICK_ORIGIN,
+                    ),
                 )
             }
 
             is BasicInAppButtonClickedActionModel -> {
-                val eventName = if (action.inAppType == InAppType.EMBEDDED_MESSAGING)
+                val eventName = if (action.inAppType == InAppType.EMBEDDED_MESSAGING) {
                     EMBEDDED_MESSAGING_BUTTON_CLICKED_EVENT_NAME
-                else if (currentPlatform == KotlinPlatform.JS)
+                } else if (currentPlatform == KotlinPlatform.JS) {
                     WEB_BUTTON_CLICKED_EVENT_NAME
-                else IN_APP_BUTTON_CLICKED_EVENT_NAME
+                } else {
+                    IN_APP_BUTTON_CLICKED_EVENT_NAME
+                }
 
                 sdkEventDistributor.registerEvent(
                     SdkEvent.Internal.InApp.ButtonClicked(
                         reporting = action.reporting,
                         trackingInfo = action.trackingInfo,
                         origin = BUTTON_CLICK_ORIGIN,
-                        reportingName = eventName
-                    )
+                        reportingName = eventName,
+                    ),
                 )
             }
 
@@ -54,8 +54,8 @@ internal data class ReportingAction(
                     SdkEvent.Internal.Push.Clicked(
                         reporting = action.reporting,
                         trackingInfo = action.trackingInfo,
-                        origin = "main"
-                    )
+                        origin = "main",
+                    ),
                 )
             }
         }

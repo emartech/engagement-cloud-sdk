@@ -19,8 +19,4 @@ internal sealed interface PushCall {
 
     @Serializable
     data object Unsubscribe : PushCall
-
-
-
-
 }

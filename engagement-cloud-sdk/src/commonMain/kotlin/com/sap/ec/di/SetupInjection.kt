@@ -40,7 +40,7 @@ internal object SetupInjection {
         single<State>(named(StateTypes.CollectDeviceInfo)) {
             CollectDeviceInfoState(
                 deviceInfoCollector = get(),
-                requestContext = get()
+                requestContext = get(),
             )
         }
         single<State>(named(StateTypes.RegisterPushToken)) {
@@ -51,7 +51,7 @@ internal object SetupInjection {
         }
         single<State>(named(StateTypes.RegisterClient)) {
             RegisterClientState(
-                sdkEventDistributor = get()
+                sdkEventDistributor = get(),
             )
         }
         single<State>(named(StateTypes.ApplyAppCodeBasedRemoteConfig)) {
@@ -61,7 +61,7 @@ internal object SetupInjection {
             RestoreSavedSdkEventsState(
                 eventsDao = get(),
                 sdkEventEmitter = get<SdkEventEmitterApi>(),
-                sdkLogger = get { parametersOf(RestoreSavedSdkEventsState::class.simpleName) }
+                sdkLogger = get { parametersOf(RestoreSavedSdkEventsState::class.simpleName) },
             )
         }
         single<State>(named(StateTypes.UnlinkContact)) {
@@ -69,61 +69,61 @@ internal object SetupInjection {
                 operationalEventDistributor = get(),
                 requestContext = get(),
                 sdkContext = get(),
-                sdkLogger = get { parametersOf(UnlinkContactState::class.simpleName) }
+                sdkLogger = get { parametersOf(UnlinkContactState::class.simpleName) },
             )
         }
         single<State>(named(StateTypes.AppStart)) {
             AppStartState(
                 sdkEventDistributor = get(),
                 timestampProvider = get(),
-                uuidProvider = get()
+                uuidProvider = get(),
             )
         }
         single<State>(named(StateTypes.ClearRequestContextTokens)) {
             ClearRequestContextTokensState(
                 requestContext = get(),
-                sdkLogger = get { parametersOf(ClearRequestContextTokensState::class.simpleName) }
+                sdkLogger = get { parametersOf(ClearRequestContextTokensState::class.simpleName) },
             )
         }
         single<State>(named(StateTypes.ClearDeviceInfo)) {
             ClearDeviceInfoState(
-                deviceInfoStorage = get()
+                deviceInfoStorage = get(),
             )
         }
         single<State>(named(StateTypes.ClearRecommendationCart)) {
             ClearRecommendationCartState(
                 cartItemStorage = get<ThreadSafePersistentStoreApi<CartItem>>(
                     named(
-                        ThreadSafePersistentStoreTypes.RecommendationCartItems
-                    )
+                        ThreadSafePersistentStoreTypes.RecommendationCartItems,
+                    ),
                 ),
-                sdkLogger = get { parametersOf(ClearRecommendationCartState::class.simpleName) }
+                sdkLogger = get { parametersOf(ClearRecommendationCartState::class.simpleName) },
             )
         }
         single<State>(named(StateTypes.ClearPushTokenOnDisable)) {
             ClearPushTokenOnDisableState(
                 operationalEventDistributor = get(),
                 storage = get(),
-                sdkContext = get()
+                sdkContext = get(),
             )
         }
         single<State>(named(StateTypes.LinkContact)) {
             LinkContactState(
                 sdkContext = get(),
                 sdkEventDistributor = get(),
-                sdkLogger = get { parametersOf(LinkContactState::class.simpleName) }
+                sdkLogger = get { parametersOf(LinkContactState::class.simpleName) },
             )
         }
         single<State>(named(StateTypes.ClearLinkedContact)) {
             ClearLinkedContactState(
                 requestContext = get(),
-                sdkLogger = get { parametersOf(ClearLinkedContactState::class.simpleName) }
+                sdkLogger = get { parametersOf(ClearLinkedContactState::class.simpleName) },
             )
         }
         single<State>(named(StateTypes.ClearStoredConfig)) {
             ClearStoredConfigState(
                 sdkContext = get(),
-                sdkLogger = get { parametersOf(ClearStoredConfigState::class.simpleName) }
+                sdkLogger = get { parametersOf(ClearStoredConfigState::class.simpleName) },
             )
         }
         single<State>(named(StateTypes.ClearEvents)) {
@@ -133,13 +133,13 @@ internal object SetupInjection {
             FetchEmbeddedMessagingMetaState(
                 sdkEventDistributor = get(),
                 sdkContext = get(),
-                sdkLogger = get { parametersOf(FetchEmbeddedMessagingMetaState::class.simpleName) }
+                sdkLogger = get { parametersOf(FetchEmbeddedMessagingMetaState::class.simpleName) },
             )
         }
         single<State>(named(StateTypes.FetchJsBridge)) {
             FetchJsBridgeState(
                 jsBridgeClient = get(),
-                sdkLogger = get { parametersOf(FetchJsBridgeState::class.simpleName) }
+                sdkLogger = get { parametersOf(FetchJsBridgeState::class.simpleName) },
             )
         }
         single<StateMachineApi>(named(StateMachineTypes.MobileEngageEnable)) {
@@ -155,7 +155,7 @@ internal object SetupInjection {
                     get<State>(named(StateTypes.FetchEmbeddedMessagingMetaState)),
                 ),
                 name = StateMachineTypes.MobileEngageEnable.name,
-                logger = get { parametersOf(StateMachineTypes.MobileEngageEnable.name) }
+                logger = get { parametersOf(StateMachineTypes.MobileEngageEnable.name) },
             )
         }
         single<StateMachineApi>(named(StateMachineTypes.MobileEngageReregistration)) {
@@ -165,10 +165,10 @@ internal object SetupInjection {
                     get<State>(named(StateTypes.RegisterClient)),
                     get<State>(named(StateTypes.ApplyAppCodeBasedRemoteConfig)),
                     get<State>(named(StateTypes.RegisterPushToken)),
-                    get<State>(named(StateTypes.LinkContact))
+                    get<State>(named(StateTypes.LinkContact)),
                 ),
                 name = StateMachineTypes.MobileEngageReregistration.name,
-                logger = get { parametersOf(StateMachineTypes.MobileEngageReregistration.name) }
+                logger = get { parametersOf(StateMachineTypes.MobileEngageReregistration.name) },
             )
         }
         single<StateMachineApi>(named(StateMachineTypes.FollowUpChangeAppCodeStateMachine)) {
@@ -179,7 +179,7 @@ internal object SetupInjection {
                     get<State>(named(StateTypes.FetchEmbeddedMessagingMetaState)),
                 ),
                 name = StateMachineTypes.FollowUpChangeAppCodeStateMachine.name,
-                logger = get { parametersOf(StateMachineTypes.FollowUpChangeAppCodeStateMachine.name) }
+                logger = get { parametersOf(StateMachineTypes.FollowUpChangeAppCodeStateMachine.name) },
             )
         }
         single<StateMachineApi>(named(StateMachineTypes.MobileEngageDisable)) {
@@ -190,10 +190,10 @@ internal object SetupInjection {
                     get<State>(named(StateTypes.ClearEvents)),
                     get<State>(named(StateTypes.ClearStoredConfig)),
                     get<State>(named(StateTypes.ClearDeviceInfo)),
-                    get<State>(named(StateTypes.ClearRecommendationCart))
+                    get<State>(named(StateTypes.ClearRecommendationCart)),
                 ),
                 name = StateMachineTypes.MobileEngageDisable.name,
-                logger = get { parametersOf(StateMachineTypes.MobileEngageDisable.name) }
+                logger = get { parametersOf(StateMachineTypes.MobileEngageDisable.name) },
             )
         }
         single<EnableOrganizerApi> {
@@ -201,7 +201,7 @@ internal object SetupInjection {
                 meStateMachine = get(named(StateMachineTypes.MobileEngageEnable)),
                 sdkContext = get(),
                 ecSdkSession = get(),
-                sdkLogger = get { parametersOf(EnableOrganizer::class.simpleName) }
+                sdkLogger = get { parametersOf(EnableOrganizer::class.simpleName) },
             )
         }
         single<DisableOrganizerApi> {
@@ -216,7 +216,7 @@ internal object SetupInjection {
             FollowUpChangeAppCodeOrganizer(
                 followUpChangeAppCodeStateMachine = get(named(StateMachineTypes.FollowUpChangeAppCodeStateMachine)),
                 sdkContext = get(),
-                logger = get { parametersOf(FollowUpChangeAppCodeOrganizer::class.simpleName) }
+                logger = get { parametersOf(FollowUpChangeAppCodeOrganizer::class.simpleName) },
             )
         }
         single<EventBasedClientApi>(named(EventBasedClientTypes.Reregistration)) {
@@ -225,13 +225,18 @@ internal object SetupInjection {
                 sdkContext = get(),
                 mobileEngageReregistrationStateMachine = get(named(StateMachineTypes.MobileEngageReregistration)),
                 applicationScope = get(named(CoroutineScopeTypes.Application)),
-                sdkLogger = get { parametersOf(ReregistrationClient::class.simpleName) })
+                sdkLogger = get { parametersOf(ReregistrationClient::class.simpleName) },
+            )
         }
     }
 }
 
 internal enum class StateMachineTypes {
-    MobileEngageEnable, MobileEngageDisable, Init, MobileEngageReregistration, FollowUpChangeAppCodeStateMachine
+    MobileEngageEnable,
+    MobileEngageDisable,
+    Init,
+    MobileEngageReregistration,
+    FollowUpChangeAppCodeStateMachine,
 }
 
 internal enum class StateTypes {

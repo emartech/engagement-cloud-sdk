@@ -3,15 +3,9 @@ package com.sap.ec.core.log
 import com.sap.ec.InternalSdkApi
 import kotlinx.serialization.json.JsonObject
 
-//needs to be exposed for ServiceWorker
+// needs to be exposed for ServiceWorker
 @InternalSdkApi
 interface ConsoleLoggerApi {
 
-    fun logToConsole(
-        loggerName: String,
-        level: LogLevel,
-        message: String?,
-        throwable: Throwable?,
-        data: JsonObject
-    )
+    fun logToConsole(loggerName: String, level: LogLevel, message: String?, throwable: Throwable?, data: JsonObject)
 }

@@ -45,7 +45,7 @@ class InAppEventConsumerTest {
         Dispatchers.setMain(StandardTestDispatcher())
         sdkEventFlow = MutableSharedFlow<SdkEvent>(
             replay = 100,
-            extraBufferCapacity = Channel.Factory.UNLIMITED
+            extraBufferCapacity = Channel.Factory.UNLIMITED,
         )
         mockSdkEventManager = mock(MockMode.autofill)
         everySuspend { mockSdkEventManager.sdkEventFlow } returns sdkEventFlow
@@ -59,15 +59,13 @@ class InAppEventConsumerTest {
         Dispatchers.resetMain()
     }
 
-    private fun createInAppEventHandler(applicationScope : CoroutineScope) : InAppEventConsumer {
-        return InAppEventConsumer(
-            applicationScope = applicationScope,
-            sdkEventManager = mockSdkEventManager,
-            sdkLogger = mockSdkLogger,
-            inAppPresenter = mockInAppPresenter,
-            inAppViewProvider = mockInAppViewProvider
-        )
-    }
+    private fun createInAppEventHandler(applicationScope: CoroutineScope): InAppEventConsumer = InAppEventConsumer(
+        applicationScope = applicationScope,
+        sdkEventManager = mockSdkEventManager,
+        sdkLogger = mockSdkLogger,
+        inAppPresenter = mockInAppPresenter,
+        inAppViewProvider = mockInAppViewProvider,
+    )
 
     @Test
     fun testRegister_should_start_consume_on_channel() = runTest {
@@ -78,7 +76,7 @@ class InAppEventConsumerTest {
         verifySuspend(VerifyMode.Companion.exactly(0)) {
             mockSdkLogger.error(
                 any(),
-                any<Throwable>()
+                any<Throwable>(),
             )
         }
     }
@@ -91,10 +89,10 @@ class InAppEventConsumerTest {
         val inAppMessage = InAppMessage(
             dismissId = "testDismissId",
             trackingInfo = "{}",
-            content = "testContent"
+            content = "testContent",
         )
         val event = SdkEvent.Internal.InApp.Present(
-            inAppMessage = inAppMessage
+            inAppMessage = inAppMessage,
         )
 
         everySuspend { mockSdkEventManager.emitEvent(any()) } returns Unit
@@ -114,9 +112,8 @@ class InAppEventConsumerTest {
             mockInAppPresenter.present(
                 mockInAppView,
                 mockWebViewHolder,
-                InAppPresentationMode.Overlay
+                InAppPresentationMode.Overlay,
             )
         }
     }
-
 }

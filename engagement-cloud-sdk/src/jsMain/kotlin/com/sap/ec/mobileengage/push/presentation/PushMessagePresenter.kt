@@ -35,28 +35,26 @@ open class PushMessagePresenter(private val webPushNotificationPresenter: WebPus
             webPushNotificationPresenter.showNotification(
                 WebPushNotificationData(
                     it.title,
-                    notificationOptions
-                )
+                    notificationOptions,
+                ),
             )
         }
     }
 
-    private fun createNotificationActions(actions: List<PresentableActionModel>): Array<NotificationAction> {
-        return actions.map {
-            js("{}").unsafeCast<NotificationAction>().apply {
-                action = it.id
-                title = it.title
-            }
-        }.toTypedArray().also {
-            println(
-                "Presenting push message with id: ${
-                    it.joinToString { action ->
-                        JSON.stringify(
-                            action
-                        )
-                    }
-                }"
-            )
+    private fun createNotificationActions(actions: List<PresentableActionModel>): Array<NotificationAction> = actions.map {
+        js("{}").unsafeCast<NotificationAction>().apply {
+            action = it.id
+            title = it.title
         }
+    }.toTypedArray().also {
+        println(
+            "Presenting push message with id: ${
+                it.joinToString { action ->
+                    JSON.stringify(
+                        action,
+                    )
+                }
+            }",
+        )
     }
 }

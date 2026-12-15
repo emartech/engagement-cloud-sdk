@@ -53,7 +53,7 @@ class SwipeToDeleteBoxTests {
                 SwipeToDeleteBox(
                     onDelete = { deleteRequests++ },
                     modifier = Modifier.requiredWidth(width).height(80.dp),
-                    backgroundContent = {}
+                    backgroundContent = {},
                 ) {
                     Box(Modifier.fillMaxSize().testTag("message"))
                 }
@@ -81,7 +81,7 @@ class SwipeToDeleteBoxTests {
                 SwipeToDeleteBox(
                     onDelete = { deleteRequests++ },
                     modifier = Modifier.requiredWidth(width).height(80.dp),
-                    backgroundContent = {}
+                    backgroundContent = {},
                 ) {
                     Box(Modifier.fillMaxSize().testTag("message").clickable { clicks++ })
                 }
@@ -214,7 +214,7 @@ class SwipeToDeleteBoxTests {
                 SwipeToDeleteBox(
                     onDelete = { deleteRequests++ },
                     modifier = Modifier.requiredWidth(width).height(80.dp),
-                    backgroundContent = {}
+                    backgroundContent = {},
                 ) {
                     Box(Modifier.fillMaxSize().testTag("message"))
                 }
@@ -264,7 +264,7 @@ class SwipeToDeleteBoxTests {
                 SwipeToDeleteBox(
                     onDelete = { deleteRequests++ },
                     modifier = Modifier.requiredWidth(rowWidth).height(80.dp),
-                    backgroundContent = {}
+                    backgroundContent = {},
                 ) {
                     Box(Modifier.fillMaxSize().testTag("message"))
                 }
@@ -296,7 +296,7 @@ class SwipeToDeleteBoxTests {
                     SwipeToDeleteBox(
                         onDelete = { deleteRequests++ },
                         modifier = Modifier.height(80.dp),
-                        backgroundContent = {}
+                        backgroundContent = {},
                     ) {
                         Box(Modifier.fillMaxSize())
                     }
@@ -324,7 +324,7 @@ class SwipeToDeleteBoxTests {
                 SwipeToDeleteBox(
                     onDelete = { pending = true },
                     modifier = Modifier.requiredWidth(320.dp).height(80.dp),
-                    backgroundContent = {}
+                    backgroundContent = {},
                 ) {
                     Box(Modifier.fillMaxSize().testTag("message"))
                 }
@@ -334,7 +334,7 @@ class SwipeToDeleteBoxTests {
                         onConfirm = {
                             deletions++
                             pending = false
-                        }
+                        },
                     )
                 }
             }
@@ -362,12 +362,12 @@ class SwipeToDeleteBoxTests {
             ListDetailPaneScaffold(
                 modifier = Modifier.requiredWidth(if (isLandscape) 900.dp else 400.dp).height(300.dp),
                 directive = PaneScaffoldDirective.Default.copy(
-                    maxHorizontalPartitions = if (isLandscape) 2 else 1
+                    maxHorizontalPartitions = if (isLandscape) 2 else 1,
                 ),
                 value = ThreePaneScaffoldValue(
                     primary = if (showDetail) PaneAdaptedValue.Expanded else PaneAdaptedValue.Hidden,
                     secondary = if (isLandscape || !showDetail) PaneAdaptedValue.Expanded else PaneAdaptedValue.Hidden,
-                    tertiary = PaneAdaptedValue.Hidden
+                    tertiary = PaneAdaptedValue.Hidden,
                 ),
                 listPane = {
                     AnimatedPane {
@@ -375,14 +375,14 @@ class SwipeToDeleteBoxTests {
                             SwipeToDeleteBox(
                                 onDelete = { deleteRequests++ },
                                 modifier = Modifier.height(80.dp),
-                                backgroundContent = {}
+                                backgroundContent = {},
                             ) {
                                 Box(Modifier.fillMaxSize().testTag("message").clickable { showDetail = true })
                             }
                         }
                     }
                 },
-                detailPane = { Box(Modifier.fillMaxSize()) }
+                detailPane = { Box(Modifier.fillMaxSize()) },
             )
         }
 
@@ -398,16 +398,13 @@ class SwipeToDeleteBoxTests {
         runOnIdle { assertEquals(1, deleteRequests) }
     }
 
-    private fun ComposeUiTest.setMessage(
-        layoutDirection: LayoutDirection = LayoutDirection.Ltr,
-        onDelete: () -> Unit
-    ) {
+    private fun ComposeUiTest.setMessage(layoutDirection: LayoutDirection = LayoutDirection.Ltr, onDelete: () -> Unit) {
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
                 SwipeToDeleteBox(
                     onDelete = onDelete,
                     modifier = Modifier.requiredWidth(320.dp).height(80.dp),
-                    backgroundContent = {}
+                    backgroundContent = {},
                 ) {
                     Box(Modifier.fillMaxSize().testTag("message"))
                 }

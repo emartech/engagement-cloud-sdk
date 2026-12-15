@@ -11,8 +11,5 @@ internal class StringStorage(private val sharedPreferences: SharedPreferences) :
         }
     }
 
-    override fun get(key: String): String? {
-        return sharedPreferences.getString(key, null)
-    }
-
+    override fun get(key: String): String? = sharedPreferences.getString(key, null)
 }

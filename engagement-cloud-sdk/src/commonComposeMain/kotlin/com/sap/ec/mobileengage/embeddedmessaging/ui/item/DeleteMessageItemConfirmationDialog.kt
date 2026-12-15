@@ -18,10 +18,7 @@ import com.sap.ec.mobileengage.embeddedmessaging.ui.translation.LocalStringResou
 
 
 @Composable
-internal fun DeleteMessageItemConfirmationDialog(
-    onDismiss: () -> Unit,
-    onConfirm: () -> Unit,
-) {
+internal fun DeleteMessageItemConfirmationDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
     MaterialTheme {
         AlertDialog(
             onDismissRequest = onDismiss,
@@ -37,7 +34,7 @@ internal fun DeleteMessageItemConfirmationDialog(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontWeight = BODY_SMALL_WEIGHT,
                     letterSpacing = 0.25.sp,
-                    modifier = Modifier.padding(top = MEDIUM_PADDING, bottom = MEDIUM_PADDING)
+                    modifier = Modifier.padding(top = MEDIUM_PADDING, bottom = MEDIUM_PADDING),
                 )
             },
             confirmButton = {
@@ -47,9 +44,9 @@ internal fun DeleteMessageItemConfirmationDialog(
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary,
                         disabledContainerColor = ButtonDefaults.buttonColors().disabledContainerColor,
-                        disabledContentColor = ButtonDefaults.buttonColors().disabledContentColor
+                        disabledContentColor = ButtonDefaults.buttonColors().disabledContentColor,
                     ),
-                    shape = MaterialTheme.shapes.large
+                    shape = MaterialTheme.shapes.large,
                 ) {
                     Text(
                         text = LocalStringResources.current.deleteMessageDialogConfirmButtonLabel,
@@ -60,7 +57,7 @@ internal fun DeleteMessageItemConfirmationDialog(
             },
             dismissButton = {
                 TextButton(
-                    onClick = onDismiss
+                    onClick = onDismiss,
                 ) {
                     Text(
                         text = LocalStringResources.current.deleteMessageDialogCancelButtonLabel,
@@ -69,7 +66,7 @@ internal fun DeleteMessageItemConfirmationDialog(
                     )
                 }
             },
-            shape = MaterialTheme.shapes.large
+            shape = MaterialTheme.shapes.large,
         )
     }
 }

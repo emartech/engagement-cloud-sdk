@@ -20,7 +20,7 @@ internal class ConfigInternal(
     private val timestampProvider: InstantProvider,
     private val sdkLogger: Logger,
     private val languageHandler: LanguageHandlerApi,
-    private val sdkContext: SdkContextApi
+    private val sdkContext: SdkContextApi,
 ) : ConfigInstance {
 
     override suspend fun changeApplicationCode(applicationCode: String) {
@@ -33,8 +33,8 @@ internal class ConfigInternal(
                 SdkEvent.Internal.Sdk.ChangeAppCode(
                     id = uuidProvider.provide(),
                     timestamp = timestampProvider.provide(),
-                    applicationCode = appCode.value
-                )
+                    applicationCode = appCode.value,
+                ),
             ).await<SdkEvent.Internal.Sdk.Answer.Response<Any>>()
             response.result.getOrThrow()
         }

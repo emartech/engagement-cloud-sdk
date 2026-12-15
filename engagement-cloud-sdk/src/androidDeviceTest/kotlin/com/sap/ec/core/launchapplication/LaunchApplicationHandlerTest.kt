@@ -53,7 +53,7 @@ class LaunchApplicationHandlerTest {
             mockApplicationContext,
             mockActivityFinder,
             mockSdkContext,
-            sdkLogger = mockk(relaxed = true)
+            sdkLogger = mockk(relaxed = true),
         )
 
         coEvery { mockActivityFinder.currentActivity() } returns null
@@ -83,7 +83,7 @@ class LaunchApplicationHandlerTest {
                 0,
                 expectedIntent,
                 FLAG_UPDATE_CURRENT or FLAG_IMMUTABLE,
-                any()
+                any(),
             )
         } returns mockPendingIntent
 
@@ -97,7 +97,7 @@ class LaunchApplicationHandlerTest {
                     0,
                     expectedIntent,
                     FLAG_UPDATE_CURRENT or FLAG_IMMUTABLE,
-                    null
+                    null,
                 )
             }
         } else {
@@ -107,7 +107,7 @@ class LaunchApplicationHandlerTest {
                     0,
                     expectedIntent,
                     FLAG_UPDATE_CURRENT or FLAG_IMMUTABLE,
-                    capture(bundleCaptor)
+                    capture(bundleCaptor),
                 )
             }
             if (isUpsideDownCake) {
@@ -120,35 +120,34 @@ class LaunchApplicationHandlerTest {
     }
 
     @Test
-    fun testLaunchApplication_when_activityIsNull_inConfig_andLaunchIntentIsNull() =
-        runTest {
-            val config = AndroidEngagementCloudSDKConfig("testAppCode")
-            coEvery { mockSdkContext.getSdkConfig() } returns config
+    fun testLaunchApplication_when_activityIsNull_inConfig_andLaunchIntentIsNull() = runTest {
+        val config = AndroidEngagementCloudSDKConfig("testAppCode")
+        coEvery { mockSdkContext.getSdkConfig() } returns config
 
-            val mockPackageManager: PackageManager = mockk(relaxed = true)
-            every { mockApplicationContext.packageManager } returns mockPackageManager
-            every { mockPackageManager.getLaunchIntentForPackage(any()) } returns null
+        val mockPackageManager: PackageManager = mockk(relaxed = true)
+        every { mockApplicationContext.packageManager } returns mockPackageManager
+        every { mockPackageManager.getLaunchIntentForPackage(any()) } returns null
 
-            launchApplicationHandler.launchApplication()
+        launchApplicationHandler.launchApplication()
 
-            verify { mockPackageManager.getLaunchIntentForPackage(any()) }
-            verify(exactly = 0) {
-                PendingIntent.getActivity(
-                    any(),
-                    any(),
-                    any(),
-                    any(),
-                    any()
-                )
-            }
+        verify { mockPackageManager.getLaunchIntentForPackage(any()) }
+        verify(exactly = 0) {
+            PendingIntent.getActivity(
+                any(),
+                any(),
+                any(),
+                any(),
+                any(),
+            )
         }
+    }
 
     @Test
     fun testLaunchApplication_when_activityIsGiven_inConfig_andAndroidVersionIsBelow34() = runTest {
         val config =
             AndroidEngagementCloudSDKConfig(
                 "testAppCode",
-                launchActivityClass = FakeActivity::class.java
+                launchActivityClass = FakeActivity::class.java,
             )
         coEvery { mockSdkContext.getSdkConfig() } returns config
 
@@ -161,7 +160,7 @@ class LaunchApplicationHandlerTest {
                 0,
                 any(),
                 FLAG_UPDATE_CURRENT or FLAG_IMMUTABLE,
-                any()
+                any(),
             )
         } returns mockPendingIntent
 
@@ -175,7 +174,7 @@ class LaunchApplicationHandlerTest {
                     0,
                     capture(intentCaptor),
                     FLAG_UPDATE_CURRENT or FLAG_IMMUTABLE,
-                    null
+                    null,
                 )
             }
         } else {
@@ -185,7 +184,7 @@ class LaunchApplicationHandlerTest {
                     0,
                     capture(intentCaptor),
                     FLAG_UPDATE_CURRENT or FLAG_IMMUTABLE,
-                    capture(bundleCaptor)
+                    capture(bundleCaptor),
                 )
             }
             if (isUpsideDownCake) {
@@ -193,10 +192,8 @@ class LaunchApplicationHandlerTest {
             } else {
                 bundleCaptor.captured.getInt(BACKGROUND_ACTIVITY_CREATOR_START_MODE_KEY) shouldBe 1
             }
-
         }
         verify { mockPendingIntent.send() }
         intentCaptor.captured.component?.className shouldBe FakeActivity::class.qualifiedName
     }
-
 }

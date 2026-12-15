@@ -17,8 +17,8 @@ import platform.Foundation.create
 
 
 @OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
-internal fun Map<String, Any>.toPushUserInfo(json: Json): PushUserInfo? {
-    return NSJSONSerialization.dataWithJSONObject(this, NSJSONWritingPrettyPrinted, null)
+internal fun Map<String, Any>.toPushUserInfo(json: Json): PushUserInfo? =
+    NSJSONSerialization.dataWithJSONObject(this, NSJSONWritingPrettyPrinted, null)
         ?.let { data ->
             NSString.create(data, NSUTF8StringEncoding)?.let { jsonString ->
                 val userInfo = json.decodeFromString<PushUserInfo>(jsonString.toString())
@@ -30,16 +30,15 @@ internal fun Map<String, Any>.toPushUserInfo(json: Json): PushUserInfo? {
                                 is BasicAppEventActionModel -> action.addSource(EventSource.Push)
                                 else -> action
                             }
-                        }
-                    )
+                        },
+                    ),
                 )
             }
         }
-}
 
 @OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
-internal fun Map<String, Any>.toSilentPushUserInfo(json: Json): SilentPushUserInfo? {
-    return NSJSONSerialization.dataWithJSONObject(this, NSJSONWritingPrettyPrinted, null)
+internal fun Map<String, Any>.toSilentPushUserInfo(json: Json): SilentPushUserInfo? =
+    NSJSONSerialization.dataWithJSONObject(this, NSJSONWritingPrettyPrinted, null)
         ?.let { data ->
             NSString.create(data, NSUTF8StringEncoding)?.let { jsonString ->
                 val userInfo = json.decodeFromString<SilentPushUserInfo>(jsonString.toString())
@@ -51,9 +50,8 @@ internal fun Map<String, Any>.toSilentPushUserInfo(json: Json): SilentPushUserIn
                                 is BasicAppEventActionModel -> action.addSource(EventSource.Push)
                                 else -> action
                             }
-                        }
-                    )
+                        },
+                    ),
                 )
             }
         }
-}

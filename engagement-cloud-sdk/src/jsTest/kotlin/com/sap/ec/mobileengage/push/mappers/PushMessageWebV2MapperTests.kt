@@ -90,9 +90,12 @@ class PushMessageWebV2MapperTests {
 
         val ems = buildJsonObject {
             put("version", "WEB_V2")
-            put("trackingInfo", buildJsonObject {
-                put("key", "value")
-            }.toString())
+            put(
+                "trackingInfo",
+                buildJsonObject {
+                    put("key", "value")
+                }.toString(),
+            )
             putJsonObject("rootParams") {
                 put("rootKey", "rootValue")
             }
@@ -115,7 +118,7 @@ class PushMessageWebV2MapperTests {
                 defaultTapAction = BasicCustomEventActionModel(
                     REPORTING,
                     DEFAULT_ACTION_NAME,
-                    mapOf("defaultActionPayloadKey" to "defaultActionPayloadValue")
+                    mapOf("defaultActionPayloadKey" to "defaultActionPayloadValue"),
                 ),
                 actions = listOf(
                     PresentableAppEventActionModel(
@@ -124,16 +127,16 @@ class PushMessageWebV2MapperTests {
                         ACTION_TITLE,
                         ACTION_NAME,
                         mapOf("actionPayloadKey" to "actionPayloadValue"),
-                        source = EventSource.Push
-                    )
-                )
+                        source = EventSource.Push,
+                    ),
+                ),
             ),
             displayableData = DisplayableData(
                 TITLE,
                 BODY,
                 ICON,
-                IMAGE
-            )
+                IMAGE,
+            ),
         )
 
         val result = pushMessageWebV2Mapper.map(testMessage.toString())

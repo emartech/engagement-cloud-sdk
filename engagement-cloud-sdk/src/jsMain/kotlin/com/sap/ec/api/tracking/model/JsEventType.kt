@@ -7,5 +7,5 @@ import kotlinx.serialization.Serializable
 internal enum class JsEventType {
     CUSTOM,
     NAVIGATE,
-    RECOMMENDATION
+    RECOMMENDATION,
 }

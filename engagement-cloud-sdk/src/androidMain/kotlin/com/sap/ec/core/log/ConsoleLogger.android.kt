@@ -6,7 +6,7 @@ import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 
-//needs to be exposed for ServiceWorker
+// needs to be exposed for ServiceWorker
 @InternalSdkApi
 actual class ConsoleLogger : ConsoleLoggerApi {
 
@@ -16,13 +16,7 @@ actual class ConsoleLogger : ConsoleLoggerApi {
         prettyPrintIndent = " "
     }
 
-    actual override fun logToConsole(
-        loggerName: String,
-        level: LogLevel,
-        message: String?,
-        throwable: Throwable?,
-        data: JsonObject
-    ) {
+    actual override fun logToConsole(loggerName: String, level: LogLevel, message: String?, throwable: Throwable?, data: JsonObject) {
         val logString = createLogString(message, data)
 
         when (level) {
@@ -34,10 +28,7 @@ actual class ConsoleLogger : ConsoleLoggerApi {
         }
     }
 
-    private fun createLogString(
-        message: String?,
-        data: JsonObject
-    ): String {
+    private fun createLogString(message: String?, data: JsonObject): String {
         var logString = "Engagement Cloud SDK -"
         message?.let {
             logString = "$logString $message,"
@@ -49,5 +40,4 @@ actual class ConsoleLogger : ConsoleLoggerApi {
         }
         return logString
     }
-
 }

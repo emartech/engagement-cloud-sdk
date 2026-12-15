@@ -8,5 +8,5 @@ data class RecommendationOptions(
     val filters: List<RecommendationFilter>? = null,
     val availabilityZone: String? = null,
     val language: String? = null,
-    val displayCurrency: String? = null
+    val displayCurrency: String? = null,
 )

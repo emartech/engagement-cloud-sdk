@@ -28,5 +28,4 @@ class SessionProviderTests {
 
         result1 shouldBe result2
     }
-
 }

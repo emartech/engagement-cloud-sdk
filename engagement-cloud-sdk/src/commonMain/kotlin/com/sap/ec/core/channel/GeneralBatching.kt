@@ -11,10 +11,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 
-internal fun <T> Flow<T>.batched(
-    batchSize: Int,
-    batchIntervalMillis: Long,
-): Flow<List<T>> = channelFlow {
+internal fun <T> Flow<T>.batched(batchSize: Int, batchIntervalMillis: Long): Flow<List<T>> = channelFlow {
     val buffer = mutableListOf<T>()
     val mutex = Mutex()
     var job: Job? = null

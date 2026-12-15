@@ -10,7 +10,6 @@ internal interface CopyToClipboardActionModel {
 
 @Serializable
 @SerialName("copyToClipboard")
-internal data class BasicCopyToClipboardActionModel(
-    override val reporting: String = "",
-    override val text: String,
-) : BasicActionModel(), CopyToClipboardActionModel
+internal data class BasicCopyToClipboardActionModel(override val reporting: String = "", override val text: String) :
+    BasicActionModel(),
+    CopyToClipboardActionModel

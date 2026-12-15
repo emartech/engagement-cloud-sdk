@@ -51,7 +51,7 @@ class AndroidSqlDelightEventsDaoTests {
             id = "testId",
             name = "test",
             attributes = ATTRIBUTES,
-            timestamp = TIMESTAMP
+            timestamp = TIMESTAMP,
         )
 
         eventsDao.insertEvent(event)
@@ -70,7 +70,7 @@ class AndroidSqlDelightEventsDaoTests {
             name = "test",
             attributes = ATTRIBUTES,
             timestamp = TIMESTAMP,
-            nackCount = 3
+            nackCount = 3,
         )
 
         eventsDao.insertEvent(event)
@@ -122,6 +122,5 @@ class AndroidSqlDelightEventsDaoTests {
         eventsDao.removeAll()
 
         eventsDao.getEvents().toList() shouldBe emptyList()
-
     }
 }

@@ -2,7 +2,5 @@ package com.sap.ec.core.providers.pagelocation
 
 internal actual class PageLocationProvider : PageLocationProviderApi {
 
-    actual override fun provide(): String {
-        return ""
-    }
+    actual override fun provide(): String = ""
 }

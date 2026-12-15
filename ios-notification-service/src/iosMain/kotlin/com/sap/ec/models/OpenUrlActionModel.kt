@@ -11,5 +11,5 @@ class OpenUrlActionModel(
     override val reporting: String,
     override val title: String,
     override val type: String,
-    val url: String
-): ActionModel
+    val url: String,
+) : ActionModel

@@ -85,20 +85,19 @@ class PushNotificationClickHandlerTests {
                     everySuspend {
                         error(
                             any<String>(),
-                            any<Throwable>()
+                            any<Throwable>(),
                         )
                     } returns Unit
-                }
+                },
             )
     }
 
     @Test
-    fun register_shouldRegisterOnMessageListener_onOnNotificationClickedBroadcastChannel() =
-        runTest {
-            pushNotificationClickHandler.register()
+    fun register_shouldRegisterOnMessageListener_onOnNotificationClickedBroadcastChannel() = runTest {
+        pushNotificationClickHandler.register()
 
-            onNotificationClickedBroadcastChannel.onmessage shouldNotBe null
-        }
+        onNotificationClickedBroadcastChannel.onmessage shouldNotBe null
+    }
 
     @Test
     fun handleNotificationClick_shouldHandleDefaultTapAction_andNotHandlePushButtonClickedAction_whenDefaultTapAction_isPresent() =
@@ -108,7 +107,7 @@ class PushNotificationClickHandlerTests {
             val notificationClickedData =
                 createTestJsNotificationClickedData(
                     "",
-                    defaultTapActionModel = defaultTapActionModel
+                    defaultTapActionModel = defaultTapActionModel,
                 )
             val event =
                 JsonUtil.json.encodeToString<JsNotificationClickedData>(notificationClickedData)
@@ -124,295 +123,286 @@ class PushNotificationClickHandlerTests {
             verifySuspend {
                 mockActionHandler.handleActions(
                     listOf(expectedReportingAction),
-                    mockDefaultTapAction
+                    mockDefaultTapAction,
                 )
             }
         }
 
     @Test
-    fun handleNotificationClick_shouldAddReportingAction_forNotificationOpened_whenDefaultTapAction_wasTriggering() =
-        runTest {
-            val defaultTapActionModel =
-                BasicOpenExternalUrlActionModel(REPORTING, "https://www.google.com")
-            val notificationClickedData =
-                createTestJsNotificationClickedData(
-                    "",
-                    defaultTapActionModel = defaultTapActionModel
-                )
-            val event =
-                JsonUtil.json.encodeToString<JsNotificationClickedData>(notificationClickedData)
-            val notificationOpenedActionModel =
-                NotificationOpenedActionModel(REPORTING, TRACKING_INFO)
-            val expectedReportingAction = ReportingAction(notificationOpenedActionModel, mock())
-            everySuspend { mockActionFactory.create(defaultTapActionModel) } returns mockDefaultTapAction
-            everySuspend { mockActionFactory.create(notificationOpenedActionModel) } returns expectedReportingAction
+    fun handleNotificationClick_shouldAddReportingAction_forNotificationOpened_whenDefaultTapAction_wasTriggering() = runTest {
+        val defaultTapActionModel =
+            BasicOpenExternalUrlActionModel(REPORTING, "https://www.google.com")
+        val notificationClickedData =
+            createTestJsNotificationClickedData(
+                "",
+                defaultTapActionModel = defaultTapActionModel,
+            )
+        val event =
+            JsonUtil.json.encodeToString<JsNotificationClickedData>(notificationClickedData)
+        val notificationOpenedActionModel =
+            NotificationOpenedActionModel(REPORTING, TRACKING_INFO)
+        val expectedReportingAction = ReportingAction(notificationOpenedActionModel, mock())
+        everySuspend { mockActionFactory.create(defaultTapActionModel) } returns mockDefaultTapAction
+        everySuspend { mockActionFactory.create(notificationOpenedActionModel) } returns expectedReportingAction
 
-            pushNotificationClickHandler.handleNotificationClick(event)
+        pushNotificationClickHandler.handleNotificationClick(event)
 
-            verifySuspend { mockActionFactory.create(defaultTapActionModel) }
-            verifySuspend {
-                mockActionHandler.handleActions(
-                    listOf(expectedReportingAction),
-                    mockDefaultTapAction
-                )
-            }
+        verifySuspend { mockActionFactory.create(defaultTapActionModel) }
+        verifySuspend {
+            mockActionHandler.handleActions(
+                listOf(expectedReportingAction),
+                mockDefaultTapAction,
+            )
         }
+    }
 
     @Test
-    fun handleNotificationClick_shouldHandleActionAndMandatoryAction_whenActionWithId_isPresent() =
-        runTest {
-            val actionId = "testActionId"
-            val actionModel =
-                PresentableOpenExternalUrlActionModel(
-                    actionId,
+    fun handleNotificationClick_shouldHandleActionAndMandatoryAction_whenActionWithId_isPresent() = runTest {
+        val actionId = "testActionId"
+        val actionModel =
+            PresentableOpenExternalUrlActionModel(
+                actionId,
+                REPORTING,
+                "title",
+                "https://www.google.com",
+            )
+        val notificationClickedData =
+            createTestJsNotificationClickedData(actionId, actionModels = listOf(actionModel))
+        val event =
+            JsonUtil.json.encodeToString<JsNotificationClickedData>(notificationClickedData)
+        everySuspend { mockActionFactory.create(actionModel) } returns mockAction
+        everySuspend {
+            mockActionFactory.create(
+                BasicPushButtonClickedActionModel(
                     REPORTING,
-                    "title",
-                    "https://www.google.com"
-                )
-            val notificationClickedData =
-                createTestJsNotificationClickedData(actionId, actionModels = listOf(actionModel))
-            val event =
-                JsonUtil.json.encodeToString<JsNotificationClickedData>(notificationClickedData)
-            everySuspend { mockActionFactory.create(actionModel) } returns mockAction
-            everySuspend {
-                mockActionFactory.create(
-                    BasicPushButtonClickedActionModel(
-                        REPORTING,
-                        notificationClickedData.jsPushMessage.trackingInfo
-                    )
-                )
-            } returns mockButtonClickedAction
+                    notificationClickedData.jsPushMessage.trackingInfo,
+                ),
+            )
+        } returns mockButtonClickedAction
 
-            pushNotificationClickHandler.handleNotificationClick(event)
+        pushNotificationClickHandler.handleNotificationClick(event)
 
-            verifySuspend {
-                mockActionHandler.handleActions(
-                    listOf(mockButtonClickedAction),
-                    mockAction
-                )
-            }
+        verifySuspend {
+            mockActionHandler.handleActions(
+                listOf(mockButtonClickedAction),
+                mockAction,
+            )
         }
+    }
 
     @Test
-    fun handleNotificationClick_shouldHandle_pushToInAppActionAndMandatoryAction() =
-        runTest {
-            val testPushToInAppPayload = PushToInAppPayload("https://www.sap.com")
-            val actionId = ""
-            val actionModel =
-                BasicPushToInAppActionModel(
-                    reporting = REPORTING,
-                    payload = testPushToInAppPayload
-                )
-            val notificationClickedData =
-                createTestJsNotificationClickedData(actionId, defaultTapActionModel = actionModel)
-            val event =
-                JsonUtil.json.encodeToString<JsNotificationClickedData>(notificationClickedData)
-            val actionModelSlot = slot<BasicPushToInAppActionModel>()
-            val mockNotificationOpenedAction: Action<*> = mock(MockMode.autofill)
-            everySuspend { mockActionFactory.create(capture(actionModelSlot)) } returns mockAction
-            everySuspend {
-                mockActionFactory.create(
-                    NotificationOpenedActionModel(
-                        REPORTING,
-                        notificationClickedData.jsPushMessage.trackingInfo
-                    )
-                )
-            } returns mockNotificationOpenedAction
-
-            pushNotificationClickHandler.handleNotificationClick(event)
-
-            actionModelSlot.values.first().payload shouldBe testPushToInAppPayload
-            verifySuspend {
-                mockActionHandler.handleActions(
-                    listOf(mockNotificationOpenedAction),
-                    mockAction
-                )
-            }
-        }
-
-    @Test
-    fun handleNotificationClick_shouldStillExecuteReportingAction_whenActionWithId_isNotPresent() =
-        runTest {
-            val mockReportingAction = mock<Action<*>>()
-            everySuspend {
-                mockActionFactory.create(
-                    NotificationOpenedActionModel(
-                        DEFAULT_REPORTING,
-                        TRACKING_INFO
-                    )
-                )
-            } returns mockReportingAction
-            val actionModel =
-                PresentableOpenExternalUrlActionModel(
-                    "actionId",
+    fun handleNotificationClick_shouldHandle_pushToInAppActionAndMandatoryAction() = runTest {
+        val testPushToInAppPayload = PushToInAppPayload("https://www.sap.com")
+        val actionId = ""
+        val actionModel =
+            BasicPushToInAppActionModel(
+                reporting = REPORTING,
+                payload = testPushToInAppPayload,
+            )
+        val notificationClickedData =
+            createTestJsNotificationClickedData(actionId, defaultTapActionModel = actionModel)
+        val event =
+            JsonUtil.json.encodeToString<JsNotificationClickedData>(notificationClickedData)
+        val actionModelSlot = slot<BasicPushToInAppActionModel>()
+        val mockNotificationOpenedAction: Action<*> = mock(MockMode.autofill)
+        everySuspend { mockActionFactory.create(capture(actionModelSlot)) } returns mockAction
+        everySuspend {
+            mockActionFactory.create(
+                NotificationOpenedActionModel(
                     REPORTING,
-                    "title",
-                    "https://www.google.com"
-                )
-            val notificationClickedData =
-                createTestJsNotificationClickedData(
-                    "differentClickedActionId",
-                    actionModels = listOf(actionModel)
-                )
-            val event =
-                JsonUtil.json.encodeToString<JsNotificationClickedData>(notificationClickedData)
+                    notificationClickedData.jsPushMessage.trackingInfo,
+                ),
+            )
+        } returns mockNotificationOpenedAction
 
-            pushNotificationClickHandler.handleNotificationClick(event)
+        pushNotificationClickHandler.handleNotificationClick(event)
 
-            verifySuspend {
-                mockActionFactory.create(
-                    NotificationOpenedActionModel(
-                        DEFAULT_REPORTING,
-                        TRACKING_INFO
-                    )
-                )
-            }
-            verifySuspend { mockActionHandler.handleActions(listOf(mockReportingAction), null) }
+        actionModelSlot.values.first().payload shouldBe testPushToInAppPayload
+        verifySuspend {
+            mockActionHandler.handleActions(
+                listOf(mockNotificationOpenedAction),
+                mockAction,
+            )
         }
+    }
 
     @Test
-    fun handleNotificationClick_shouldReportOpen_whenNeitherDefaultTapAction_norAnyOtherAction_arePresent() =
-        runTest {
-            val mockReportingAction = mock<Action<*>>()
-            everySuspend {
-                mockActionFactory.create(
-                    NotificationOpenedActionModel(
-                        DEFAULT_REPORTING,
-                        TRACKING_INFO
-                    )
-                )
-            } returns mockReportingAction
-            val notificationClickedData =
-                createTestJsNotificationClickedData(
-                    "",
-                    defaultTapActionModel = null,
-                    actionModels = null
-                )
-            val event =
-                JsonUtil.json.encodeToString<JsNotificationClickedData>(notificationClickedData)
+    fun handleNotificationClick_shouldStillExecuteReportingAction_whenActionWithId_isNotPresent() = runTest {
+        val mockReportingAction = mock<Action<*>>()
+        everySuspend {
+            mockActionFactory.create(
+                NotificationOpenedActionModel(
+                    DEFAULT_REPORTING,
+                    TRACKING_INFO,
+                ),
+            )
+        } returns mockReportingAction
+        val actionModel =
+            PresentableOpenExternalUrlActionModel(
+                "actionId",
+                REPORTING,
+                "title",
+                "https://www.google.com",
+            )
+        val notificationClickedData =
+            createTestJsNotificationClickedData(
+                "differentClickedActionId",
+                actionModels = listOf(actionModel),
+            )
+        val event =
+            JsonUtil.json.encodeToString<JsNotificationClickedData>(notificationClickedData)
 
-            pushNotificationClickHandler.handleNotificationClick(event)
+        pushNotificationClickHandler.handleNotificationClick(event)
 
-            verifySuspend {
-                mockActionFactory.create(
-                    NotificationOpenedActionModel(
-                        DEFAULT_REPORTING,
-                        TRACKING_INFO
-                    )
-                )
-            }
-            verifySuspend { mockActionHandler.handleActions(listOf(mockReportingAction), null) }
+        verifySuspend {
+            mockActionFactory.create(
+                NotificationOpenedActionModel(
+                    DEFAULT_REPORTING,
+                    TRACKING_INFO,
+                ),
+            )
         }
+        verifySuspend { mockActionHandler.handleActions(listOf(mockReportingAction), null) }
+    }
 
     @Test
-    fun handleNotificationClick_shouldHandleException_whenClickEventIsNotDeserializable() =
-        runTest {
-            val event = "notParseableEvent"
+    fun handleNotificationClick_shouldReportOpen_whenNeitherDefaultTapAction_norAnyOtherAction_arePresent() = runTest {
+        val mockReportingAction = mock<Action<*>>()
+        everySuspend {
+            mockActionFactory.create(
+                NotificationOpenedActionModel(
+                    DEFAULT_REPORTING,
+                    TRACKING_INFO,
+                ),
+            )
+        } returns mockReportingAction
+        val notificationClickedData =
+            createTestJsNotificationClickedData(
+                "",
+                defaultTapActionModel = null,
+                actionModels = null,
+            )
+        val event =
+            JsonUtil.json.encodeToString<JsNotificationClickedData>(notificationClickedData)
 
-            pushNotificationClickHandler.handleNotificationClick(event)
+        pushNotificationClickHandler.handleNotificationClick(event)
 
-            verifySuspend(VerifyMode.exactly(0)) { mockActionFactory.create(any()) }
-            verifySuspend(VerifyMode.exactly(0)) { mockActionHandler.handleActions(any(), any()) }
+        verifySuspend {
+            mockActionFactory.create(
+                NotificationOpenedActionModel(
+                    DEFAULT_REPORTING,
+                    TRACKING_INFO,
+                ),
+            )
         }
+        verifySuspend { mockActionHandler.handleActions(listOf(mockReportingAction), null) }
+    }
 
     @Test
-    fun handleNotificationClick_shouldHandleException_whenActionFactoryThrows() =
-        runTest {
-            val actionModel =
-                PresentableOpenExternalUrlActionModel(
-                    "actionId",
-                    REPORTING,
-                    "title",
-                    "https://www.google.com"
-                )
-            val notificationClickedData =
-                createTestJsNotificationClickedData(
-                    "actionId",
-                    actionModels = listOf(actionModel)
-                )
-            val event =
-                JsonUtil.json.encodeToString<JsNotificationClickedData>(notificationClickedData)
-            everySuspend { mockActionFactory.create(any()) } throws RuntimeException()
+    fun handleNotificationClick_shouldHandleException_whenClickEventIsNotDeserializable() = runTest {
+        val event = "notParseableEvent"
 
-            pushNotificationClickHandler.handleNotificationClick(event)
+        pushNotificationClickHandler.handleNotificationClick(event)
 
-            verifySuspend { mockActionFactory.create(actionModel) }
-            verifyNoMoreCalls(mockAction)
-        }
+        verifySuspend(VerifyMode.exactly(0)) { mockActionFactory.create(any()) }
+        verifySuspend(VerifyMode.exactly(0)) { mockActionHandler.handleActions(any(), any()) }
+    }
+
+    @Test
+    fun handleNotificationClick_shouldHandleException_whenActionFactoryThrows() = runTest {
+        val actionModel =
+            PresentableOpenExternalUrlActionModel(
+                "actionId",
+                REPORTING,
+                "title",
+                "https://www.google.com",
+            )
+        val notificationClickedData =
+            createTestJsNotificationClickedData(
+                "actionId",
+                actionModels = listOf(actionModel),
+            )
+        val event =
+            JsonUtil.json.encodeToString<JsNotificationClickedData>(notificationClickedData)
+        everySuspend { mockActionFactory.create(any()) } throws RuntimeException()
+
+        pushNotificationClickHandler.handleNotificationClick(event)
+
+        verifySuspend { mockActionFactory.create(actionModel) }
+        verifyNoMoreCalls(mockAction)
+    }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
-    fun handleNotificationClick_shouldPropagateCancellationException_whenCoroutineIsCancelled() =
-        runTest {
-            val testJob = Job()
-            val testScope = CoroutineScope(StandardTestDispatcher(testScheduler) + testJob)
-            val mockLogger = mock<Logger> {
-                everySuspend { error(any<String>(), any<Throwable>()) } returns Unit
-            }
-            val handler = PushNotificationClickHandler(
-                mockActionFactory,
-                mockActionHandler,
-                onNotificationClickedBroadcastChannel,
-                testScope,
-                sdkLogger = mockLogger
-            )
-            val notificationClickedData =
-                createTestJsNotificationClickedData(
-                    "",
-                    defaultTapActionModel = null,
-                    actionModels = null
-                )
-            val event =
-                JsonUtil.json.encodeToString<JsNotificationClickedData>(notificationClickedData)
-            val mockReportingAction = mock<Action<*>>(MockMode.autofill)
-            everySuspend {
-                mockActionFactory.create(
-                    NotificationOpenedActionModel(
-                        DEFAULT_REPORTING,
-                        TRACKING_INFO
-                    )
-                )
-            } returns mockReportingAction
-            everySuspend { mockActionHandler.handleActions(any(), any()) } calls {
-                testJob.cancel()
-                throw CancellationException("Job was cancelled")
-            }
-
-            testScope.launch {
-                handler.handleNotificationClick(event)
-            }
-            advanceUntilIdle()
-
-            verifySuspend(VerifyMode.exactly(0)) {
-                mockLogger.error(
-                    "PushNotificationClickHandler - handleNotificationClick",
-                    any<Throwable>()
-                )
-            }
+    fun handleNotificationClick_shouldPropagateCancellationException_whenCoroutineIsCancelled() = runTest {
+        val testJob = Job()
+        val testScope = CoroutineScope(StandardTestDispatcher(testScheduler) + testJob)
+        val mockLogger = mock<Logger> {
+            everySuspend { error(any<String>(), any<Throwable>()) } returns Unit
         }
+        val handler = PushNotificationClickHandler(
+            mockActionFactory,
+            mockActionHandler,
+            onNotificationClickedBroadcastChannel,
+            testScope,
+            sdkLogger = mockLogger,
+        )
+        val notificationClickedData =
+            createTestJsNotificationClickedData(
+                "",
+                defaultTapActionModel = null,
+                actionModels = null,
+            )
+        val event =
+            JsonUtil.json.encodeToString<JsNotificationClickedData>(notificationClickedData)
+        val mockReportingAction = mock<Action<*>>(MockMode.autofill)
+        everySuspend {
+            mockActionFactory.create(
+                NotificationOpenedActionModel(
+                    DEFAULT_REPORTING,
+                    TRACKING_INFO,
+                ),
+            )
+        } returns mockReportingAction
+        everySuspend { mockActionHandler.handleActions(any(), any()) } calls {
+            testJob.cancel()
+            throw CancellationException("Job was cancelled")
+        }
+
+        testScope.launch {
+            handler.handleNotificationClick(event)
+        }
+        advanceUntilIdle()
+
+        verifySuspend(VerifyMode.exactly(0)) {
+            mockLogger.error(
+                "PushNotificationClickHandler - handleNotificationClick",
+                any<Throwable>(),
+            )
+        }
+    }
 
     private fun createTestJsNotificationClickedData(
         actionId: String,
         actionModels: List<PresentableActionModel>? = null,
-        defaultTapActionModel: BasicActionModel? = null
-    ) =
-        JsNotificationClickedData(
-            actionId = actionId,
-            jsPushMessage = JsPushMessage(
-                trackingInfo = TRACKING_INFO,
-                reporting = DEFAULT_REPORTING,
-                platformData = JsPlatformData,
-                badgeCount = null,
-                actionableData = ActionableData(
-                    actions = actionModels,
-                    defaultTapAction = defaultTapActionModel
-                ),
-                displayableData = DisplayableData(
-                    title = "title",
-                    body = "body",
-                    iconUrlString = null,
-                    imageUrlString = null
-                )
-            )
-        )
+        defaultTapActionModel: BasicActionModel? = null,
+    ) = JsNotificationClickedData(
+        actionId = actionId,
+        jsPushMessage = JsPushMessage(
+            trackingInfo = TRACKING_INFO,
+            reporting = DEFAULT_REPORTING,
+            platformData = JsPlatformData,
+            badgeCount = null,
+            actionableData = ActionableData(
+                actions = actionModels,
+                defaultTapAction = defaultTapActionModel,
+            ),
+            displayableData = DisplayableData(
+                title = "title",
+                body = "body",
+                iconUrlString = null,
+                imageUrlString = null,
+            ),
+        ),
+    )
 }

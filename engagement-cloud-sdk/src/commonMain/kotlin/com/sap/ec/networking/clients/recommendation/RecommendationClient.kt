@@ -30,7 +30,7 @@ internal class RecommendationClient(
     private val eventsDao: EventsDaoApi,
     private val recommendationCartStorageUpdater: RecommendationCartStorageUpdaterApi,
     private val clientExceptionHandler: ClientExceptionHandler,
-    private val sdkLogger: Logger
+    private val sdkLogger: Logger,
 ) : EventBasedClientApi {
 
     override suspend fun register() {
@@ -52,14 +52,14 @@ internal class RecommendationClient(
                                 sdkEventManager.emitEvent(
                                     SdkEvent.Internal.Sdk.Answer.Response(
                                         event.id,
-                                        Result.success(successResponse)
-                                    )
+                                        Result.success(successResponse),
+                                    ),
                                 )
                                 event.ack(eventsDao, sdkLogger)
                             },
                             onFailure = { exception ->
                                 handleFailure(exception, event)
-                            }
+                            },
                         )
                     } catch (e: Exception) {
                         handleFailure(e, event)
@@ -83,13 +83,13 @@ internal class RecommendationClient(
                                 sdkEventManager.emitEvent(
                                     SdkEvent.Internal.Sdk.Answer.Response(
                                         event.id,
-                                        Result.success(recommendationResult)
-                                    )
+                                        Result.success(recommendationResult),
+                                    ),
                                 )
                             },
                             onFailure = { exception ->
                                 handleFailure(exception, event)
-                            }
+                            },
                         )
                     } catch (e: Exception) {
                         handleFailure(e, event)
@@ -109,20 +109,20 @@ internal class RecommendationClient(
         sdkEventManager.emitEvent(
             SdkEvent.Internal.Sdk.Answer.Response(
                 originId = event.id,
-                Result.failure<Response>(surfaceException)
-            )
+                Result.failure<Response>(surfaceException),
+            ),
         )
 
         if (event is SdkEvent.External.RecommendationTrackEvent) {
             clientExceptionHandler.handleException(
                 exception,
                 "exception while consuming RecommendationTrackEvent events",
-                event
+                event,
             )
         } else {
             clientExceptionHandler.handleException(
                 exception,
-                "exception while consuming RequestRecommendation events"
+                "exception while consuming RequestRecommendation events",
             )
         }
     }

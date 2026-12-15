@@ -4,10 +4,7 @@ import com.sap.ec.core.log.Logger
 import com.sap.ec.core.networking.context.RequestContextApi
 import com.sap.ec.core.state.State
 
-internal class ClearRequestContextTokensState(
-    private val requestContext: RequestContextApi,
-    val sdkLogger: Logger
-) : State {
+internal class ClearRequestContextTokensState(private val requestContext: RequestContextApi, val sdkLogger: Logger) : State {
 
     override val name = "clearRequestContextTokensState"
 
@@ -21,5 +18,4 @@ internal class ClearRequestContextTokensState(
     }
 
     override fun relax() {}
-
 }

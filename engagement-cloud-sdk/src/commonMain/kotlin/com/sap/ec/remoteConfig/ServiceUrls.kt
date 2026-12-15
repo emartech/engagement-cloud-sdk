@@ -10,5 +10,5 @@ internal data class ServiceUrls(
     val embeddedMessagingService: String? = null,
     val jsBridgeUrl: String? = null,
     val jsBridgeSignatureUrl: String? = null,
-    val recommendationService: String? = null
+    val recommendationService: String? = null,
 )

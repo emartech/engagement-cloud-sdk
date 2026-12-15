@@ -6,6 +6,5 @@ import web.html.HTMLElement
 
 internal data class WebWebViewHolder(
     @JsName("webView") val webView: HTMLElement,
-    override val metrics: InAppLoadingMetric
-) :
-    WebViewHolder
+    override val metrics: InAppLoadingMetric,
+) : WebViewHolder

@@ -48,7 +48,7 @@ class MessageChannelProviderTests {
         val testInAppMessage = InAppMessage(
             dismissId = DISMISS_ID,
             trackingInfo = TRACKING_INFO,
-            content = "testContent"
+            content = "testContent",
         )
     }
 
@@ -73,7 +73,7 @@ class MessageChannelProviderTests {
                 TestScope(dispatcher),
                 mockIframeContainerResizer,
                 mockLogger,
-                json
+                json,
             )
     }
 
@@ -87,7 +87,7 @@ class MessageChannelProviderTests {
         val testActionModel = BasicOpenExternalUrlActionModel(
             REPORTING,
             "https://sap.com",
-            HtmlTarget.TOP
+            HtmlTarget.TOP,
         )
         val actionInvoked = CompletableDeferred<Unit>()
         val mockAction: Action<*> = mock(MockMode.autofill) {
@@ -118,29 +118,28 @@ class MessageChannelProviderTests {
     }
 
     @Test
-    fun provide_shouldReturnMessageChannel_andShouldNotCrash_whenMessageDataCantBeParsed() =
-        runTest {
-            val loggerInvoked = CompletableDeferred<Unit>()
+    fun provide_shouldReturnMessageChannel_andShouldNotCrash_whenMessageDataCantBeParsed() = runTest {
+        val loggerInvoked = CompletableDeferred<Unit>()
 
-            everySuspend { mockLogger.error(any<String>(), any<Throwable>()) } calls {
-                loggerInvoked.complete(Unit)
-            }
-
-            val channel = messageChannelProvider.provide(testInAppMessage)
-
-            val messageWithType = buildJsonObject {
-                put("unknownKey", "unknownValue")
-            }
-
-            channel.port2.postMessage(JSON.parse(json.encodeToString(messageWithType)))
-
-            advanceUntilIdle()
-
-            loggerInvoked.await()
-            verifySuspend(VerifyMode.exactly(0)) {
-                mockEventActionFactory.create(any())
-            }
+        everySuspend { mockLogger.error(any<String>(), any<Throwable>()) } calls {
+            loggerInvoked.complete(Unit)
         }
+
+        val channel = messageChannelProvider.provide(testInAppMessage)
+
+        val messageWithType = buildJsonObject {
+            put("unknownKey", "unknownValue")
+        }
+
+        channel.port2.postMessage(JSON.parse(json.encodeToString(messageWithType)))
+
+        advanceUntilIdle()
+
+        loggerInvoked.await()
+        verifySuspend(VerifyMode.exactly(0)) {
+            mockEventActionFactory.create(any())
+        }
+    }
 
     @Test
     fun provide_shouldAmend_theActionModel_inCaseOfDismiss() = runTest {
@@ -176,7 +175,7 @@ class MessageChannelProviderTests {
         val testActionModel = BasicInAppButtonClickedActionModel(
             REPORTING,
             "",
-            InAppType.OVERLAY
+            InAppType.OVERLAY,
         )
         val amendedActionModel = testActionModel.copy(trackingInfo = TRACKING_INFO, inAppType = InAppType.OVERLAY)
         val actionInvoked = CompletableDeferred<Unit>()
@@ -242,7 +241,7 @@ class MessageChannelProviderTests {
         val customEventActionModel = BasicCustomEventActionModel(
             REPORTING,
             "testEvent",
-            mapOf("pay" to "load")
+            mapOf("pay" to "load"),
         )
         val dismissActionModel = BasicDismissActionModel(dismissId = DISMISS_ID, inAppType = InAppType.OVERLAY)
 

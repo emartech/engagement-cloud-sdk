@@ -44,7 +44,7 @@ class EmarsysHuaweiMessagingServiceTest {
             huaweiMessagingService,
             SAPEngagementCloudHuaweiMessagingService::class.java,
             "mBase",
-            InstrumentationRegistry.getInstrumentation().targetContext.applicationContext
+            InstrumentationRegistry.getInstrumentation().targetContext.applicationContext,
         )
     }
 
@@ -56,7 +56,7 @@ class EmarsysHuaweiMessagingServiceTest {
         SAPEngagementCloudHuaweiMessagingService.registerMessagingService(testService1)
         SAPEngagementCloudHuaweiMessagingService.registerMessagingService(
             testService2,
-            HuaweiMessagingServiceRegistrationOptions(includeEngagementCloudMessages = true)
+            HuaweiMessagingServiceRegistrationOptions(includeEngagementCloudMessages = true),
         )
 
         val result = SAPEngagementCloudHuaweiMessagingService.messagingServices
@@ -64,7 +64,7 @@ class EmarsysHuaweiMessagingServiceTest {
         result.size shouldBe 2
         result[0].first.includeEngagementCloudMessages shouldBe false
         result[0].second shouldBe testService1
-        result[1].first. includeEngagementCloudMessages shouldBe true
+        result[1].first.includeEngagementCloudMessages shouldBe true
         result[1].second shouldBe testService2
     }
 
@@ -75,7 +75,9 @@ class EmarsysHuaweiMessagingServiceTest {
         val intentSlot: CapturingSlot<Intent> = slot()
 
         InstrumentationRegistry.getInstrumentation().targetContext.registerReceiver(
-            mockReceiver, IntentFilter("com.sap.ec.sdk.PUSH_TOKEN"), 4
+            mockReceiver,
+            IntentFilter("com.sap.ec.sdk.PUSH_TOKEN"),
+            4,
         )
 
         huaweiMessagingService.onNewToken(testPushToken)
@@ -83,7 +85,7 @@ class EmarsysHuaweiMessagingServiceTest {
         verify {
             mockReceiver.onReceive(
                 InstrumentationRegistry.getInstrumentation().targetContext,
-                capture(intentSlot)
+                capture(intentSlot),
             )
         }
 
@@ -101,7 +103,7 @@ class EmarsysHuaweiMessagingServiceTest {
         every { mockMessage.dataOfMap } returns mapOf()
         SAPEngagementCloudHuaweiMessagingService.registerMessagingService(
             mockMessagingService,
-            HuaweiMessagingServiceRegistrationOptions(includeEngagementCloudMessages = true)
+            HuaweiMessagingServiceRegistrationOptions(includeEngagementCloudMessages = true),
         )
 
         huaweiMessagingService.onMessageReceived(mockMessage)
@@ -117,7 +119,7 @@ class EmarsysHuaweiMessagingServiceTest {
         every { mockMessage2.dataOfMap } returns mapOf()
         SAPEngagementCloudHuaweiMessagingService.registerMessagingService(
             mockMessagingService,
-            HuaweiMessagingServiceRegistrationOptions(includeEngagementCloudMessages = false)
+            HuaweiMessagingServiceRegistrationOptions(includeEngagementCloudMessages = false),
         )
 
         huaweiMessagingService.onMessageReceived(mockMessage1)
@@ -139,7 +141,9 @@ class EmarsysHuaweiMessagingServiceTest {
         every { mockMessage.data } returns Json.encodeToString(testRemotePayload)
 
         InstrumentationRegistry.getInstrumentation().targetContext.registerReceiver(
-            mockReceiver, IntentFilter("com.sap.ec.sdk.PUSH_MESSAGE_PAYLOAD"), 4
+            mockReceiver,
+            IntentFilter("com.sap.ec.sdk.PUSH_MESSAGE_PAYLOAD"),
+            4,
         )
 
         huaweiMessagingService.onMessageReceived(mockMessage)
@@ -147,7 +151,7 @@ class EmarsysHuaweiMessagingServiceTest {
         verify {
             mockReceiver.onReceive(
                 InstrumentationRegistry.getInstrumentation().targetContext,
-                capture(intentSlot)
+                capture(intentSlot),
             )
         }
 
@@ -176,6 +180,7 @@ class EmarsysHuaweiMessagingServiceTest {
             }
 
             is Field -> result
+
             else -> throw IllegalStateException("Unrecognized type: ${result.javaClass}")
         }
     }

@@ -7,10 +7,8 @@ import com.sap.ec.event.SdkEvent.Internal.Sdk.ApplyGlobalRemoteConfig
 import com.sap.ec.event.SdkEvent.Internal.Sdk.ClearPushToken
 import com.sap.ec.event.SdkEvent.Internal.Sdk.UnlinkContact
 
-internal class OperationalEventDistributor(
-    private val sdkEventDistributor: SdkEventDistributorApi,
-    private val urlFactory: UrlFactoryApi
-) : OperationalEventDistributorApi {
+internal class OperationalEventDistributor(private val sdkEventDistributor: SdkEventDistributorApi, private val urlFactory: UrlFactoryApi) :
+    OperationalEventDistributorApi {
 
     override suspend fun registerEvent(sdkEvent: OperationalEvent): SdkEventWaiterApi {
         val event = when (sdkEvent) {

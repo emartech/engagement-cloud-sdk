@@ -6,7 +6,7 @@ import com.sap.ec.core.device.notification.IosNotificationSettingsCollectorApi
 
 internal class IosConfig(
     private val configApi: ConfigApi,
-    private val iosNotificationSettingsCollector: IosNotificationSettingsCollectorApi
+    private val iosNotificationSettingsCollector: IosNotificationSettingsCollectorApi,
 ) : IosConfigApi {
 
     override suspend fun getApplicationCode(): String? = configApi.getApplicationCode()
@@ -15,16 +15,13 @@ internal class IosConfig(
 
     override suspend fun getLanguageCode(): String = configApi.getLanguageCode()
 
-    override suspend fun getApplicationVersion(): String =
-        configApi.getApplicationVersion()
+    override suspend fun getApplicationVersion(): String = configApi.getApplicationVersion()
 
     override suspend fun getSdkVersion(): String = configApi.getSdkVersion()
 
     override suspend fun getCurrentSdkState(): SdkState = configApi.getCurrentSdkState()
 
-    override suspend fun getNotificationSettings(): IosNotificationSettings {
-        return iosNotificationSettingsCollector.collect()
-    }
+    override suspend fun getNotificationSettings(): IosNotificationSettings = iosNotificationSettingsCollector.collect()
 
     override suspend fun changeApplicationCode(applicationCode: String) {
         configApi.changeApplicationCode(applicationCode).getOrThrow()

@@ -20,7 +20,7 @@ internal class EventEmitter(
     private val onceListeners: MutableMap<String, EngagementCloudSdkEventListener>,
     private val uuidProvider: UuidProviderApi,
     private val json: Json,
-    private val logger: Logger
+    private val logger: Logger,
 ) : EventEmitterApi {
 
     private var collectionJob: Job? = null
@@ -101,20 +101,15 @@ internal class EventEmitter(
         }
     }
 
-    private suspend fun parseSdkPublicEvent(event: EngagementCloudEvent): JsApiEvent? {
-        return try {
-            JSON.parse<JsApiEvent>(json.encodeToString(EngagementCloudEvent.serializer(), event))
-        } catch (error: Throwable) {
-            currentCoroutineContext().ensureActive()
-            logger.error("SdkEvent parsing failed", error)
-            null
-        }
+    private suspend fun parseSdkPublicEvent(event: EngagementCloudEvent): JsApiEvent? = try {
+        JSON.parse<JsApiEvent>(json.encodeToString(EngagementCloudEvent.serializer(), event))
+    } catch (error: Throwable) {
+        currentCoroutineContext().ensureActive()
+        logger.error("SdkEvent parsing failed", error)
+        null
     }
 
-    private suspend fun invokeListener(
-        event: JsApiEvent,
-        listener: EngagementCloudSdkEventListener
-    ) {
+    private suspend fun invokeListener(event: JsApiEvent, listener: EngagementCloudSdkEventListener) {
         try {
             listener(event)
         } catch (error: Throwable) {

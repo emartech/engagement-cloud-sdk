@@ -40,7 +40,7 @@ class EmbeddedMessagingTests {
             mockLoggingInstance,
             mockLoggingInstance,
             mockInternalInstance,
-            mockSdkContext
+            mockSdkContext,
         )
     }
 

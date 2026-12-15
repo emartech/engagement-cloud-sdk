@@ -49,7 +49,7 @@ class RegisterEventBasedClientsStateTests {
             mockLoggingClient,
             mockReregistrationClient,
             mockEmbeddedMessagingClient,
-            mockRecommendationClient
+            mockRecommendationClient,
         )
 
         registerEventBasedClientsState = RegisterEventBasedClientsState(clients)

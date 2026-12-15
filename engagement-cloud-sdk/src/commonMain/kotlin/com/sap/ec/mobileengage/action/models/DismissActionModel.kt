@@ -17,13 +17,15 @@ internal data class PresentableDismissActionModel(
     override val reporting: String,
     override val title: String,
     override var dismissId: String? = null,
-    override var inAppType: InAppType? = null
-) : PresentableActionModel(), DismissActionModel
+    override var inAppType: InAppType? = null,
+) : PresentableActionModel(),
+    DismissActionModel
 
 @Serializable
 @SerialName("Dismiss")
 internal data class BasicDismissActionModel(
     override val reporting: String = "",
     override var dismissId: String? = null,
-    override var inAppType: InAppType? = null
-) : BasicActionModel(), DismissActionModel
+    override var inAppType: InAppType? = null,
+) : BasicActionModel(),
+    DismissActionModel

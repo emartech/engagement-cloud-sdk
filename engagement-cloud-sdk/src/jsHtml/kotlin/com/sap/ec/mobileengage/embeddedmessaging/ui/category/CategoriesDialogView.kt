@@ -26,7 +26,7 @@ internal fun CategoriesDialogView(
     categories: List<Category>,
     selectedCategories: Set<String>,
     onApplyClicked: (Set<String>) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
 ) {
     val selectedCategories = remember { mutableStateOf(selectedCategories) }
 
@@ -42,12 +42,12 @@ internal fun CategoriesDialogView(
                 classes(EmbeddedMessagingStyleSheet.dialogContent)
             }) {
                 DialogHeader(
-                    onDismiss
+                    onDismiss,
                 )
 
                 CategoryFilterChipsList(
                     categories,
-                    selectedCategories
+                    selectedCategories,
                 )
 
                 Hr({
@@ -56,7 +56,7 @@ internal fun CategoriesDialogView(
 
                 DialogActionButtons(
                     selectedCategories,
-                    onApplyClicked = onApplyClicked
+                    onApplyClicked = onApplyClicked,
                 )
             }
         }
@@ -82,7 +82,7 @@ private fun DialogHeader(onDismiss: () -> Unit) {
                 classes(EmbeddedMessagingStyleSheet.dialogCloseButton)
             }) {
                 SvgIcon(
-                    path = CLOSE_ICON_PATH
+                    path = CLOSE_ICON_PATH,
                 )
             }
         }
@@ -96,10 +96,7 @@ private fun DialogHeader(onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun CategoryFilterChipsList(
-    categories: List<Category>,
-    selectedCategories: MutableState<Set<String>>
-) {
+private fun CategoryFilterChipsList(categories: List<Category>, selectedCategories: MutableState<Set<String>>) {
     Div({
         classes(EmbeddedMessagingStyleSheet.categoryChipsContainer)
     }) {
@@ -117,14 +114,17 @@ private fun CategoryFilterChipsList(
                 }
                 classes(
                     EmbeddedMessagingStyleSheet.categoryChip,
-                    if (isSelected) EmbeddedMessagingStyleSheet.categoryChipSelected
-                    else EmbeddedMessagingStyleSheet.categoryChipUnselected
+                    if (isSelected) {
+                        EmbeddedMessagingStyleSheet.categoryChipSelected
+                    } else {
+                        EmbeddedMessagingStyleSheet.categoryChipUnselected
+                    },
                 )
             }) {
                 if (isSelected) {
                     SvgIcon(
                         path = CHECK_ICON_PATH,
-                        className = EmbeddedMessagingStyleSheet.svgCheckmarkIconSize
+                        className = EmbeddedMessagingStyleSheet.svgCheckmarkIconSize,
                     )
                 }
                 Text(text)
@@ -134,10 +134,7 @@ private fun CategoryFilterChipsList(
 }
 
 @Composable
-private fun DialogActionButtons(
-    selectedCategories: MutableState<Set<String>>,
-    onApplyClicked: (Set<String>) -> Unit
-) {
+private fun DialogActionButtons(selectedCategories: MutableState<Set<String>>, onApplyClicked: (Set<String>) -> Unit) {
     Div({
         classes(EmbeddedMessagingStyleSheet.dialogActionsContainer)
     }) {
@@ -147,7 +144,7 @@ private fun DialogActionButtons(
             }
             classes(
                 EmbeddedMessagingStyleSheet.dialogButton,
-                EmbeddedMessagingStyleSheet.categoriesDialogResetButton
+                EmbeddedMessagingStyleSheet.categoriesDialogResetButton,
             )
         }) {
             Text(LocalStringResources.current.categoriesFilterDialogResetButtonLabel)
@@ -163,7 +160,7 @@ private fun DialogActionButtons(
             }
             classes(
                 EmbeddedMessagingStyleSheet.dialogButton,
-                EmbeddedMessagingStyleSheet.categoriesDialogApplyButton
+                EmbeddedMessagingStyleSheet.categoriesDialogApplyButton,
             )
         }) {
             Text(LocalStringResources.current.categoriesFilterDialogApplyButtonLabel)

@@ -12,10 +12,7 @@ interface SetupApi {
      * @param config is the SDK configuration to use for enabling tracking.
      * @param onContactLinkingFailed The callback to be invoked when contact linking fails, allowing the app to provide contact data that the SDK can use to link.
      */
-    suspend fun enable(
-        config: SdkConfig,
-        onContactLinkingFailed: suspend () -> LinkContactData?
-    ): Result<Unit>
+    suspend fun enable(config: SdkConfig, onContactLinkingFailed: suspend () -> LinkContactData?): Result<Unit>
 
     /**
      * Disables the SDK and it will no longer send or track any events.

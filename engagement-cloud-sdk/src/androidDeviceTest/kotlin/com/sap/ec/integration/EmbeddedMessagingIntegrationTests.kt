@@ -66,17 +66,17 @@ class EmbeddedMessagingIntegrationTests {
     @Test
     fun testFetchBadgeCount_should_handle_requests() = runTest {
         forAll(
-            provideExpectedStatusesForAppCodes()
+            provideExpectedStatusesForAppCodes(),
         ) { applicationCode, expectedStatus ->
             sdkContext.setSdkConfig(
-                sdkContext.getSdkConfig()?.copyWith(applicationCode = applicationCode)
+                sdkContext.getSdkConfig()?.copyWith(applicationCode = applicationCode),
             )
 
             val response: SdkEvent.Internal.Sdk.Answer.Response<Response> =
                 sdkEventDistributor.registerEvent(
                     SdkEvent.Internal.EmbeddedMessaging.FetchBadgeCount(
-                        nackCount = 0
-                    )
+                        nackCount = 0,
+                    ),
                 ).await()
 
             assertResponse(response, expectedStatus)
@@ -87,10 +87,10 @@ class EmbeddedMessagingIntegrationTests {
     @Test
     fun testFetchMessages_should_handle_requests() = runTest(UnconfinedTestDispatcher()) {
         forAll(
-            provideExpectedStatusesForAppCodes()
+            provideExpectedStatusesForAppCodes(),
         ) { applicationCode, expectedStatus ->
             sdkContext.setSdkConfig(
-                sdkContext.getSdkConfig()?.copyWith(applicationCode = applicationCode)
+                sdkContext.getSdkConfig()?.copyWith(applicationCode = applicationCode),
             )
 
             val response: SdkEvent.Internal.Sdk.Answer.Response<Response> =
@@ -98,8 +98,8 @@ class EmbeddedMessagingIntegrationTests {
                     SdkEvent.Internal.EmbeddedMessaging.FetchMessages(
                         offset = 0,
                         nackCount = 0,
-                        categoryIds = emptyList()
-                    )
+                        categoryIds = emptyList(),
+                    ),
                 ).await()
 
             assertResponse(response, expectedStatus)
@@ -110,17 +110,17 @@ class EmbeddedMessagingIntegrationTests {
     @Test
     fun testFetchMeta_should_handle_requests() = runTest {
         forAll(
-            provideExpectedStatusesForAppCodes()
+            provideExpectedStatusesForAppCodes(),
         ) { applicationCode, expectedStatus ->
             sdkContext.setSdkConfig(
-                sdkContext.getSdkConfig()?.copyWith(applicationCode = applicationCode)
+                sdkContext.getSdkConfig()?.copyWith(applicationCode = applicationCode),
             )
 
             val response: SdkEvent.Internal.Sdk.Answer.Response<Response> =
                 sdkEventDistributor.registerEvent(
                     SdkEvent.Internal.EmbeddedMessaging.FetchMeta(
                         nackCount = 0,
-                    )
+                    ),
                 ).await()
 
             assertResponse(response, expectedStatus)
@@ -131,10 +131,10 @@ class EmbeddedMessagingIntegrationTests {
     @Test
     fun testUpdateTags_should_handle_requests() = runTest {
         forAll(
-            provideExpectedStatusesForAppCodes()
+            provideExpectedStatusesForAppCodes(),
         ) { applicationCode, expectedStatus ->
             sdkContext.setSdkConfig(
-                sdkContext.getSdkConfig()?.copyWith(applicationCode = applicationCode)
+                sdkContext.getSdkConfig()?.copyWith(applicationCode = applicationCode),
             )
 
             val response: SdkEvent.Internal.Sdk.Answer.Response<Response> =
@@ -146,9 +146,9 @@ class EmbeddedMessagingIntegrationTests {
                                 "testId",
                                 TagOperation.Add,
                                 tag = "testTag",
-                                trackingInfo = ""
-                            )
-                    )
+                                trackingInfo = "",
+                            ),
+                    ),
                 ).await()
 
             assertResponse(response, expectedStatus)
@@ -159,31 +159,28 @@ class EmbeddedMessagingIntegrationTests {
         headers("applicationCode", "expectedStatus"),
         row(
             "EMS-200",
-            HttpStatusCode.OK
+            HttpStatusCode.OK,
         ),
         row(
             "EMS-400",
-            HttpStatusCode.BadRequest
+            HttpStatusCode.BadRequest,
         ),
         row(
             "EMS-401",
-            HttpStatusCode.Unauthorized
+            HttpStatusCode.Unauthorized,
         ),
         row(
             "EMS-404",
-            HttpStatusCode.NotFound
+            HttpStatusCode.NotFound,
         ),
         row(
             "EMS-500",
-            HttpStatusCode.InternalServerError
+            HttpStatusCode.InternalServerError,
         ),
     )
 
 
-    private fun assertResponse(
-        response: SdkEvent.Internal.Sdk.Answer.Response<Response>,
-        expectedStatus: HttpStatusCode
-    ) {
+    private fun assertResponse(response: SdkEvent.Internal.Sdk.Answer.Response<Response>, expectedStatus: HttpStatusCode) {
         response.result
             .onSuccess {
                 it.status shouldBe expectedStatus

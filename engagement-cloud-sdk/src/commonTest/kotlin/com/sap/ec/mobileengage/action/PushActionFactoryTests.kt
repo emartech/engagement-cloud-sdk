@@ -43,7 +43,7 @@ class PushActionFactoryTests {
         pushActionFactory = PushActionFactory(
             mockPushToInAppHandler,
             mockEventActionFactory,
-            mockLaunchApplicationHandler
+            mockLaunchApplicationHandler,
         )
     }
 
@@ -53,7 +53,7 @@ class PushActionFactoryTests {
             ID,
             REPORTING,
             TITLE,
-            PushToInAppPayload(URL)
+            PushToInAppPayload(URL),
         )
 
         val result = pushActionFactory.create(testActionModel)
@@ -94,7 +94,7 @@ class PushActionFactoryTests {
         val testActionModel = PresentableCustomEventActionModel(
             reporting = REPORTING,
             title = "title",
-            name = "eventName"
+            name = "eventName",
         )
         val expectedAction = CustomEventAction(testActionModel, mock())
         everySuspend { mockEventActionFactory.create(testActionModel) } returns expectedAction

@@ -28,7 +28,7 @@ private fun LazyPagingItems<MessageItemViewModelApi>.shouldShowEmptyState(): Boo
 @Composable
 fun EmbeddedMessagingCompactView(
     onNavigate: () -> Unit = {},
-    customMessageItem: (@Composable (viewModel: CustomMessageItemViewModelApi, isSelected: Boolean) -> Unit)? = null
+    customMessageItem: (@Composable (viewModel: CustomMessageItemViewModelApi, isSelected: Boolean) -> Unit)? = null,
 ) {
     val viewModel = koin.getOrNull<ListPageViewModelApi>()
 
@@ -43,7 +43,7 @@ fun EmbeddedMessagingCompactView(
                 LazyColumn(
                     state = rememberLazyListState(),
                     modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.spacedBy(LocalDesignValues.current.listItemSpacing)
+                    verticalArrangement = Arrangement.spacedBy(LocalDesignValues.current.listItemSpacing),
                 ) {
                     if (lazyPagingMessageItems.isInitiallyLoading()) {
                         item {
@@ -56,7 +56,7 @@ fun EmbeddedMessagingCompactView(
                     } else {
                         items(
                             count = lazyPagingMessageItems.itemCount,
-                            key = lazyPagingMessageItems.itemKey { it.id }
+                            key = lazyPagingMessageItems.itemKey { it.id },
                         ) { index ->
                             lazyPagingMessageItems[index]?.let { messageViewModel ->
                                 if (messageViewModel.isExcludedLocally) {
@@ -70,7 +70,7 @@ fun EmbeddedMessagingCompactView(
                                             scope.launch {
                                                 viewModel.selectMessage(messageViewModel) { onNavigate() }
                                             }
-                                        }
+                                        },
                                     )
                                 } else {
                                     Box(
@@ -78,11 +78,11 @@ fun EmbeddedMessagingCompactView(
                                             scope.launch {
                                                 viewModel.selectMessage(messageViewModel) { onNavigate() }
                                             }
-                                        })
+                                        }),
                                     ) {
                                         customMessageItem.invoke(
                                             messageViewModel,
-                                            messageViewModel.id == selectedMessage.value?.id
+                                            messageViewModel.id == selectedMessage.value?.id,
                                         )
                                     }
                                 }
@@ -96,7 +96,6 @@ fun EmbeddedMessagingCompactView(
                         }
                     }
                 }
-
             }
         }
     } else {

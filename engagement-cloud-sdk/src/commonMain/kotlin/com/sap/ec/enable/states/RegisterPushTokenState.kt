@@ -9,10 +9,8 @@ import com.sap.ec.event.SdkEvent
 import kotlin.time.ExperimentalTime
 
 @OptIn(ExperimentalTime::class)
-internal class RegisterPushTokenState(
-    private val storage: StringStorageApi,
-    private val sdkEventDistributor: SdkEventDistributorApi
-) : State {
+internal class RegisterPushTokenState(private val storage: StringStorageApi, private val sdkEventDistributor: SdkEventDistributorApi) :
+    State {
     override val name: String
         get() = "registerPushToken"
 
@@ -25,7 +23,7 @@ internal class RegisterPushTokenState(
 
         return if (pushToken != null && pushToken != lastSentPushToken) {
             sdkEventDistributor.registerEvent(
-                SdkEvent.Internal.Sdk.RegisterPushToken(pushToken = pushToken)
+                SdkEvent.Internal.Sdk.RegisterPushToken(pushToken = pushToken),
             ).await<Response>()
                 .result
                 .mapCatching {

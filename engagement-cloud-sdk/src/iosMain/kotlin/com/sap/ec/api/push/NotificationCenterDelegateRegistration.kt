@@ -13,5 +13,5 @@ import kotlin.experimental.ExperimentalObjCName
 @ObjCName("NotificationCenterDelegateRegistration")
 data class NotificationCenterDelegateRegistration(
     val delegate: UNUserNotificationCenterDelegateProtocol,
-    val options: NotificationCenterDelegateRegistrationOptions = NotificationCenterDelegateRegistrationOptions()
+    val options: NotificationCenterDelegateRegistrationOptions = NotificationCenterDelegateRegistrationOptions(),
 )

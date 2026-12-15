@@ -65,34 +65,31 @@ class OperationalEventDistributorTests {
     }
 
     @Test
-    fun registerOperationalEvent_shouldCallRegisterEvent_onSdkEventDistributor_withAddedUrl() =
-        runTest {
-            val expectedUrl = "$CLIENT_SERVICE_URL/v4/apps/$APP_CODE/client/push-token"
+    fun registerOperationalEvent_shouldCallRegisterEvent_onSdkEventDistributor_withAddedUrl() = runTest {
+        val expectedUrl = "$CLIENT_SERVICE_URL/v4/apps/$APP_CODE/client/push-token"
 
-            operationalEventDistributor.registerEvent(testEvent)
+        operationalEventDistributor.registerEvent(testEvent)
 
-            verifySuspend { mockSdkEventDistributor.registerEvent(any()) }
-            eventSlot.get().targetUrl.toString().endsWith(expectedUrl) shouldBe true
-        }
-
-    @Test
-    fun registerEvent_shouldReturn_eventWaiter_fromSdkEventDistributor() =
-        runTest {
-            val result = operationalEventDistributor.registerEvent(testEvent)
-
-            result shouldBe mockEventWaiter
-        }
+        verifySuspend { mockSdkEventDistributor.registerEvent(any()) }
+        eventSlot.get().targetUrl.toString().endsWith(expectedUrl) shouldBe true
+    }
 
     @Test
-    fun registerOperationalEvent_shouldCallRegisterEvent_onSdkEventDistributor_withOriginalEvent_ifApplicationCode_isNull() =
-        runTest {
-            val unlinkContactEvent = UnlinkContact(applicationCode = null)
-            operationalEventDistributor.registerEvent(unlinkContactEvent)
+    fun registerEvent_shouldReturn_eventWaiter_fromSdkEventDistributor() = runTest {
+        val result = operationalEventDistributor.registerEvent(testEvent)
 
-            verifySuspend {
-                mockSdkEventDistributor.registerEvent(unlinkContactEvent)
-            }
+        result shouldBe mockEventWaiter
+    }
+
+    @Test
+    fun registerOperationalEvent_shouldCallRegisterEvent_onSdkEventDistributor_withOriginalEvent_ifApplicationCode_isNull() = runTest {
+        val unlinkContactEvent = UnlinkContact(applicationCode = null)
+        operationalEventDistributor.registerEvent(unlinkContactEvent)
+
+        verifySuspend {
+            mockSdkEventDistributor.registerEvent(unlinkContactEvent)
         }
+    }
 
     @Test
     fun registerEvent_shouldCallCreate_onUrlFactory() = runTest {
@@ -102,12 +99,11 @@ class OperationalEventDistributorTests {
     }
 
     @Test
-    fun registerEvent_shouldNotCallCreate_onUrlFactory_ifApplicationCode_isNull() =
-        runTest {
-            operationalEventDistributor.registerEvent(ApplyGlobalRemoteConfig())
+    fun registerEvent_shouldNotCallCreate_onUrlFactory_ifApplicationCode_isNull() = runTest {
+        operationalEventDistributor.registerEvent(ApplyGlobalRemoteConfig())
 
-            verifySuspend(VerifyMode.exactly(0)) {
-                urlFactorySpy.create(ECUrlType.ClearPushToken(APP_CODE))
-            }
+        verifySuspend(VerifyMode.exactly(0)) {
+            urlFactorySpy.create(ECUrlType.ClearPushToken(APP_CODE))
         }
+    }
 }

@@ -8,7 +8,7 @@ import com.sap.ec.core.state.StateMachineApi
 internal class FollowUpChangeAppCodeOrganizer(
     override val followUpChangeAppCodeStateMachine: StateMachineApi,
     override val sdkContext: SdkContextApi,
-    val logger: Logger
+    val logger: Logger,
 ) : FollowUpChangeAppCodeOrganizerApi {
 
     override suspend fun organize() {
@@ -17,7 +17,7 @@ internal class FollowUpChangeAppCodeOrganizer(
             .onFailure {
                 logger.error(
                     "Failed to activate ChangeAppCodeStateMachine during app code change",
-                    it
+                    it,
                 )
             }
         sdkContext.setSdkState(SdkState.Active)

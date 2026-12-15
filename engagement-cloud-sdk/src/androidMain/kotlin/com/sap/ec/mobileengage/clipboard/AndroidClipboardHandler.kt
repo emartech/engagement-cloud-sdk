@@ -4,8 +4,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import com.sap.ec.core.actions.clipboard.ClipboardHandlerApi
 
-internal class AndroidClipboardHandler(private val clipboardManager: ClipboardManager) :
-    ClipboardHandlerApi {
+internal class AndroidClipboardHandler(private val clipboardManager: ClipboardManager) : ClipboardHandlerApi {
 
     companion object {
         const val TEXT_LABEL = "copiedFromInapp"
@@ -14,5 +13,4 @@ internal class AndroidClipboardHandler(private val clipboardManager: ClipboardMa
     override suspend fun copyToClipboard(text: String) {
         clipboardManager.setPrimaryClip(ClipData.newPlainText(TEXT_LABEL, text))
     }
-
 }

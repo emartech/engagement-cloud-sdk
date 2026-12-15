@@ -43,7 +43,7 @@ internal class RemoteConfigClient(
     private val eventsDao: EventsDaoApi,
     private val crypto: CryptoApi,
     private val json: Json,
-    private val sdkLogger: Logger
+    private val sdkLogger: Logger,
 ) : EventBasedClientApi {
 
     override suspend fun register() {
@@ -65,8 +65,8 @@ internal class RemoteConfigClient(
                         sdkEventManager.emitEvent(
                             Response(
                                 originId = event.id,
-                                Result.success(remoteConfigResponse)
-                            )
+                                Result.success(remoteConfigResponse),
+                            ),
                         )
                         event.ack(eventsDao, sdkLogger)
                     }
@@ -81,7 +81,7 @@ internal class RemoteConfigClient(
         clientExceptionHandler.handleException(
             exception,
             "RemoteConfigClient: ConsumeRemoteConfigEvents error",
-            event
+            event,
         )
 
         // TEMPORARY FIX UNTIL REMOTE CONFIG UPLOAD IS AUTOMATED FOR NEW APP CODES
@@ -93,28 +93,28 @@ internal class RemoteConfigClient(
             sdkEventManager.emitEvent(
                 Response(
                     originId = event.id,
-                    Result.success(Unit)
-                )
+                    Result.success(Unit),
+                ),
             )
         } else {
             sdkEventManager.emitEvent(
                 Response(
                     originId = event.id,
-                    Result.failure<Exception>(exception)
-                )
+                    Result.failure<Exception>(exception),
+                ),
             )
         }
     }
 
-    private fun isRemoteConfigEvent(sdkEvent: SdkEvent): Boolean {
-        return sdkEvent is SdkEvent.Internal.Sdk.ApplyGlobalRemoteConfig || sdkEvent is SdkEvent.Internal.Sdk.ApplyAppCodeBasedRemoteConfig
-    }
+    private fun isRemoteConfigEvent(sdkEvent: SdkEvent): Boolean =
+        sdkEvent is SdkEvent.Internal.Sdk.ApplyGlobalRemoteConfig || sdkEvent is SdkEvent.Internal.Sdk.ApplyAppCodeBasedRemoteConfig
 
     private suspend fun fetchRemoteConfig(event: OnlineSdkEvent): RemoteConfigResponse? {
         val isGlobal = event is SdkEvent.Internal.Sdk.ApplyGlobalRemoteConfig
         sdkLogger.debug(
             "FetchRemoteConfig",
-            buildJsonObject { put("global", JsonPrimitive(isGlobal)) })
+            buildJsonObject { put("global", JsonPrimitive(isGlobal)) },
+        )
         return coroutineScope {
             val toBeConfigBytes =
                 async { fetchConfig(isGlobal, event) }
@@ -141,45 +141,34 @@ internal class RemoteConfigClient(
                 sdkEventManager.emitEvent(
                     Response(
                         originId = event.id,
-                        Result.failure<Unit>(RuntimeException("Remote config signature verification failed"))
-                    )
+                        Result.failure<Unit>(RuntimeException("Remote config signature verification failed")),
+                    ),
                 )
                 null
             }
         }
     }
 
-    private suspend fun fetchConfig(
-        global: Boolean,
-        event: OnlineSdkEvent
-    ): Result<com.sap.ec.core.networking.model.Response> {
+    private suspend fun fetchConfig(global: Boolean, event: OnlineSdkEvent): Result<com.sap.ec.core.networking.model.Response> {
         val request = UrlRequest(
             urlFactoryApi.create(
-                if (global) ECUrlType.GlobalRemoteConfig else ECUrlType.RemoteConfig
+                if (global) ECUrlType.GlobalRemoteConfig else ECUrlType.RemoteConfig,
             ),
-            HttpMethod.Get
+            HttpMethod.Get,
         )
         return executeRequest(request, event)
     }
 
-    private suspend fun fetchSignature(
-        global: Boolean,
-        event: OnlineSdkEvent
-    ): Result<com.sap.ec.core.networking.model.Response> {
+    private suspend fun fetchSignature(global: Boolean, event: OnlineSdkEvent): Result<com.sap.ec.core.networking.model.Response> {
         val request = UrlRequest(
             urlFactoryApi.create(
-                if (global) ECUrlType.GlobalRemoteConfigSignature else ECUrlType.RemoteConfigSignature
+                if (global) ECUrlType.GlobalRemoteConfigSignature else ECUrlType.RemoteConfigSignature,
             ),
-            HttpMethod.Get
+            HttpMethod.Get,
         )
         return executeRequest(request, event)
     }
 
-    private suspend fun executeRequest(
-        request: UrlRequest,
-        event: OnlineSdkEvent
-    ): Result<com.sap.ec.core.networking.model.Response> {
-        return networkClient.send(request)
-    }
-
+    private suspend fun executeRequest(request: UrlRequest, event: OnlineSdkEvent): Result<com.sap.ec.core.networking.model.Response> =
+        networkClient.send(request)
 }

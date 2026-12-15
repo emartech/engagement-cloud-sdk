@@ -12,10 +12,7 @@ import io.ktor.http.Url
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 
-internal class InAppDownloader(
-    private val ecClient: NetworkClientApi,
-    private val sdkLogger: Logger
-) : InAppDownloaderApi {
+internal class InAppDownloader(private val ecClient: NetworkClientApi, private val sdkLogger: Logger) : InAppDownloaderApi {
 
     override suspend fun download(url: String): InAppMessage? {
         val request = UrlRequest(Url(url), HttpMethod.Post)

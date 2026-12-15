@@ -10,7 +10,5 @@ internal class Tracking : TrackingApi {
      *
      * @param trackedEvent custom event to be tracked.
      */
-    override suspend fun track(trackedEvent: TrackedEvent): Result<Unit> {
-        return koin.get<EventTrackerApi>().trackEvent(trackedEvent)
-    }
+    override suspend fun track(trackedEvent: TrackedEvent): Result<Unit> = koin.get<EventTrackerApi>().trackEvent(trackedEvent)
 }

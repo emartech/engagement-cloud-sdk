@@ -55,7 +55,7 @@ class ContactTests {
                 mockLoggingContact,
                 mockGathererContact,
                 mockContactInternal,
-                mockSdkContext
+                mockSdkContext,
             )
     }
 
@@ -95,28 +95,26 @@ class ContactTests {
     }
 
     @Test
-    fun testLink_shouldReturn_failureWith_IllegalArgumentException_whenInputIsBlank() =
-        runTest {
-            every { mockSdkContext.currentSdkState } returns MutableStateFlow(SdkState.Active)
-            contact.registerOnContext()
+    fun testLink_shouldReturn_failureWith_IllegalArgumentException_whenInputIsBlank() = runTest {
+        every { mockSdkContext.currentSdkState } returns MutableStateFlow(SdkState.Active)
+        contact.registerOnContext()
 
-            val result = contact.link("")
+        val result = contact.link("")
 
-            result.isFailure shouldBe true
-            result.exceptionOrNull() shouldBe testIllegalArgumentException
-        }
+        result.isFailure shouldBe true
+        result.exceptionOrNull() shouldBe testIllegalArgumentException
+    }
 
     @Test
-    fun testLink_shouldReturn_failureWith_IllegalArgumentException_whenInputIsAllWhiteSpace() =
-        runTest {
-            every { mockSdkContext.currentSdkState } returns MutableStateFlow(SdkState.Active)
-            contact.registerOnContext()
+    fun testLink_shouldReturn_failureWith_IllegalArgumentException_whenInputIsAllWhiteSpace() = runTest {
+        every { mockSdkContext.currentSdkState } returns MutableStateFlow(SdkState.Active)
+        contact.registerOnContext()
 
-            val result = contact.link("      ")
+        val result = contact.link("      ")
 
-            result.isFailure shouldBe true
-            result.exceptionOrNull() shouldBe testIllegalArgumentException
-        }
+        result.isFailure shouldBe true
+        result.exceptionOrNull() shouldBe testIllegalArgumentException
+    }
 
     @Test
     fun testLink_activeState_throws() = runTest {
@@ -134,7 +132,7 @@ class ContactTests {
         every { mockSdkContext.currentSdkState } returns MutableStateFlow(SdkState.UnInitialized)
         everySuspend {
             mockLoggingContact.linkAuthenticated(
-                OPEN_ID_TOKEN
+                OPEN_ID_TOKEN,
             )
         } returns Unit
         contact.registerOnContext()
@@ -165,26 +163,24 @@ class ContactTests {
     }
 
     @Test
-    fun testLinkAuthenticated_shouldReturn_failureWith_IllegalArgumentException_whenInputIsBlank() =
-        runTest {
-            every { mockSdkContext.currentSdkState } returns MutableStateFlow(SdkState.Active)
-            contact.registerOnContext()
+    fun testLinkAuthenticated_shouldReturn_failureWith_IllegalArgumentException_whenInputIsBlank() = runTest {
+        every { mockSdkContext.currentSdkState } returns MutableStateFlow(SdkState.Active)
+        contact.registerOnContext()
 
-            val result = contact.linkAuthenticated("")
-            result.isFailure shouldBe true
-            result.exceptionOrNull() shouldBe testIllegalArgumentException
-        }
+        val result = contact.linkAuthenticated("")
+        result.isFailure shouldBe true
+        result.exceptionOrNull() shouldBe testIllegalArgumentException
+    }
 
     @Test
-    fun testLinkAuthenticated_shouldReturn_failureWith_IllegalArgumentException_whenInputIsAllWhiteSpace() =
-        runTest {
-            every { mockSdkContext.currentSdkState } returns MutableStateFlow(SdkState.Active)
-            contact.registerOnContext()
+    fun testLinkAuthenticated_shouldReturn_failureWith_IllegalArgumentException_whenInputIsAllWhiteSpace() = runTest {
+        every { mockSdkContext.currentSdkState } returns MutableStateFlow(SdkState.Active)
+        contact.registerOnContext()
 
-            val result = contact.linkAuthenticated("     ")
-            result.isFailure shouldBe true
-            result.exceptionOrNull() shouldBe testIllegalArgumentException
-        }
+        val result = contact.linkAuthenticated("     ")
+        result.isFailure shouldBe true
+        result.exceptionOrNull() shouldBe testIllegalArgumentException
+    }
 
     @Test
     fun testLinkAuthenticated_activeState_throws() = runTest {
@@ -239,14 +235,13 @@ class ContactTests {
     }
 
     @Test
-    fun link_shouldPropagateCancellationException_whenInternalApiThrowsCancellationException() =
-        runTest {
-            every { mockSdkContext.currentSdkState } returns MutableStateFlow(SdkState.Active)
-            everySuspend { mockContactInternal.link(CONTACT_FIELD_VALUE) } throws
-                    CancellationException("test cancellation")
+    fun link_shouldPropagateCancellationException_whenInternalApiThrowsCancellationException() = runTest {
+        every { mockSdkContext.currentSdkState } returns MutableStateFlow(SdkState.Active)
+        everySuspend { mockContactInternal.link(CONTACT_FIELD_VALUE) } throws
+            CancellationException("test cancellation")
 
-            contact.registerOnContext()
+        contact.registerOnContext()
 
-            shouldThrow<CancellationException> { contact.link(CONTACT_FIELD_VALUE) }
-        }
+        shouldThrow<CancellationException> { contact.link(CONTACT_FIELD_VALUE) }
+    }
 }

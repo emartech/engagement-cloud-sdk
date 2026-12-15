@@ -30,7 +30,7 @@ class UserAgentProviderTests {
             "testSdkVersion",
             "testLanguageCode",
             "testTimeZone",
-            "testClientId"
+            "testClientId",
         )
     }
 

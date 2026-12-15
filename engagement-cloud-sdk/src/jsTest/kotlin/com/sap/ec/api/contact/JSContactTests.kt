@@ -44,7 +44,7 @@ class JSContactTests {
     fun link_shouldDelegate_linkCall() = runTest {
         everySuspend {
             mockContactApi.link(
-                CONTACT_FIELD_VALUE
+                CONTACT_FIELD_VALUE,
             )
         } returns testSuccessResult
 
@@ -57,7 +57,7 @@ class JSContactTests {
     fun link_shouldThrowException_ifLink_failed() = runTest {
         everySuspend {
             mockContactApi.link(
-                CONTACT_FIELD_VALUE
+                CONTACT_FIELD_VALUE,
             )
         } returns testFailedResult
 
@@ -68,7 +68,7 @@ class JSContactTests {
     fun linkAuthenticated_shouldDelegate_linkAuthenticatedContactCall() = runTest {
         everySuspend {
             mockContactApi.linkAuthenticated(
-                OPEN_ID_TOKEN
+                OPEN_ID_TOKEN,
             )
         } returns testSuccessResult
 
@@ -81,7 +81,7 @@ class JSContactTests {
     fun linkAuthenticated_shouldThrowException_ifLinkAuthenticatedContact_failed() = runTest {
         everySuspend {
             mockContactApi.linkAuthenticated(
-                OPEN_ID_TOKEN
+                OPEN_ID_TOKEN,
             )
         } returns testFailedResult
 

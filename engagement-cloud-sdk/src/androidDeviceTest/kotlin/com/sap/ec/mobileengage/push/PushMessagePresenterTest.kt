@@ -55,7 +55,7 @@ class PushMessagePresenterTest {
                 REPORTING,
                 "customEvent",
                 "customAction",
-                mapOf("key" to "value")
+                mapOf("key" to "value"),
             )
         val testAppEventAction =
             PresentableAppEventActionModel(
@@ -63,14 +63,14 @@ class PushMessagePresenterTest {
                 REPORTING,
                 "appEvent",
                 "appAction",
-                mapOf("key2" to "value2")
+                mapOf("key2" to "value2"),
             )
         val testOpenExternalUrlAction =
             PresentableOpenExternalUrlActionModel(
                 "externalUrlId",
                 REPORTING,
                 "openExternalUrl",
-                "https://example.com"
+                "https://example.com",
             )
 
         val testPresentableActions: List<PresentableActionModel> =
@@ -115,7 +115,6 @@ class PushMessagePresenterTest {
         )
 
         notificationSlot = slot<Notification>()
-
     }
 
     @After
@@ -131,7 +130,7 @@ class PushMessagePresenterTest {
             mockNotificationManager.notify(
                 COLLAPSE_ID,
                 COLLAPSE_ID.hashCode(),
-                capture(notificationSlot)
+                capture(notificationSlot),
             )
         } returns Unit
 
@@ -146,14 +145,14 @@ class PushMessagePresenterTest {
         coVerify {
             mockNotificationCompatStyler.style(
                 any<NotificationCompat.Builder>(),
-                testMessage
+                testMessage,
             )
         }
         verify {
             mockNotificationManager.notify(
                 COLLAPSE_ID,
                 COLLAPSE_ID.hashCode(),
-                notificationSlot.captured
+                notificationSlot.captured,
             )
         }
     }
@@ -166,7 +165,7 @@ class PushMessagePresenterTest {
             mockNotificationManager.notify(
                 COLLAPSE_ID,
                 COLLAPSE_ID.hashCode(),
-                capture(notificationSlot)
+                capture(notificationSlot),
             )
         } returns Unit
 
@@ -179,7 +178,7 @@ class PushMessagePresenterTest {
             mockNotificationManager.notify(
                 COLLAPSE_ID,
                 COLLAPSE_ID.hashCode(),
-                notificationSlot.captured
+                notificationSlot.captured,
             )
         }
     }
@@ -192,7 +191,7 @@ class PushMessagePresenterTest {
             mockNotificationManager.notify(
                 COLLAPSE_ID,
                 COLLAPSE_ID.hashCode(),
-                capture(notificationSlot)
+                capture(notificationSlot),
             )
         } returns Unit
 
@@ -205,7 +204,7 @@ class PushMessagePresenterTest {
             mockNotificationManager.notify(
                 COLLAPSE_ID,
                 COLLAPSE_ID.hashCode(),
-                notificationSlot.captured
+                notificationSlot.captured,
             )
         }
     }
@@ -218,7 +217,7 @@ class PushMessagePresenterTest {
             mockNotificationManager.notify(
                 COLLAPSE_ID,
                 COLLAPSE_ID.hashCode(),
-                capture(notificationSlot)
+                capture(notificationSlot),
             )
         } returns Unit
 
@@ -231,7 +230,7 @@ class PushMessagePresenterTest {
             mockNotificationManager.notify(
                 COLLAPSE_ID,
                 COLLAPSE_ID.hashCode(),
-                notificationSlot.captured
+                notificationSlot.captured,
             )
         }
     }
@@ -242,14 +241,14 @@ class PushMessagePresenterTest {
         val testMessage = createTestMessage(
             testPresentableActions,
             testDefaultTapAction,
-            BadgeCount(BadgeCountMethod.SET, testValue)
+            BadgeCount(BadgeCountMethod.SET, testValue),
         )
 
         every {
             mockNotificationManager.notify(
                 COLLAPSE_ID,
                 COLLAPSE_ID.hashCode(),
-                capture(notificationSlot)
+                capture(notificationSlot),
             )
         } returns Unit
 
@@ -262,7 +261,7 @@ class PushMessagePresenterTest {
             mockNotificationManager.notify(
                 COLLAPSE_ID,
                 COLLAPSE_ID.hashCode(),
-                notificationSlot.captured
+                notificationSlot.captured,
             )
         }
 
@@ -270,38 +269,37 @@ class PushMessagePresenterTest {
     }
 
     @Test
-    fun present_shouldShowNotification_withCorrectData_withDismissActionModel_filledWithId() =
-        runTest {
-            val dismissActionModelSpy =
-                spyk(PresentableDismissActionModel("dismissId", REPORTING, "Dismiss", null))
-            val testMessage = createTestMessage(
-                listOf(dismissActionModelSpy),
-                testDefaultTapAction,
+    fun present_shouldShowNotification_withCorrectData_withDismissActionModel_filledWithId() = runTest {
+        val dismissActionModelSpy =
+            spyk(PresentableDismissActionModel("dismissId", REPORTING, "Dismiss", null))
+        val testMessage = createTestMessage(
+            listOf(dismissActionModelSpy),
+            testDefaultTapAction,
+        )
+
+        every {
+            mockNotificationManager.notify(
+                COLLAPSE_ID,
+                COLLAPSE_ID.hashCode(),
+                capture(notificationSlot),
             )
+        } returns Unit
 
-            every {
-                mockNotificationManager.notify(
-                    COLLAPSE_ID,
-                    COLLAPSE_ID.hashCode(),
-                    capture(notificationSlot)
-                )
-            } returns Unit
+        pushMessagePresenter.present(testMessage)
 
-            pushMessagePresenter.present(testMessage)
+        assertNotificationFields(notificationSlot.captured)
+        notificationSlot.captured.actions.size shouldBe 1
+        notificationSlot.captured.actions[0].title shouldBe "Dismiss"
 
-            assertNotificationFields(notificationSlot.captured)
-            notificationSlot.captured.actions.size shouldBe 1
-            notificationSlot.captured.actions[0].title shouldBe "Dismiss"
-
-            verify { dismissActionModelSpy.dismissId = COLLAPSE_ID }
-            verify {
-                mockNotificationManager.notify(
-                    COLLAPSE_ID,
-                    COLLAPSE_ID.hashCode(),
-                    notificationSlot.captured
-                )
-            }
+        verify { dismissActionModelSpy.dismissId = COLLAPSE_ID }
+        verify {
+            mockNotificationManager.notify(
+                COLLAPSE_ID,
+                COLLAPSE_ID.hashCode(),
+                notificationSlot.captured,
+            )
         }
+    }
 
     @Test
     fun present_shouldCreateDebugChannel_if_debugMode_and_channelId_isInvalid() = runTest {
@@ -315,7 +313,7 @@ class PushMessagePresenterTest {
             mockNotificationManager.notify(
                 COLLAPSE_ID,
                 COLLAPSE_ID.hashCode(),
-                capture(notificationSlot)
+                capture(notificationSlot),
             )
         } returns Unit
 
@@ -337,7 +335,7 @@ class PushMessagePresenterTest {
             mockNotificationManager.notify(
                 COLLAPSE_ID,
                 COLLAPSE_ID.hashCode(),
-                capture(notificationSlot)
+                capture(notificationSlot),
             )
         } returns Unit
 
@@ -358,7 +356,7 @@ class PushMessagePresenterTest {
             mockNotificationManager.notify(
                 COLLAPSE_ID,
                 COLLAPSE_ID.hashCode(),
-                capture(notificationSlot)
+                capture(notificationSlot),
             )
         } returns Unit
 
@@ -372,7 +370,7 @@ class PushMessagePresenterTest {
         defaultTapAction: BasicAppEventActionModel? = null,
         badgeCount: BadgeCount? = null,
         iconUrlString: String? = null,
-        imageUrlString: String? = null
+        imageUrlString: String? = null,
     ): AndroidPushMessage {
         val testMethod = NotificationMethod(COLLAPSE_ID, NotificationOperation.INIT)
         return AndroidPushMessage(
@@ -383,8 +381,8 @@ class PushMessagePresenterTest {
             DisplayableData(TITLE, BODY, iconUrlString, imageUrlString),
             ActionableData(
                 actions = actions,
-                defaultTapAction = defaultTapAction
-            )
+                defaultTapAction = defaultTapAction,
+            ),
         )
     }
 

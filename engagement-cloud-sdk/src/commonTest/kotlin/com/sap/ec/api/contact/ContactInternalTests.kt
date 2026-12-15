@@ -59,7 +59,7 @@ class ContactInternalTests {
         mockStorage = mock(MockMode.autofill)
         mockSdkContext = mock(MockMode.autofill)
         everySuspend { mockSdkContext.getSdkConfig() } returns TestEngagementCloudSDKConfig(
-            APPLICATION_CODE
+            APPLICATION_CODE,
         )
         mockRequestContext = mock(MockMode.autofill)
         mockCrypto = mock(MockMode.autofill)
@@ -82,36 +82,33 @@ class ContactInternalTests {
     }
 
     @Test
-    fun testLinkAuthenticatedContact_should_emit_linkAuthenticatedContact_event_into_sdkFlow() =
-        runTest {
-            contactInternal.linkAuthenticated(OPEN_ID_TOKEN)
+    fun testLinkAuthenticatedContact_should_emit_linkAuthenticatedContact_event_into_sdkFlow() = runTest {
+        contactInternal.linkAuthenticated(OPEN_ID_TOKEN)
 
-            val emitted = eventSlot.get()
-            (emitted is SdkEvent.Internal.Sdk.LinkAuthenticatedContact) shouldBe true
-            (emitted as SdkEvent.Internal.Sdk.LinkAuthenticatedContact).openIdToken shouldBe OPEN_ID_TOKEN
-        }
-
-    @Test
-    fun testUnlinkContact_should_emit_unlinkContact_event_into_sdkFlow_if_isContactLinked_is_true() =
-        runTest {
-            every { mockRequestContext.isContactLinked } returns true
-
-            contactInternal.unlink()
-
-            val emitted = eventSlot.get()
-            (emitted is SdkEvent.Internal.Sdk.UnlinkContact) shouldBe true
-        }
+        val emitted = eventSlot.get()
+        (emitted is SdkEvent.Internal.Sdk.LinkAuthenticatedContact) shouldBe true
+        (emitted as SdkEvent.Internal.Sdk.LinkAuthenticatedContact).openIdToken shouldBe OPEN_ID_TOKEN
+    }
 
     @Test
-    fun testUnlinkContact_should_not_emit_unlinkContact_event_into_sdkFlow_if_isContactLinked_is_false() =
-        runTest {
-            every { mockRequestContext.isContactLinked } returns false
+    fun testUnlinkContact_should_emit_unlinkContact_event_into_sdkFlow_if_isContactLinked_is_true() = runTest {
+        every { mockRequestContext.isContactLinked } returns true
 
-            contactInternal.unlink()
+        contactInternal.unlink()
 
-            eventSlot.isAbsent shouldBe true
-            verifySuspend(VerifyMode.exactly(0)) { mockSdkEventDistributor.registerEvent(any()) }
-        }
+        val emitted = eventSlot.get()
+        (emitted is SdkEvent.Internal.Sdk.UnlinkContact) shouldBe true
+    }
+
+    @Test
+    fun testUnlinkContact_should_not_emit_unlinkContact_event_into_sdkFlow_if_isContactLinked_is_false() = runTest {
+        every { mockRequestContext.isContactLinked } returns false
+
+        contactInternal.unlink()
+
+        eventSlot.isAbsent shouldBe true
+        verifySuspend(VerifyMode.exactly(0)) { mockSdkEventDistributor.registerEvent(any()) }
+    }
 
     @Test
     fun testLinkContact_should_not_emit_event_when_same_contact_already_linked() = runTest {
@@ -145,16 +142,15 @@ class ContactInternalTests {
     }
 
     @Test
-    fun testLinkAuthenticatedContact_should_not_emit_event_when_same_contact_already_linked() =
-        runTest {
-            every { mockRequestContext.isContactLinked } returns true
-            every { mockRequestContext.linkedContactHash } returns CONTACT_HASH
+    fun testLinkAuthenticatedContact_should_not_emit_event_when_same_contact_already_linked() = runTest {
+        every { mockRequestContext.isContactLinked } returns true
+        every { mockRequestContext.linkedContactHash } returns CONTACT_HASH
 
-            contactInternal.linkAuthenticated(OPEN_ID_TOKEN)
+        contactInternal.linkAuthenticated(OPEN_ID_TOKEN)
 
-            eventSlot.isAbsent shouldBe true
-            verifySuspend(VerifyMode.exactly(0)) { mockSdkEventDistributor.registerEvent(any()) }
-        }
+        eventSlot.isAbsent shouldBe true
+        verifySuspend(VerifyMode.exactly(0)) { mockSdkEventDistributor.registerEvent(any()) }
+    }
 
     @Test
     fun testActivate_should_emit_stored_calls_as_events_to_event_flow() = runTest {
@@ -168,22 +164,22 @@ class ContactInternalTests {
         verifySuspend(VerifyMode.exactly(1)) { mockOperationalEventDistributor.registerEvent(any()) }
     }
 
-    private fun createContactInternal(persistentStore: ThreadSafePersistentStoreApi<ContactCall> = threadSafePersistentStore): ContactInternal =
-        ContactInternal(
-            mockSdkEventDistributor,
-            mockOperationalEventDistributor,
-            mockSdkContext,
-            persistentStore,
-            mockRequestContext,
-            mockCrypto,
-            sdkLogger = mock(MockMode.autofill)
-        )
+    private fun createContactInternal(
+        persistentStore: ThreadSafePersistentStoreApi<ContactCall> = threadSafePersistentStore,
+    ): ContactInternal = ContactInternal(
+        mockSdkEventDistributor,
+        mockOperationalEventDistributor,
+        mockSdkContext,
+        persistentStore,
+        mockRequestContext,
+        mockCrypto,
+        sdkLogger = mock(MockMode.autofill),
+    )
 
-    private fun createThreadSafeStore(storage: StorageApi = mockStorage): ThreadSafePersistentStoreApi<ContactCall> {
-        return ThreadSafePersistentStore(
+    private fun createThreadSafeStore(storage: StorageApi = mockStorage): ThreadSafePersistentStoreApi<ContactCall> =
+        ThreadSafePersistentStore(
             STORE_ID,
             storage,
-            ContactCall.serializer()
+            ContactCall.serializer(),
         )
-    }
 }

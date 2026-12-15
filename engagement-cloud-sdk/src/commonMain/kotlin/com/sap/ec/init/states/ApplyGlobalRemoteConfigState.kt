@@ -9,7 +9,7 @@ import kotlin.time.ExperimentalTime
 @OptIn(ExperimentalTime::class)
 internal class ApplyGlobalRemoteConfigState(
     private val operationalEventDistributor: OperationalEventDistributorApi,
-    private val sdkLogger: Logger
+    private val sdkLogger: Logger,
 ) : State {
 
     override val name = "applyGlobalRemoteConfig"

@@ -13,11 +13,11 @@ interface IosEmbeddedMessagingApi {
 
     fun ViewController(
         showFilters: Boolean,
-        customMessageItem: ((viewModel: CustomMessageItemViewModelApi, isSelected: Boolean) -> UIViewController)? = null
+        customMessageItem: ((viewModel: CustomMessageItemViewModelApi, isSelected: Boolean) -> UIViewController)? = null,
     ): UIViewController
 
     fun CompactViewController(
         onNavigate: () -> Unit,
-        customMessageItem: ((viewModel: CustomMessageItemViewModelApi, isSelected: Boolean) -> UIViewController)? = null
+        customMessageItem: ((viewModel: CustomMessageItemViewModelApi, isSelected: Boolean) -> UIViewController)? = null,
     ): UIViewController
 }

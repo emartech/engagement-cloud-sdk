@@ -17,7 +17,7 @@ internal class EngagementCloudSdkInitializer : Initializer<Unit> {
                 Log.e(
                     "EngagementCloudSdkInitializer",
                     "Failed to initialize Engagement Cloud SDK: ${it.message}",
-                    it
+                    it,
                 )
             }
         }
@@ -27,7 +27,5 @@ internal class EngagementCloudSdkInitializer : Initializer<Unit> {
         applicationContext = context.applicationContext
     }
 
-    override fun dependencies(): List<Class<out Initializer<*>>> {
-        return emptyList()
-    }
+    override fun dependencies(): List<Class<out Initializer<*>>> = emptyList()
 }

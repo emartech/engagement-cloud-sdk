@@ -7,20 +7,20 @@ internal actual fun initializeCustomElements() {
         "ec-embedded-messaging",
         createBridge(
             factory = { ECMessagingListElement() },
-            observedAttributes = arrayOf("custom-message-item-element-name", "hide-filters")
-        )
+            observedAttributes = arrayOf("custom-message-item-element-name", "hide-filters"),
+        ),
     )
     window.customElements.define(
         "ec-embedded-messaging-compact",
         createBridge(
             factory = { ECMessagingCompactListElement() },
-            observedAttributes = arrayOf("custom-message-item-element-name")
-        )
+            observedAttributes = arrayOf("custom-message-item-element-name"),
+        ),
     )
 }
 
-private fun createBridge(factory: () -> ComposeCustomElement, observedAttributes: Array<String>): dynamic {
-    return js("""
+private fun createBridge(factory: () -> ComposeCustomElement, observedAttributes: Array<String>): dynamic = js(
+    """
         (function() {
             function Bridge() {
                 var el = Reflect.construct(HTMLElement, [], Bridge);
@@ -42,5 +42,5 @@ private fun createBridge(factory: () -> ComposeCustomElement, observedAttributes
             };
             return Bridge;
         })()
-    """)
-}
+    """,
+)

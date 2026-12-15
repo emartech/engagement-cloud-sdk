@@ -5,8 +5,6 @@ import kotlin.uuid.Uuid
 
 
 @OptIn(ExperimentalUuidApi::class)
-internal class UUIDProvider: UuidProviderApi {
-    override fun provide(): String {
-        return Uuid.random().toString()
-    }
+internal class UUIDProvider : UuidProviderApi {
+    override fun provide(): String = Uuid.random().toString()
 }

@@ -33,10 +33,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
-private class FakeWKScriptMessage(
-    private val fakeName: String,
-    private val fakeBody: Any
-) : WKScriptMessage() {
+private class FakeWKScriptMessage(private val fakeName: String, private val fakeBody: Any) : WKScriptMessage() {
     override fun name(): String = fakeName
     override fun body(): Any = fakeBody
 }
@@ -67,7 +64,7 @@ class InAppJsBridgeTests {
             mainDispatcher = dispatcher,
             sdkDispatcher = dispatcher,
             logger = mockLogger,
-            json = json
+            json = json,
         )
     }
 
@@ -126,7 +123,7 @@ class InAppJsBridgeTests {
             mainDispatcher = dispatcher,
             sdkDispatcher = dispatcher,
             logger = embeddedMockLogger,
-            json = json
+            json = json,
         )
 
         var capturedModel: ActionModel? = null

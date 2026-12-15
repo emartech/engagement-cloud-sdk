@@ -33,6 +33,5 @@ class RunCatchingWithoutCancellationTests {
         val testBlock = { throw testException }
 
         shouldThrow<CancellationException> { runCatchingWithoutCancellation { testBlock() } }
-
     }
 }

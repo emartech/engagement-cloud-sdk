@@ -23,5 +23,4 @@ class AndroidLanguageTagValidatorTests {
     fun testIsValid_shouldReturnFalse() = runTest {
         androidLanguageTagValidator.isValid("invalid") shouldBe false
     }
-
 }

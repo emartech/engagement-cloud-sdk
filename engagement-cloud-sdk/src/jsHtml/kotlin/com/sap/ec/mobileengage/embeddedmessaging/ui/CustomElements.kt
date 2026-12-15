@@ -21,7 +21,7 @@ external interface CustomElementLifecycle {
 @OptIn(ExperimentalJsExport::class)
 @JsExport
 abstract class ComposeCustomElement(
-    private val contentFactory: (ComposeCustomElement) -> @Composable (attributes: Map<String, String?>) -> Unit
+    private val contentFactory: (ComposeCustomElement) -> @Composable (attributes: Map<String, String?>) -> Unit,
 ) : CustomElementLifecycle {
     var element: HTMLElement? = null
     private var composition: Composition? = null
@@ -57,34 +57,38 @@ abstract class ComposeCustomElement(
     internal fun dispatchCustomEvent(eventName: String) {
         element?.dispatchEvent(
             CustomEvent(
-                EventType(eventName), CustomEventInit(
+                EventType(eventName),
+                CustomEventInit(
                     detail = js("{}"),
                     bubbles = true,
-                    cancelable = true
-                )
-            )
+                    cancelable = true,
+                ),
+            ),
         )
     }
 }
 
-class ECMessagingListElement : ComposeCustomElement({ _ ->
-    { attributes ->
-        val customMessageItemName = attributes["custom-message-item-element-name"]
-        val showFilters = attributes["hide-filters"] == null
-        ListPageView(
-            customMessageItemName,
-            showFilters = showFilters
-        )
-    }
-})
+class ECMessagingListElement :
+    ComposeCustomElement({ _ ->
+        { attributes ->
+            val customMessageItemName = attributes["custom-message-item-element-name"]
+            val showFilters = attributes["hide-filters"] == null
+            ListPageView(
+                customMessageItemName,
+                showFilters = showFilters,
+            )
+        }
+    })
 
-class ECMessagingCompactListElement : ComposeCustomElement({ self ->
-    { attributes ->
-        val customMessageItemName = attributes["custom-message-item-element-name"]
-        CompactListView(
-            customMessageItemName,
-            navigateToDetailedView = {
-                self.dispatchCustomEvent("navigate")
-            })
-    }
-})
+class ECMessagingCompactListElement :
+    ComposeCustomElement({ self ->
+        { attributes ->
+            val customMessageItemName = attributes["custom-message-item-element-name"]
+            CompactListView(
+                customMessageItemName,
+                navigateToDetailedView = {
+                    self.dispatchCustomEvent("navigate")
+                },
+            )
+        }
+    })

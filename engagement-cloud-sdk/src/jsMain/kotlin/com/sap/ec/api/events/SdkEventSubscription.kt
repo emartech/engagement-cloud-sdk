@@ -7,7 +7,6 @@ import kotlinx.coroutines.Job
 external interface SdkEventSubscriptionApi {
 
     fun unsubscribe()
-
 }
 
 class SdkEventSubscription(private val job: Job) : SdkEventSubscriptionApi {
@@ -15,5 +14,4 @@ class SdkEventSubscription(private val job: Job) : SdkEventSubscriptionApi {
     override fun unsubscribe() {
         job.cancel()
     }
-
 }

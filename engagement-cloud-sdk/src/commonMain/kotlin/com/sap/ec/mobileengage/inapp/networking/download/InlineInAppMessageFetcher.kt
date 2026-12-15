@@ -24,54 +24,50 @@ internal class InlineInAppMessageFetcher(
     private val networkClient: NetworkClientApi,
     private val urlFactory: UrlFactoryApi,
     private val json: Json,
-    private val sdkLogger: Logger
+    private val sdkLogger: Logger,
 ) : InlineInAppMessageFetcherApi {
 
-    override suspend fun fetch(viewId: String): InAppMessage? {
-        return try {
-            val url = urlFactory.create(ECUrlType.FetchInlineInAppMessages)
-            val requestBody = json.encodeToString(InlineMessageRequest(viewIds = listOf(viewId)))
-            val request = UrlRequest(url, HttpMethod.Post, requestBody)
+    override suspend fun fetch(viewId: String): InAppMessage? = try {
+        val url = urlFactory.create(ECUrlType.FetchInlineInAppMessages)
+        val requestBody = json.encodeToString(InlineMessageRequest(viewIds = listOf(viewId)))
+        val request = UrlRequest(url, HttpMethod.Post, requestBody)
 
-            val response = networkClient.send(request).getOrElse {
-                sdkLogger.error("Failed to fetch inline messages for viewId: $viewId", it)
-                null
-            }
-
-            response?.let {
-                createInAppFromResponse(response, viewId)
-            }
-        } catch (e: Exception) {
-            currentCoroutineContext().ensureActive()
-            sdkLogger.error(
-                "Exception occurred while fetching or decoding inline message for viewId: $viewId",
-                e
-            )
+        val response = networkClient.send(request).getOrElse {
+            sdkLogger.error("Failed to fetch inline messages for viewId: $viewId", it)
             null
         }
+
+        response?.let {
+            createInAppFromResponse(response, viewId)
+        }
+    } catch (e: Exception) {
+        currentCoroutineContext().ensureActive()
+        sdkLogger.error(
+            "Exception occurred while fetching or decoding inline message for viewId: $viewId",
+            e,
+        )
+        null
     }
 
-    private suspend fun createInAppFromResponse(response: Response, viewId: String): InAppMessage? {
-        return if (response.status.value == 204) {
-            sdkLogger.debug("Received 204 No Content response for viewId: $viewId")
-            null
-        } else {
-            response.bodyAsText.let { body ->
-                val responseModel = json.decodeFromString<InlineMessageResponse>(body)
-                responseModel.inlineMessages?.find {
-                    it.viewId.equals(viewId, ignoreCase = true)
-                }?.let { inAppMessage ->
-                    if (inAppMessage.content.isEmpty()) {
-                        sdkLogger.debug("Inline message content is empty for viewId: $viewId")
-                        null
-                    } else {
-                        sdkLogger.debug("Successfully fetched inline message for viewId: $viewId")
-                        InAppMessage(
-                            type = parseInAppType(inAppMessage.type),
-                            trackingInfo = inAppMessage.trackingInfo,
-                            content = inAppMessage.content
-                        )
-                    }
+    private suspend fun createInAppFromResponse(response: Response, viewId: String): InAppMessage? = if (response.status.value == 204) {
+        sdkLogger.debug("Received 204 No Content response for viewId: $viewId")
+        null
+    } else {
+        response.bodyAsText.let { body ->
+            val responseModel = json.decodeFromString<InlineMessageResponse>(body)
+            responseModel.inlineMessages?.find {
+                it.viewId.equals(viewId, ignoreCase = true)
+            }?.let { inAppMessage ->
+                if (inAppMessage.content.isEmpty()) {
+                    sdkLogger.debug("Inline message content is empty for viewId: $viewId")
+                    null
+                } else {
+                    sdkLogger.debug("Successfully fetched inline message for viewId: $viewId")
+                    InAppMessage(
+                        type = parseInAppType(inAppMessage.type),
+                        trackingInfo = inAppMessage.trackingInfo,
+                        content = inAppMessage.content,
+                    )
                 }
             }
         }
@@ -94,12 +90,12 @@ internal class InlineInAppMessageFetcher(
                     val richContentRequest = UrlRequest(
                         Url(richContentUrl),
                         HttpMethod.Get,
-                        headers = mapOf(HttpHeaders.ContentType to ContentType.Text.Html.toString())
+                        headers = mapOf(HttpHeaders.ContentType to ContentType.Text.Html.toString()),
                     )
                     genericClient.send(richContentRequest).getOrElse {
                         sdkLogger.error(
                             "Failed to fetch RichContent for embedded message from url: $richContentUrl",
-                            it
+                            it,
                         )
                         return null
                     }.bodyAsText.let {
@@ -107,7 +103,7 @@ internal class InlineInAppMessageFetcher(
                         InAppMessage(
                             type = InAppType.EMBEDDED_MESSAGING,
                             trackingInfo = trackingInfo,
-                            content = it
+                            content = it,
                         )
                     }
                 }
@@ -119,11 +115,9 @@ internal class InlineInAppMessageFetcher(
         }
     }
 
-    private fun parseInAppType(type: String): InAppType {
-        return when (type.lowercase()) {
-            "inline" -> InAppType.INLINE
-            "overlay" -> InAppType.OVERLAY
-            else -> InAppType.OVERLAY
-        }
+    private fun parseInAppType(type: String): InAppType = when (type.lowercase()) {
+        "inline" -> InAppType.INLINE
+        "overlay" -> InAppType.OVERLAY
+        else -> InAppType.OVERLAY
     }
 }

@@ -43,7 +43,7 @@ class RegisterInstancesStateTests {
             mockInAppApi,
             mockEmbeddedMessagingApi,
             mockRecommendationApi,
-            SdkLogger("TestLoggerName", mock(MockMode.autofill), logConfigHolder = mock())
+            SdkLogger("TestLoggerName", mock(MockMode.autofill), logConfigHolder = mock()),
         )
     }
 
@@ -54,7 +54,6 @@ class RegisterInstancesStateTests {
 
     @Test
     fun testActive_should_call_registerOnContext_on_instances() = runTest {
-
         registerInstancesState.active() shouldBe Result.success(Unit)
 
         verifySuspend { mockEventTrackerApi.registerOnContext() }

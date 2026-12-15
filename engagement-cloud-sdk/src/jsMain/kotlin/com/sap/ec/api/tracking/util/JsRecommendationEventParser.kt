@@ -1,6 +1,5 @@
 package com.sap.ec.api.tracking.util
 
-import com.sap.ec.recommendation.models.tracking.TrackedRecommendationEvent
 import com.sap.ec.api.tracking.model.JsCartEventValidationData
 import com.sap.ec.api.tracking.model.JsCategoryViewEventValidationData
 import com.sap.ec.api.tracking.model.JsItemViewEventValidationData
@@ -23,6 +22,7 @@ import com.sap.ec.recommendation.models.tracking.ItemViewEvent
 import com.sap.ec.recommendation.models.tracking.PurchaseEvent
 import com.sap.ec.recommendation.models.tracking.SearchEvent
 import com.sap.ec.recommendation.models.tracking.TagEvent
+import com.sap.ec.recommendation.models.tracking.TrackedRecommendationEvent
 
 
 private val possibleRecommendationEventTypes =
@@ -34,7 +34,7 @@ private val validRecommendationEventTypesString =
 internal fun parseRecommendationEvent(event: JsRecommendationEvent): TrackedRecommendationEvent {
     if (!possibleRecommendationEventTypes.contains(event.recommendationEventType)) {
         throw IllegalArgumentException(
-            "Invalid recommendation event type: ${event.recommendationEventType}. Valid types are: $validRecommendationEventTypesString"
+            "Invalid recommendation event type: ${event.recommendationEventType}. Valid types are: $validRecommendationEventTypesString",
         )
     }
     return when (JsRecommendationEventType.valueOf(event.recommendationEventType)) {
@@ -74,19 +74,18 @@ internal fun parseRecommendationEvent(event: JsRecommendationEvent): TrackedReco
             val event = event.parseWithValidation<JsTagEventValidationData, JsTagEvent>()
             TagEvent(
                 tag = event.tag,
-                attributes = parseAttributesMap(event.attributes).ifEmpty { null })
+                attributes = parseAttributesMap(event.attributes).ifEmpty { null },
+            )
         }
     }
 }
 
 @OptIn(ExperimentalWasmJsInterop::class)
-private fun Array<JsCartItem>.toCartItems(): List<CartItem> {
-    return this.map { jsCartItem ->
-        CartItem(
-            itemId = jsCartItem.itemId,
-            price = jsCartItem.price,
-            quantity = jsCartItem.quantity
-        )
-    }
+private fun Array<JsCartItem>.toCartItems(): List<CartItem> = this.map { jsCartItem ->
+    CartItem(
+        itemId = jsCartItem.itemId,
+        price = jsCartItem.price,
+        quantity = jsCartItem.quantity,
+    )
 }
 

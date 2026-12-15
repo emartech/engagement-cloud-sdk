@@ -5,7 +5,9 @@ import com.sap.ec.api.generic.GenericApi
 import com.sap.ec.context.SdkContextApi
 import com.sap.ec.networking.clients.embedded.messaging.model.Category
 
-internal interface EmbeddedMessagingInstance : EmbeddedMessagingInternalApi, Activatable
+internal interface EmbeddedMessagingInstance :
+    EmbeddedMessagingInternalApi,
+    Activatable
 
 internal class EmbeddedMessaging<Logging : EmbeddedMessagingInstance, Gatherer : EmbeddedMessagingInstance, Internal : EmbeddedMessagingInstance>(
     logging: Logging,
@@ -13,11 +15,12 @@ internal class EmbeddedMessaging<Logging : EmbeddedMessagingInstance, Gatherer :
     internal: Internal,
     sdkContext: SdkContextApi,
 ) : GenericApi<Logging, Gatherer, Internal>(
-    logging,
-    gatherer,
-    internal,
-    sdkContext
-), EmbeddedMessagingApi {
+        logging,
+        gatherer,
+        internal,
+        sdkContext,
+    ),
+    EmbeddedMessagingApi {
 
     override val categories: List<Category>
         get() = activeInstance<EmbeddedMessagingInternalApi>().categories

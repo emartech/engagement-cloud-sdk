@@ -19,14 +19,12 @@ import io.ktor.client.engine.config
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.plugins.HttpRequestRetry
-
 import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.URLBuilder
 import io.ktor.http.headersOf
-
 import io.ktor.utils.io.ByteReadChannel
 import kotlinx.coroutines.test.runTest
 import kotlinx.io.IOException
@@ -53,15 +51,15 @@ class GenericNetworkClientTests {
             urlString,
             HttpMethod.Post,
             json.encodeToString(testData),
-            headers = mapOf("Content-Type" to "application/json")
+            headers = mapOf("Content-Type" to "application/json"),
         )
         val expectedResponse = Result.success(
             Response(
                 request,
                 HttpStatusCode.OK,
                 headersOf(HttpHeaders.ContentType, "application/json"),
-                json.encodeToString(testData)
-            )
+                json.encodeToString(testData),
+            ),
         )
 
         val response: Result<Response> = genericNetworkClient.send(request)
@@ -76,15 +74,15 @@ class GenericNetworkClientTests {
             urlString,
             HttpMethod.Post,
             json.encodeToString(testData),
-            null
+            null,
         )
         val expectedResponse = Result.success(
             Response(
                 request,
                 HttpStatusCode.OK,
                 Headers.Empty,
-                json.encodeToString(testData)
-            )
+                json.encodeToString(testData),
+            ),
         )
 
         val response: Result<Response> = genericNetworkClient.send(request)
@@ -99,13 +97,13 @@ class GenericNetworkClientTests {
             urlString,
             HttpMethod.Post,
             null,
-            null
+            null,
         )
         val expectedResponse = Response(
             request,
             HttpStatusCode.OK,
             Headers.Empty,
-            ""
+            "",
         )
 
         val response: Result<Response> = genericNetworkClient.send(request)
@@ -121,7 +119,7 @@ class GenericNetworkClientTests {
             urlString,
             HttpMethod.Get,
             null,
-            mapOf("Content-Type" to "application/json")
+            mapOf("Content-Type" to "application/json"),
         )
 
         val response: Result<Response> = genericNetworkClient.send(request)
@@ -130,71 +128,74 @@ class GenericNetworkClientTests {
     }
 
     @Test
-    fun testSend_returnWithFailureResultWithNetworkIOException_whenThereIsNoInternetConnection_andIOExceptionIsThrown() =
-        runTest {
-            val genericNetworkClient = GenericNetworkClient(
-                HttpClient(MockEngine {
+    fun testSend_returnWithFailureResultWithNetworkIOException_whenThereIsNoInternetConnection_andIOExceptionIsThrown() = runTest {
+        val genericNetworkClient = GenericNetworkClient(
+            HttpClient(
+                MockEngine {
                     throw IOException("No internet connection")
-                }),
-                sdkLogger = mock(MockMode.autofill)
-            )
-            val urlString =
-                URLBuilder("https://denna.gservice.emarsys.net/customResponseCode/500").build()
-            val request = UrlRequest(
-                urlString,
-                HttpMethod.Get,
-                null,
-                mapOf("Content-Type" to "application/json")
-            )
-            val response: Result<Response> = genericNetworkClient.send(request)
+                },
+            ),
+            sdkLogger = mock(MockMode.autofill),
+        )
+        val urlString =
+            URLBuilder("https://denna.gservice.emarsys.net/customResponseCode/500").build()
+        val request = UrlRequest(
+            urlString,
+            HttpMethod.Get,
+            null,
+            mapOf("Content-Type" to "application/json"),
+        )
+        val response: Result<Response> = genericNetworkClient.send(request)
 
-            response.exceptionOrNull() should beInstanceOf(SdkException.NetworkIOException::class)
-        }
+        response.exceptionOrNull() should beInstanceOf(SdkException.NetworkIOException::class)
+    }
 
     @Test
-    fun testSend_returnWithFailureResultWithNetworkIOException_whenThereIsNoInternetConnection_andThrowableIsThrown() =
-        runTest {
-            val genericNetworkClient = GenericNetworkClient(
-                HttpClient(MockEngine {
+    fun testSend_returnWithFailureResultWithNetworkIOException_whenThereIsNoInternetConnection_andThrowableIsThrown() = runTest {
+        val genericNetworkClient = GenericNetworkClient(
+            HttpClient(
+                MockEngine {
                     throw Throwable("No internet connection")
-                }),
-                sdkLogger = mock(MockMode.autofill)
-            )
-            val urlString =
-                URLBuilder("https://denna.gservice.emarsys.net/customResponseCode/500").build()
-            val request = UrlRequest(
-                urlString,
-                HttpMethod.Get,
-                null,
-                mapOf("Content-Type" to "application/json")
-            )
+                },
+            ),
+            sdkLogger = mock(MockMode.autofill),
+        )
+        val urlString =
+            URLBuilder("https://denna.gservice.emarsys.net/customResponseCode/500").build()
+        val request = UrlRequest(
+            urlString,
+            HttpMethod.Get,
+            null,
+            mapOf("Content-Type" to "application/json"),
+        )
 
-            val response: Result<Response> = genericNetworkClient.send(request)
+        val response: Result<Response> = genericNetworkClient.send(request)
 
-            response.exceptionOrNull() should beInstanceOf(SdkException.NetworkIOException::class)
-        }
+        response.exceptionOrNull() should beInstanceOf(SdkException.NetworkIOException::class)
+    }
 
     @Test
-    fun testSend_returnWithFailureResult_whenThereIsNoInternetConnection_andExceptionIsThrown() =
-        runTest {
-            val genericNetworkClient = GenericNetworkClient(
-                HttpClient(MockEngine {
+    fun testSend_returnWithFailureResult_whenThereIsNoInternetConnection_andExceptionIsThrown() = runTest {
+        val genericNetworkClient = GenericNetworkClient(
+            HttpClient(
+                MockEngine {
                     throw Exception("No internet connection")
-                }),
-                sdkLogger = mock(MockMode.autofill)
-            )
-            val urlString =
-                URLBuilder("https://denna.gservice.emarsys.net/customResponseCode/500").build()
-            val request = UrlRequest(
-                urlString,
-                HttpMethod.Get,
-                null,
-                mapOf("Content-Type" to "application/json")
-            )
-            val response: Result<Response> = genericNetworkClient.send(request)
+                },
+            ),
+            sdkLogger = mock(MockMode.autofill),
+        )
+        val urlString =
+            URLBuilder("https://denna.gservice.emarsys.net/customResponseCode/500").build()
+        val request = UrlRequest(
+            urlString,
+            HttpMethod.Get,
+            null,
+            mapOf("Content-Type" to "application/json"),
+        )
+        val response: Result<Response> = genericNetworkClient.send(request)
 
-            response.exceptionOrNull() should beInstanceOf(SdkException.NetworkIOException::class)
-        }
+        response.exceptionOrNull() should beInstanceOf(SdkException.NetworkIOException::class)
+    }
 
     @Test
     fun testSend_should_send_request_that_fails_withRetries() = runTest {
@@ -204,7 +205,7 @@ class GenericNetworkClientTests {
                     respond(
                         ByteReadChannel("""{"eventName":"test"}"""),
                         status = HttpStatusCode.InternalServerError,
-                        headers = Headers.Empty
+                        headers = Headers.Empty,
                     )
                 }
             }
@@ -226,7 +227,7 @@ class GenericNetworkClientTests {
             urlString,
             HttpMethod.Get,
             null,
-            mapOf("Content-Type" to "application/json")
+            mapOf("Content-Type" to "application/json"),
         )
 
         val response: Result<Response> = genericNetworkClient.send(request)
@@ -245,7 +246,7 @@ class GenericNetworkClientTests {
                     respond(
                         ByteReadChannel(json.encodeToString(testData)),
                         status = HttpStatusCode.InternalServerError,
-                        headers = Headers.Empty
+                        headers = Headers.Empty,
                     )
                 }
             }
@@ -268,15 +269,15 @@ class GenericNetworkClientTests {
             urlString,
             HttpMethod.Get,
             null,
-            mapOf("Content-Type" to "application/json")
+            mapOf("Content-Type" to "application/json"),
         )
         val expectedResponse = Result.success(
             Response(
                 request,
                 HttpStatusCode.OK,
                 Headers.Empty,
-                json.encodeToString(testData)
-            )
+                json.encodeToString(testData),
+            ),
         )
         val response: Result<Response> = genericNetworkClient.send(request)
         response shouldBe expectedResponse
@@ -290,7 +291,7 @@ class GenericNetworkClientTests {
         val httpClient = MockHttpClientFactory.create(
             responseStatus,
             headers,
-            body
+            body,
         )
 
         genericNetworkClient = GenericNetworkClient(httpClient, sdkLogger = mock(MockMode.autofill))

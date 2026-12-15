@@ -33,15 +33,11 @@ object EngagementCloud {
         SdkKoinIsolationContext.init()
     }
 
-    internal suspend fun runInitOrganizer() {
-        return koin.get<InitOrganizerApi>().init()
-    }
+    internal suspend fun runInitOrganizer() = koin.get<InitOrganizerApi>().init()
 
-    suspend fun initialize(): Result<Unit> {
-        return runCatchingWithoutCancellation {
-            initDI()
-            runInitOrganizer()
-        }
+    suspend fun initialize(): Result<Unit> = runCatchingWithoutCancellation {
+        initDI()
+        runInitOrganizer()
     }
 
     /**

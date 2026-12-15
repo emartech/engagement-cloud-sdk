@@ -41,101 +41,97 @@ class SdkEventWaiterTests {
     }
 
     @Test
-    fun await_shouldReturn_answerResponse_immediately_whenSdkEvent_isAlreadyAnAnswerResponse() =
-        runTest {
-            val prebuiltResponse = SdkEvent.Internal.Sdk.Answer.Response(
-                ORIGIN_ID_1,
-                testEventResult2
-            )
+    fun await_shouldReturn_answerResponse_immediately_whenSdkEvent_isAlreadyAnAnswerResponse() = runTest {
+        val prebuiltResponse = SdkEvent.Internal.Sdk.Answer.Response(
+            ORIGIN_ID_1,
+            testEventResult2,
+        )
 
-            val testWaiter = SdkEventWaiter(mockSdkEventDistributor, prebuiltResponse, mockConnectionStatus)
+        val testWaiter = SdkEventWaiter(mockSdkEventDistributor, prebuiltResponse, mockConnectionStatus)
 
+        val result = testWaiter.await<Result<Unit>>()
+
+        result shouldBe prebuiltResponse
+    }
+
+    @Test
+    fun await_shouldReturn_answerResponse_whenAMatchingEventIsEmitted_andConnectionStatus_isTrue() = runTest {
+        sdkEvent = SdkEvent.Internal.Sdk.AppStart(id = ORIGIN_ID_1)
+
+        val testAnswer = SdkEvent.Internal.Sdk.Answer.Response(
+            ORIGIN_ID_1,
+            testEventResult,
+        )
+
+        everySuspend { mockConnectionStatus.value } returns true
+        everySuspend { mockSdkEventDistributor.sdkEventFlow } returns sharedFlow
+
+        val testWaiter = SdkEventWaiter(mockSdkEventDistributor, sdkEvent, mockConnectionStatus)
+
+        backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            val actualResult = testWaiter.await<Result<Unit>>()
+            actualResult shouldBe testAnswer
+        }
+
+        sharedFlow.emit(testAnswer)
+    }
+
+    @Test
+    fun await_shouldReturn_answerResponse_whenAMatchingEventIsEmitted_andIgnoreOtherResults_andConnectionStatus_isTrue() = runTest {
+        sdkEvent = SdkEvent.Internal.Sdk.AppStart(id = ORIGIN_ID_1)
+
+        val testAnswer = SdkEvent.Internal.Sdk.Answer.Response(
+            ORIGIN_ID_1,
+            testEventResult,
+        )
+        val testAnswer2 = SdkEvent.Internal.Sdk.Answer.Response(
+            ORIGIN_ID_2,
+            testEventResult2,
+        )
+
+        everySuspend { mockConnectionStatus.value } returns true
+        everySuspend { mockSdkEventDistributor.sdkEventFlow } returns sharedFlow
+
+        val testWaiter = SdkEventWaiter(mockSdkEventDistributor, sdkEvent, mockConnectionStatus)
+
+        backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
             val result = testWaiter.await<Result<Unit>>()
-
-            result shouldBe prebuiltResponse
+            result.result shouldBe testEventResult
         }
+
+        sharedFlow.emit(testAnswer2)
+
+        sharedFlow.emit(testAnswer)
+    }
 
     @Test
-    fun await_shouldReturn_answerResponse_whenAMatchingEventIsEmitted_andConnectionStatus_isTrue() =
-        runTest {
-            sdkEvent = SdkEvent.Internal.Sdk.AppStart(id = ORIGIN_ID_1)
+    fun await_shouldReturnFailureResponse_whenTimeoutExpires() = runTest {
+        sdkEvent = SdkEvent.Internal.Sdk.AppStart(id = ORIGIN_ID_1)
+        everySuspend { mockConnectionStatus.value } returns true
+        everySuspend { mockSdkEventDistributor.sdkEventFlow } returns sharedFlow
+        val testWaiter = SdkEventWaiter(mockSdkEventDistributor, sdkEvent, mockConnectionStatus)
 
-            val testAnswer = SdkEvent.Internal.Sdk.Answer.Response(
-                ORIGIN_ID_1,
-                testEventResult
-            )
-
-            everySuspend { mockConnectionStatus.value } returns true
-            everySuspend { mockSdkEventDistributor.sdkEventFlow } returns sharedFlow
-
-            val testWaiter = SdkEventWaiter(mockSdkEventDistributor, sdkEvent, mockConnectionStatus)
-
-            backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
-                val actualResult = testWaiter.await<Result<Unit>>()
-                actualResult shouldBe testAnswer
-            }
-
-            sharedFlow.emit(testAnswer)
+        val result = backgroundScope.async {
+            testWaiter.await<Result<Unit>>(1.milliseconds)
         }
+        advanceTimeBy(1L.milliseconds)
+
+        result.await().result.isFailure shouldBe true
+    }
 
     @Test
-    fun await_shouldReturn_answerResponse_whenAMatchingEventIsEmitted_andIgnoreOtherResults_andConnectionStatus_isTrue() =
-        runTest {
-            sdkEvent = SdkEvent.Internal.Sdk.AppStart(id = ORIGIN_ID_1)
+    fun await_shouldReturn_answerResponse_withFailureResult_whenEventIsWaited_andConnectionStatus_isFalse() = runTest {
+        sdkEvent = SdkEvent.Internal.Sdk.AppStart(id = ORIGIN_ID_1)
 
-            val testAnswer = SdkEvent.Internal.Sdk.Answer.Response(
-                ORIGIN_ID_1,
-                testEventResult
-            )
-            val testAnswer2 = SdkEvent.Internal.Sdk.Answer.Response(
-                ORIGIN_ID_2,
-                testEventResult2
-            )
+        everySuspend { mockConnectionStatus.value } returns false
+        everySuspend { mockSdkEventDistributor.sdkEventFlow } returns sharedFlow
 
-            everySuspend { mockConnectionStatus.value } returns true
-            everySuspend { mockSdkEventDistributor.sdkEventFlow } returns sharedFlow
+        val testWaiter = SdkEventWaiter(mockSdkEventDistributor, sdkEvent, mockConnectionStatus)
 
-            val testWaiter = SdkEventWaiter(mockSdkEventDistributor, sdkEvent, mockConnectionStatus)
+        val result = testWaiter.await<Result<Unit>>()
 
-            backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
-                val result = testWaiter.await<Result<Unit>>()
-                result.result shouldBe testEventResult
-            }
-
-            sharedFlow.emit(testAnswer2)
-
-            sharedFlow.emit(testAnswer)
-        }
-
-    @Test
-    fun await_shouldReturnFailureResponse_whenTimeoutExpires() =
-        runTest {
-            sdkEvent = SdkEvent.Internal.Sdk.AppStart(id = ORIGIN_ID_1)
-            everySuspend { mockConnectionStatus.value } returns true
-            everySuspend { mockSdkEventDistributor.sdkEventFlow } returns sharedFlow
-            val testWaiter = SdkEventWaiter(mockSdkEventDistributor, sdkEvent, mockConnectionStatus)
-
-            val result = backgroundScope.async {
-                testWaiter.await<Result<Unit>>(1.milliseconds)
-            }
-            advanceTimeBy(1L.milliseconds)
-
-            result.await().result.isFailure shouldBe true
-        }
-
-    @Test
-    fun await_shouldReturn_answerResponse_withFailureResult_whenEventIsWaited_andConnectionStatus_isFalse() =
-        runTest {
-            sdkEvent = SdkEvent.Internal.Sdk.AppStart(id = ORIGIN_ID_1)
-
-            everySuspend { mockConnectionStatus.value } returns false
-            everySuspend { mockSdkEventDistributor.sdkEventFlow } returns sharedFlow
-
-            val testWaiter = SdkEventWaiter(mockSdkEventDistributor, sdkEvent, mockConnectionStatus)
-
-            val result = testWaiter.await<Result<Unit>>()
-
-            result.result.isFailure shouldBe true
-            result.result.exceptionOrNull()?.message shouldBe "No internet connection. Event: ${sdkEvent.type} is stored and will be processed when connection is restored."
-        }
+        result.result.isFailure shouldBe true
+        result.result.exceptionOrNull()?.message shouldBe
+            "No internet connection. Event: ${sdkEvent.type} is stored and will be processed when connection is restored."
+    }
 }

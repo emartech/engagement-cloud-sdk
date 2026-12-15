@@ -94,21 +94,21 @@ internal class IosPushInternalTests {
             SilentPushUserInfo(
                 ems = Ems(
                     version = "testVersion",
-                    trackingInfo = "testTrackingInfo"
+                    trackingInfo = "testTrackingInfo",
                 ),
                 notification = SilentNotification(
                     silent = true,
                     actions = emptyList(),
                     badgeCount = BadgeCount(SET, 42),
-                    reporting = DEFAULT_REPORTING
-                )
-            )
+                    reporting = DEFAULT_REPORTING,
+                ),
+            ),
         )
 
         val pushCalls = mutableListOf(
             REGISTER_PUSH_TOKEN,
             CLEAR_PUSH_TOKEN,
-            HANDLE_SILENT_MESSAGE_WITH_USER_INFO
+            HANDLE_SILENT_MESSAGE_WITH_USER_INFO,
 
         )
     }
@@ -143,7 +143,7 @@ internal class IosPushInternalTests {
             ThreadSafePersistentStore(STORE_ID, mockStorage, PushCall.serializer())
         sdkStateFlow = MutableStateFlow(SdkState.Active)
         everySuspend { mockSdkContext.getSdkConfig() } returns TestEngagementCloudSDKConfig(
-            TEST_APPLICATION_CODE
+            TEST_APPLICATION_CODE,
         )
         every { mockSdkContext.currentSdkState } returns sdkStateFlow
         mockActionFactory = mock()
@@ -172,7 +172,7 @@ internal class IosPushInternalTests {
             mockSdkLogger,
             mockSdkEventDistributor,
             mockOperationalEventDistributor,
-            mockUuidProvider
+            mockUuidProvider,
         )
 
         testDelegate1 = object : NSObject(), UNUserNotificationCenterDelegateProtocol {}
@@ -190,7 +190,7 @@ internal class IosPushInternalTests {
             BasicOpenExternalUrlActionModel(REPORTING, url = "https://www.emarsys.com")
         val notificationOpenedActionModel = NotificationOpenedActionModel(
             REPORTING,
-            TRACKING_INFO
+            TRACKING_INFO,
         )
         val mockAction: Action<Unit> = mock(MockMode.autoUnit)
         val mockReportingAction: Action<Unit> = mock(MockMode.autoUnit)
@@ -203,9 +203,9 @@ internal class IosPushInternalTests {
             defaultAction = mapOf(
                 "type" to "OpenExternalUrl",
                 "reporting" to REPORTING,
-                "url" to "https://www.emarsys.com"
+                "url" to "https://www.emarsys.com",
             ),
-            actions = null
+            actions = null,
         )
 
         iosPushInternal.didReceiveNotificationResponse(actionIdentifier, userInfo) {}
@@ -225,7 +225,7 @@ internal class IosPushInternalTests {
             "testId",
             reporting = REPORTING,
             title = "testTitle",
-            url = "https://www.emarsys.com"
+            url = "https://www.emarsys.com",
         )
         val action = OpenExternalUrlAction(actionModel, mockUrlOpener)
 
@@ -237,7 +237,7 @@ internal class IosPushInternalTests {
             "id" to "testId2",
             "title" to "testTitle2",
             "reporting" to REPORTING2,
-            "url" to "https://www.sap.com"
+            "url" to "https://www.sap.com",
         )
         val actions = listOf(
             mapOf(
@@ -245,12 +245,12 @@ internal class IosPushInternalTests {
                 "id" to "testId",
                 "title" to "testTitle",
                 "reporting" to REPORTING,
-                "url" to "https://www.emarsys.com"
-            )
+                "url" to "https://www.emarsys.com",
+            ),
         )
         val userInfo = createUserInfoMap(
             defaultActionMap,
-            actions
+            actions,
         )
 
         iosPushInternal.didReceiveNotificationResponse(actionIdentifier, userInfo) {}
@@ -272,11 +272,11 @@ internal class IosPushInternalTests {
         val actionModel =
             BasicPushToInAppActionModel(
                 reporting = REPORTING,
-                payload = PushToInAppPayload(url)
+                payload = PushToInAppPayload(url),
             )
         val action = PushToInappAction(
             actionModel,
-            mockPushToInAppHandler
+            mockPushToInAppHandler,
         )
 
         everySuspend { mockActionFactory.create(any()) } sequentially {
@@ -293,9 +293,9 @@ internal class IosPushInternalTests {
                 "id" to UUID,
                 "reporting" to REPORTING,
                 "payload" to mapOf(
-                    "url" to url
-                )
-            )
+                    "url" to url,
+                ),
+            ),
         )
 
         iosPushInternal.didReceiveNotificationResponse(actionIdentifier, userInfo) {}
@@ -315,8 +315,8 @@ internal class IosPushInternalTests {
             mockActionFactory.create(
                 NotificationOpenedActionModel(
                     DEFAULT_REPORTING,
-                    TRACKING_INFO
-                )
+                    TRACKING_INFO,
+                ),
             )
         } returns mock()
         val userInfo = createUserInfoMap(
@@ -324,8 +324,8 @@ internal class IosPushInternalTests {
             null,
             badgeCount = mapOf(
                 "method" to "set",
-                "value" to 42
-            )
+                "value" to 42,
+            ),
         )
         everySuspend { mockBadgeCountHandler.handle(any()) } returns Unit
         val expectedBadgeCount = BadgeCount(SET, 42)
@@ -346,7 +346,7 @@ internal class IosPushInternalTests {
             id = "testId",
             reporting = REPORTING,
             title = "testTitle",
-            url = "https://www.emarsys.com"
+            url = "https://www.emarsys.com",
         )
         val action = OpenExternalUrlAction(actionModel, mockUrlOpener)
 
@@ -359,19 +359,20 @@ internal class IosPushInternalTests {
 
         val actionIdentifier = "testId"
         val userInfo = createUserInfoMap(
-            null, listOf(
+            null,
+            listOf(
                 mapOf(
                     "type" to "OpenExternalUrl",
                     "id" to "testId",
                     "title" to "testTitle",
                     "reporting" to REPORTING,
-                    "url" to "https://www.emarsys.com"
-                )
-            )
+                    "url" to "https://www.emarsys.com",
+                ),
+            ),
         )
         val buttonClickedActionModel = BasicPushButtonClickedActionModel(
             actionModel.reporting,
-            TRACKING_INFO
+            TRACKING_INFO,
         )
         val reportingAction = ReportingAction(buttonClickedActionModel, mock(MockMode.autoUnit))
 
@@ -388,104 +389,102 @@ internal class IosPushInternalTests {
     }
 
     @Test
-    fun `didReceiveNotificationResponse should report defaultAction`() =
-        runTest {
-            val mockUrlOpener: ExternalUrlOpenerApi = mock()
-            val actionModel =
-                BasicOpenExternalUrlActionModel(REPORTING, url = "https://www.emarsys.com")
-            val action = OpenExternalUrlAction(actionModel, mockUrlOpener)
+    fun `didReceiveNotificationResponse should report defaultAction`() = runTest {
+        val mockUrlOpener: ExternalUrlOpenerApi = mock()
+        val actionModel =
+            BasicOpenExternalUrlActionModel(REPORTING, url = "https://www.emarsys.com")
+        val action = OpenExternalUrlAction(actionModel, mockUrlOpener)
 
-            everySuspend { mockActionFactory.create(actionModel) } returns action
-            everySuspend { mockUrlOpener.open(any()) } returns Unit
+        everySuspend { mockActionFactory.create(actionModel) } returns action
+        everySuspend { mockUrlOpener.open(any()) } returns Unit
 
-            val actionIdentifier = UNNotificationDefaultActionIdentifier
-            val userInfo = createUserInfoMap(
-                defaultAction = mapOf(
+        val actionIdentifier = UNNotificationDefaultActionIdentifier
+        val userInfo = createUserInfoMap(
+            defaultAction = mapOf(
+                "type" to "OpenExternalUrl",
+                "reporting" to REPORTING,
+                "url" to "https://www.emarsys.com",
+            ),
+            actions = listOf(
+                mapOf(
                     "type" to "OpenExternalUrl",
+                    "id" to "testId",
+                    "title" to "testTitle",
                     "reporting" to REPORTING,
-                    "url" to "https://www.emarsys.com"
+                    "url" to "https://www.emarsys.com",
                 ),
-                actions = listOf(
-                    mapOf(
-                        "type" to "OpenExternalUrl",
-                        "id" to "testId",
-                        "title" to "testTitle",
-                        "reporting" to REPORTING,
-                        "url" to "https://www.emarsys.com"
-                    )
-                )
+            ),
+        )
+
+        val notificationOpenedActionModel =
+            NotificationOpenedActionModel(
+                REPORTING,
+                TRACKING_INFO,
             )
 
-            val notificationOpenedActionModel =
-                NotificationOpenedActionModel(
-                    REPORTING,
-                    TRACKING_INFO
-                )
+        val reportingAction = ReportingAction(notificationOpenedActionModel, mock())
 
-            val reportingAction = ReportingAction(notificationOpenedActionModel, mock())
+        everySuspend { mockActionFactory.create(notificationOpenedActionModel) } returns reportingAction
 
-            everySuspend { mockActionFactory.create(notificationOpenedActionModel) } returns reportingAction
+        iosPushInternal.didReceiveNotificationResponse(actionIdentifier, userInfo) {}
 
-            iosPushInternal.didReceiveNotificationResponse(actionIdentifier, userInfo) {}
+        advanceUntilIdle()
 
-            advanceUntilIdle()
-
-            verifySuspend {
-                mockActionFactory.create(actionModel)
-                mockActionHandler.handleActions(listOf(reportingAction), action)
-            }
+        verifySuspend {
+            mockActionFactory.create(actionModel)
+            mockActionHandler.handleActions(listOf(reportingAction), action)
         }
+    }
 
     @Test
-    fun `didReceiveNotificationResponse should execute mandatory actions event if there was no action triggered`() =
-        runTest {
-            val actionIdentifier = UNNotificationDefaultActionIdentifier
-            val userInfo = createUserInfoMap(
-                defaultAction = null,
-                actions = null
-            )
+    fun `didReceiveNotificationResponse should execute mandatory actions event if there was no action triggered`() = runTest {
+        val actionIdentifier = UNNotificationDefaultActionIdentifier
+        val userInfo = createUserInfoMap(
+            defaultAction = null,
+            actions = null,
+        )
 
-            val notificationOpenedActionModel = NotificationOpenedActionModel(
-                DEFAULT_REPORTING,
-                TRACKING_INFO
-            )
+        val notificationOpenedActionModel = NotificationOpenedActionModel(
+            DEFAULT_REPORTING,
+            TRACKING_INFO,
+        )
 
-            val reportingAction = ReportingAction(notificationOpenedActionModel, mock())
+        val reportingAction = ReportingAction(notificationOpenedActionModel, mock())
 
-            everySuspend { mockActionFactory.create(notificationOpenedActionModel) } returns reportingAction
+        everySuspend { mockActionFactory.create(notificationOpenedActionModel) } returns reportingAction
 
-            iosPushInternal.didReceiveNotificationResponse(actionIdentifier, userInfo) {}
+        iosPushInternal.didReceiveNotificationResponse(actionIdentifier, userInfo) {}
 
-            advanceUntilIdle()
+        advanceUntilIdle()
 
-            verifySuspend {
-                mockActionHandler.handleActions(listOf(reportingAction), null)
-            }
+        verifySuspend {
+            mockActionHandler.handleActions(listOf(reportingAction), null)
         }
+    }
 
     @Test
     fun `handleMessageWithUserInfo should execute actions`() = runTest {
         val openExternalUrlActionModel = BasicOpenExternalUrlActionModel(
             reporting = REPORTING,
-            url = "https://www.emarsys.com"
+            url = "https://www.emarsys.com",
         )
         val appEventActionModel = BasicAppEventActionModel(
             REPORTING2,
             "name",
-            mapOf("key" to "value")
+            mapOf("key" to "value"),
         )
         val pushUserInfo =
             SilentPushUserInfo(
                 ems = Ems(
                     version = VERSION,
-                    trackingInfo = TRACKING_INFO
+                    trackingInfo = TRACKING_INFO,
                 ),
                 notification = SilentNotification(
                     actions = listOf(
                         appEventActionModel,
-                        openExternalUrlActionModel
+                        openExternalUrlActionModel,
                     ),
-                    reporting = DEFAULT_REPORTING
+                    reporting = DEFAULT_REPORTING,
                 ),
             )
 
@@ -510,13 +509,13 @@ internal class IosPushInternalTests {
         val userInfo = SilentPushUserInfo(
             ems = Ems(
                 version = VERSION,
-                trackingInfo = TRACKING_INFO
+                trackingInfo = TRACKING_INFO,
             ),
             notification = SilentNotification(
                 silent = true,
                 actions = emptyList(),
                 badgeCount = expectedBadgeCount,
-                reporting = DEFAULT_REPORTING
+                reporting = DEFAULT_REPORTING,
             ),
         )
         everySuspend { mockSdkEventDistributor.registerPublicEvent(any()) }
@@ -532,7 +531,7 @@ internal class IosPushInternalTests {
         val openExternalUrlActionModel =
             BasicOpenExternalUrlActionModel(
                 REPORTING,
-                "https://www.emarsys.com"
+                "https://www.emarsys.com",
             )
         val mockOpenExternalUrlAction = mock<Action<*>>()
         everySuspend { mockOpenExternalUrlAction.invoke() } returns Unit
@@ -540,13 +539,13 @@ internal class IosPushInternalTests {
         val userInfo = SilentPushUserInfo(
             ems = Ems(
                 version = VERSION,
-                trackingInfo = TRACKING_INFO
+                trackingInfo = TRACKING_INFO,
             ),
             notification = SilentNotification(
                 actions = listOf(
-                    openExternalUrlActionModel
+                    openExternalUrlActionModel,
                 ),
-                reporting = DEFAULT_REPORTING
+                reporting = DEFAULT_REPORTING,
             ),
         )
         everySuspend { mockActionFactory.create(openExternalUrlActionModel) } returns mockOpenExternalUrlAction
@@ -560,8 +559,8 @@ internal class IosPushInternalTests {
                 AppEvent(
                     id = UUID,
                     name = SILENT_PUSH_RECEIVED_EVENT_NAME,
-                    source = EventSource.Push
-                )
+                    source = EventSource.Push,
+                ),
             )
         }
     }
@@ -571,10 +570,10 @@ internal class IosPushInternalTests {
         val eventContainer = Capture.container<SdkEvent>()
         every { mockStorage.get(STORE_ID, any<KSerializer<List<Any>>>()) } returns pushCalls
         everySuspend { mockSdkEventDistributor.registerEvent(capture(eventContainer)) } returns mock(
-            MockMode.autofill
+            MockMode.autofill,
         )
         everySuspend { mockOperationalEventDistributor.registerEvent(capture(eventContainer)) } returns mock(
-            MockMode.autofill
+            MockMode.autofill,
         )
         everySuspend { mockBadgeCountHandler.handle(any()) } returns Unit
         val safeStore = ThreadSafePersistentStore(STORE_ID, mockStorage, PushCall.serializer())
@@ -590,7 +589,7 @@ internal class IosPushInternalTests {
             mockSdkLogger,
             mockSdkEventDistributor,
             mockOperationalEventDistributor,
-            mockUuidProvider
+            mockUuidProvider,
         )
 
         testInternal.activate()
@@ -607,22 +606,24 @@ internal class IosPushInternalTests {
     private fun createUserInfoMap(
         defaultAction: Map<String, Any>? = null,
         actions: List<Map<String, Any>>? = null,
-        badgeCount: Map<String, Any>? = null
-    ): Map<String, Any> {
-        return buildMap {
-            put(
-                "ems", mapOf(
-                    "version" to VERSION,
-                    "trackingInfo" to TRACKING_INFO
-                )
-            )
-            put("notification", buildMap {
+        badgeCount: Map<String, Any>? = null,
+    ): Map<String, Any> = buildMap {
+        put(
+            "ems",
+            mapOf(
+                "version" to VERSION,
+                "trackingInfo" to TRACKING_INFO,
+            ),
+        )
+        put(
+            "notification",
+            buildMap {
                 put("reporting", DEFAULT_REPORTING)
                 defaultAction?.let { put("defaultAction", it) }
                 actions?.let { put("actions", it) }
                 badgeCount?.let { put("badgeCount", it) }
-            })
-        }
+            },
+        )
     }
 
     // MARK: - Notification Delegate Registration Tests
@@ -742,12 +743,12 @@ internal class IosPushInternalTests {
         val registrations = listOf(
             NotificationCenterDelegateRegistration(
                 testDelegate1,
-                NotificationCenterDelegateRegistrationOptions(includeEngagementCloudMessages = false)
+                NotificationCenterDelegateRegistrationOptions(includeEngagementCloudMessages = false),
             ),
             NotificationCenterDelegateRegistration(
                 testDelegate2,
-                NotificationCenterDelegateRegistrationOptions(includeEngagementCloudMessages = true)
-            )
+                NotificationCenterDelegateRegistrationOptions(includeEngagementCloudMessages = true),
+            ),
         )
         val nonEcUserInfo = mapOf<Any?, Any?>("someKey" to "value")
 
@@ -762,12 +763,12 @@ internal class IosPushInternalTests {
         val registrations = listOf(
             NotificationCenterDelegateRegistration(
                 testDelegate1,
-                NotificationCenterDelegateRegistrationOptions(includeEngagementCloudMessages = false)
+                NotificationCenterDelegateRegistrationOptions(includeEngagementCloudMessages = false),
             ),
             NotificationCenterDelegateRegistration(
                 testDelegate2,
-                NotificationCenterDelegateRegistrationOptions(includeEngagementCloudMessages = true)
-            )
+                NotificationCenterDelegateRegistrationOptions(includeEngagementCloudMessages = true),
+            ),
         )
         val ecUserInfo = mapOf<Any?, Any?>("ems" to mapOf("version" to "1.0"))
 
@@ -782,12 +783,12 @@ internal class IosPushInternalTests {
         val registrations = listOf(
             NotificationCenterDelegateRegistration(
                 testDelegate1,
-                NotificationCenterDelegateRegistrationOptions(includeEngagementCloudMessages = false)
+                NotificationCenterDelegateRegistrationOptions(includeEngagementCloudMessages = false),
             ),
             NotificationCenterDelegateRegistration(
                 testDelegate2,
-                NotificationCenterDelegateRegistrationOptions(includeEngagementCloudMessages = false)
-            )
+                NotificationCenterDelegateRegistrationOptions(includeEngagementCloudMessages = false),
+            ),
         )
         val ecUserInfo = mapOf<Any?, Any?>("ems" to mapOf("version" to "1.0"))
 
@@ -801,12 +802,12 @@ internal class IosPushInternalTests {
         val registrations = listOf(
             NotificationCenterDelegateRegistration(
                 testDelegate1,
-                NotificationCenterDelegateRegistrationOptions(includeEngagementCloudMessages = true)
+                NotificationCenterDelegateRegistrationOptions(includeEngagementCloudMessages = true),
             ),
             NotificationCenterDelegateRegistration(
                 testDelegate2,
-                NotificationCenterDelegateRegistrationOptions(includeEngagementCloudMessages = true)
-            )
+                NotificationCenterDelegateRegistrationOptions(includeEngagementCloudMessages = true),
+            ),
         )
         val ecUserInfo = mapOf<Any?, Any?>("ems" to mapOf("version" to "1.0"))
 
@@ -826,204 +827,198 @@ internal class IosPushInternalTests {
     }
 
     @Test
-    fun `didReceiveNotificationResponse should always call completion handler even when parsing fails`() =
-        runTest {
-            var completionHandlerCalled = false
-            val invalidUserInfo = mapOf<String, Any>("invalid" to "data")
+    fun `didReceiveNotificationResponse should always call completion handler even when parsing fails`() = runTest {
+        var completionHandlerCalled = false
+        val invalidUserInfo = mapOf<String, Any>("invalid" to "data")
 
-            iosPushInternal.didReceiveNotificationResponse(
-                UNNotificationDefaultActionIdentifier,
-                invalidUserInfo
-            ) {
-                completionHandlerCalled = true
-            }
-
-            advanceUntilIdle()
-
-            completionHandlerCalled shouldBe true
+        iosPushInternal.didReceiveNotificationResponse(
+            UNNotificationDefaultActionIdentifier,
+            invalidUserInfo,
+        ) {
+            completionHandlerCalled = true
         }
+
+        advanceUntilIdle()
+
+        completionHandlerCalled shouldBe true
+    }
 
     @Test
-    fun `didReceiveNotificationResponse should always call completion handler on success`() =
-        runTest {
-            var completionHandlerCalled = false
-            val actionModel =
-                BasicOpenExternalUrlActionModel(REPORTING, url = "https://www.sap.com")
-            val notificationOpenedActionModel =
-                NotificationOpenedActionModel(REPORTING, TRACKING_INFO)
-            val mockAction: Action<Unit> = mock(MockMode.autoUnit)
-            val mockReportingAction: Action<Unit> = mock(MockMode.autoUnit)
+    fun `didReceiveNotificationResponse should always call completion handler on success`() = runTest {
+        var completionHandlerCalled = false
+        val actionModel =
+            BasicOpenExternalUrlActionModel(REPORTING, url = "https://www.sap.com")
+        val notificationOpenedActionModel =
+            NotificationOpenedActionModel(REPORTING, TRACKING_INFO)
+        val mockAction: Action<Unit> = mock(MockMode.autoUnit)
+        val mockReportingAction: Action<Unit> = mock(MockMode.autoUnit)
 
-            everySuspend { mockActionFactory.create(actionModel) } returns mockAction
-            everySuspend { mockActionFactory.create(notificationOpenedActionModel) } returns mockReportingAction
+        everySuspend { mockActionFactory.create(actionModel) } returns mockAction
+        everySuspend { mockActionFactory.create(notificationOpenedActionModel) } returns mockReportingAction
 
-            val userInfo = createUserInfoMap(
-                defaultAction = mapOf(
-                    "type" to "OpenExternalUrl",
-                    "reporting" to REPORTING,
-                    "url" to "https://www.sap.com"
-                ),
-                actions = null
-            )
+        val userInfo = createUserInfoMap(
+            defaultAction = mapOf(
+                "type" to "OpenExternalUrl",
+                "reporting" to REPORTING,
+                "url" to "https://www.sap.com",
+            ),
+            actions = null,
+        )
 
-            iosPushInternal.didReceiveNotificationResponse(
-                UNNotificationDefaultActionIdentifier,
-                userInfo
-            ) {
-                completionHandlerCalled = true
-            }
-
-            advanceUntilIdle()
-
-            completionHandlerCalled shouldBe true
+        iosPushInternal.didReceiveNotificationResponse(
+            UNNotificationDefaultActionIdentifier,
+            userInfo,
+        ) {
+            completionHandlerCalled = true
         }
+
+        advanceUntilIdle()
+
+        completionHandlerCalled shouldBe true
+    }
 
     @Test
-    fun `userNotificationCenterDelegate should process notification immediately when SDK is Active`() =
-        runTest {
-            sdkStateFlow.value = SdkState.Active
-            var handlerProcessed = false
-            val actionModel =
-                BasicOpenExternalUrlActionModel(REPORTING, url = "https://www.sap.com")
-            val notificationOpenedActionModel =
-                NotificationOpenedActionModel(REPORTING, TRACKING_INFO)
-            val mockAction: Action<Unit> = mock(MockMode.autoUnit)
-            val mockReportingAction: Action<Unit> = mock(MockMode.autoUnit)
+    fun `userNotificationCenterDelegate should process notification immediately when SDK is Active`() = runTest {
+        sdkStateFlow.value = SdkState.Active
+        var handlerProcessed = false
+        val actionModel =
+            BasicOpenExternalUrlActionModel(REPORTING, url = "https://www.sap.com")
+        val notificationOpenedActionModel =
+            NotificationOpenedActionModel(REPORTING, TRACKING_INFO)
+        val mockAction: Action<Unit> = mock(MockMode.autoUnit)
+        val mockReportingAction: Action<Unit> = mock(MockMode.autoUnit)
 
-            everySuspend { mockActionFactory.create(actionModel) } returns mockAction
-            everySuspend { mockActionFactory.create(notificationOpenedActionModel) } returns mockReportingAction
+        everySuspend { mockActionFactory.create(actionModel) } returns mockAction
+        everySuspend { mockActionFactory.create(notificationOpenedActionModel) } returns mockReportingAction
 
-            val userInfo = createUserInfoMap(
-                defaultAction = mapOf(
-                    "type" to "OpenExternalUrl",
-                    "reporting" to REPORTING,
-                    "url" to "https://www.sap.com"
-                ),
-                actions = null
-            )
+        val userInfo = createUserInfoMap(
+            defaultAction = mapOf(
+                "type" to "OpenExternalUrl",
+                "reporting" to REPORTING,
+                "url" to "https://www.sap.com",
+            ),
+            actions = null,
+        )
 
-            iosPushInternal.didReceiveNotificationResponse(
-                UNNotificationDefaultActionIdentifier,
-                userInfo
-            ) {
-                handlerProcessed = true
-            }
-
-            advanceUntilIdle()
-
-            handlerProcessed shouldBe true
-            verifySuspend {
-                mockActionFactory.create(actionModel)
-                mockActionHandler.handleActions(listOf(mockReportingAction), mockAction)
-            }
+        iosPushInternal.didReceiveNotificationResponse(
+            UNNotificationDefaultActionIdentifier,
+            userInfo,
+        ) {
+            handlerProcessed = true
         }
+
+        advanceUntilIdle()
+
+        handlerProcessed shouldBe true
+        verifySuspend {
+            mockActionFactory.create(actionModel)
+            mockActionHandler.handleActions(listOf(mockReportingAction), mockAction)
+        }
+    }
 
     @Test
-    fun `proxy delegate should queue notification when SDK is not Active and process when Active`() =
-        runTest {
-            sdkStateFlow.value = SdkState.Initialized
+    fun `proxy delegate should queue notification when SDK is not Active and process when Active`() = runTest {
+        sdkStateFlow.value = SdkState.Initialized
 
-            val nonActiveIosPushInternal = IosPushInternal(
-                mockStringStorage,
-                mockSdkContext,
-                threadSafePersistentStore,
-                mockActionFactory,
-                mockActionHandler,
-                mockBadgeCountHandler,
-                json,
-                sdkDispatcher,
-                mockSdkLogger,
-                mockSdkEventDistributor,
-                mockOperationalEventDistributor,
-                mockUuidProvider
-            )
+        val nonActiveIosPushInternal = IosPushInternal(
+            mockStringStorage,
+            mockSdkContext,
+            threadSafePersistentStore,
+            mockActionFactory,
+            mockActionHandler,
+            mockBadgeCountHandler,
+            json,
+            sdkDispatcher,
+            mockSdkLogger,
+            mockSdkEventDistributor,
+            mockOperationalEventDistributor,
+            mockUuidProvider,
+        )
 
-            var completionHandlerCalled = false
-            val actionModel =
-                BasicOpenExternalUrlActionModel(REPORTING, url = "https://www.sap.com")
-            val notificationOpenedActionModel =
-                NotificationOpenedActionModel(REPORTING, TRACKING_INFO)
-            val mockAction: Action<Unit> = mock(MockMode.autoUnit)
-            val mockReportingAction: Action<Unit> = mock(MockMode.autoUnit)
+        var completionHandlerCalled = false
+        val actionModel =
+            BasicOpenExternalUrlActionModel(REPORTING, url = "https://www.sap.com")
+        val notificationOpenedActionModel =
+            NotificationOpenedActionModel(REPORTING, TRACKING_INFO)
+        val mockAction: Action<Unit> = mock(MockMode.autoUnit)
+        val mockReportingAction: Action<Unit> = mock(MockMode.autoUnit)
 
-            everySuspend { mockActionFactory.create(actionModel) } returns mockAction
-            everySuspend { mockActionFactory.create(notificationOpenedActionModel) } returns mockReportingAction
+        everySuspend { mockActionFactory.create(actionModel) } returns mockAction
+        everySuspend { mockActionFactory.create(notificationOpenedActionModel) } returns mockReportingAction
 
-            val userInfo = createUserInfoMap(
-                defaultAction = mapOf(
-                    "type" to "OpenExternalUrl",
-                    "reporting" to REPORTING,
-                    "url" to "https://www.sap.com"
-                ),
-                actions = null
-            )
+        val userInfo = createUserInfoMap(
+            defaultAction = mapOf(
+                "type" to "OpenExternalUrl",
+                "reporting" to REPORTING,
+                "url" to "https://www.sap.com",
+            ),
+            actions = null,
+        )
 
-            nonActiveIosPushInternal.didReceiveNotificationResponse(
-                UNNotificationDefaultActionIdentifier,
-                userInfo
-            ) {
-                completionHandlerCalled = true
-            }
-
-            advanceUntilIdle()
-
-            completionHandlerCalled shouldBe true
+        nonActiveIosPushInternal.didReceiveNotificationResponse(
+            UNNotificationDefaultActionIdentifier,
+            userInfo,
+        ) {
+            completionHandlerCalled = true
         }
+
+        advanceUntilIdle()
+
+        completionHandlerCalled shouldBe true
+    }
 
     @Test
-    fun `didReceiveNotificationResponse should handle empty userInfo gracefully`() =
-        runTest {
-            var completionHandlerCalled = false
-            val emptyUserInfo = emptyMap<String, Any>()
+    fun `didReceiveNotificationResponse should handle empty userInfo gracefully`() = runTest {
+        var completionHandlerCalled = false
+        val emptyUserInfo = emptyMap<String, Any>()
 
-            iosPushInternal.didReceiveNotificationResponse(
-                UNNotificationDefaultActionIdentifier,
-                emptyUserInfo
-            ) {
-                completionHandlerCalled = true
-            }
-
-            advanceUntilIdle()
-
-            completionHandlerCalled shouldBe true
+        iosPushInternal.didReceiveNotificationResponse(
+            UNNotificationDefaultActionIdentifier,
+            emptyUserInfo,
+        ) {
+            completionHandlerCalled = true
         }
+
+        advanceUntilIdle()
+
+        completionHandlerCalled shouldBe true
+    }
 
     @Test
-    fun `multiple concurrent didReceiveNotificationResponse calls should all complete`() =
-        runTest {
-            var completionHandler1Called = false
-            var completionHandler2Called = false
-            var completionHandler3Called = false
+    fun `multiple concurrent didReceiveNotificationResponse calls should all complete`() = runTest {
+        var completionHandler1Called = false
+        var completionHandler2Called = false
+        var completionHandler3Called = false
 
-            val invalidUserInfo = mapOf<String, Any>("invalid" to "data")
+        val invalidUserInfo = mapOf<String, Any>("invalid" to "data")
 
-            iosPushInternal.didReceiveNotificationResponse(
-                UNNotificationDefaultActionIdentifier,
-                invalidUserInfo
-            ) {
-                completionHandler1Called = true
-            }
-
-            iosPushInternal.didReceiveNotificationResponse(
-                UNNotificationDefaultActionIdentifier,
-                invalidUserInfo
-            ) {
-                completionHandler2Called = true
-            }
-
-            iosPushInternal.didReceiveNotificationResponse(
-                UNNotificationDefaultActionIdentifier,
-                invalidUserInfo
-            ) {
-                completionHandler3Called = true
-            }
-
-            advanceUntilIdle()
-
-            completionHandler1Called shouldBe true
-            completionHandler2Called shouldBe true
-            completionHandler3Called shouldBe true
+        iosPushInternal.didReceiveNotificationResponse(
+            UNNotificationDefaultActionIdentifier,
+            invalidUserInfo,
+        ) {
+            completionHandler1Called = true
         }
+
+        iosPushInternal.didReceiveNotificationResponse(
+            UNNotificationDefaultActionIdentifier,
+            invalidUserInfo,
+        ) {
+            completionHandler2Called = true
+        }
+
+        iosPushInternal.didReceiveNotificationResponse(
+            UNNotificationDefaultActionIdentifier,
+            invalidUserInfo,
+        ) {
+            completionHandler3Called = true
+        }
+
+        advanceUntilIdle()
+
+        completionHandler1Called shouldBe true
+        completionHandler2Called shouldBe true
+        completionHandler3Called shouldBe true
+    }
 
     @Test
     fun `didReceiveNotificationResponse should correctly match action by id`() = runTest {
@@ -1036,7 +1031,7 @@ internal class IosPushInternalTests {
             id = actionId1,
             reporting = """{"id":"sap.com"}""",
             title = "sap.com",
-            url = "https://www.sap.com"
+            url = "https://www.sap.com",
         )
 
         val action1 = OpenExternalUrlAction(actionModel1, mockUrlOpener)
@@ -1048,21 +1043,21 @@ internal class IosPushInternalTests {
                 "id" to actionId1,
                 "title" to "sap.com",
                 "reporting" to """{"id":"sap.com"}""",
-                "url" to "https://www.sap.com"
+                "url" to "https://www.sap.com",
             ),
             mapOf(
                 "type" to "MECustomEvent",
                 "id" to actionId2,
                 "title" to "mysy2",
                 "reporting" to """{"id":"mysy2"}""",
-                "name" to "mysy2"
+                "name" to "mysy2",
             ),
             mapOf(
                 "type" to "Dismiss",
                 "id" to actionId3,
                 "title" to "dismiss",
-                "reporting" to """{"id":"dismiss"}"""
-            )
+                "reporting" to """{"id":"dismiss"}""",
+            ),
         )
 
         val userInfo = createUserInfoMap(
@@ -1070,14 +1065,14 @@ internal class IosPushInternalTests {
                 "type" to "MEAppEvent",
                 "reporting" to """{"id":"MEAppEvent"}""",
                 "name" to "testApppEventName",
-                "payload" to mapOf("testeAppEventPayloadKey" to "testAppEventPayloadValue")
+                "payload" to mapOf("testeAppEventPayloadKey" to "testAppEventPayloadValue"),
             ),
-            actions = actions
+            actions = actions,
         )
 
         val buttonClickedActionModel = BasicPushButtonClickedActionModel(
             actionModel1.reporting,
-            TRACKING_INFO
+            TRACKING_INFO,
         )
         val reportingAction = ReportingAction(buttonClickedActionModel, mock(MockMode.autoUnit))
         everySuspend { mockActionFactory.create(buttonClickedActionModel) } returns reportingAction
@@ -1103,13 +1098,13 @@ internal class IosPushInternalTests {
                 "id" to correctActionId,
                 "title" to "sap.com",
                 "reporting" to """{"id":"sap.com"}""",
-                "url" to "https://www.sap.com"
-            )
+                "url" to "https://www.sap.com",
+            ),
         )
 
         val userInfo = createUserInfoMap(
             defaultAction = null,
-            actions = actions
+            actions = actions,
         )
 
         val notificationOpenedActionModel =

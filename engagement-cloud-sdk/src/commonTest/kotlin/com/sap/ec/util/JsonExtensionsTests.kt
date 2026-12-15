@@ -94,16 +94,19 @@ class JsonExtensionsTests {
             "string" to "value",
             "int" to 42,
             "bool" to false,
-            "double" to 2.71
+            "double" to 2.71,
         )
     }
 
     @Test
     fun toMap_shouldConvertNestedJsonObject() {
         val jsonObject = buildJsonObject {
-            put("outer", buildJsonObject {
-                put("inner", "value")
-            })
+            put(
+                "outer",
+                buildJsonObject {
+                    put("inner", "value")
+                },
+            )
         }
 
         val result = jsonObject.toMap()
@@ -115,11 +118,14 @@ class JsonExtensionsTests {
     @Test
     fun toMap_shouldConvertJsonArray() {
         val jsonObject = buildJsonObject {
-            put("array", buildJsonArray {
-                add("item1")
-                add("item2")
-                add("item3")
-            })
+            put(
+                "array",
+                buildJsonArray {
+                    add("item1")
+                    add("item2")
+                    add("item3")
+                },
+            )
         }
 
         val result = jsonObject.toMap()
@@ -131,12 +137,15 @@ class JsonExtensionsTests {
     @Test
     fun toMap_shouldConvertJsonArrayWithMixedTypes() {
         val jsonObject = buildJsonObject {
-            put("array", buildJsonArray {
-                add("string")
-                add(42)
-                add(true)
-                add(3.14)
-            })
+            put(
+                "array",
+                buildJsonArray {
+                    add("string")
+                    add(42)
+                    add(true)
+                    add(3.14)
+                },
+            )
         }
 
         val result = jsonObject.toMap()
@@ -148,14 +157,20 @@ class JsonExtensionsTests {
     @Test
     fun toMap_shouldConvertComplexNestedStructure() {
         val jsonObject = buildJsonObject {
-            put("test", buildJsonObject {
-                put("stringValue", "testName")
-                put("intValue", 30)
-                put("listValue", buildJsonArray {
-                    add(JsonPrimitive("value1"))
-                    add(JsonPrimitive("value2"))
-                })
-            })
+            put(
+                "test",
+                buildJsonObject {
+                    put("stringValue", "testName")
+                    put("intValue", 30)
+                    put(
+                        "listValue",
+                        buildJsonArray {
+                            add(JsonPrimitive("value1"))
+                            add(JsonPrimitive("value2"))
+                        },
+                    )
+                },
+            )
         }
 
         val result = jsonObject.toMap()
@@ -248,7 +263,7 @@ class JsonExtensionsTests {
             "string" to "value",
             "int" to 42,
             "bool" to false,
-            "double" to 2.71
+            "double" to 2.71,
         )
 
         val result = map.toJsonObject()
@@ -264,50 +279,59 @@ class JsonExtensionsTests {
     @Test
     fun toJsonObject_shouldConvertNestedMap() {
         val map = mapOf(
-            "outer" to mapOf("inner" to "value")
+            "outer" to mapOf("inner" to "value"),
         )
 
         val result = map.toJsonObject()
 
         result shouldBe buildJsonObject {
-            put("outer", buildJsonObject {
-                put("inner", "value")
-            })
+            put(
+                "outer",
+                buildJsonObject {
+                    put("inner", "value")
+                },
+            )
         }
     }
 
     @Test
     fun toJsonObject_shouldConvertList() {
         val map = mapOf(
-            "array" to listOf("item1", "item2", "item3")
+            "array" to listOf("item1", "item2", "item3"),
         )
 
         val result = map.toJsonObject()
 
         result shouldBe buildJsonObject {
-            put("array", buildJsonArray {
-                add("item1")
-                add("item2")
-                add("item3")
-            })
+            put(
+                "array",
+                buildJsonArray {
+                    add("item1")
+                    add("item2")
+                    add("item3")
+                },
+            )
         }
     }
 
     @Test
     fun toJsonObject_shouldConvertListWithMixedTypes() {
         val map = mapOf(
-            "array" to listOf("string", 42, true, 3.14)
+            "array" to listOf("string", 42, true, 3.14),
         )
 
         val result = map.toJsonObject()
 
         result shouldBe buildJsonObject {
-            put("array", buildJsonArray {
-                add(JsonPrimitive("string"))
-                add(JsonPrimitive(42))
-                add(JsonPrimitive(true))
-                add(JsonPrimitive(3.14))
-            })
+            put(
+                "array",
+                buildJsonArray {
+                    add(JsonPrimitive("string"))
+                    add(JsonPrimitive(42))
+                    add(JsonPrimitive(true))
+                    add(JsonPrimitive(3.14))
+                },
+            )
         }
     }
 
@@ -317,21 +341,27 @@ class JsonExtensionsTests {
             "user" to mapOf(
                 "name" to "John",
                 "age" to 30,
-                "tags" to listOf("developer", "kotlin")
-            )
+                "tags" to listOf("developer", "kotlin"),
+            ),
         )
 
         val result = map.toJsonObject()
 
         result shouldBe buildJsonObject {
-            put("user", buildJsonObject {
-                put("name", "John")
-                put("age", 30)
-                put("tags", buildJsonArray {
-                    add(JsonPrimitive("developer"))
-                    add(JsonPrimitive("kotlin"))
-                })
-            })
+            put(
+                "user",
+                buildJsonObject {
+                    put("name", "John")
+                    put("age", 30)
+                    put(
+                        "tags",
+                        buildJsonArray {
+                            add(JsonPrimitive("developer"))
+                            add(JsonPrimitive("kotlin"))
+                        },
+                    )
+                },
+            )
         }
     }
 
@@ -386,7 +416,7 @@ class JsonExtensionsTests {
         val original = mapOf(
             "string" to "value",
             "int" to 42,
-            "bool" to true
+            "bool" to true,
         )
 
         val jsonObject = original.toJsonObject()
@@ -401,9 +431,9 @@ class JsonExtensionsTests {
             "user" to mapOf(
                 "name" to "John",
                 "age" to 30,
-                "active" to true
+                "active" to true,
             ),
-            "tags" to listOf("kotlin", "multiplatform")
+            "tags" to listOf("kotlin", "multiplatform"),
         )
 
         val jsonObject = original.toJsonObject()
@@ -417,9 +447,12 @@ class JsonExtensionsTests {
         val original = buildJsonObject {
             put("string", "value")
             put("int", 42)
-            put("nested", buildJsonObject {
-                put("inner", "data")
-            })
+            put(
+                "nested",
+                buildJsonObject {
+                    put("inner", "data")
+                },
+            )
         }
 
         val map = original.toMap()

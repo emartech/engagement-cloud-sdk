@@ -11,11 +11,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 
 @Composable
-internal fun Modifier.onScreenTime(
-    minScreenTimeMs: Long,
-    minFractionVisible: Float,
-    onMinScreenTimeReached: () -> Unit
-): Modifier {
+internal fun Modifier.onScreenTime(minScreenTimeMs: Long, minFractionVisible: Float, onMinScreenTimeReached: () -> Unit): Modifier {
     var isInBackground by rememberSaveable { mutableStateOf(false) }
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
@@ -31,7 +27,7 @@ internal fun Modifier.onScreenTime(
     } else {
         this.onVisibilityChanged(
             minScreenTimeMs,
-            minFractionVisible
+            minFractionVisible,
         ) { isVisible ->
             if (isVisible) {
                 onMinScreenTimeReached()

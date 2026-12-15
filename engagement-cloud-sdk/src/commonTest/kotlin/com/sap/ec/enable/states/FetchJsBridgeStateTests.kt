@@ -24,7 +24,7 @@ class FetchJsBridgeStateTests {
 
         state = FetchJsBridgeState(
             jsBridgeClient = mockJsBridgeClient,
-            sdkLogger = mockSdkLogger
+            sdkLogger = mockSdkLogger,
         )
     }
 

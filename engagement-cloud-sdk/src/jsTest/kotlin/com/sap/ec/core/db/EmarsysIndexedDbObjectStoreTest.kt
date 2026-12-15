@@ -64,13 +64,14 @@ class EmarsysIndexedDbObjectStoreTest {
             objectStoreConfig,
             json,
             mockLogger,
-            StandardTestDispatcher()
+            StandardTestDispatcher(),
         )
 
         val event = SdkEvent.External.Custom(
             "id",
             "name",
-            buildJsonObject { put("key", JsonPrimitive("value")) })
+            buildJsonObject { put("key", JsonPrimitive("value")) },
+        )
 
         val key = ECIndexedDbObjectStore.put("id", event)
 
@@ -90,7 +91,7 @@ class EmarsysIndexedDbObjectStoreTest {
             objectStoreConfig,
             json,
             mockLogger,
-            StandardTestDispatcher()
+            StandardTestDispatcher(),
         )
         val testClientId = "testClientId"
 
@@ -109,7 +110,7 @@ class EmarsysIndexedDbObjectStoreTest {
         every {
             mockJson.encodeToString(
                 objectStoreConfig.serializer,
-                testClientId
+                testClientId,
             )
         } throws IllegalArgumentException("test exception")
 
@@ -118,16 +119,15 @@ class EmarsysIndexedDbObjectStoreTest {
             objectStoreConfig,
             mockJson,
             mockLogger,
-            StandardTestDispatcher()
+            StandardTestDispatcher(),
         )
 
         shouldThrow<IllegalArgumentException> {
             ECIndexedDbObjectStore.put(
                 "id",
-                testClientId
+                testClientId,
             )
         }
-
     }
 
     @Test
@@ -139,13 +139,13 @@ class EmarsysIndexedDbObjectStoreTest {
         every {
             mockJson.encodeToString(
                 objectStoreConfig.serializer,
-                testClientId
+                testClientId,
             )
         } returns "\"testClientId\""
         every {
             mockJson.decodeFromString(
                 objectStoreConfig.serializer,
-                "\"testClientId\""
+                "\"testClientId\"",
             )
         } throws RuntimeException("test exception")
 
@@ -154,7 +154,7 @@ class EmarsysIndexedDbObjectStoreTest {
             objectStoreConfig,
             mockJson,
             mockLogger,
-            StandardTestDispatcher()
+            StandardTestDispatcher(),
         )
         ECIndexedDbObjectStore.put("id", testClientId)
 
@@ -172,18 +172,20 @@ class EmarsysIndexedDbObjectStoreTest {
             objectStoreConfig,
             json,
             mockLogger,
-            StandardTestDispatcher()
+            StandardTestDispatcher(),
         )
 
         val event1 = SdkEvent.External.Custom(
             "id1",
             "name1",
-            buildJsonObject { put("key1", JsonPrimitive("value1")) })
+            buildJsonObject { put("key1", JsonPrimitive("value1")) },
+        )
 
         val event2 = SdkEvent.External.Custom(
             "id2",
             "name2",
-            buildJsonObject { put("key2", JsonPrimitive("value2")) })
+            buildJsonObject { put("key2", JsonPrimitive("value2")) },
+        )
 
         ECIndexedDbObjectStore.put("id1", event1)
         ECIndexedDbObjectStore.put("id2", event2)
@@ -205,7 +207,7 @@ class EmarsysIndexedDbObjectStoreTest {
             objectStoreConfig,
             mockJson,
             mockLogger,
-            StandardTestDispatcher()
+            StandardTestDispatcher(),
         )
 
         val testClientId1 = "testClientId1"
@@ -213,25 +215,25 @@ class EmarsysIndexedDbObjectStoreTest {
         every {
             mockJson.encodeToString(
                 objectStoreConfig.serializer,
-                testClientId1
+                testClientId1,
             )
         } returns "\"$testClientId1\""
         every {
             mockJson.encodeToString(
                 objectStoreConfig.serializer,
-                testClientId2
+                testClientId2,
             )
         } returns "\"$testClientId2\""
         every {
             mockJson.decodeFromString(
                 objectStoreConfig.serializer,
-                "\"$testClientId1\""
+                "\"$testClientId1\"",
             )
         } returns testClientId1
         every {
             mockJson.decodeFromString(
                 objectStoreConfig.serializer,
-                "\"$testClientId2\""
+                "\"$testClientId2\"",
             )
         } throws RuntimeException("test exception")
 
@@ -253,7 +255,7 @@ class EmarsysIndexedDbObjectStoreTest {
             objectStoreConfig,
             json,
             mockLogger,
-            StandardTestDispatcher()
+            StandardTestDispatcher(),
         )
 
         val events = ECIndexedDbObjectStore.getAll().toList()
@@ -270,13 +272,14 @@ class EmarsysIndexedDbObjectStoreTest {
             objectStoreConfig,
             json,
             mockLogger,
-            StandardTestDispatcher()
+            StandardTestDispatcher(),
         )
 
         val event = SdkEvent.External.Custom(
             "id",
             "name",
-            buildJsonObject { put("key", JsonPrimitive("value")) })
+            buildJsonObject { put("key", JsonPrimitive("value")) },
+        )
 
         ECIndexedDbObjectStore.put("id", event)
 
@@ -294,13 +297,14 @@ class EmarsysIndexedDbObjectStoreTest {
             objectStoreConfig,
             json,
             mockLogger,
-            StandardTestDispatcher()
+            StandardTestDispatcher(),
         )
 
         val event = SdkEvent.External.Custom(
             "id",
             "name",
-            buildJsonObject { put("key", JsonPrimitive("value")) })
+            buildJsonObject { put("key", JsonPrimitive("value")) },
+        )
 
         ECIndexedDbObjectStore.put("id", event)
 
@@ -318,7 +322,7 @@ class EmarsysIndexedDbObjectStoreTest {
             objectStoreConfig,
             json,
             mockLogger,
-            StandardTestDispatcher()
+            StandardTestDispatcher(),
         )
 
         val testClientId = "testClientId"
@@ -339,13 +343,14 @@ class EmarsysIndexedDbObjectStoreTest {
             objectStoreConfig,
             json,
             mockLogger,
-            StandardTestDispatcher()
+            StandardTestDispatcher(),
         )
 
         val event = SdkEvent.External.Custom(
             "id",
             "name",
-            buildJsonObject { put("key", JsonPrimitive("value")) })
+            buildJsonObject { put("key", JsonPrimitive("value")) },
+        )
 
         ECIndexedDbObjectStore.put("id", event)
 
@@ -363,7 +368,7 @@ class EmarsysIndexedDbObjectStoreTest {
             objectStoreConfig,
             json,
             mockLogger,
-            StandardTestDispatcher()
+            StandardTestDispatcher(),
         )
 
         ECIndexedDbObjectStore.delete("notExistingId")
@@ -371,11 +376,8 @@ class EmarsysIndexedDbObjectStoreTest {
         checkDb(null, EngagementCloudObjectStoreConfig.Events)
     }
 
-    private suspend fun <T> checkDb(
-        expectedValue: T?,
-        objectStoreConfig: EngagementCloudObjectStoreConfig<T>
-    ) {
-        return engagementCloudIndexedDb.execute { database ->
+    private suspend fun <T> checkDb(expectedValue: T?, objectStoreConfig: EngagementCloudObjectStoreConfig<T>) =
+        engagementCloudIndexedDb.execute { database ->
             suspendCoroutine { continuation ->
                 val transaction = database
                     .transaction(objectStoreConfig.name, IDBTransactionMode.readonly)
@@ -388,7 +390,7 @@ class EmarsysIndexedDbObjectStoreTest {
                     } else {
                         JsonUtil.json.decodeFromString(
                             objectStoreConfig.serializer,
-                            JSON.stringify(request.result)
+                            JSON.stringify(request.result),
                         ) shouldBe expectedValue
                     }
                     continuation.resume(Unit)
@@ -399,7 +401,6 @@ class EmarsysIndexedDbObjectStoreTest {
                 }
             }
         }
-    }
 
     private suspend fun clearDatabase() {
         engagementCloudIndexedDb.execute { database ->

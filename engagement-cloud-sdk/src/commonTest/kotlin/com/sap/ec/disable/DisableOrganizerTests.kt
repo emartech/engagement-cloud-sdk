@@ -39,7 +39,7 @@ class DisableOrganizerTests {
             mobileEngageDisableStateMachine = mockMEDisableStateMachine,
             sdkContext = mockSdkContext,
             mockSession,
-            sdkLogger = mockSdkLogger
+            sdkLogger = mockSdkLogger,
         )
     }
 

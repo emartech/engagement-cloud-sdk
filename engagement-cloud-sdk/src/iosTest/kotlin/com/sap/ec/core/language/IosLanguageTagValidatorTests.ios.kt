@@ -23,5 +23,4 @@ class IosLanguageTagValidatorTests {
     fun testIsValid_shouldReturnFalse() = runTest {
         iosLanguageTagValidator.isValid("invalid") shouldBe false
     }
-
 }

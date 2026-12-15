@@ -105,7 +105,7 @@ class EmbeddedMessagingClientTest {
     private fun createEmbeddedMessagingClient(
         applicationScope: CoroutineScope,
         tagBatchSize: Int = 2,
-        tagBatchInterval: Int = 5
+        tagBatchInterval: Int = 5,
     ): EmbeddedMessagingClient {
         embeddedMessagingContext.tagUpdateBatchSize = tagBatchSize
         embeddedMessagingContext.tagUpdateFrequencyCapSeconds = tagBatchInterval
@@ -118,63 +118,62 @@ class EmbeddedMessagingClientTest {
             eventsDao = mockEventsDao,
             clientExceptionHandler = mockClientExceptionHandler,
             embeddedMessagingContext = embeddedMessagingContext,
-            sdkContext = mockSdkContext
+            sdkContext = mockSdkContext,
         )
     }
 
     @Test
-    fun testConsumer_shouldGetFetchBadgeCountEventFromFlow_andSendHttpRequest_andAckEvent_andEmitResponse() =
-        runTest {
-            createEmbeddedMessagingClient(backgroundScope).register()
-            val event = SdkEvent.Internal.EmbeddedMessaging.FetchBadgeCount(nackCount = 0)
+    fun testConsumer_shouldGetFetchBadgeCountEventFromFlow_andSendHttpRequest_andAckEvent_andEmitResponse() = runTest {
+        createEmbeddedMessagingClient(backgroundScope).register()
+        val event = SdkEvent.Internal.EmbeddedMessaging.FetchBadgeCount(nackCount = 0)
 
-            val request = UrlRequest(
-                url = Url("https://test.com"),
-                method = HttpMethod.Get
+        val request = UrlRequest(
+            url = Url("https://test.com"),
+            method = HttpMethod.Get,
+        )
+
+        everySuspend {
+            mockEmbeddedMessagesRequestFactory.create(
+                event,
             )
+        } returns request
 
-            everySuspend {
-                mockEmbeddedMessagesRequestFactory.create(
-                    event
-                )
-            } returns request
+        val expectedResponse = Response(
+            status = HttpStatusCode.OK,
+            headers = Headers.Empty,
+            originalRequest = request,
+            bodyAsText = "{}",
+        )
 
-            val expectedResponse = Response(
-                status = HttpStatusCode.OK,
-                headers = Headers.Empty,
-                originalRequest = request,
-                bodyAsText = "{}"
-            )
+        everySuspend { mockECNetworkClient.send(request) } returns Result.success(
+            expectedResponse,
+        )
 
-            everySuspend { mockECNetworkClient.send(request) } returns Result.success(
-                expectedResponse
-            )
-
-            val onlineSdkEvents = backgroundScope.async {
-                onlineEvents.take(1).toList()
-            }
-
-            onlineEvents.emit(event)
-
-            advanceUntilIdle()
-
-            onlineSdkEvents.await() shouldNotBe null
-            verifySuspend {
-                mockEmbeddedMessagesRequestFactory.create(
-                    event
-                )
-            }
-            verifySuspend { mockECNetworkClient.send(request) }
-            verifySuspend { mockEventsDao.removeEvent(event) }
-            verifySuspend {
-                mockSdkEventManager.emitEvent(
-                    SdkEvent.Internal.Sdk.Answer.Response(
-                        event.id,
-                        Result.success(expectedResponse)
-                    )
-                )
-            }
+        val onlineSdkEvents = backgroundScope.async {
+            onlineEvents.take(1).toList()
         }
+
+        onlineEvents.emit(event)
+
+        advanceUntilIdle()
+
+        onlineSdkEvents.await() shouldNotBe null
+        verifySuspend {
+            mockEmbeddedMessagesRequestFactory.create(
+                event,
+            )
+        }
+        verifySuspend { mockECNetworkClient.send(request) }
+        verifySuspend { mockEventsDao.removeEvent(event) }
+        verifySuspend {
+            mockSdkEventManager.emitEvent(
+                SdkEvent.Internal.Sdk.Answer.Response(
+                    event.id,
+                    Result.success(expectedResponse),
+                ),
+            )
+        }
+    }
 
     @Test
     fun testConsumer_shouldConsumeOnlyEmbeddedMessagingEvents() = runTest {
@@ -184,18 +183,18 @@ class EmbeddedMessagingClientTest {
             SdkEvent.Internal.EmbeddedMessaging.FetchMessages(
                 nackCount = 0,
                 offset = 0,
-                categoryIds = emptyList()
+                categoryIds = emptyList(),
             )
         val event3 = SdkEvent.Internal.EmbeddedMessaging.FetchMeta(nackCount = 0)
         val event4 = SdkEvent.Internal.EmbeddedMessaging.UpdateTagsForMessages(
             nackCount = 0,
-            updateData = MessageTagUpdate("testId", TagOperation.Add, "testTag", "testTrackingInfo")
+            updateData = MessageTagUpdate("testId", TagOperation.Add, "testTag", "testTrackingInfo"),
         )
         val event5 = SdkEvent.Internal.EmbeddedMessaging.FetchNextPage(
             nackCount = 0,
             offset = 0,
             categoryIds = emptyList(),
-            filterUnopenedMessages = false
+            filterUnopenedMessages = false,
         )
         val event6 = SdkEvent.Internal.EmbeddedMessaging.UpdateTagsForMessages(
             nackCount = 0,
@@ -203,39 +202,39 @@ class EmbeddedMessagingClientTest {
                 "testId2",
                 TagOperation.Add,
                 "testTag2",
-                "testTrackingInfo2"
-            )
+                "testTrackingInfo2",
+            ),
         )
         val wrongEvent =
             SdkEvent.Internal.Sdk.LinkContact(
                 contactFieldValue = "value",
-                nackCount = 0
+                nackCount = 0,
             )
         val onlineSdkEvents = backgroundScope.async {
             onlineEvents.take(7).toList()
         }
         val request = UrlRequest(
             url = Url("https://test.com"),
-            method = HttpMethod.Get
+            method = HttpMethod.Get,
         )
         val anyResponse = Response(
             status = HttpStatusCode.OK,
             headers = Headers.Empty,
             originalRequest = request,
-            bodyAsText = "{}"
+            bodyAsText = "{}",
         )
 
         val metaDataResponse = Response(
             status = HttpStatusCode.OK,
             headers = Headers.Empty,
             originalRequest = request,
-            bodyAsText = createMetaDataResponseString()
+            bodyAsText = createMetaDataResponseString(),
         )
 
         everySuspend { mockEmbeddedMessagesRequestFactory.create(any()) } returns request
         everySuspend {
             mockEmbeddedMessagesRequestFactory.createBatched(
-                listOf(event4, event6)
+                listOf(event4, event6),
             )
         } returns request
         everySuspend { mockECNetworkClient.send(any()) } sequentiallyReturns listOf(
@@ -243,7 +242,7 @@ class EmbeddedMessagingClientTest {
             Result.success(anyResponse),
             Result.success(metaDataResponse),
             Result.success(anyResponse),
-            Result.success(anyResponse)
+            Result.success(anyResponse),
         )
 
         onlineEvents.emit(event1)
@@ -264,7 +263,7 @@ class EmbeddedMessagingClientTest {
             event4,
             event5,
             event6,
-            wrongEvent
+            wrongEvent,
         )
         verifySuspend(VerifyMode.exactly(4)) { mockEmbeddedMessagesRequestFactory.create(any()) }
         verifySuspend(VerifyMode.exactly(1)) { mockEmbeddedMessagesRequestFactory.createBatched(any()) }
@@ -276,19 +275,19 @@ class EmbeddedMessagingClientTest {
         val event = SdkEvent.Internal.EmbeddedMessaging.FetchBadgeCount(nackCount = 0)
         val request = UrlRequest(
             url = Url("https://test.com"),
-            method = HttpMethod.Get
+            method = HttpMethod.Get,
         )
 
         everySuspend {
             mockEmbeddedMessagesRequestFactory.create(
-                event
+                event,
             )
         } returns request
 
         everySuspend { mockECNetworkClient.send(request) } returns Result.failure(
             SdkException.NetworkIOException(
-                "Test Network error"
-            )
+                "Test Network error",
+            ),
         )
 
         val onlineSdkEvents = backgroundScope.async {
@@ -325,96 +324,94 @@ class EmbeddedMessagingClientTest {
             mockClientExceptionHandler.handleException(
                 testException,
                 any(),
-                event
+                event,
             )
         }
         verifySuspend {
             mockSdkEventManager.emitEvent(
                 SdkEvent.Internal.Sdk.Answer.Response(
                     event.id,
-                    Result.failure<Exception>(testException)
-                )
+                    Result.failure<Exception>(testException),
+                ),
             )
         }
     }
 
     @Test
-    fun testConsumer_shouldGetFetchMetaEventFromFlow_andSendHttpRequest_andStoreMetaData_andAckEvent_andEmitResponse() =
-        runTest {
-            createEmbeddedMessagingClient(backgroundScope).register()
-            val event = SdkEvent.Internal.EmbeddedMessaging.FetchMeta(nackCount = 0)
+    fun testConsumer_shouldGetFetchMetaEventFromFlow_andSendHttpRequest_andStoreMetaData_andAckEvent_andEmitResponse() = runTest {
+        createEmbeddedMessagingClient(backgroundScope).register()
+        val event = SdkEvent.Internal.EmbeddedMessaging.FetchMeta(nackCount = 0)
 
-            val request = UrlRequest(
-                url = Url("https://test.com"),
-                method = HttpMethod.Get
-            )
+        val request = UrlRequest(
+            url = Url("https://test.com"),
+            method = HttpMethod.Get,
+        )
 
-            everySuspend { mockEmbeddedMessagesRequestFactory.create(event) } returns request
+        everySuspend { mockEmbeddedMessagesRequestFactory.create(event) } returns request
 
-            val expectedResponse = Response(
-                status = HttpStatusCode.OK,
-                headers = Headers.Empty,
-                originalRequest = request,
-                bodyAsText = createMetaDataResponseString()
-            )
+        val expectedResponse = Response(
+            status = HttpStatusCode.OK,
+            headers = Headers.Empty,
+            originalRequest = request,
+            bodyAsText = createMetaDataResponseString(),
+        )
 
-            everySuspend { mockECNetworkClient.send(request) } returns Result.success(
-                expectedResponse
-            )
+        everySuspend { mockECNetworkClient.send(request) } returns Result.success(
+            expectedResponse,
+        )
 
-            val onlineSdkEvents = backgroundScope.async {
-                onlineEvents.take(1).toList()
-            }
-
-            onlineEvents.emit(event)
-
-            advanceUntilIdle()
-
-            onlineSdkEvents.await() shouldNotBe null
-            verifySuspend {
-                mockEmbeddedMessagesRequestFactory.create(
-                    event
-                )
-            }
-            verifySuspend { mockECNetworkClient.send(request) }
-            verifySuspend { mockEventsDao.removeEvent(event) }
-            verifySuspend {
-                mockSdkEventManager.emitEvent(
-                    SdkEvent.Internal.Sdk.Answer.Response(
-                        event.id,
-                        Result.success(expectedResponse)
-                    )
-                )
-            }
-            embeddedMessagingContext.metaData.value shouldBe expectedResponse.body<MetaData>()
+        val onlineSdkEvents = backgroundScope.async {
+            onlineEvents.take(1).toList()
         }
+
+        onlineEvents.emit(event)
+
+        advanceUntilIdle()
+
+        onlineSdkEvents.await() shouldNotBe null
+        verifySuspend {
+            mockEmbeddedMessagesRequestFactory.create(
+                event,
+            )
+        }
+        verifySuspend { mockECNetworkClient.send(request) }
+        verifySuspend { mockEventsDao.removeEvent(event) }
+        verifySuspend {
+            mockSdkEventManager.emitEvent(
+                SdkEvent.Internal.Sdk.Answer.Response(
+                    event.id,
+                    Result.success(expectedResponse),
+                ),
+            )
+        }
+        embeddedMessagingContext.metaData.value shouldBe expectedResponse.body<MetaData>()
+    }
 
     @Test
-    fun testConsumer_shouldSettleFetchMeta_andAckEvent_andNotReEmit_whenRequestFails() =
-        runTest {
-            createEmbeddedMessagingClient(backgroundScope).register()
-            val event = SdkEvent.Internal.EmbeddedMessaging.FetchMeta(nackCount = 0)
-            val request = UrlRequest(url = Url("https://test.com"), method = HttpMethod.Get)
-            val settledEvent = slot<SdkEvent>()
+    fun testConsumer_shouldSettleFetchMeta_andAckEvent_andNotReEmit_whenRequestFails() = runTest {
+        createEmbeddedMessagingClient(backgroundScope).register()
+        val event = SdkEvent.Internal.EmbeddedMessaging.FetchMeta(nackCount = 0)
+        val request = UrlRequest(url = Url("https://test.com"), method = HttpMethod.Get)
+        val settledEvent = slot<SdkEvent>()
 
-            everySuspend { mockEmbeddedMessagesRequestFactory.create(event) } returns request
-            everySuspend { mockECNetworkClient.send(request) } returns Result.failure(
-                SdkException.NetworkIOException("Network error")
-            )
-            everySuspend { mockSdkEventManager.emitEvent(capture(settledEvent)) } returns Unit
-            val consumed = backgroundScope.async { onlineEvents.take(1).toList() }
+        everySuspend { mockEmbeddedMessagesRequestFactory.create(event) } returns request
+        everySuspend { mockECNetworkClient.send(request) } returns Result.failure(
+            SdkException.NetworkIOException("Network error"),
+        )
+        everySuspend { mockSdkEventManager.emitEvent(capture(settledEvent)) } returns Unit
+        val consumed = backgroundScope.async { onlineEvents.take(1).toList() }
 
-            onlineEvents.emit(event)
-            advanceUntilIdle()
-            consumed.await()
+        onlineEvents.emit(event)
+        advanceUntilIdle()
+        consumed.await()
 
-            verifySuspend { mockEventsDao.removeEvent(event) }
-            verifySuspend(VerifyMode.exactly(0)) { mockSdkEventManager.emitEvent(event) }
+        verifySuspend { mockEventsDao.removeEvent(event) }
+        verifySuspend(VerifyMode.exactly(0)) { mockSdkEventManager.emitEvent(event) }
 
-            val response = settledEvent.get() as SdkEvent.Internal.Sdk.Answer.Response<*>
-            response.originId shouldBe event.id
-            response.result.isFailure shouldBe true
-        }
+        val response = settledEvent.get() as SdkEvent.Internal.Sdk.Answer.Response<*>
+        response.originId shouldBe event.id
+        response.result.isFailure shouldBe true
+    }
 
     @Test
     fun testConsumer_shouldPropagateCancellationException_whenCoroutineIsCancelled() = runTest {
@@ -436,276 +433,269 @@ class EmbeddedMessagingClientTest {
             mockClientExceptionHandler.handleException(
                 any(),
                 any<String>(),
-                any()
+                any(),
             )
         }
     }
 
     @Test
-    fun testBatchedTagsConsumer_shouldSendBatchedRequest_andAckAllEvents_andEmitResponseForEach_whenBatchSizeReached() =
-        runTest {
-            createEmbeddedMessagingClient(backgroundScope).register()
+    fun testBatchedTagsConsumer_shouldSendBatchedRequest_andAckAllEvents_andEmitResponseForEach_whenBatchSizeReached() = runTest {
+        createEmbeddedMessagingClient(backgroundScope).register()
 
-            val event1 = SdkEvent.Internal.EmbeddedMessaging.UpdateTagsForMessages(
-                nackCount = 0,
-                updateData = MessageTagUpdate("id1", TagOperation.Add, "read", "trackingInfo1")
+        val event1 = SdkEvent.Internal.EmbeddedMessaging.UpdateTagsForMessages(
+            nackCount = 0,
+            updateData = MessageTagUpdate("id1", TagOperation.Add, "read", "trackingInfo1"),
+        )
+        val event2 = SdkEvent.Internal.EmbeddedMessaging.UpdateTagsForMessages(
+            nackCount = 0,
+            updateData = MessageTagUpdate("id2", TagOperation.Add, "opened", "trackingInfo2"),
+        )
+        val request = UrlRequest(url = Url("https://test.com"), method = HttpMethod.Patch)
+        val expectedResponse = Response(
+            status = HttpStatusCode.OK,
+            headers = Headers.Empty,
+            originalRequest = request,
+            bodyAsText = "{}",
+        )
+
+        everySuspend {
+            mockEmbeddedMessagesRequestFactory.createBatched(
+                listOf(event1, event2),
             )
-            val event2 = SdkEvent.Internal.EmbeddedMessaging.UpdateTagsForMessages(
-                nackCount = 0,
-                updateData = MessageTagUpdate("id2", TagOperation.Add, "opened", "trackingInfo2")
+        } returns request
+        everySuspend { mockECNetworkClient.send(request) } returns Result.success(
+            expectedResponse,
+        )
+
+        onlineEvents.emit(event1)
+        onlineEvents.emit(event2)
+
+        advanceTimeBy(ADVANCE_TIME_FOR_BATCHING)
+        advanceUntilIdle()
+
+        verifySuspend {
+            mockEmbeddedMessagesRequestFactory.createBatched(
+                listOf(
+                    event1,
+                    event2,
+                ),
             )
-            val request = UrlRequest(url = Url("https://test.com"), method = HttpMethod.Patch)
-            val expectedResponse = Response(
-                status = HttpStatusCode.OK,
-                headers = Headers.Empty,
-                originalRequest = request,
-                bodyAsText = "{}"
-            )
-
-            everySuspend {
-                mockEmbeddedMessagesRequestFactory.createBatched(
-                    listOf(event1, event2)
-                )
-            } returns request
-            everySuspend { mockECNetworkClient.send(request) } returns Result.success(
-                expectedResponse
-            )
-
-            onlineEvents.emit(event1)
-            onlineEvents.emit(event2)
-
-            advanceTimeBy(ADVANCE_TIME_FOR_BATCHING)
-            advanceUntilIdle()
-
-            verifySuspend {
-                mockEmbeddedMessagesRequestFactory.createBatched(
-                    listOf(
-                        event1,
-                        event2
-                    )
-                )
-            }
-            verifySuspend { mockECNetworkClient.send(request) }
-            verifySuspend { mockEventsDao.removeEvent(event1) }
-            verifySuspend { mockEventsDao.removeEvent(event2) }
-            verifySuspend {
-                mockSdkEventManager.emitEvent(
-                    SdkEvent.Internal.Sdk.Answer.Response(
-                        event1.id,
-                        Result.success(expectedResponse)
-                    )
-                )
-            }
-            verifySuspend {
-                mockSdkEventManager.emitEvent(
-                    SdkEvent.Internal.Sdk.Answer.Response(
-                        event2.id,
-                        Result.success(expectedResponse)
-                    )
-                )
-            }
         }
+        verifySuspend { mockECNetworkClient.send(request) }
+        verifySuspend { mockEventsDao.removeEvent(event1) }
+        verifySuspend { mockEventsDao.removeEvent(event2) }
+        verifySuspend {
+            mockSdkEventManager.emitEvent(
+                SdkEvent.Internal.Sdk.Answer.Response(
+                    event1.id,
+                    Result.success(expectedResponse),
+                ),
+            )
+        }
+        verifySuspend {
+            mockSdkEventManager.emitEvent(
+                SdkEvent.Internal.Sdk.Answer.Response(
+                    event2.id,
+                    Result.success(expectedResponse),
+                ),
+            )
+        }
+    }
 
     @Test
-    fun testBatchedTagsConsumer_shouldSendBatchedRequest_andAckAllEvents_andEmitResponseForEach_whenBatchTimeIntervalReached() =
-        runTest {
-            createEmbeddedMessagingClient(backgroundScope).register()
+    fun testBatchedTagsConsumer_shouldSendBatchedRequest_andAckAllEvents_andEmitResponseForEach_whenBatchTimeIntervalReached() = runTest {
+        createEmbeddedMessagingClient(backgroundScope).register()
 
-            val event1 = SdkEvent.Internal.EmbeddedMessaging.UpdateTagsForMessages(
-                nackCount = 0,
-                updateData = MessageTagUpdate("id1", TagOperation.Add, "read", "trackingInfo1")
+        val event1 = SdkEvent.Internal.EmbeddedMessaging.UpdateTagsForMessages(
+            nackCount = 0,
+            updateData = MessageTagUpdate("id1", TagOperation.Add, "read", "trackingInfo1"),
+        )
+        val request = UrlRequest(url = Url("https://test.com"), method = HttpMethod.Patch)
+        val expectedResponse = Response(
+            status = HttpStatusCode.OK,
+            headers = Headers.Empty,
+            originalRequest = request,
+            bodyAsText = "{}",
+        )
+
+        everySuspend { mockEmbeddedMessagesRequestFactory.createBatched(listOf(event1)) } returns request
+        everySuspend { mockECNetworkClient.send(request) } returns Result.success(
+            expectedResponse,
+        )
+
+        onlineEvents.emit(event1)
+
+        advanceTimeBy(6000)
+        advanceUntilIdle()
+
+        verifySuspend { mockEmbeddedMessagesRequestFactory.createBatched(listOf(event1)) }
+        verifySuspend { mockECNetworkClient.send(request) }
+        verifySuspend { mockEventsDao.removeEvent(event1) }
+        verifySuspend {
+            mockSdkEventManager.emitEvent(
+                SdkEvent.Internal.Sdk.Answer.Response(
+                    event1.id,
+                    Result.success(expectedResponse),
+                ),
             )
-            val request = UrlRequest(url = Url("https://test.com"), method = HttpMethod.Patch)
-            val expectedResponse = Response(
-                status = HttpStatusCode.OK,
-                headers = Headers.Empty,
-                originalRequest = request,
-                bodyAsText = "{}"
-            )
-
-            everySuspend { mockEmbeddedMessagesRequestFactory.createBatched(listOf(event1)) } returns request
-            everySuspend { mockECNetworkClient.send(request) } returns Result.success(
-                expectedResponse
-            )
-
-            onlineEvents.emit(event1)
-
-            advanceTimeBy(6000)
-            advanceUntilIdle()
-
-            verifySuspend { mockEmbeddedMessagesRequestFactory.createBatched(listOf(event1)) }
-            verifySuspend { mockECNetworkClient.send(request) }
-            verifySuspend { mockEventsDao.removeEvent(event1) }
-            verifySuspend {
-                mockSdkEventManager.emitEvent(
-                    SdkEvent.Internal.Sdk.Answer.Response(
-                        event1.id,
-                        Result.success(expectedResponse)
-                    )
-                )
-            }
         }
+    }
 
     @Test
-    fun testBatchedTagsConsumer_shouldReEmitAllEventsIndividually_whenThereIsANetworkError() =
-        runTest {
-            createEmbeddedMessagingClient(backgroundScope).register()
+    fun testBatchedTagsConsumer_shouldReEmitAllEventsIndividually_whenThereIsANetworkError() = runTest {
+        createEmbeddedMessagingClient(backgroundScope).register()
 
-            val event1 = SdkEvent.Internal.EmbeddedMessaging.UpdateTagsForMessages(
-                nackCount = 0,
-                updateData = MessageTagUpdate("id1", TagOperation.Add, "read", "trackingInfo1")
+        val event1 = SdkEvent.Internal.EmbeddedMessaging.UpdateTagsForMessages(
+            nackCount = 0,
+            updateData = MessageTagUpdate("id1", TagOperation.Add, "read", "trackingInfo1"),
+        )
+        val event2 = SdkEvent.Internal.EmbeddedMessaging.UpdateTagsForMessages(
+            nackCount = 0,
+            updateData = MessageTagUpdate("id2", TagOperation.Add, "opened", "trackingInfo2"),
+        )
+        val request = UrlRequest(url = Url("https://test.com"), method = HttpMethod.Patch)
+
+        everySuspend {
+            mockEmbeddedMessagesRequestFactory.createBatched(
+                listOf(
+                    event1,
+                    event2,
+                ),
             )
-            val event2 = SdkEvent.Internal.EmbeddedMessaging.UpdateTagsForMessages(
-                nackCount = 0,
-                updateData = MessageTagUpdate("id2", TagOperation.Add, "opened", "trackingInfo2")
+        } returns request
+        everySuspend { mockECNetworkClient.send(request) } returns Result.failure(
+            SdkException.NetworkIOException("Network error"),
+        )
+
+        onlineEvents.emit(event1)
+        onlineEvents.emit(event2)
+
+        advanceTimeBy(5001L)
+        advanceUntilIdle()
+
+        verifySuspend {
+            mockEmbeddedMessagesRequestFactory.createBatched(
+                listOf(
+                    event1,
+                    event2,
+                ),
             )
-            val request = UrlRequest(url = Url("https://test.com"), method = HttpMethod.Patch)
-
-            everySuspend {
-                mockEmbeddedMessagesRequestFactory.createBatched(
-                    listOf(
-                        event1,
-                        event2
-                    )
-                )
-            } returns request
-            everySuspend { mockECNetworkClient.send(request) } returns Result.failure(
-                SdkException.NetworkIOException("Network error")
-            )
-
-            onlineEvents.emit(event1)
-            onlineEvents.emit(event2)
-
-            advanceTimeBy(5001L)
-            advanceUntilIdle()
-
-            verifySuspend {
-                mockEmbeddedMessagesRequestFactory.createBatched(
-                    listOf(
-                        event1,
-                        event2
-                    )
-                )
-            }
-            verifySuspend { mockECNetworkClient.send(request) }
-            verifySuspend { mockSdkEventManager.emitEvent(event1) }
-            verifySuspend { mockSdkEventManager.emitEvent(event2) }
-            verifySuspend(VerifyMode.exactly(0)) { mockEventsDao.removeEvent(any()) }
         }
+        verifySuspend { mockECNetworkClient.send(request) }
+        verifySuspend { mockSdkEventManager.emitEvent(event1) }
+        verifySuspend { mockSdkEventManager.emitEvent(event2) }
+        verifySuspend(VerifyMode.exactly(0)) { mockEventsDao.removeEvent(any()) }
+    }
 
     @Test
-    fun testBatchedTagsConsumer_shouldCallClientExceptionHandler_andEmitFailureResponseForEach_onException() =
-        runTest {
-            createEmbeddedMessagingClient(backgroundScope).register()
+    fun testBatchedTagsConsumer_shouldCallClientExceptionHandler_andEmitFailureResponseForEach_onException() = runTest {
+        createEmbeddedMessagingClient(backgroundScope).register()
 
-            val testException = Exception("Unexpected error")
-            val event = SdkEvent.Internal.EmbeddedMessaging.UpdateTagsForMessages(
-                nackCount = 0,
-                updateData = MessageTagUpdate("id1", TagOperation.Add, "read", "trackingInfo1")
+        val testException = Exception("Unexpected error")
+        val event = SdkEvent.Internal.EmbeddedMessaging.UpdateTagsForMessages(
+            nackCount = 0,
+            updateData = MessageTagUpdate("id1", TagOperation.Add, "read", "trackingInfo1"),
+        )
+
+        everySuspend { mockEmbeddedMessagesRequestFactory.createBatched(listOf(event)) } throws testException
+
+        onlineEvents.emit(event)
+        advanceTimeBy(5001L)
+        advanceUntilIdle()
+
+        verifySuspend {
+            mockClientExceptionHandler.handleException(
+                testException,
+                any(),
+                event,
             )
-
-            everySuspend { mockEmbeddedMessagesRequestFactory.createBatched(listOf(event)) } throws testException
-
-            onlineEvents.emit(event)
-            advanceTimeBy(5001L)
-            advanceUntilIdle()
-
-            verifySuspend {
-                mockClientExceptionHandler.handleException(
-                    testException,
-                    any(),
-                    event
-                )
-            }
-            verifySuspend {
-                mockSdkEventManager.emitEvent(
-                    SdkEvent.Internal.Sdk.Answer.Response(
-                        event.id,
-                        Result.failure<Response>(testException)
-                    )
-                )
-            }
-            verifySuspend(VerifyMode.exactly(0)) { mockEventsDao.removeEvent(any()) }
         }
+        verifySuspend {
+            mockSdkEventManager.emitEvent(
+                SdkEvent.Internal.Sdk.Answer.Response(
+                    event.id,
+                    Result.failure<Response>(testException),
+                ),
+            )
+        }
+        verifySuspend(VerifyMode.exactly(0)) { mockEventsDao.removeEvent(any()) }
+    }
 
     @Test
-    fun testBatchedTagsConsumer_shouldNotUseSingleCreateForUpdateTagsEvents_areNotConsumedByUnbatchedCollector() =
-        runTest {
-            createEmbeddedMessagingClient(backgroundScope).register()
+    fun testBatchedTagsConsumer_shouldNotUseSingleCreateForUpdateTagsEvents_areNotConsumedByUnbatchedCollector() = runTest {
+        createEmbeddedMessagingClient(backgroundScope).register()
 
-            val event = SdkEvent.Internal.EmbeddedMessaging.UpdateTagsForMessages(
-                nackCount = 0,
-                updateData = MessageTagUpdate("id1", TagOperation.Add, "read", "trackingInfo1")
-            )
-            val request = UrlRequest(url = Url("https://test.com"), method = HttpMethod.Patch)
-            val expectedResponse = Response(
-                status = HttpStatusCode.OK,
-                headers = Headers.Empty,
-                originalRequest = request,
-                bodyAsText = "{}"
-            )
+        val event = SdkEvent.Internal.EmbeddedMessaging.UpdateTagsForMessages(
+            nackCount = 0,
+            updateData = MessageTagUpdate("id1", TagOperation.Add, "read", "trackingInfo1"),
+        )
+        val request = UrlRequest(url = Url("https://test.com"), method = HttpMethod.Patch)
+        val expectedResponse = Response(
+            status = HttpStatusCode.OK,
+            headers = Headers.Empty,
+            originalRequest = request,
+            bodyAsText = "{}",
+        )
 
-            everySuspend { mockEmbeddedMessagesRequestFactory.createBatched(listOf(event)) } returns request
-            everySuspend { mockECNetworkClient.send(request) } returns Result.success(
-                expectedResponse
-            )
+        everySuspend { mockEmbeddedMessagesRequestFactory.createBatched(listOf(event)) } returns request
+        everySuspend { mockECNetworkClient.send(request) } returns Result.success(
+            expectedResponse,
+        )
 
-            onlineEvents.emit(event)
-            advanceTimeBy(ADVANCE_TIME_FOR_BATCHING)
-            advanceUntilIdle()
+        onlineEvents.emit(event)
+        advanceTimeBy(ADVANCE_TIME_FOR_BATCHING)
+        advanceUntilIdle()
 
-            verifySuspend(VerifyMode.exactly(0)) { mockEmbeddedMessagesRequestFactory.create(any()) }
-            verifySuspend { mockEmbeddedMessagesRequestFactory.createBatched(listOf(event)) }
-        }
-
-    @Test
-    fun testConsumer_shouldNotSendRequest_andSettleFailure_andAckEvent_whenEmbeddedMessagingDisabled() =
-        runTest {
-            every { mockSdkContext.features } returns mutableSetOf()
-            createEmbeddedMessagingClient(backgroundScope).register()
-            val event = SdkEvent.Internal.EmbeddedMessaging.FetchMeta(nackCount = 0)
-            val settledEvent = slot<SdkEvent>()
-            everySuspend { mockSdkEventManager.emitEvent(capture(settledEvent)) } returns Unit
-            val consumed = backgroundScope.async { onlineEvents.take(1).toList() }
-
-            onlineEvents.emit(event)
-            advanceUntilIdle()
-            consumed.await()
-
-            verifySuspend(VerifyMode.exactly(0)) { mockEmbeddedMessagesRequestFactory.create(any()) }
-            verifySuspend(VerifyMode.exactly(0)) { mockECNetworkClient.send(any()) }
-            verifySuspend { mockEventsDao.removeEvent(event) }
-
-            val response = settledEvent.get() as SdkEvent.Internal.Sdk.Answer.Response<*>
-            response.originId shouldBe event.id
-            (response.result.exceptionOrNull() is SdkException.PreconditionFailedException) shouldBe true
-        }
+        verifySuspend(VerifyMode.exactly(0)) { mockEmbeddedMessagesRequestFactory.create(any()) }
+        verifySuspend { mockEmbeddedMessagesRequestFactory.createBatched(listOf(event)) }
+    }
 
     @Test
-    fun testBatchConsumer_shouldNotSendRequest_andSettleEachEvent_whenEmbeddedMessagingDisabled() =
-        runTest {
-            every { mockSdkContext.features } returns mutableSetOf()
-            createEmbeddedMessagingClient(backgroundScope).register()
-            val event1 = SdkEvent.Internal.EmbeddedMessaging.UpdateTagsForMessages(
-                nackCount = 0,
-                updateData = MessageTagUpdate("id1", TagOperation.Add, "read", "trackingInfo1")
-            )
-            val event2 = SdkEvent.Internal.EmbeddedMessaging.UpdateTagsForMessages(
-                nackCount = 0,
-                updateData = MessageTagUpdate("id2", TagOperation.Add, "opened", "trackingInfo2")
-            )
+    fun testConsumer_shouldNotSendRequest_andSettleFailure_andAckEvent_whenEmbeddedMessagingDisabled() = runTest {
+        every { mockSdkContext.features } returns mutableSetOf()
+        createEmbeddedMessagingClient(backgroundScope).register()
+        val event = SdkEvent.Internal.EmbeddedMessaging.FetchMeta(nackCount = 0)
+        val settledEvent = slot<SdkEvent>()
+        everySuspend { mockSdkEventManager.emitEvent(capture(settledEvent)) } returns Unit
+        val consumed = backgroundScope.async { onlineEvents.take(1).toList() }
 
-            onlineEvents.emit(event1)
-            onlineEvents.emit(event2)
-            advanceTimeBy(ADVANCE_TIME_FOR_BATCHING)
-            advanceUntilIdle()
+        onlineEvents.emit(event)
+        advanceUntilIdle()
+        consumed.await()
 
-            verifySuspend(VerifyMode.exactly(0)) { mockEmbeddedMessagesRequestFactory.createBatched(any()) }
-            verifySuspend(VerifyMode.exactly(0)) { mockECNetworkClient.send(any()) }
-            verifySuspend { mockEventsDao.removeEvent(event1) }
-            verifySuspend { mockEventsDao.removeEvent(event2) }
-            verifySuspend(VerifyMode.exactly(2)) { mockSdkEventManager.emitEvent(any()) }
-        }
+        verifySuspend(VerifyMode.exactly(0)) { mockEmbeddedMessagesRequestFactory.create(any()) }
+        verifySuspend(VerifyMode.exactly(0)) { mockECNetworkClient.send(any()) }
+        verifySuspend { mockEventsDao.removeEvent(event) }
+
+        val response = settledEvent.get() as SdkEvent.Internal.Sdk.Answer.Response<*>
+        response.originId shouldBe event.id
+        (response.result.exceptionOrNull() is SdkException.PreconditionFailedException) shouldBe true
+    }
+
+    @Test
+    fun testBatchConsumer_shouldNotSendRequest_andSettleEachEvent_whenEmbeddedMessagingDisabled() = runTest {
+        every { mockSdkContext.features } returns mutableSetOf()
+        createEmbeddedMessagingClient(backgroundScope).register()
+        val event1 = SdkEvent.Internal.EmbeddedMessaging.UpdateTagsForMessages(
+            nackCount = 0,
+            updateData = MessageTagUpdate("id1", TagOperation.Add, "read", "trackingInfo1"),
+        )
+        val event2 = SdkEvent.Internal.EmbeddedMessaging.UpdateTagsForMessages(
+            nackCount = 0,
+            updateData = MessageTagUpdate("id2", TagOperation.Add, "opened", "trackingInfo2"),
+        )
+
+        onlineEvents.emit(event1)
+        onlineEvents.emit(event2)
+        advanceTimeBy(ADVANCE_TIME_FOR_BATCHING)
+        advanceUntilIdle()
+
+        verifySuspend(VerifyMode.exactly(0)) { mockEmbeddedMessagesRequestFactory.createBatched(any()) }
+        verifySuspend(VerifyMode.exactly(0)) { mockECNetworkClient.send(any()) }
+        verifySuspend { mockEventsDao.removeEvent(event1) }
+        verifySuspend { mockEventsDao.removeEvent(event2) }
+        verifySuspend(VerifyMode.exactly(2)) { mockSdkEventManager.emitEvent(any()) }
+    }
 
     private fun createMetaDataResponseString(): String {
         val metaDataResponseString = """{

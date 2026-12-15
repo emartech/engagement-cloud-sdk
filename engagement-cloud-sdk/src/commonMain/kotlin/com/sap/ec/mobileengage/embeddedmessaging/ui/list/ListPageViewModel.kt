@@ -42,7 +42,7 @@ internal class ListPageViewModel(
     inputModeProvider: InputModeProviderApi,
     sdkEventDistributor: SdkEventDistributorApi,
     private val _categories: MutableStateFlow<List<Category>>,
-    sdkContext: SdkContextApi
+    sdkContext: SdkContextApi,
 ) : ListPageViewModelApi {
     override val categories: StateFlow<List<Category>> = _categories.asStateFlow()
 
@@ -92,7 +92,7 @@ internal class ListPageViewModel(
             _filterUnopenedOnly,
             _selectedCategoryIds,
             sdkContext.currentSdkState,
-            refreshTrigger
+            refreshTrigger,
         ) { filterUnopenedOnly, selectedCategoryIds, _, _ ->
             Pair(filterUnopenedOnly, selectedCategoryIds)
         }
@@ -100,17 +100,21 @@ internal class ListPageViewModel(
                 pagerFactory.create(
                     filterUnopenedOnly = filterUnopenedOnly,
                     selectedCategoryIds = selectedCategoryIds.toList(),
-                    categories = _categories
+                    categories = _categories,
                 )
             }
             .map { pagingData ->
                 pagingData.map {
-                    if ((!it.isExcludedLocally && filterUnopenedOnly.value && locallyOpenedMessageIds.value.contains(
-                            it.id
-                        )) || it.isDeleted
+                    if ((
+                            !it.isExcludedLocally && filterUnopenedOnly.value && locallyOpenedMessageIds.value.contains(
+                                it.id,
+                            )
+                        ) || it.isDeleted
                     ) {
                         it.copyAsExcludedLocally()
-                    } else it
+                    } else {
+                        it
+                    }
                 }
             }.cachedIn(coroutineScope)
 
@@ -118,22 +122,26 @@ internal class ListPageViewModel(
         combine(
             _messagePagingDataFlowFromApi,
             locallyDeletedMessageIds,
-            locallyOpenedMessageIds
+            locallyOpenedMessageIds,
         ) { pagingData, deletedIds, openedIds ->
             pagingData.map { messageItemViewModel ->
                 val shouldBeExcludedLocally =
                     !messageItemViewModel.isExcludedLocally && deletedIds.contains(
-                        messageItemViewModel.id
+                        messageItemViewModel.id,
                     )
                 val isOpenedLocally = openedIds.contains(messageItemViewModel.id)
                 messageItemViewModel.let {
                     if (shouldBeExcludedLocally) {
                         it.copyAsExcludedLocally()
-                    } else it
+                    } else {
+                        it
+                    }
                 }.let {
                     if (isOpenedLocally) {
                         it.copyAsOpenedLocally()
-                    } else it
+                    } else {
+                        it
+                    }
                 }
             }
         }
@@ -154,19 +162,18 @@ internal class ListPageViewModel(
         _selectedCategoryIds.value = existingCategoryIds
 
         val selectedMessageIncludedInFilteredCategories =
-            (selectedMessage.value?.categories?.any {
-                _selectedCategoryIds.value.contains(it.id)
-            }) ?: false
+            (
+                selectedMessage.value?.categories?.any {
+                    _selectedCategoryIds.value.contains(it.id)
+                }
+            ) ?: false
 
         if (!selectedMessageIncludedInFilteredCategories) {
             clearMessageSelection()
         }
     }
 
-    override fun selectMessage(
-        messageViewModel: MessageItemViewModelApi,
-        onNavigate: suspend () -> Unit
-    ) {
+    override fun selectMessage(messageViewModel: MessageItemViewModelApi, onNavigate: suspend () -> Unit) {
         selectionJob?.cancel()
         _selectedMessage.value = messageViewModel
         selectionJob = coroutineScope.launch {
@@ -193,26 +200,20 @@ internal class ListPageViewModel(
         }
     }
 
-    override suspend fun deleteMessage(
-        messageViewModel: MessageItemViewModelApi
-    ): Result<Unit> {
-        return messageViewModel.deleteMessage()
-            .onSuccess {
-                val newDeletedIdSet = mutableSetOf(messageViewModel.id)
-                newDeletedIdSet.addAll(locallyDeletedMessageIds.value)
-                locallyDeletedMessageIds.value = newDeletedIdSet
-                if (_selectedMessage.value?.id == messageViewModel.id) {
-                    clearMessageSelection()
-                }
+    override suspend fun deleteMessage(messageViewModel: MessageItemViewModelApi): Result<Unit> = messageViewModel.deleteMessage()
+        .onSuccess {
+            val newDeletedIdSet = mutableSetOf(messageViewModel.id)
+            newDeletedIdSet.addAll(locallyDeletedMessageIds.value)
+            locallyDeletedMessageIds.value = newDeletedIdSet
+            if (_selectedMessage.value?.id == messageViewModel.id) {
+                clearMessageSelection()
             }
-    }
-
-    override suspend fun tagMessageRead(messageViewModel: MessageItemViewModelApi): Result<Unit> {
-        return if (!messageViewModel.isRead) {
-            messageViewModel.tagMessageRead()
-        } else {
-            Result.success(Unit)
         }
+
+    override suspend fun tagMessageRead(messageViewModel: MessageItemViewModelApi): Result<Unit> = if (!messageViewModel.isRead) {
+        messageViewModel.tagMessageRead()
+    } else {
+        Result.success(Unit)
     }
 
     override fun clearMessageSelection() {
@@ -246,9 +247,8 @@ internal class ListPageViewModel(
         }
     }
 
-    private fun isTooFrequentFetch(): Boolean {
-        return lastRefreshTimestamp?.let {
-            (timestampProvider.provide() - lastRefreshTimestamp!!).inWholeSeconds < embeddedMessagingContext.embeddedMessagingFrequencyCapSeconds
-        } ?: false
-    }
+    private fun isTooFrequentFetch(): Boolean = lastRefreshTimestamp?.let {
+        (timestampProvider.provide() - lastRefreshTimestamp!!).inWholeSeconds <
+            embeddedMessagingContext.embeddedMessagingFrequencyCapSeconds
+    } ?: false
 }

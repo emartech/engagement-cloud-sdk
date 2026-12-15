@@ -5,69 +5,84 @@ import com.sap.ec.core.exceptions.SdkException.MissingApplicationCodeException
 import io.ktor.http.URLBuilder
 import io.ktor.http.Url
 
-internal class UrlFactory(
-    private val sdkContext: SdkContextApi
-) : UrlFactoryApi {
+internal class UrlFactory(private val sdkContext: SdkContextApi) : UrlFactoryApi {
     private companion object {
         const val V1_API = "v1"
         const val V4_API = "v4"
         const val V5_API = "v5"
     }
 
-    override suspend fun create(urlType: ECUrlType): Url {
-        return when (urlType) {
-            ECUrlType.ChangeApplicationCode -> {
-                URLBuilder("${sdkContext.defaultUrls.clientServiceBaseUrl}/$V4_API/apps/${getApplicationCode()}/client/app").build()
-            }
-
-            ECUrlType.LinkContact -> createUrl(
-                sdkContext.defaultUrls.clientServiceBaseUrl,
-                "client/contact"
-            ).build()
-
-            is ECUrlType.UnlinkContact ->
-                Url("${sdkContext.defaultUrls.clientServiceBaseUrl}/$V4_API/apps/${urlType.applicationCode}/client/contact")
-
-            ECUrlType.RefreshToken -> createUrl(
-                sdkContext.defaultUrls.clientServiceBaseUrl,
-                "client/contact-token"
-            ).build()
-
-            ECUrlType.PushToken -> Url("${sdkContext.defaultUrls.clientServiceBaseUrl}/$V4_API/apps/${getApplicationCode()}/client/push-token")
-            is ECUrlType.ClearPushToken ->
-                Url("${sdkContext.defaultUrls.clientServiceBaseUrl}/$V4_API/apps/${urlType.applicationCode}/client/push-token")
-
-            ECUrlType.RegisterDeviceInfo -> Url("${sdkContext.defaultUrls.clientServiceBaseUrl}/$V4_API/apps/${getApplicationCode()}/client")
-            ECUrlType.Event -> {
-                Url("${sdkContext.defaultUrls.eventServiceBaseUrl}/$V5_API/apps/${getApplicationCode()}/client/events")
-            }
-
-            ECUrlType.RemoteConfigSignature -> Url("${sdkContext.defaultUrls.remoteConfigBaseUrl}/signature/${getApplicationCode()}")
-            ECUrlType.RemoteConfig -> Url("${sdkContext.defaultUrls.remoteConfigBaseUrl}/${getApplicationCode()}")
-            ECUrlType.GlobalRemoteConfigSignature -> Url("${sdkContext.defaultUrls.remoteConfigBaseUrl}/signature/GLOBAL")
-            ECUrlType.GlobalRemoteConfig -> Url("${sdkContext.defaultUrls.remoteConfigBaseUrl}/GLOBAL")
-            ECUrlType.DeepLink -> Url(sdkContext.defaultUrls.deepLinkBaseUrl)
-            ECUrlType.Logging -> Url("${sdkContext.defaultUrls.loggingUrl}/v1/log")
-            ECUrlType.FetchEmbeddedMessages -> Url("${sdkContext.defaultUrls.embeddedMessagingBaseUrl}/embedded-messaging/api/$V1_API/${getApplicationCode()}/messages")
-            ECUrlType.FetchBadgeCount -> Url("${sdkContext.defaultUrls.embeddedMessagingBaseUrl}/embedded-messaging/api/$V1_API/${getApplicationCode()}/badge-count")
-            ECUrlType.FetchMeta -> Url("${sdkContext.defaultUrls.embeddedMessagingBaseUrl}/embedded-messaging/api/$V1_API/${getApplicationCode()}/meta")
-            ECUrlType.UpdateTagsForMessages -> Url("${sdkContext.defaultUrls.embeddedMessagingBaseUrl}/embedded-messaging/api/$V1_API/${getApplicationCode()}/tags")
-            is ECUrlType.FetchInlineInAppMessages -> {
-                Url("${sdkContext.defaultUrls.eventServiceBaseUrl}/$V5_API/apps/${getApplicationCode()}/inline-messages")
-            }
-            ECUrlType.Recommendation -> Url("${sdkContext.defaultUrls.recommendationBaseUrl}/${sdkContext.getSdkConfig()?.applicationCode}")
+    override suspend fun create(urlType: ECUrlType): Url = when (urlType) {
+        ECUrlType.ChangeApplicationCode -> {
+            URLBuilder("${sdkContext.defaultUrls.clientServiceBaseUrl}/$V4_API/apps/${getApplicationCode()}/client/app").build()
         }
+
+        ECUrlType.LinkContact -> createUrl(
+            sdkContext.defaultUrls.clientServiceBaseUrl,
+            "client/contact",
+        ).build()
+
+        is ECUrlType.UnlinkContact ->
+            Url("${sdkContext.defaultUrls.clientServiceBaseUrl}/$V4_API/apps/${urlType.applicationCode}/client/contact")
+
+        ECUrlType.RefreshToken -> createUrl(
+            sdkContext.defaultUrls.clientServiceBaseUrl,
+            "client/contact-token",
+        ).build()
+
+        ECUrlType.PushToken -> Url(
+            "${sdkContext.defaultUrls.clientServiceBaseUrl}/$V4_API/apps/${getApplicationCode()}/client/push-token",
+        )
+
+        is ECUrlType.ClearPushToken ->
+            Url("${sdkContext.defaultUrls.clientServiceBaseUrl}/$V4_API/apps/${urlType.applicationCode}/client/push-token")
+
+        ECUrlType.RegisterDeviceInfo -> Url(
+            "${sdkContext.defaultUrls.clientServiceBaseUrl}/$V4_API/apps/${getApplicationCode()}/client",
+        )
+
+        ECUrlType.Event -> {
+            Url("${sdkContext.defaultUrls.eventServiceBaseUrl}/$V5_API/apps/${getApplicationCode()}/client/events")
+        }
+
+        ECUrlType.RemoteConfigSignature -> Url("${sdkContext.defaultUrls.remoteConfigBaseUrl}/signature/${getApplicationCode()}")
+
+        ECUrlType.RemoteConfig -> Url("${sdkContext.defaultUrls.remoteConfigBaseUrl}/${getApplicationCode()}")
+
+        ECUrlType.GlobalRemoteConfigSignature -> Url("${sdkContext.defaultUrls.remoteConfigBaseUrl}/signature/GLOBAL")
+
+        ECUrlType.GlobalRemoteConfig -> Url("${sdkContext.defaultUrls.remoteConfigBaseUrl}/GLOBAL")
+
+        ECUrlType.DeepLink -> Url(sdkContext.defaultUrls.deepLinkBaseUrl)
+
+        ECUrlType.Logging -> Url("${sdkContext.defaultUrls.loggingUrl}/v1/log")
+
+        ECUrlType.FetchEmbeddedMessages -> Url(
+            "${sdkContext.defaultUrls.embeddedMessagingBaseUrl}/embedded-messaging/api/$V1_API/${getApplicationCode()}/messages",
+        )
+
+        ECUrlType.FetchBadgeCount -> Url(
+            "${sdkContext.defaultUrls.embeddedMessagingBaseUrl}/embedded-messaging/api/$V1_API/${getApplicationCode()}/badge-count",
+        )
+
+        ECUrlType.FetchMeta -> Url(
+            "${sdkContext.defaultUrls.embeddedMessagingBaseUrl}/embedded-messaging/api/$V1_API/${getApplicationCode()}/meta",
+        )
+
+        ECUrlType.UpdateTagsForMessages -> Url(
+            "${sdkContext.defaultUrls.embeddedMessagingBaseUrl}/embedded-messaging/api/$V1_API/${getApplicationCode()}/tags",
+        )
+
+        is ECUrlType.FetchInlineInAppMessages -> {
+            Url("${sdkContext.defaultUrls.eventServiceBaseUrl}/$V5_API/apps/${getApplicationCode()}/inline-messages")
+        }
+
+        ECUrlType.Recommendation -> Url("${sdkContext.defaultUrls.recommendationBaseUrl}/${sdkContext.getSdkConfig()?.applicationCode}")
     }
 
-    private suspend fun getApplicationCode(): String {
-        return sdkContext.getSdkConfig()?.applicationCode
-            ?: throw MissingApplicationCodeException("Application code is missing!")
-    }
+    private suspend fun getApplicationCode(): String = sdkContext.getSdkConfig()?.applicationCode
+        ?: throw MissingApplicationCodeException("Application code is missing!")
 
-    private suspend fun createUrl(
-        baseUrl: String,
-        mePath: String
-    ): URLBuilder {
-        return URLBuilder("$baseUrl/$V4_API/apps/${getApplicationCode()}/$mePath")
-    }
+    private suspend fun createUrl(baseUrl: String, mePath: String): URLBuilder =
+        URLBuilder("$baseUrl/$V4_API/apps/${getApplicationCode()}/$mePath")
 }

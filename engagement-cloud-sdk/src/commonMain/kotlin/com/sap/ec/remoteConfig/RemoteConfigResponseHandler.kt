@@ -24,7 +24,7 @@ internal class RemoteConfigResponseHandler(
     private val sdkContext: SdkContextApi,
     private val randomProvider: DoubleProvider,
     private val embeddedMessagingContext: EmbeddedMessagingContextApi,
-    private val sdkLogger: Logger
+    private val sdkLogger: Logger,
 ) : RemoteConfigResponseHandlerApi {
     override suspend fun handle(config: RemoteConfigResponse?) {
         if (config == null) {
@@ -52,7 +52,7 @@ internal class RemoteConfigResponseHandler(
                 currentCoroutineContext().ensureActive()
                 sdkLogger.error(
                     "Invalid sdkManagementApplicationCodeValidationRegex: $regexString",
-                    exception
+                    exception,
                 )
                 null
             }
@@ -81,7 +81,7 @@ internal class RemoteConfigResponseHandler(
                 embeddedMessagingBaseUrl = it.embeddedMessagingService?.toNormalizedServiceUrl(),
                 jsBridgeUrl = it.jsBridgeUrl?.toNormalizedServiceUrl(),
                 jsBridgeSignatureUrl = it.jsBridgeSignatureUrl?.toNormalizedServiceUrl(),
-                recommendationBaseUrl = it.recommendationService?.toNormalizedServiceUrl()
+                recommendationBaseUrl = it.recommendationService?.toNormalizedServiceUrl(),
             )
         }
     }

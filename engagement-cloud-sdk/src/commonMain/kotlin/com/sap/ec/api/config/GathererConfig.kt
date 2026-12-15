@@ -5,7 +5,7 @@ import com.sap.ec.core.log.Logger
 
 internal class GathererConfig(
     private val threadSafePersistentStore: ThreadSafePersistentStoreApi<ConfigCall>,
-    private val sdkLogger: Logger
+    private val sdkLogger: Logger,
 ) : ConfigInstance {
     override suspend fun changeApplicationCode(applicationCode: String) {
         sdkLogger.debug("GathererConfig - changeApplicationCode")

@@ -69,12 +69,12 @@ class EmbeddedMessagingInternalTests {
     @Test
     fun filterByCategories_shouldCallMethod_setSelectedCategoryIds_withCorrectArgument_onViewmodel() {
         val categories = setOf(Category("1", "Category 1"), Category("2", "Category 2"))
-        every { mockViewModel.setSelectedCategoryIds(setOf("1","2")) } returns Unit
+        every { mockViewModel.setSelectedCategoryIds(setOf("1", "2")) } returns Unit
 
         val embeddedMessagingInternal = EmbeddedMessagingInternal(mockViewModel, mockLogger)
         embeddedMessagingInternal.filterByCategories(categories)
 
-        verify { mockViewModel.setSelectedCategoryIds(setOf("1","2")) }
+        verify { mockViewModel.setSelectedCategoryIds(setOf("1", "2")) }
     }
 
     @Test

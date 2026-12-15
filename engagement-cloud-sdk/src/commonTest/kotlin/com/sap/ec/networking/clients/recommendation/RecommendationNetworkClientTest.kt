@@ -74,8 +74,8 @@ class RecommendationNetworkClientTest {
                     append(SCARAB_USER_PROFILE_HEADER, USER_PROFILE_VALUE)
                     append(SCARAB_FORCE_COHORT_HEADER, FORCE_COHORT_VALUE)
                 },
-                bodyAsText = ""
-            )
+                bodyAsText = "",
+            ),
         )
         private val SUCCESS_RESPONSE_WITH_DIFFERENT_SCARAB_HEADERS = Result.success(
             Response(
@@ -87,16 +87,16 @@ class RecommendationNetworkClientTest {
                     append(SCARAB_USER_PROFILE_HEADER, OTHER_USER_PROFILE_VALUE)
                     append(SCARAB_FORCE_COHORT_HEADER, OTHER_FORCE_COHORT_VALUE)
                 },
-                bodyAsText = ""
-            )
+                bodyAsText = "",
+            ),
         )
         private val SUCCESS_RESPONSE_WITHOUT_SCARAB_HEADERS = Result.success(
             Response(
                 originalRequest = UrlRequest(Url("test.com"), HttpMethod.Get),
                 status = HttpStatusCode.OK,
                 headers = Headers.build {},
-                bodyAsText = ""
-            )
+                bodyAsText = "",
+            ),
         )
     }
 
@@ -113,7 +113,7 @@ class RecommendationNetworkClientTest {
         everySuspend {
             mockContactTokenRefresher.executeWithTokenRefresh(
                 any(),
-                any()
+                any(),
             )
         } calls { args ->
             @Suppress("UNCHECKED_CAST")
@@ -127,98 +127,95 @@ class RecommendationNetworkClientTest {
             mockRequestContext,
             mockUserAgentProvider,
             mockContactTokenRefresher,
-            sdkLogger = mock(MockMode.autofill)
+            sdkLogger = mock(MockMode.autofill),
         )
         everySuspend { mockUserAgentProvider.provide() } returns USER_AGENT_STRING
     }
 
     @Test
-    fun send_shouldSendRequest_withScarabHeaders_whenStringStorageIsNotEmpty_andNotStoreHeaders_whenResponseHeadersAreTheSame() =
-        runTest {
-            every { mockStringStorage.get(SCARAB_VISITOR_HEADER) } returns VISITOR_VALUE
-            every { mockStringStorage.get(SCARAB_SESSION_HEADER) } returns SESSION_VALUE
-            every { mockStringStorage.get(SCARAB_USER_PROFILE_HEADER) } returns USER_PROFILE_VALUE
-            every { mockStringStorage.get(SCARAB_FORCE_COHORT_HEADER) } returns FORCE_COHORT_VALUE
-            every { mockRequestContext.contactToken } returns CONTACT_TOKEN
-            val expectedHeaders = mapOf(
-                CONTACT_TOKEN_HEADER to CONTACT_TOKEN,
-                USER_AGENT_HEADER to USER_AGENT_STRING,
-                SCARAB_VISITOR_HEADER to VISITOR_VALUE,
-                SCARAB_SESSION_HEADER to SESSION_VALUE,
-                SCARAB_USER_PROFILE_HEADER to USER_PROFILE_VALUE,
-                SCARAB_FORCE_COHORT_HEADER to FORCE_COHORT_VALUE
-            )
-            val requestCaptor = slot<UrlRequest>()
-            everySuspend { mockGenericNetworkClient.send(capture(requestCaptor)) } returns SUCCESS_RESPONSE_WITH_SCARAB_HEADERS
+    fun send_shouldSendRequest_withScarabHeaders_whenStringStorageIsNotEmpty_andNotStoreHeaders_whenResponseHeadersAreTheSame() = runTest {
+        every { mockStringStorage.get(SCARAB_VISITOR_HEADER) } returns VISITOR_VALUE
+        every { mockStringStorage.get(SCARAB_SESSION_HEADER) } returns SESSION_VALUE
+        every { mockStringStorage.get(SCARAB_USER_PROFILE_HEADER) } returns USER_PROFILE_VALUE
+        every { mockStringStorage.get(SCARAB_FORCE_COHORT_HEADER) } returns FORCE_COHORT_VALUE
+        every { mockRequestContext.contactToken } returns CONTACT_TOKEN
+        val expectedHeaders = mapOf(
+            CONTACT_TOKEN_HEADER to CONTACT_TOKEN,
+            USER_AGENT_HEADER to USER_AGENT_STRING,
+            SCARAB_VISITOR_HEADER to VISITOR_VALUE,
+            SCARAB_SESSION_HEADER to SESSION_VALUE,
+            SCARAB_USER_PROFILE_HEADER to USER_PROFILE_VALUE,
+            SCARAB_FORCE_COHORT_HEADER to FORCE_COHORT_VALUE,
+        )
+        val requestCaptor = slot<UrlRequest>()
+        everySuspend { mockGenericNetworkClient.send(capture(requestCaptor)) } returns SUCCESS_RESPONSE_WITH_SCARAB_HEADERS
 
-            recommendationNetworkClient.send(REQUEST)
+        recommendationNetworkClient.send(REQUEST)
 
-            verify {
-                requestCaptor.get().headers shouldBe expectedHeaders
-                mockRequestContext.contactToken
-            }
-            verify(VerifyMode.exactly(0)) {
-                mockStringStorage.put(SCARAB_VISITOR_HEADER, VISITOR_VALUE)
-                mockStringStorage.put(SCARAB_SESSION_HEADER, SESSION_VALUE)
-                mockStringStorage.put(SCARAB_USER_PROFILE_HEADER, USER_PROFILE_VALUE)
-                mockStringStorage.put(SCARAB_FORCE_COHORT_HEADER, FORCE_COHORT_VALUE)
-            }
-            verifySuspend { mockUserAgentProvider.provide() }
+        verify {
+            requestCaptor.get().headers shouldBe expectedHeaders
+            mockRequestContext.contactToken
         }
+        verify(VerifyMode.exactly(0)) {
+            mockStringStorage.put(SCARAB_VISITOR_HEADER, VISITOR_VALUE)
+            mockStringStorage.put(SCARAB_SESSION_HEADER, SESSION_VALUE)
+            mockStringStorage.put(SCARAB_USER_PROFILE_HEADER, USER_PROFILE_VALUE)
+            mockStringStorage.put(SCARAB_FORCE_COHORT_HEADER, FORCE_COHORT_VALUE)
+        }
+        verifySuspend { mockUserAgentProvider.provide() }
+    }
 
     @Test
-    fun send_shouldSendRequest_withScarabHeaders_whenStringStorageIsNotEmpty_andStoreHeaders_whenResponseHeadersAreDifferent() =
-        runTest {
-            every { mockStringStorage.get(SCARAB_VISITOR_HEADER) } returns VISITOR_VALUE
-            every { mockStringStorage.get(SCARAB_SESSION_HEADER) } returns SESSION_VALUE
-            every { mockStringStorage.get(SCARAB_USER_PROFILE_HEADER) } returns USER_PROFILE_VALUE
-            every { mockStringStorage.get(SCARAB_FORCE_COHORT_HEADER) } returns FORCE_COHORT_VALUE
-            every { mockRequestContext.contactToken } returns CONTACT_TOKEN
-            val expectedHeaders = mapOf(
-                CONTACT_TOKEN_HEADER to CONTACT_TOKEN,
-                USER_AGENT_HEADER to USER_AGENT_STRING,
-                SCARAB_VISITOR_HEADER to VISITOR_VALUE,
-                SCARAB_SESSION_HEADER to SESSION_VALUE,
-                SCARAB_USER_PROFILE_HEADER to USER_PROFILE_VALUE,
-                SCARAB_FORCE_COHORT_HEADER to FORCE_COHORT_VALUE
-            )
-            val requestCaptor = slot<UrlRequest>()
-            everySuspend { mockGenericNetworkClient.send(capture(requestCaptor)) } returns SUCCESS_RESPONSE_WITH_DIFFERENT_SCARAB_HEADERS
+    fun send_shouldSendRequest_withScarabHeaders_whenStringStorageIsNotEmpty_andStoreHeaders_whenResponseHeadersAreDifferent() = runTest {
+        every { mockStringStorage.get(SCARAB_VISITOR_HEADER) } returns VISITOR_VALUE
+        every { mockStringStorage.get(SCARAB_SESSION_HEADER) } returns SESSION_VALUE
+        every { mockStringStorage.get(SCARAB_USER_PROFILE_HEADER) } returns USER_PROFILE_VALUE
+        every { mockStringStorage.get(SCARAB_FORCE_COHORT_HEADER) } returns FORCE_COHORT_VALUE
+        every { mockRequestContext.contactToken } returns CONTACT_TOKEN
+        val expectedHeaders = mapOf(
+            CONTACT_TOKEN_HEADER to CONTACT_TOKEN,
+            USER_AGENT_HEADER to USER_AGENT_STRING,
+            SCARAB_VISITOR_HEADER to VISITOR_VALUE,
+            SCARAB_SESSION_HEADER to SESSION_VALUE,
+            SCARAB_USER_PROFILE_HEADER to USER_PROFILE_VALUE,
+            SCARAB_FORCE_COHORT_HEADER to FORCE_COHORT_VALUE,
+        )
+        val requestCaptor = slot<UrlRequest>()
+        everySuspend { mockGenericNetworkClient.send(capture(requestCaptor)) } returns SUCCESS_RESPONSE_WITH_DIFFERENT_SCARAB_HEADERS
 
-            recommendationNetworkClient.send(REQUEST)
+        recommendationNetworkClient.send(REQUEST)
 
-            verify {
-                requestCaptor.get().headers shouldBe expectedHeaders
-                mockRequestContext.contactToken
-                mockStringStorage.put(SCARAB_VISITOR_HEADER, OTHER_VISITOR_VALUE)
-                mockStringStorage.put(SCARAB_SESSION_HEADER, OTHER_SESSION_VALUE)
-                mockStringStorage.put(SCARAB_USER_PROFILE_HEADER, OTHER_USER_PROFILE_VALUE)
-                mockStringStorage.put(SCARAB_FORCE_COHORT_HEADER, OTHER_FORCE_COHORT_VALUE)
-            }
-            verifySuspend { mockUserAgentProvider.provide() }
+        verify {
+            requestCaptor.get().headers shouldBe expectedHeaders
+            mockRequestContext.contactToken
+            mockStringStorage.put(SCARAB_VISITOR_HEADER, OTHER_VISITOR_VALUE)
+            mockStringStorage.put(SCARAB_SESSION_HEADER, OTHER_SESSION_VALUE)
+            mockStringStorage.put(SCARAB_USER_PROFILE_HEADER, OTHER_USER_PROFILE_VALUE)
+            mockStringStorage.put(SCARAB_FORCE_COHORT_HEADER, OTHER_FORCE_COHORT_VALUE)
         }
+        verifySuspend { mockUserAgentProvider.provide() }
+    }
 
     @Test
-    fun send_shouldNotClearStoredHeaders_whenResponseHeadersAreMissing() =
-        runTest {
-            every { mockStringStorage.get(SCARAB_VISITOR_HEADER) } returns VISITOR_VALUE
-            every { mockStringStorage.get(SCARAB_SESSION_HEADER) } returns SESSION_VALUE
-            every { mockStringStorage.get(SCARAB_USER_PROFILE_HEADER) } returns USER_PROFILE_VALUE
-            every { mockStringStorage.get(SCARAB_FORCE_COHORT_HEADER) } returns FORCE_COHORT_VALUE
-            every { mockRequestContext.contactToken } returns CONTACT_TOKEN
-            val requestCaptor = slot<UrlRequest>()
-            everySuspend { mockGenericNetworkClient.send(capture(requestCaptor)) } returns SUCCESS_RESPONSE_WITHOUT_SCARAB_HEADERS
+    fun send_shouldNotClearStoredHeaders_whenResponseHeadersAreMissing() = runTest {
+        every { mockStringStorage.get(SCARAB_VISITOR_HEADER) } returns VISITOR_VALUE
+        every { mockStringStorage.get(SCARAB_SESSION_HEADER) } returns SESSION_VALUE
+        every { mockStringStorage.get(SCARAB_USER_PROFILE_HEADER) } returns USER_PROFILE_VALUE
+        every { mockStringStorage.get(SCARAB_FORCE_COHORT_HEADER) } returns FORCE_COHORT_VALUE
+        every { mockRequestContext.contactToken } returns CONTACT_TOKEN
+        val requestCaptor = slot<UrlRequest>()
+        everySuspend { mockGenericNetworkClient.send(capture(requestCaptor)) } returns SUCCESS_RESPONSE_WITHOUT_SCARAB_HEADERS
 
-            recommendationNetworkClient.send(REQUEST)
+        recommendationNetworkClient.send(REQUEST)
 
-            verify(VerifyMode.exactly(0)) {
-                mockStringStorage.put(SCARAB_VISITOR_HEADER, any())
-                mockStringStorage.put(SCARAB_SESSION_HEADER, any())
-                mockStringStorage.put(SCARAB_USER_PROFILE_HEADER, any())
-                mockStringStorage.put(SCARAB_FORCE_COHORT_HEADER, any())
-            }
-            verifySuspend { mockUserAgentProvider.provide() }
+        verify(VerifyMode.exactly(0)) {
+            mockStringStorage.put(SCARAB_VISITOR_HEADER, any())
+            mockStringStorage.put(SCARAB_SESSION_HEADER, any())
+            mockStringStorage.put(SCARAB_USER_PROFILE_HEADER, any())
+            mockStringStorage.put(SCARAB_FORCE_COHORT_HEADER, any())
         }
+        verifySuspend { mockUserAgentProvider.provide() }
+    }
 
     @Test
     fun send_shouldSendRequest_withContactTokenAndUserAgentHeadersOnly_whenStringStorageIsEmpty_andStoreHeaders_whenResponseIncludesThem() =
@@ -277,7 +274,7 @@ class RecommendationNetworkClientTest {
         val expectedHeaders = mapOf(
             CONTACT_TOKEN_HEADER to CONTACT_TOKEN,
             USER_AGENT_HEADER to USER_AGENT_STRING,
-            SCARAB_VISITOR_HEADER to VISITOR_VALUE
+            SCARAB_VISITOR_HEADER to VISITOR_VALUE,
         )
         val requestCaptor = slot<UrlRequest>()
         everySuspend { mockGenericNetworkClient.send(capture(requestCaptor)) } returns SUCCESS_RESPONSE_WITHOUT_SCARAB_HEADERS

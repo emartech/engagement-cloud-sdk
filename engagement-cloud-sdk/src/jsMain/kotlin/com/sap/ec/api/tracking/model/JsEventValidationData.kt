@@ -18,41 +18,41 @@ internal sealed interface JsEventValidationData
 internal data class JsCustomEventValidationData(
     override val name: String,
     @Transient
-    override val attributes: dynamic = null
-) : JsCustomEvent, JsEventValidationData {
+    override val attributes: dynamic = null,
+) : JsCustomEvent,
+    JsEventValidationData {
     override val type: String = JsEventType.CUSTOM.name
-
 }
 
 @Serializable
 @SerialName("NAVIGATE")
-internal data class JsNavigateEventValidationData(
-    override val location: String,
-) : JsNavigateEvent, JsEventValidationData {
+internal data class JsNavigateEventValidationData(override val location: String) :
+    JsNavigateEvent,
+    JsEventValidationData {
     override val type: String = JsEventType.NAVIGATE.name
-
 }
 
 @Serializable
 @SerialName("RECOMMENDATION")
-internal data class JsRecommendationEventValidationData(
-    override val recommendationEventType: String,
-) : JsRecommendationEvent, JsEventValidationData {
+internal data class JsRecommendationEventValidationData(override val recommendationEventType: String) :
+    JsRecommendationEvent,
+    JsEventValidationData {
     override val type: String = JsEventType.RECOMMENDATION.name
 }
 
 @Serializable
 @SerialName("ITEM_VIEW")
-internal data class JsItemViewEventValidationData(
-    override val itemId: String
-) : JsItemViewEvent, JsEventValidationData
+internal data class JsItemViewEventValidationData(override val itemId: String) :
+    JsItemViewEvent,
+    JsEventValidationData
 
 @Serializable
 @SerialName("CART")
 internal data class JsCartEventValidationData(
     @Transient
-    override val items: Array<JsCartItem> = arrayOf()
-) : JsCartEvent, JsEventValidationData {
+    override val items: Array<JsCartItem> = arrayOf(),
+) : JsCartEvent,
+    JsEventValidationData {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (other == null || this::class.js != other::class.js) return false
@@ -62,24 +62,23 @@ internal data class JsCartEventValidationData(
         return items.contentEquals(other.items)
     }
 
-    override fun hashCode(): Int {
-        return items.contentHashCode()
-    }
+    override fun hashCode(): Int = items.contentHashCode()
 }
 
 @Serializable
 @SerialName("CATEGORY_VIEW")
-internal data class JsCategoryViewEventValidationData(
-    override val categoryPath: String
-) : JSCategoryViewEvent, JsEventValidationData
+internal data class JsCategoryViewEventValidationData(override val categoryPath: String) :
+    JSCategoryViewEvent,
+    JsEventValidationData
 
 @Serializable
 @SerialName("PURCHASE")
 internal data class JsPurchaseEventValidationData(
     override val orderId: String,
     @Transient
-    override val items: Array<JsCartItem> = arrayOf()
-) : JsPurchaseEvent, JsEventValidationData {
+    override val items: Array<JsCartItem> = arrayOf(),
+) : JsPurchaseEvent,
+    JsEventValidationData {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (other == null || this::class.js != other::class.js) return false
@@ -101,14 +100,15 @@ internal data class JsPurchaseEventValidationData(
 
 @Serializable
 @SerialName("SEARCH")
-internal data class JsSearchEventValidationData(
-    override val searchTerm: String
-) : JsSearchEvent, JsEventValidationData
+internal data class JsSearchEventValidationData(override val searchTerm: String) :
+    JsSearchEvent,
+    JsEventValidationData
 
 @Serializable
 @SerialName("SEARCH")
 internal data class JsTagEventValidationData(
     override val tag: String,
     @Transient
-    override val attributes: dynamic = null
-) : JsTagEvent, JsEventValidationData
+    override val attributes: dynamic = null,
+) : JsTagEvent,
+    JsEventValidationData

@@ -49,31 +49,31 @@ internal object InitInjection {
             RegisterWatchdogsState(
                 lifecycleWatchDog = get<LifecycleWatchDog>() as Registerable,
                 connectionWatchDog = get<ConnectionWatchDog>() as Registerable,
-                sdkLogger = get { parametersOf(RegisterWatchdogsState::class.simpleName) }
+                sdkLogger = get { parametersOf(RegisterWatchdogsState::class.simpleName) },
             )
         }
         single<State>(named(InitStateTypes.RegisterSdkEventDistributorState)) {
             RegisterSdkEventDistributorState(
-                sdkEventDistributor = get<SdkEventDistributorApi>() as Registerable
+                sdkEventDistributor = get<SdkEventDistributorApi>() as Registerable,
             )
         }
         single<State>(named(InitStateTypes.SessionSubscription)) {
             SessionSubscriptionState(
                 ecSdkSession = get(),
                 lifecycleWatchDog = get(),
-                sdkLogger = get { parametersOf(SessionSubscriptionState::class.simpleName) }
+                sdkLogger = get { parametersOf(SessionSubscriptionState::class.simpleName) },
             )
         }
         single<State>(named(InitStateTypes.Initializer)) {
             InitializerState(
                 platformInitializer = get(),
-                sdkLogger = get { parametersOf(InitializerState::class.simpleName) }
+                sdkLogger = get { parametersOf(InitializerState::class.simpleName) },
             )
         }
         single<State>(named(InitStateTypes.RestoreOperationalEvents)) {
             RestoreOperationalEventsState(
                 eventEmitter = get<SdkEventEmitterApi>(),
-                eventsDao = get()
+                eventsDao = get(),
             )
         }
         single<State>(named(InitStateTypes.SdkConfigLoader)) {
@@ -81,7 +81,7 @@ internal object InitInjection {
                 sdkContext = get(),
                 setupOrganizer = get(),
                 applicationScope = get(named(CoroutineScopeTypes.Application)),
-                sdkLogger = get { parametersOf(SdkConfigLoaderState::class.simpleName) }
+                sdkLogger = get { parametersOf(SdkConfigLoaderState::class.simpleName) },
             )
         }
         single<State>(named(InitStateTypes.RegisterEventBasedClients)) {
@@ -104,8 +104,8 @@ internal object InitInjection {
         single<State>(named(InitStateTypes.RegisterEventConsumers)) {
             RegisterEventConsumersState(
                 consumers = listOf(
-                    get<InAppEventConsumer>()
-                )
+                    get<InAppEventConsumer>(),
+                ),
             )
         }
         single<StateMachineApi>(named(StateMachineTypes.Init)) {
@@ -121,22 +121,32 @@ internal object InitInjection {
                     get(named(InitStateTypes.SessionSubscription)),
                     get(named(InitStateTypes.Initializer)),
                     get(named(InitStateTypes.RestoreOperationalEvents)),
-                    get(named(InitStateTypes.SdkConfigLoader))
+                    get(named(InitStateTypes.SdkConfigLoader)),
                 ),
                 name = StateMachineTypes.Init.name,
-                logger = get { parametersOf(StateMachineTypes.Init.name) }
+                logger = get { parametersOf(StateMachineTypes.Init.name) },
             )
         }
         single<InitOrganizerApi> {
             InitOrganizer(
                 initStateMachine = get(named(StateMachineTypes.Init)),
                 sdkContext = get(),
-                sdkLogger = get { parametersOf(InitOrganizer::class.simpleName) }
+                sdkLogger = get { parametersOf(InitOrganizer::class.simpleName) },
             )
         }
     }
 }
 
 internal enum class InitStateTypes {
-    LegacySDKMigration, ApplyGlobalRemoteConfig, RegisterInstances, RegisterWatchdogs, SessionSubscription, Initializer, SdkConfigLoader, RegisterEventBasedClients, RegisterEventConsumers, RegisterSdkEventDistributorState, RestoreOperationalEvents
+    LegacySDKMigration,
+    ApplyGlobalRemoteConfig,
+    RegisterInstances,
+    RegisterWatchdogs,
+    SessionSubscription,
+    Initializer,
+    SdkConfigLoader,
+    RegisterEventBasedClients,
+    RegisterEventConsumers,
+    RegisterSdkEventDistributorState,
+    RestoreOperationalEvents,
 }

@@ -16,19 +16,19 @@ actual suspend fun enableTracking() {
 //        AndroidEngagementCloudSDKConfig("EMS7F-6F32D"), for appCode change test, staging AppCode
         onContactLinkingFailed = {
             LinkContactData.ContactFieldValueData("test1@test.com")
-        }
+        },
     )
     CoroutineScope(Dispatchers.Default).launch {
         EngagementCloud.events.collect {
             when (it) {
                 is AppEvent -> Log.i(
                     "Engagement Cloud SDK",
-                    "Received AppEvent: ${it.name} with payload: ${it.payload}"
+                    "Received AppEvent: ${it.name} with payload: ${it.payload}",
                 )
 
                 is BadgeCountEvent -> Log.i(
                     "Engagement Cloud SDK",
-                    "Received BadgeCountEvent with method: ${it.method} and count: ${it.badgeCount}"
+                    "Received BadgeCountEvent with method: ${it.method} and count: ${it.badgeCount}",
                 )
             }
         }

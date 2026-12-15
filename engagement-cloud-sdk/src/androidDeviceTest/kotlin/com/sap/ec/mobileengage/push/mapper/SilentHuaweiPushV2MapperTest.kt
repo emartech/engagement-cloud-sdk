@@ -72,16 +72,24 @@ class SilentHuaweiPushV2MapperTest {
                 put("channelId", CHANNEL_ID)
                 put("operation", "init")
                 put("style", "MESSAGE")
-                put("actions", buildJsonArray {
-                    add(buildJsonObject {
-                        put("type", "MEAppEvent")
-                        put("reporting", REPORTING)
-                        put("name", "testEvent")
-                        put("payload", buildJsonObject {
-                            put("key", "value")
-                        })
-                    })
-                })
+                put(
+                    "actions",
+                    buildJsonArray {
+                        add(
+                            buildJsonObject {
+                                put("type", "MEAppEvent")
+                                put("reporting", REPORTING)
+                                put("name", "testEvent")
+                                put(
+                                    "payload",
+                                    buildJsonObject {
+                                        put("key", "value")
+                                    },
+                                )
+                            },
+                        )
+                    },
+                )
                 putJsonObject("badgeCount") {
                     put("method", "ADD")
                     put("value", 3)
@@ -90,12 +98,18 @@ class SilentHuaweiPushV2MapperTest {
             putJsonObject("ems") {
                 put("version", "HUAWEI_V2")
                 put("trackingInfo", TRACKING_INFO)
-                put("rootParams", buildJsonObject {
-                    put("anyKey", "anyValue")
-                })
-                put("customData", buildJsonObject {
-                    put("anyDataKey", "anyDataValue")
-                })
+                put(
+                    "rootParams",
+                    buildJsonObject {
+                        put("anyKey", "anyValue")
+                    },
+                )
+                put(
+                    "customData",
+                    buildJsonObject {
+                        put("anyDataKey", "anyDataValue")
+                    },
+                )
             }
         }
 
@@ -103,14 +117,14 @@ class SilentHuaweiPushV2MapperTest {
             CHANNEL_ID,
             notificationMethod = NotificationMethod(
                 COLLAPSE_ID,
-                operation = NotificationOperation.INIT
+                operation = NotificationOperation.INIT,
             ),
-            NotificationStyle.MESSAGE
+            NotificationStyle.MESSAGE,
         )
 
         val badgeCount = BadgeCount(
             BadgeCountMethod.ADD,
-            3
+            3,
         )
 
         val actionableData = ActionableData(
@@ -121,9 +135,9 @@ class SilentHuaweiPushV2MapperTest {
                     payload = buildMap {
                         put("key", "value")
                     },
-                    source = EventSource.Push
-                )
-            )
+                    source = EventSource.Push,
+                ),
+            ),
         )
 
         val expectedOutput = SilentAndroidPushMessage(
@@ -131,7 +145,7 @@ class SilentHuaweiPushV2MapperTest {
             reporting = DEFAULT_REPORTING,
             platformData,
             badgeCount,
-            actionableData
+            actionableData,
         )
 
         val result = mapper.map(input)

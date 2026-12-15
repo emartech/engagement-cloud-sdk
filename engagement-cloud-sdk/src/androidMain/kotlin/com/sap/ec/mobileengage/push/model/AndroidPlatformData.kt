@@ -7,5 +7,5 @@ import kotlinx.serialization.Serializable
 internal data class AndroidPlatformData(
     val channelId: String,
     val notificationMethod: NotificationMethod,
-    val style: NotificationStyle? = null
+    val style: NotificationStyle? = null,
 ) : PlatformData

@@ -9,9 +9,11 @@ import kotlinx.serialization.json.buildJsonObject
 internal class LoggingEventTracker(private val logger: Logger) : EventTrackerInstance {
     override suspend fun trackEvent(trackedEvent: TrackedEvent) {
         val entry = LogEntry.createMethodNotAllowed(
-            this, this::trackEvent.name, buildJsonObject {
+            this,
+            this::trackEvent.name,
+            buildJsonObject {
                 put("event", JsonPrimitive(trackedEvent.toString()))
-            }
+            },
         )
         logger.debug(entry)
     }

@@ -14,12 +14,10 @@ interface JsFeatureRecommendation {
 }
 
 @OptIn(ExperimentalWasmJsInterop::class)
-fun FeatureRecommendation.toJsFeatureRecommendation(): JsFeatureRecommendation {
-    return object : JsFeatureRecommendation {
-        override val featureName = this@toJsFeatureRecommendation.featureName
-        override val topicLabel= this@toJsFeatureRecommendation.topicLabel
-        override val hasMore = this@toJsFeatureRecommendation.hasMore
-        override val merchants = this@toJsFeatureRecommendation.merchants.toJsArray()
-        override val products = this@toJsFeatureRecommendation.products.toJSProducts()
-    }
+fun FeatureRecommendation.toJsFeatureRecommendation(): JsFeatureRecommendation = object : JsFeatureRecommendation {
+    override val featureName = this@toJsFeatureRecommendation.featureName
+    override val topicLabel = this@toJsFeatureRecommendation.topicLabel
+    override val hasMore = this@toJsFeatureRecommendation.hasMore
+    override val merchants = this@toJsFeatureRecommendation.merchants.toJsArray()
+    override val products = this@toJsFeatureRecommendation.products.toJSProducts()
 }

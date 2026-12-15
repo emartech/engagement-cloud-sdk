@@ -8,10 +8,8 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlin.time.ExperimentalTime
 
 @OptIn(ExperimentalTime::class)
-internal class CustomEventAction(
-    private val action: CustomEventActionModel,
-    private val sdkEventDistributor: SdkEventDistributorApi
-) : Action<Unit> {
+internal class CustomEventAction(private val action: CustomEventActionModel, private val sdkEventDistributor: SdkEventDistributorApi) :
+    Action<Unit> {
     override suspend fun invoke(value: Unit?) {
         sdkEventDistributor.registerEvent(
             SdkEvent.External.Custom(
@@ -21,11 +19,12 @@ internal class CustomEventAction(
                         it.forEach { (key, value) ->
                             put(
                                 key,
-                                JsonPrimitive(value)
+                                JsonPrimitive(value),
                             )
                         }
                     }
-                })
+                },
+            ),
         )
     }
 }

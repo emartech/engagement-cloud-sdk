@@ -2,7 +2,7 @@ package com.sap.ec.core.language
 
 import java.util.Locale
 
-internal class AndroidLanguageTagValidator: LanguageTagValidatorApi {
+internal class AndroidLanguageTagValidator : LanguageTagValidatorApi {
 
     override suspend fun isValid(languageTag: String): Boolean {
         val locale = Locale.forLanguageTag(languageTag)

@@ -8,7 +8,7 @@ import com.sap.ec.networking.clients.jsbridge.JsBridgeClientApi
 internal class JsBridgeVerifier(
     private val stringStorage: StringStorageApi,
     private val jsBridgeClient: JsBridgeClientApi,
-    private val sdkLogger: Logger
+    private val sdkLogger: Logger,
 ) : JsBridgeVerifierApi {
 
     override suspend fun verifyJsBridge(): Result<Unit> {

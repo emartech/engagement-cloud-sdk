@@ -46,7 +46,7 @@ class EventTrackerInternalTests {
         val event2 = SdkEvent.Internal.Sdk.AppStart(
             id = UUID,
             attributes = buildJsonObject { put("testAttribute2", JsonPrimitive("testValue2")) },
-            timestamp = timestamp
+            timestamp = timestamp,
         )
 
         val trackEvent = EventTrackerCall.TrackEvent(event)
@@ -70,7 +70,7 @@ class EventTrackerInternalTests {
         mockWaiter = mock()
         everySuspend { mockWaiter.await<Any>() } returns SdkEvent.Internal.Sdk.Answer.Response(
             "0",
-            Result.success(Any())
+            Result.success(Any()),
         )
         mockUuidProvider = mock()
         every { mockUuidProvider.provide() } returns UUID
@@ -118,20 +118,20 @@ class EventTrackerInternalTests {
         }
     }
 
-    private fun createSafeStore(storage: StorageApi = mockStorage): ThreadSafePersistentStoreApi<EventTrackerCall> {
-        return ThreadSafePersistentStore(
+    private fun createSafeStore(storage: StorageApi = mockStorage): ThreadSafePersistentStoreApi<EventTrackerCall> =
+        ThreadSafePersistentStore(
             STORE_ID,
             storage,
-            EventTrackerCall.serializer()
+            EventTrackerCall.serializer(),
         )
-    }
 
-    private fun createEventInternal(safeStore: ThreadSafePersistentStoreApi<EventTrackerCall> = threadSafePersistentStore): EventTrackerInternal =
-        EventTrackerInternal(
-            mockSdkEventDistributor,
-            safeStore,
-            mockTimestampProvider,
-            mockUuidProvider,
-            logger
-        )
+    private fun createEventInternal(
+        safeStore: ThreadSafePersistentStoreApi<EventTrackerCall> = threadSafePersistentStore,
+    ): EventTrackerInternal = EventTrackerInternal(
+        mockSdkEventDistributor,
+        safeStore,
+        mockTimestampProvider,
+        mockUuidProvider,
+        logger,
+    )
 }

@@ -27,7 +27,7 @@ class PushGathererTests {
 
         val expected = mutableListOf(
             registerPushToken,
-            clearPushToken
+            clearPushToken,
         )
     }
 
@@ -45,7 +45,7 @@ class PushGathererTests {
         mockStringStorage = mock()
         mockSdkContext = mock()
         everySuspend { mockSdkContext.getSdkConfig() } returns TestEngagementCloudSDKConfig(
-            APPLICATION_CODE
+            APPLICATION_CODE,
         )
         pushGatherer = PushGatherer(threadSafePersistentStore, mockStringStorage, mockSdkContext)
     }
@@ -65,5 +65,4 @@ class PushGathererTests {
 
         pushGatherer.getPushToken() shouldBe PUSH_TOKEN
     }
-
 }

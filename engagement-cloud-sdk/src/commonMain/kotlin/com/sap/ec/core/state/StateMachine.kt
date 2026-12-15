@@ -5,11 +5,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-internal class StateMachine(
-    private val states: List<State>,
-    private val name: String,
-    private val logger: Logger
-) : StateMachineApi {
+internal class StateMachine(private val states: List<State>, private val name: String, private val logger: Logger) : StateMachineApi {
     private val innerStateLifecycle: MutableStateFlow<Pair<String, StateLifecycle>?> =
         MutableStateFlow(null)
     override val stateLifecycle: StateFlow<Pair<String, StateLifecycle>?> =
@@ -33,5 +29,4 @@ internal class StateMachine(
         }
         return Result.success(Unit)
     }
-
 }

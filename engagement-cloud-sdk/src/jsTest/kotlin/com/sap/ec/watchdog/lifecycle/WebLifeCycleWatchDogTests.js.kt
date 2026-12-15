@@ -41,15 +41,15 @@ class WebConnectionWatchDogTests {
         webLifeCycleWatchDog.register()
         val events = mutableListOf<LifecycleEvent>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-           webLifeCycleWatchDog.lifecycleEvents.collect {
+            webLifeCycleWatchDog.lifecycleEvents.collect {
                 events.add(it)
-           }
+            }
         }
 
         document.dispatchEvent(
             Event(
-                EventType("visibilitychange")
-            )
+                EventType("visibilitychange"),
+            ),
         )
         advanceUntilIdle()
 
@@ -70,8 +70,8 @@ class WebConnectionWatchDogTests {
 
         document.dispatchEvent(
             Event(
-                EventType("pagehide")
-            )
+                EventType("pagehide"),
+            ),
         )
         advanceUntilIdle()
 

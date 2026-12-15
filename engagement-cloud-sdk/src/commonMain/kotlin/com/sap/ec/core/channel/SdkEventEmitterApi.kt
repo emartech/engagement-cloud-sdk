@@ -15,5 +15,4 @@ interface SdkEventEmitterApi {
      * For events that need persistence and retry semantics, use [SdkEventDistributorApi.registerEvent] instead.
      */
     suspend fun emitEvent(sdkEvent: SdkEvent)
-
 }

@@ -16,7 +16,7 @@ internal class AndroidPushMessageFactory(
     private val androidPushV2Mapper: AndroidPushV2Mapper,
     private val silentAndroidPushV2Mapper: SilentAndroidPushV2Mapper,
     private val huaweiPushV2Mapper: HuaweiPushV2Mapper,
-    private val silentHuaweiPushV2Mapper: SilentHuaweiPushV2Mapper
+    private val silentHuaweiPushV2Mapper: SilentHuaweiPushV2Mapper,
 ) : SuspendFactory<JsonObject, AndroidPush?> {
 
     private companion object {
@@ -30,8 +30,8 @@ internal class AndroidPushMessageFactory(
         private const val SILENT_KEY = "silent"
     }
 
-    override suspend fun create(value: JsonObject): AndroidPush? {
-        return if (value[EMS_VERSION_KEY]?.jsonPrimitive?.contentOrNull == FCM_VERSION) {
+    override suspend fun create(value: JsonObject): AndroidPush? =
+        if (value[EMS_VERSION_KEY]?.jsonPrimitive?.contentOrNull == FCM_VERSION) {
             if (value[NOTIFICATION_SILENT_KEY]?.jsonPrimitive?.contentOrNull == "true") {
                 silentAndroidPushV2Mapper.map(value)
             } else {
@@ -43,6 +43,7 @@ internal class AndroidPushMessageFactory(
             } else {
                 huaweiPushV2Mapper.map(value)
             }
-        } else null
-    }
+        } else {
+            null
+        }
 }

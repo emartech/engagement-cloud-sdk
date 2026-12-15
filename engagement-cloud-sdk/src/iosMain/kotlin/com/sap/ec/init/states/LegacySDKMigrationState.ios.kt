@@ -27,7 +27,7 @@ internal actual class LegacySDKMigrationState(
     private val sdkContext: SdkContextApi,
     private val stringStorage: StringStorageApi,
     private val keychainStorage: KeychainStorageApi,
-    private val sdkLogger: Logger
+    private val sdkLogger: Logger,
 ) : State {
     actual override val name: String = "legacySDKMigrationState"
 
@@ -62,8 +62,7 @@ internal actual class LegacySDKMigrationState(
 
     actual override fun relax() {}
 
-    private fun isMigrationAlreadyDone(): Boolean =
-        stringStorage.get(SdkConstants.LEGACY_SDK_MIGRATION_DONE_KEY) != null
+    private fun isMigrationAlreadyDone(): Boolean = stringStorage.get(SdkConstants.LEGACY_SDK_MIGRATION_DONE_KEY) != null
 
     private fun find(key: String): String? = keychainStorage.readString(key) ?: findInUserDefaults(key)
 
@@ -132,12 +131,10 @@ internal actual class LegacySDKMigrationState(
         return null
     }
 
-    private fun findDataInUserDefaults(key: String): NSData? =
-        allUserDefaults.firstNotNullOfOrNull { it.dataForKey(key) }
+    private fun findDataInUserDefaults(key: String): NSData? = allUserDefaults.firstNotNullOfOrNull { it.dataForKey(key) }
 
     @OptIn(BetaInteropApi::class)
-    private fun NSData.asString(): String? =
-        NSString.create(this, NSUTF8StringEncoding)?.toString()
+    private fun NSData.asString(): String? = NSString.create(this, NSUTF8StringEncoding)?.toString()
 
     private fun NSData.toHexString(): String {
         val bytes = this.bytes?.reinterpret<ByteVar>() ?: return ""
@@ -155,7 +152,7 @@ internal actual class LegacySDKMigrationState(
             "com.sap.ec.mobileengage",
             "com.sap.ec.core",
             "com.sap.ec.sdk",
-            "com.sap.ec.predict"
+            "com.sap.ec.predict",
         )
 
         const val KEY_HARDWARE_ID = "kHardwareIdKey"

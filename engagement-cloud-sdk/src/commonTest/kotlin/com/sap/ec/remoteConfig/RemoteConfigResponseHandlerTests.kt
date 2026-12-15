@@ -69,8 +69,8 @@ class RemoteConfigResponseHandlerTests {
             SdkLogger(
                 "TestLoggerName",
                 mock(MockMode.autofill),
-                logConfigHolder = mock(MockMode.autofill)
-            )
+                logConfigHolder = mock(MockMode.autofill),
+            ),
         )
     }
 
@@ -91,19 +91,20 @@ class RemoteConfigResponseHandlerTests {
                 deepLinkService = deeplinkServiceUrl,
                 embeddedMessagingService = embeddedMessagingServiceUrl,
                 jsBridgeUrl = jsBridgeUrl,
-                recommendationService = recommendationServiceUrl
-            ), LogLevel.Debug,
+                recommendationService = recommendationServiceUrl,
+            ),
+            LogLevel.Debug,
             LuckyLogger(LogLevel.Error, 1.0),
             RemoteConfigFeatures(
                 mobileEngage = true,
                 embeddedMessaging = true,
-                jsBridgeSignatureCheck = true
+                jsBridgeSignatureCheck = true,
             ),
             overrides = mapOf(
                 "differentClientId" to RemoteConfig(
-                    ServiceUrls(clientService = "differentClientServiceUrl")
-                )
-            )
+                    ServiceUrls(clientService = "differentClientServiceUrl"),
+                ),
+            ),
         )
         everySuspend { mockDeviceInfoCollector.getClientId() } returns clientId
         every { mockSdkContext.defaultUrls = capture(defaultUrlSlot) } returns Unit
@@ -122,32 +123,29 @@ class RemoteConfigResponseHandlerTests {
         mockSdkContext.features shouldContainAll listOf(
             MobileEngage,
             EmbeddedMessaging,
-            JsBridgeSignatureCheck
+            JsBridgeSignatureCheck,
         )
     }
 
     @Test
-    fun testHandleAppCodeBasedConfigs_shouldFallbackToJsBridgeSignatureCheck_evenIfJsBridgeIsNotDefined() =
-        runTest {
-            val defaultUrlSlot = slot<DefaultUrlsApi>()
+    fun testHandleAppCodeBasedConfigs_shouldFallbackToJsBridgeSignatureCheck_evenIfJsBridgeIsNotDefined() = runTest {
+        val defaultUrlSlot = slot<DefaultUrlsApi>()
 
-            val configResponse = RemoteConfigResponse(
-                ServiceUrls(
+        val configResponse = RemoteConfigResponse(
+            ServiceUrls(),
+            LogLevel.Debug,
+            LuckyLogger(LogLevel.Error, 1.0),
+            RemoteConfigFeatures(),
+        )
+        every { mockSdkContext.defaultUrls = capture(defaultUrlSlot) } returns Unit
 
-                ),
-                LogLevel.Debug,
-                LuckyLogger(LogLevel.Error, 1.0),
-                RemoteConfigFeatures(),
-            )
-            every { mockSdkContext.defaultUrls = capture(defaultUrlSlot) } returns Unit
+        remoteConfigResponseHandler.handle(configResponse)
 
-            remoteConfigResponseHandler.handle(configResponse)
-
-            verify { mockLogConfigHolder.remoteLogLevel = LogLevel.Error }
-            mockSdkContext.features shouldBe listOf(
-                JsBridgeSignatureCheck
-            )
-        }
+        verify { mockLogConfigHolder.remoteLogLevel = LogLevel.Error }
+        mockSdkContext.features shouldBe listOf(
+            JsBridgeSignatureCheck,
+        )
+    }
 
     @Test
     fun testHandleGlobalConfig() = runTest {
@@ -156,18 +154,19 @@ class RemoteConfigResponseHandlerTests {
         val clientId = "testClientId"
         val configResponse = RemoteConfigResponse(
             ServiceUrls(
-                clientService = clientServiceUrl
-            ), LogLevel.Debug,
+                clientService = clientServiceUrl,
+            ),
+            LogLevel.Debug,
             LuckyLogger(LogLevel.Error, 1.0),
             RemoteConfigFeatures(
                 mobileEngage = true,
-                jsBridgeSignatureCheck = false
+                jsBridgeSignatureCheck = false,
             ),
             overrides = mapOf(
                 "differentClientId" to RemoteConfig(
-                    ServiceUrls(clientService = "differentClientServiceUrl")
-                )
-            )
+                    ServiceUrls(clientService = "differentClientServiceUrl"),
+                ),
+            ),
         )
         every { mockSdkContext.defaultUrls = capture(defaultUrlSlot) } returns Unit
         everySuspend { mockDeviceInfoCollector.getClientId() } returns clientId
@@ -186,8 +185,8 @@ class RemoteConfigResponseHandlerTests {
             ServiceUrls(
                 clientService = "https://https://me-client.emarsys.com",
                 embeddedMessagingService = "https://https://us1-01.embedded-messaging.emarsys.com",
-                eventService = "us1-01.me-device-event.emarsys.com"
-            )
+                eventService = "us1-01.me-device-event.emarsys.com",
+            ),
         )
         every { mockSdkContext.defaultUrls = capture(defaultUrlSlot) } returns Unit
 
@@ -205,8 +204,8 @@ class RemoteConfigResponseHandlerTests {
         val configResponse = RemoteConfigResponse(
             embeddedMessagingConfig = EmbeddedMessagingConfig(
                 tagUpdateBatchSize = batchSize,
-                tagUpdateFrequencyCapSeconds = frequencyCap
-            )
+                tagUpdateFrequencyCapSeconds = frequencyCap,
+            ),
         )
 
         remoteConfigResponseHandler.handle(configResponse)
@@ -221,8 +220,8 @@ class RemoteConfigResponseHandlerTests {
         val configResponse = RemoteConfigResponse(
             embeddedMessagingConfig = EmbeddedMessagingConfig(
                 tagUpdateBatchSize = batchSize,
-                tagUpdateFrequencyCapSeconds = null
-            )
+                tagUpdateFrequencyCapSeconds = null,
+            ),
         )
 
         remoteConfigResponseHandler.handle(configResponse)
@@ -236,8 +235,8 @@ class RemoteConfigResponseHandlerTests {
         val configResponse = RemoteConfigResponse(
             embeddedMessagingConfig = EmbeddedMessagingConfig(
                 tagUpdateBatchSize = null,
-                tagUpdateFrequencyCapSeconds = frequencyCap
-            )
+                tagUpdateFrequencyCapSeconds = frequencyCap,
+            ),
         )
 
         remoteConfigResponseHandler.handle(configResponse)
@@ -248,7 +247,7 @@ class RemoteConfigResponseHandlerTests {
     @Test
     fun testHandleEmbeddedMessagingConfig_shouldNotApplyWhenConfigIsNull() = runTest {
         val configResponse = RemoteConfigResponse(
-            embeddedMessagingConfig = null
+            embeddedMessagingConfig = null,
         )
 
         remoteConfigResponseHandler.handle(configResponse)
@@ -269,16 +268,16 @@ class RemoteConfigResponseHandlerTests {
         val configResponse = RemoteConfigResponse(
             embeddedMessagingConfig = EmbeddedMessagingConfig(
                 tagUpdateBatchSize = globalBatchSize,
-                tagUpdateFrequencyCapSeconds = globalFrequencyCap
+                tagUpdateFrequencyCapSeconds = globalFrequencyCap,
             ),
             overrides = mapOf(
                 clientId to RemoteConfig(
                     embeddedMessagingConfig = EmbeddedMessagingConfig(
                         tagUpdateBatchSize = overrideBatchSize,
-                        tagUpdateFrequencyCapSeconds = overrideFrequencyCap
-                    )
-                )
-            )
+                        tagUpdateFrequencyCapSeconds = overrideFrequencyCap,
+                    ),
+                ),
+            ),
         )
         everySuspend { mockDeviceInfoCollector.getClientId() } returns clientId
 
@@ -299,16 +298,16 @@ class RemoteConfigResponseHandlerTests {
         val configResponse = RemoteConfigResponse(
             embeddedMessagingConfig = EmbeddedMessagingConfig(
                 tagUpdateBatchSize = globalBatchSize,
-                tagUpdateFrequencyCapSeconds = globalFrequencyCap
+                tagUpdateFrequencyCapSeconds = globalFrequencyCap,
             ),
             overrides = mapOf(
                 clientId to RemoteConfig(
                     embeddedMessagingConfig = EmbeddedMessagingConfig(
                         tagUpdateBatchSize = overrideBatchSize,
-                        tagUpdateFrequencyCapSeconds = null
-                    )
-                )
-            )
+                        tagUpdateFrequencyCapSeconds = null,
+                    ),
+                ),
+            ),
         )
         everySuspend { mockDeviceInfoCollector.getClientId() } returns clientId
 
@@ -320,27 +319,26 @@ class RemoteConfigResponseHandlerTests {
     }
 
     @Test
-    fun testHandle_shouldAssignSdkManagementApplicationCodeValidationRegex_toSdkContext() =
-        runTest {
-            val expectedRegex = "^CUSTOM-[A-Z0-9]+$"
-            val regexSlot = slot<Regex?>()
-            val configResponse = RemoteConfigResponse(
-                globalRemoteConfigApplicationCodeValidationRegex = expectedRegex
-            )
-            every {
-                mockSdkContext.globalRemoteConfigApplicationCodeValidationRegex = capture(regexSlot)
-            } returns Unit
+    fun testHandle_shouldAssignSdkManagementApplicationCodeValidationRegex_toSdkContext() = runTest {
+        val expectedRegex = "^CUSTOM-[A-Z0-9]+$"
+        val regexSlot = slot<Regex?>()
+        val configResponse = RemoteConfigResponse(
+            globalRemoteConfigApplicationCodeValidationRegex = expectedRegex,
+        )
+        every {
+            mockSdkContext.globalRemoteConfigApplicationCodeValidationRegex = capture(regexSlot)
+        } returns Unit
 
-            remoteConfigResponseHandler.handle(configResponse)
+        remoteConfigResponseHandler.handle(configResponse)
 
-            regexSlot.get()!!.pattern shouldBe expectedRegex
-        }
+        regexSlot.get()!!.pattern shouldBe expectedRegex
+    }
 
     @Test
     fun testHandle_shouldDiscardInvalidRegex_andAssignNull() = runTest {
         val invalidRegex = "[invalid("
         val configResponse = RemoteConfigResponse(
-            globalRemoteConfigApplicationCodeValidationRegex = invalidRegex
+            globalRemoteConfigApplicationCodeValidationRegex = invalidRegex,
         )
 
         remoteConfigResponseHandler.handle(configResponse)
@@ -366,9 +364,9 @@ class RemoteConfigResponseHandlerTests {
                 mobileEngage = true,
                 recommendation = true,
                 embeddedMessaging = true,
-                jsBridgeSignatureCheck = true
+                jsBridgeSignatureCheck = true,
             ),
-            disabled = true
+            disabled = true,
         )
 
         assertFailsWith<SdkException.SdkDisabledException> {
@@ -383,9 +381,9 @@ class RemoteConfigResponseHandlerTests {
                 mobileEngage = true,
                 recommendation = true,
                 embeddedMessaging = true,
-                jsBridgeSignatureCheck = true
+                jsBridgeSignatureCheck = true,
             ),
-            disabled = false
+            disabled = false,
         )
 
         remoteConfigResponseHandler.handle(configResponse)
@@ -397,7 +395,7 @@ class RemoteConfigResponseHandlerTests {
     fun testApplyFeatures_shouldNotApplyFeature_whenRecommendationIsNull() = runTest {
         val configResponse = RemoteConfigResponse(
             features = RemoteConfigFeatures(recommendation = null),
-            disabled = false
+            disabled = false,
         )
 
         remoteConfigResponseHandler.handle(configResponse)
@@ -412,9 +410,9 @@ class RemoteConfigResponseHandlerTests {
                 mobileEngage = true,
                 recommendation = true,
                 embeddedMessaging = true,
-                jsBridgeSignatureCheck = true
+                jsBridgeSignatureCheck = true,
             ),
-            disabled = null
+            disabled = null,
         )
 
         remoteConfigResponseHandler.handle(configResponse)

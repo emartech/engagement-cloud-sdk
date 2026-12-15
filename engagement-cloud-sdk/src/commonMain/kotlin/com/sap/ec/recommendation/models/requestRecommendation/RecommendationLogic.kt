@@ -11,11 +11,9 @@ sealed interface RecommendationLogic {
     data object Home : RecommendationLogic
     data class Custom(val name: String) : RecommendationLogic
 
-    fun getLogicName(): String {
-        return if (this is Custom) {
-            this.name
-        } else {
-            this::class.simpleName?.uppercase() ?: "UNKNOWN"
-        }
+    fun getLogicName(): String = if (this is Custom) {
+        this.name
+    } else {
+        this::class.simpleName?.uppercase() ?: "UNKNOWN"
     }
 }

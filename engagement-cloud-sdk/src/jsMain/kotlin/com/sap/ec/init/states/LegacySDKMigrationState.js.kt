@@ -29,7 +29,7 @@ internal actual class LegacySDKMigrationState(
     private val requestContext: RequestContextApi,
     private val sdkContext: SdkContextApi,
     private val stringStorage: StringStorageApi,
-    private val sdkLogger: Logger
+    private val sdkLogger: Logger,
 ) : State {
 
     private companion object {
@@ -78,8 +78,7 @@ internal actual class LegacySDKMigrationState(
 
     actual override fun relax() {}
 
-    private fun isMigrationAlreadyDone(): Boolean =
-        stringStorage.get(SdkConstants.LEGACY_SDK_MIGRATION_DONE_KEY) != null
+    private fun isMigrationAlreadyDone(): Boolean = stringStorage.get(SdkConstants.LEGACY_SDK_MIGRATION_DONE_KEY) != null
 
 
     private suspend fun openLegacyDatabase(): IDBDatabase? = try {
@@ -90,8 +89,7 @@ internal actual class LegacySDKMigrationState(
         null
     }
 
-    private fun hasKeyValueStore(db: IDBDatabase): Boolean =
-        js("db.objectStoreNames.contains('keyValue')") as Boolean
+    private fun hasKeyValueStore(db: IDBDatabase): Boolean = js("db.objectStoreNames.contains('keyValue')") as Boolean
 
     private suspend fun migrateClientId(db: IDBDatabase) {
         runCatchingWithoutCancellation {
@@ -151,14 +149,13 @@ internal actual class LegacySDKMigrationState(
         }
     }
 
-    private suspend fun openIndexedDB(name: String, version: Double): IDBDatabase =
-        suspendCoroutine { cont ->
-            val request = indexedDB.open(name, version)
-            request.onsuccess = EventHandler { cont.resume(request.result) }
-            request.onerror = EventHandler {
-                cont.resumeWithException(Exception("Failed to open IndexedDB: $name"))
-            }
+    private suspend fun openIndexedDB(name: String, version: Double): IDBDatabase = suspendCoroutine { cont ->
+        val request = indexedDB.open(name, version)
+        request.onsuccess = EventHandler { cont.resume(request.result) }
+        request.onerror = EventHandler {
+            cont.resumeWithException(Exception("Failed to open IndexedDB: $name"))
         }
+    }
 
     private suspend fun getValue(db: IDBDatabase, key: String): String? = suspendCoroutine { cont ->
         if (!hasKeyValueStore(db)) {
@@ -187,5 +184,4 @@ internal actual class LegacySDKMigrationState(
             else -> JSON.stringify(value)
         }
     }
-
 }

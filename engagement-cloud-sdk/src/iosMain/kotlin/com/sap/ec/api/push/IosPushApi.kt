@@ -26,7 +26,7 @@ interface IosPushApi {
      */
     fun registerNotificationCenterDelegate(
         delegate: UNUserNotificationCenterDelegateProtocol,
-        options: NotificationCenterDelegateRegistrationOptions = NotificationCenterDelegateRegistrationOptions()
+        options: NotificationCenterDelegateRegistrationOptions = NotificationCenterDelegateRegistrationOptions(),
     )
 
     /**

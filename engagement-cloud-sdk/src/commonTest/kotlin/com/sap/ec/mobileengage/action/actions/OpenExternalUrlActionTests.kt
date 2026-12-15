@@ -17,7 +17,7 @@ class OpenExternalUrlActionTests {
             id = "123",
             reporting = """{"reportingKey":"reportingValue"}""",
             title = "Engagement Cloud",
-            url = "https://www.sap.com"
+            url = "https://www.sap.com",
         )
         val mockExternalUrlOpener = mock<ExternalUrlOpenerApi> {
             everySuspend { open(actionModel) } returns Unit
@@ -25,7 +25,7 @@ class OpenExternalUrlActionTests {
 
         val openExternalUrlAction = OpenExternalUrlAction(
             actionModel,
-            mockExternalUrlOpener
+            mockExternalUrlOpener,
         )
         openExternalUrlAction()
 

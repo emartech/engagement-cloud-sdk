@@ -69,15 +69,16 @@ internal class IosPushInternal(
     private val sdkLogger: Logger,
     private val sdkEventDistributor: SdkEventDistributorApi,
     private val operationalEventDistributor: OperationalEventDistributorApi,
-    private val uuidProvider: UuidProviderApi
+    private val uuidProvider: UuidProviderApi,
 ) : PushInternal(
-    storage,
-    threadSafePersistentStore,
-    sdkEventDistributor,
-    operationalEventDistributor,
-    sdkContext,
-    sdkLogger
-), IosPushInstance {
+        storage,
+        threadSafePersistentStore,
+        sdkEventDistributor,
+        operationalEventDistributor,
+        sdkContext,
+        sdkLogger,
+    ),
+    IosPushInstance {
 
     private val _registeredDelegates = mutableListOf<NotificationCenterDelegateRegistration>()
     private val pendingNotificationResponses = mutableListOf<PendingNotificationResponse>()
@@ -86,7 +87,7 @@ internal class IosPushInternal(
     private data class PendingNotificationResponse(
         val actionIdentifier: String,
         val userInfo: Map<String, Any>,
-        val completionHandler: () -> Unit
+        val completionHandler: () -> Unit,
     )
 
     override val registeredNotificationCenterDelegates: List<NotificationCenterDelegateRegistration>
@@ -94,7 +95,7 @@ internal class IosPushInternal(
 
     override fun registerNotificationCenterDelegate(
         delegate: UNUserNotificationCenterDelegateProtocol,
-        options: NotificationCenterDelegateRegistrationOptions
+        options: NotificationCenterDelegateRegistrationOptions,
     ) {
         _registeredDelegates.removeAll { it.delegate === delegate }
         _registeredDelegates.add(NotificationCenterDelegateRegistration(delegate, options))
@@ -116,7 +117,7 @@ internal class IosPushInternal(
             didReceiveNotificationResponse = this::didReceiveNotificationResponse,
             queuePendingNotificationResponse = this::queuePendingNotificationResponse,
             sdkContext = sdkContext,
-            registeredDelegates = _registeredDelegates.toList()
+            registeredDelegates = _registeredDelegates.toList(),
         )
 
     override suspend fun handleSilentMessageWithUserInfo(userInfo: SilentPushUserInfo) {
@@ -129,8 +130,8 @@ internal class IosPushInternal(
             AppEvent(
                 id = uuidProvider.provide(),
                 name = SILENT_PUSH_RECEIVED_EVENT_NAME,
-                source = EventSource.Push
-            )
+                source = EventSource.Push,
+            ),
         )
     }
 
@@ -138,26 +139,23 @@ internal class IosPushInternal(
         threadSafePersistentStore.dequeue { call ->
             when (call) {
                 is RegisterPushToken -> sdkEventDistributor.registerEvent(
-                    SdkEvent.Internal.Sdk.RegisterPushToken(pushToken = call.pushToken)
+                    SdkEvent.Internal.Sdk.RegisterPushToken(pushToken = call.pushToken),
                 )
 
                 is ClearPushToken -> operationalEventDistributor.registerEvent(
                     SdkEvent.Internal.Sdk.ClearPushToken(
-                        applicationCode = call.applicationCode
-                    )
+                        applicationCode = call.applicationCode,
+                    ),
                 )
 
                 is HandleSilentMessageWithUserInfo -> handleSilentMessageWithUserInfo(call.userInfo)
+
                 is Subscribe, is Unsubscribe -> {}
             }
         }
     }
 
-    fun didReceiveNotificationResponse(
-        actionIdentifier: String,
-        userInfo: Map<String, Any>,
-        withCompletionHandler: () -> Unit
-    ) {
+    fun didReceiveNotificationResponse(actionIdentifier: String, userInfo: Map<String, Any>, withCompletionHandler: () -> Unit) {
         CoroutineScope(sdkDispatcher).launch {
             try {
                 val pushUserInfo = userInfo.toPushUserInfo(json)
@@ -178,14 +176,10 @@ internal class IosPushInternal(
         }
     }
 
-    private fun queuePendingNotificationResponse(
-        actionIdentifier: String,
-        userInfo: Map<String, Any>,
-        completionHandler: () -> Unit
-    ) {
+    private fun queuePendingNotificationResponse(actionIdentifier: String, userInfo: Map<String, Any>, completionHandler: () -> Unit) {
         CoroutineScope(sdkDispatcher).launch {
             pendingNotificationResponses.add(
-                PendingNotificationResponse(actionIdentifier, userInfo, completionHandler)
+                PendingNotificationResponse(actionIdentifier, userInfo, completionHandler),
             )
             startObservingSdkStateIfNeeded()
         }
@@ -209,15 +203,12 @@ internal class IosPushInternal(
             didReceiveNotificationResponse(
                 pending.actionIdentifier,
                 pending.userInfo,
-                pending.completionHandler
+                pending.completionHandler,
             )
         }
     }
 
-    private suspend fun handleActions(
-        actionIdentifier: String,
-        pushUserInfo: PushUserInfo
-    ) {
+    private suspend fun handleActions(actionIdentifier: String, pushUserInfo: PushUserInfo) {
         val actionModel: ActionModel? =
             if (actionIdentifier == UNNotificationDefaultActionIdentifier) {
                 pushUserInfo.notification.defaultAction
@@ -236,46 +227,39 @@ internal class IosPushInternal(
     }
 
 
-    private suspend fun createMandatoryActions(
-        pushUserInfo: PushUserInfo,
-        actionModel: ActionModel?
-    ): List<Action<*>> {
-        return buildList {
-            val model = when (actionModel) {
-                is PresentableActionModel -> {
-                    BasicPushButtonClickedActionModel(
-                        actionModel.reporting,
-                        pushUserInfo.ems.trackingInfo
-                    )
-                }
-
-                is BasicActionModel -> NotificationOpenedActionModel(
+    private suspend fun createMandatoryActions(pushUserInfo: PushUserInfo, actionModel: ActionModel?): List<Action<*>> = buildList {
+        val model = when (actionModel) {
+            is PresentableActionModel -> {
+                BasicPushButtonClickedActionModel(
                     actionModel.reporting,
-                    pushUserInfo.ems.trackingInfo
+                    pushUserInfo.ems.trackingInfo,
                 )
-
-                null -> NotificationOpenedActionModel(
-                    pushUserInfo.notification.reporting,
-                    pushUserInfo.ems.trackingInfo
-                )
-
-                else -> null
             }
 
-            model?.let { add(actionFactory.create(model)) }
+            is BasicActionModel -> NotificationOpenedActionModel(
+                actionModel.reporting,
+                pushUserInfo.ems.trackingInfo,
+            )
+
+            null -> NotificationOpenedActionModel(
+                pushUserInfo.notification.reporting,
+                pushUserInfo.ems.trackingInfo,
+            )
+
+            else -> null
         }
+
+        model?.let { add(actionFactory.create(model)) }
     }
 
     internal companion object {
         private const val EMS_KEY = "ems"
 
-        internal fun isEngagementCloudNotification(userInfo: Map<Any?, *>): Boolean {
-            return userInfo.containsKey(EMS_KEY)
-        }
+        internal fun isEngagementCloudNotification(userInfo: Map<Any?, *>): Boolean = userInfo.containsKey(EMS_KEY)
 
         internal fun filterDelegates(
             registeredDelegates: List<NotificationCenterDelegateRegistration>,
-            userInfo: Map<Any?, *>
+            userInfo: Map<Any?, *>,
         ): List<UNUserNotificationCenterDelegateProtocol> {
             val isEcNotification = isEngagementCloudNotification(userInfo)
             return registeredDelegates
@@ -288,17 +272,17 @@ internal class IosPushInternal(
         private val didReceiveNotificationResponse: (actionIdentifier: String, userInfo: Map<String, Any>, handler: () -> Unit) -> Unit,
         private val queuePendingNotificationResponse: (actionIdentifier: String, userInfo: Map<String, Any>, handler: () -> Unit) -> Unit,
         private val sdkContext: SdkContextApi,
-        var registeredDelegates: List<NotificationCenterDelegateRegistration> = emptyList()
-    ) : UNUserNotificationCenterDelegateProtocol, NSObject() {
+        var registeredDelegates: List<NotificationCenterDelegateRegistration> = emptyList(),
+    ) : NSObject(),
+        UNUserNotificationCenterDelegateProtocol {
 
-        private fun getDelegatesToNotify(userInfo: Map<Any?, *>): List<UNUserNotificationCenterDelegateProtocol> {
-            return filterDelegates(registeredDelegates, userInfo)
-        }
+        private fun getDelegatesToNotify(userInfo: Map<Any?, *>): List<UNUserNotificationCenterDelegateProtocol> =
+            filterDelegates(registeredDelegates, userInfo)
 
         override fun userNotificationCenter(
             center: UNUserNotificationCenter,
             willPresentNotification: UNNotification,
-            withCompletionHandler: (UNNotificationPresentationOptions) -> Unit
+            withCompletionHandler: (UNNotificationPresentationOptions) -> Unit,
         ) {
             val userInfo = willPresentNotification.request.content.userInfo
             val delegatesToNotify = getDelegatesToNotify(userInfo)
@@ -308,19 +292,23 @@ internal class IosPushInternal(
                     it.userNotificationCenter(
                         center,
                         willPresentNotification,
-                        withCompletionHandler
+                        withCompletionHandler,
                     )
                 }
             }
             if (sdkContext.currentSdkState.value == SdkState.Active) {
-                withCompletionHandler(UNNotificationPresentationOptionBanner + UNNotificationPresentationOptionList + UNNotificationPresentationOptionAlert + UNNotificationPresentationOptionSound + UNNotificationPresentationOptionBadge)
+                withCompletionHandler(
+                    UNNotificationPresentationOptionBanner + UNNotificationPresentationOptionList + UNNotificationPresentationOptionAlert +
+                        UNNotificationPresentationOptionSound +
+                        UNNotificationPresentationOptionBadge,
+                )
             }
         }
 
         override fun userNotificationCenter(
             center: UNUserNotificationCenter,
             didReceiveNotificationResponse: UNNotificationResponse,
-            withCompletionHandler: () -> Unit
+            withCompletionHandler: () -> Unit,
         ) {
             val userInfo = didReceiveNotificationResponse.notification.request.content.userInfo
             val delegatesToNotify = getDelegatesToNotify(userInfo)
@@ -330,7 +318,7 @@ internal class IosPushInternal(
                     it.userNotificationCenter(
                         center,
                         didReceiveNotificationResponse,
-                        withCompletionHandler
+                        withCompletionHandler,
                     )
                 }
             }
@@ -338,21 +326,18 @@ internal class IosPushInternal(
                 this.didReceiveNotificationResponse(
                     didReceiveNotificationResponse.actionIdentifier,
                     didReceiveNotificationResponse.notification.request.content.userInfo as Map<String, Any>,
-                    withCompletionHandler
+                    withCompletionHandler,
                 )
             } else {
                 this.queuePendingNotificationResponse(
                     didReceiveNotificationResponse.actionIdentifier,
                     didReceiveNotificationResponse.notification.request.content.userInfo as Map<String, Any>,
-                    withCompletionHandler
+                    withCompletionHandler,
                 )
             }
         }
 
-        override fun userNotificationCenter(
-            center: UNUserNotificationCenter,
-            openSettingsForNotification: UNNotification?
-        ) {
+        override fun userNotificationCenter(center: UNUserNotificationCenter, openSettingsForNotification: UNNotification?) {
             CoroutineScope(Dispatchers.Main).launch {
                 registeredDelegates.forEach {
                     it.delegate.userNotificationCenter(center, openSettingsForNotification)

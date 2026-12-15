@@ -4,16 +4,10 @@ import com.sap.ec.InternalSdkApi
 import kotlinx.serialization.json.JsonObject
 import kotlin.js.Console
 
-//needs to be exposed for ServiceWorker
+// needs to be exposed for ServiceWorker
 @InternalSdkApi
 actual class ConsoleLogger : ConsoleLoggerApi {
-    actual override fun logToConsole(
-        loggerName: String,
-        level: LogLevel,
-        message: String?,
-        throwable: Throwable?,
-        data: JsonObject
-    ) {
+    actual override fun logToConsole(loggerName: String, level: LogLevel, message: String?, throwable: Throwable?, data: JsonObject) {
         val logString = createLogString(loggerName, level, message, throwable, data)
         val color = getLogColor(level)
         when (level) {
@@ -33,13 +27,7 @@ actual class ConsoleLogger : ConsoleLoggerApi {
         console.asDynamic().trace(message)
     }
 
-    private fun createLogString(
-        loggerName: String,
-        level: LogLevel,
-        message: String?,
-        throwable: Throwable?,
-        data: JsonObject
-    ): String {
+    private fun createLogString(loggerName: String, level: LogLevel, message: String?, throwable: Throwable?, data: JsonObject): String {
         var logString = "${level.name.uppercase()} (Engagement Cloud SDK) - $loggerName: {"
         message?.let {
             logString = "$logString message: $message,"
@@ -55,17 +43,13 @@ actual class ConsoleLogger : ConsoleLoggerApi {
         return "$logString }"
     }
 
-    private fun colorizeLog(log: String, color: String): String {
-        return log.split("\n").joinToString("\n") { "$color$it${"\u001B[0m"}" }
-    }
+    private fun colorizeLog(log: String, color: String): String = log.split("\n").joinToString("\n") { "$color$it${"\u001B[0m"}" }
 
-    private fun getLogColor(level: LogLevel): String {
-        return when (level) {
-            LogLevel.Info -> "\u001B[0m"
-            LogLevel.Trace -> "\u001B[35m"
-            LogLevel.Debug -> "\u001B[34m"
-            LogLevel.Error -> "\u001b[31m"
-            LogLevel.Metric -> "\u001B[30m"
-        }
+    private fun getLogColor(level: LogLevel): String = when (level) {
+        LogLevel.Info -> "\u001B[0m"
+        LogLevel.Trace -> "\u001B[35m"
+        LogLevel.Debug -> "\u001B[34m"
+        LogLevel.Error -> "\u001b[31m"
+        LogLevel.Metric -> "\u001B[30m"
     }
 }

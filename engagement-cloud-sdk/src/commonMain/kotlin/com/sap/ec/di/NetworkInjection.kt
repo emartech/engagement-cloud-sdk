@@ -42,24 +42,24 @@ internal object NetworkInjection {
                 requestContext = get(),
                 urlFactory = get(),
                 json = get(),
-                sdkLogger = get { parametersOf(ContactTokenRefresher::class.simpleName) }
+                sdkLogger = get { parametersOf(ContactTokenRefresher::class.simpleName) },
             )
         }
         single<NetworkClientApi>(named(NetworkClientTypes.EC)) {
             ECClient(
                 networkClient = get<NetworkClientApi>(
-                    named(NetworkClientTypes.Generic)
+                    named(NetworkClientTypes.Generic),
                 ),
                 requestContext = get(),
                 contactTokenRefresher = get(),
                 sdkLogger = get { parametersOf(ECClient::class.simpleName) },
-                sdkEventDistributor = get()
+                sdkEventDistributor = get(),
             )
         }
         single<NetworkClientApi>(named(NetworkClientTypes.Recommendation)) {
             RecommendationNetworkClient(
                 genericNetworkClient = get<NetworkClientApi>(
-                    named(NetworkClientTypes.Generic)
+                    named(NetworkClientTypes.Generic),
                 ),
                 stringStorage = get<StringStorageApi>(),
                 requestContext = get(),
@@ -73,7 +73,8 @@ internal object NetworkInjection {
                 eventsDao = get(),
                 get {
                     parametersOf(DefaultClientExceptionHandler::class.simpleName)
-                })
+                },
+            )
         }
         single<EventBasedClientApi>(named(EventBasedClientTypes.Event)) {
             EventClient(
@@ -90,7 +91,7 @@ internal object NetworkInjection {
                 applicationScope = get(named(CoroutineScopeTypes.Application)),
                 uuidProvider = get(),
                 deviceInfoCollector = get(),
-                pageLocationProvider = get()
+                pageLocationProvider = get(),
             )
         }
         single<EventBasedClientApi>(named(EventBasedClientTypes.EmbeddedMessaging)) {
@@ -103,7 +104,7 @@ internal object NetworkInjection {
                 eventsDao = get(),
                 clientExceptionHandler = get(),
                 embeddedMessagingContext = get(),
-                sdkContext = get()
+                sdkContext = get(),
             )
         }
         single<EventBasedClientApi>(named(EventBasedClientTypes.Recommendation)) {
@@ -130,7 +131,7 @@ internal object NetworkInjection {
                 sdkEventManager = get(),
                 eventsDao = get(),
                 applicationScope = get(named(CoroutineScopeTypes.Application)),
-                sdkLogger = get { parametersOf(DeviceClient::class.simpleName) }
+                sdkLogger = get { parametersOf(DeviceClient::class.simpleName) },
             )
         }
         single<EventBasedClientApi>(named(EventBasedClientTypes.RemoteConfig)) {
@@ -144,7 +145,7 @@ internal object NetworkInjection {
                 eventsDao = get(),
                 crypto = get(),
                 json = get(),
-                sdkLogger = get { parametersOf(RemoteConfigClient::class.simpleName) }
+                sdkLogger = get { parametersOf(RemoteConfigClient::class.simpleName) },
             )
         }
         single<EventBasedClientApi>(named(EventBasedClientTypes.Config)) {
@@ -172,7 +173,7 @@ internal object NetworkInjection {
                 sdkLogger = get { parametersOf(LoggingClient::class.simpleName) },
                 applicationScope = get(named(CoroutineScopeTypes.Application)),
                 deviceInfoCollector = get(),
-                eventsDao = get()
+                eventsDao = get(),
             )
         }
     }

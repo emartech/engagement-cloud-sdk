@@ -17,7 +17,7 @@ internal data class DeviceInfo(
     val sdkVersion: String,
     val language: String,
     val timezone: String,
-    val clientId: String
+    val clientId: String,
 )
 
 @Serializable
@@ -35,13 +35,11 @@ internal data class DeviceInfoForLogs(
     val applicationCode: String?,
     val language: String,
     val timezone: String,
-    val clientId: String
+    val clientId: String,
 )
 
 @Serializable
-data class NotificationSettings(
-    val areNotificationsEnabled: Boolean
-)
+data class NotificationSettings(val areNotificationsEnabled: Boolean)
 
 @Serializable
 data class ChannelSettings(
@@ -50,5 +48,5 @@ data class ChannelSettings(
     val canBypassDnd: Boolean = false,
     val canShowBadge: Boolean = false,
     val shouldVibrate: Boolean = false,
-    val shouldShowLights: Boolean = false
+    val shouldShowLights: Boolean = false,
 )

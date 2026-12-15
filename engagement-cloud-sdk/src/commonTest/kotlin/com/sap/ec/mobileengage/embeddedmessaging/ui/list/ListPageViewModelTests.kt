@@ -114,7 +114,7 @@ class ListPageViewModelTests {
             inputModeProvider = mockInputModeProvider,
             sdkEventDistributor = mockSdkEventDistributor,
             _categories = categories,
-            sdkContext = mockSdkContext
+            sdkContext = mockSdkContext,
         )
     }
 
@@ -133,8 +133,8 @@ class ListPageViewModelTests {
             PagingData.from(
                 data = emptyList(),
                 placeholdersBefore = 0,
-                placeholdersAfter = 0
-            )
+                placeholdersAfter = 0,
+            ),
         )
 
         viewModel.setFilterUnopenedOnly(true)
@@ -147,7 +147,7 @@ class ListPageViewModelTests {
             mockPagerFactory.create(
                 filterUnopenedOnly = true,
                 selectedCategoryIds = viewModel.selectedCategoryIds.value.toList(),
-                categories = any()
+                categories = any(),
             )
         }
     }
@@ -167,8 +167,8 @@ class ListPageViewModelTests {
             PagingData.from(
                 data = emptyList(),
                 placeholdersBefore = 0,
-                placeholdersAfter = 0
-            )
+                placeholdersAfter = 0,
+            ),
         )
 
         viewModel.setSelectedCategoryIds(selectedCategoryIds)
@@ -182,7 +182,7 @@ class ListPageViewModelTests {
             mockPagerFactory.create(
                 filterUnopenedOnly = false,
                 selectedCategoryIds = listOf(TEST_ID, testId2),
-                categories = any()
+                categories = any(),
             )
         }
     }
@@ -198,8 +198,8 @@ class ListPageViewModelTests {
             PagingData.from(
                 data = emptyList(),
                 placeholdersBefore = 0,
-                placeholdersAfter = 0
-            )
+                placeholdersAfter = 0,
+            ),
         )
 
         viewModel.setSelectedCategoryIds(testCategoryIds)
@@ -213,249 +213,238 @@ class ListPageViewModelTests {
             mockPagerFactory.create(
                 filterUnopenedOnly = false,
                 selectedCategoryIds = listOf(TEST_ID),
-                categories = any()
+                categories = any(),
             )
         }
     }
 
     @Test
-    fun testSetSelectCategoryIds_shouldClearMessageSelection_ifMessageCategoriesAreNotIncluded_inTheSet() =
-        runTest {
-            viewModel.filterUnopenedOnly.value shouldBe false
-            viewModel.selectedCategoryIds.value shouldBe emptySet()
-            viewModel.categories.value shouldBe listOf(testCategory)
-            val mockMessageViewModel = mock<MessageItemViewModelApi>(MockMode.autofill)
-            every { mockMessageViewModel.categories } returns listOf(Category("5", "five"))
+    fun testSetSelectCategoryIds_shouldClearMessageSelection_ifMessageCategoriesAreNotIncluded_inTheSet() = runTest {
+        viewModel.filterUnopenedOnly.value shouldBe false
+        viewModel.selectedCategoryIds.value shouldBe emptySet()
+        viewModel.categories.value shouldBe listOf(testCategory)
+        val mockMessageViewModel = mock<MessageItemViewModelApi>(MockMode.autofill)
+        every { mockMessageViewModel.categories } returns listOf(Category("5", "five"))
 
-            val selectedCategoryIds = setOf("1", "2", "3")
+        val selectedCategoryIds = setOf("1", "2", "3")
 
-            every { mockPagerFactory.create(any(), any(), any()) } returns flowOf(
-                PagingData.from(
-                    data = emptyList(),
-                    placeholdersBefore = 0,
-                    placeholdersAfter = 0
-                )
-            )
+        every { mockPagerFactory.create(any(), any(), any()) } returns flowOf(
+            PagingData.from(
+                data = emptyList(),
+                placeholdersBefore = 0,
+                placeholdersAfter = 0,
+            ),
+        )
 
-            viewModel.selectMessage(mockMessageViewModel) {}
-            testDispatcher.scheduler.advanceUntilIdle()
+        viewModel.selectMessage(mockMessageViewModel) {}
+        testDispatcher.scheduler.advanceUntilIdle()
 
-            viewModel.selectedMessage.value shouldBe mockMessageViewModel
+        viewModel.selectedMessage.value shouldBe mockMessageViewModel
 
-            viewModel.setSelectedCategoryIds(selectedCategoryIds)
-            testDispatcher.scheduler.advanceUntilIdle()
+        viewModel.setSelectedCategoryIds(selectedCategoryIds)
+        testDispatcher.scheduler.advanceUntilIdle()
 
-            viewModel.selectedMessage.value shouldBe null
-        }
+        viewModel.selectedMessage.value shouldBe null
+    }
 
     @OptIn(ExperimentalTime::class)
     @Test
-    fun testRefreshMessages_WithThrottling_shouldApplyThrottling_whenRequestIsTooFrequent() =
-        runTest {
-            var count = 0
-            val canCallRefresh: () -> Unit = { count++ }
+    fun testRefreshMessages_WithThrottling_shouldApplyThrottling_whenRequestIsTooFrequent() = runTest {
+        var count = 0
+        val canCallRefresh: () -> Unit = { count++ }
 
-            val firstRequest = Clock.System.now()
-            val secondRequestThatShouldBeThrottled = firstRequest.plus(2.seconds)
-            val thirdRequest = firstRequest.plus(12.seconds)
-            val fourthRequest = firstRequest.plus(25.seconds)
+        val firstRequest = Clock.System.now()
+        val secondRequestThatShouldBeThrottled = firstRequest.plus(2.seconds)
+        val thirdRequest = firstRequest.plus(12.seconds)
+        val fourthRequest = firstRequest.plus(25.seconds)
 
-            every { mockTimestampProvider.provide() } sequentiallyReturns listOf(
-                firstRequest,
-                secondRequestThatShouldBeThrottled,
-                thirdRequest,
-                fourthRequest
-            )
-            every { mockEmbeddedMessagingContext.embeddedMessagingFrequencyCapSeconds } returns 10
+        every { mockTimestampProvider.provide() } sequentiallyReturns listOf(
+            firstRequest,
+            secondRequestThatShouldBeThrottled,
+            thirdRequest,
+            fourthRequest,
+        )
+        every { mockEmbeddedMessagingContext.embeddedMessagingFrequencyCapSeconds } returns 10
 
-            viewModel.refreshMessagesWithThrottling(canCallRefresh)
-            count shouldBe 1
+        viewModel.refreshMessagesWithThrottling(canCallRefresh)
+        count shouldBe 1
 
-            viewModel.refreshMessagesWithThrottling(canCallRefresh)
-            count shouldBe 1
+        viewModel.refreshMessagesWithThrottling(canCallRefresh)
+        count shouldBe 1
 
-            viewModel.refreshMessagesWithThrottling(canCallRefresh)
-            count shouldBe 2
-        }
-
-    @Test
-    fun testSelectMessage_shouldUpdateSelectedMessageAndCache_withoutNavigation_andHandleDefaultAction() =
-        runTest {
-            val mockMessageViewModel = mock<MessageItemViewModelApi>(MockMode.autofill)
-            every { mockMessageViewModel.id } returns TEST_MESSAGE_ID
-            every { mockMessageViewModel.isNotOpened } returns true
-            every { mockMessageViewModel.hasRichContent() } returns false
-            everySuspend { mockMessageViewModel.tagMessageOpened() } returns Result.success(Unit)
-
-            viewModel.selectedMessage.value shouldBe null
-
-            var navigationCalled = false
-            viewModel.selectMessage(mockMessageViewModel) {
-                navigationCalled = true
-            }
-
-            testDispatcher.scheduler.advanceUntilIdle()
-
-            viewModel.selectedMessage.value shouldBe mockMessageViewModel
-            navigationCalled shouldBe false
-            readMessageIds.value shouldBe setOf(TEST_MESSAGE_ID)
-            verifySuspend {
-                mockMessageViewModel.handleDefaultAction()
-            }
-        }
+        viewModel.refreshMessagesWithThrottling(canCallRefresh)
+        count shouldBe 2
+    }
 
     @Test
-    fun testSelectMessage_shouldCallNavigationCallback_whenMessageShouldNavigateToDetailView_andNotHandleDefaultAction() =
-        runTest {
-            val mockMessageViewModel = mock<MessageItemViewModelApi>(MockMode.autofill)
-            every { mockMessageViewModel.id } returns TEST_MESSAGE_ID
-            every { mockMessageViewModel.isNotOpened } returns true
-            every { mockMessageViewModel.hasRichContent() } returns true
-            everySuspend { mockMessageViewModel.tagMessageOpened() } returns Result.success(Unit)
+    fun testSelectMessage_shouldUpdateSelectedMessageAndCache_withoutNavigation_andHandleDefaultAction() = runTest {
+        val mockMessageViewModel = mock<MessageItemViewModelApi>(MockMode.autofill)
+        every { mockMessageViewModel.id } returns TEST_MESSAGE_ID
+        every { mockMessageViewModel.isNotOpened } returns true
+        every { mockMessageViewModel.hasRichContent() } returns false
+        everySuspend { mockMessageViewModel.tagMessageOpened() } returns Result.success(Unit)
 
-            var navigationCalled = false
-            viewModel.selectMessage(mockMessageViewModel) {
-                navigationCalled = true
-            }
+        viewModel.selectedMessage.value shouldBe null
 
-            testDispatcher.scheduler.advanceUntilIdle()
-
-            viewModel.selectedMessage.value shouldBe mockMessageViewModel
-            navigationCalled shouldBe true
-            readMessageIds.value shouldBe setOf(TEST_MESSAGE_ID)
-            verifySuspend(VerifyMode.exactly(0)) {
-                mockMessageViewModel.handleDefaultAction()
-            }
+        var navigationCalled = false
+        viewModel.selectMessage(mockMessageViewModel) {
+            navigationCalled = true
         }
+
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        viewModel.selectedMessage.value shouldBe mockMessageViewModel
+        navigationCalled shouldBe false
+        readMessageIds.value shouldBe setOf(TEST_MESSAGE_ID)
+        verifySuspend {
+            mockMessageViewModel.handleDefaultAction()
+        }
+    }
 
     @Test
-    fun testSelectMessage_shouldCall_tagMessageRead_ifTheMessage_isNotOpened_andNotInLocallyOpened() =
-        runTest {
-            val mockMessageViewModel = mock<MessageItemViewModelApi>(MockMode.autofill)
-            every { mockMessageViewModel.id } returns TEST_MESSAGE_ID
-            every { mockMessageViewModel.isNotOpened } returns true
-            everySuspend { mockMessageViewModel.tagMessageOpened() } returns Result.success(Unit)
+    fun testSelectMessage_shouldCallNavigationCallback_whenMessageShouldNavigateToDetailView_andNotHandleDefaultAction() = runTest {
+        val mockMessageViewModel = mock<MessageItemViewModelApi>(MockMode.autofill)
+        every { mockMessageViewModel.id } returns TEST_MESSAGE_ID
+        every { mockMessageViewModel.isNotOpened } returns true
+        every { mockMessageViewModel.hasRichContent() } returns true
+        everySuspend { mockMessageViewModel.tagMessageOpened() } returns Result.success(Unit)
 
-            viewModel.selectMessage(mockMessageViewModel) {}
-
-            testDispatcher.scheduler.advanceUntilIdle()
-
-            verifySuspend { mockMessageViewModel.tagMessageOpened() }
+        var navigationCalled = false
+        viewModel.selectMessage(mockMessageViewModel) {
+            navigationCalled = true
         }
 
-    @Test
-    fun testSelectMessage_shouldNotCall_tagMessageRead_ifTheMessage_read() =
-        runTest {
-            val mockMessageViewModel = mock<MessageItemViewModelApi>(MockMode.autofill)
-            every { mockMessageViewModel.id } returns TEST_MESSAGE_ID
-            every { mockMessageViewModel.isNotOpened } returns false
-            everySuspend { mockMessageViewModel.tagMessageOpened() } returns Result.success(Unit)
+        testDispatcher.scheduler.advanceUntilIdle()
 
-            viewModel.selectMessage(mockMessageViewModel) {}
-            testDispatcher.scheduler.advanceUntilIdle()
-
-            verifySuspend(VerifyMode.exactly(0)) { mockMessageViewModel.tagMessageOpened() }
+        viewModel.selectedMessage.value shouldBe mockMessageViewModel
+        navigationCalled shouldBe true
+        readMessageIds.value shouldBe setOf(TEST_MESSAGE_ID)
+        verifySuspend(VerifyMode.exactly(0)) {
+            mockMessageViewModel.handleDefaultAction()
         }
+    }
 
     @Test
-    fun testSelectMessage_shouldNotCall_tagMessageRead_ifTheMessage_isNotOpened_butIncludedInLocallyOpened() =
-        runTest {
-            val mockMessageViewModel = mock<MessageItemViewModelApi>(MockMode.autofill)
-            every { mockMessageViewModel.id } returns TEST_MESSAGE_ID
-            every { mockMessageViewModel.isNotOpened } returns true
-            everySuspend { mockMessageViewModel.tagMessageOpened() } returns Result.success(Unit)
+    fun testSelectMessage_shouldCall_tagMessageRead_ifTheMessage_isNotOpened_andNotInLocallyOpened() = runTest {
+        val mockMessageViewModel = mock<MessageItemViewModelApi>(MockMode.autofill)
+        every { mockMessageViewModel.id } returns TEST_MESSAGE_ID
+        every { mockMessageViewModel.isNotOpened } returns true
+        everySuspend { mockMessageViewModel.tagMessageOpened() } returns Result.success(Unit)
 
-            viewModel.selectMessage(mockMessageViewModel) {}
-            testDispatcher.scheduler.advanceUntilIdle()
+        viewModel.selectMessage(mockMessageViewModel) {}
 
-            readMessageIds.value shouldBe setOf(TEST_MESSAGE_ID)
+        testDispatcher.scheduler.advanceUntilIdle()
 
-            viewModel.selectMessage(mockMessageViewModel) {}
-            testDispatcher.scheduler.advanceUntilIdle()
-
-            verifySuspend(VerifyMode.exactly(1)) { mockMessageViewModel.tagMessageOpened() }
-        }
+        verifySuspend { mockMessageViewModel.tagMessageOpened() }
+    }
 
     @Test
-    fun testDeleteMessage_shouldCallMessageViewModel_deleteMessage_andUpdateDeletedMessageIdsFilter() =
-        runTest {
-            val mockMessageViewModel = mock<MessageItemViewModelApi>(MockMode.autofill)
-            every { mockMessageViewModel.id } returns TEST_MESSAGE_ID
-            everySuspend { mockMessageViewModel.deleteMessage() } returns Result.success(Unit)
+    fun testSelectMessage_shouldNotCall_tagMessageRead_ifTheMessage_read() = runTest {
+        val mockMessageViewModel = mock<MessageItemViewModelApi>(MockMode.autofill)
+        every { mockMessageViewModel.id } returns TEST_MESSAGE_ID
+        every { mockMessageViewModel.isNotOpened } returns false
+        everySuspend { mockMessageViewModel.tagMessageOpened() } returns Result.success(Unit)
 
-            every { mockPagerFactory.create(any(), any(), any()) } returns flowOf(
-                PagingData.from(
-                    data = listOf(mockMessageViewModel),
-                    placeholdersBefore = 0,
-                    placeholdersAfter = 0
-                )
-            )
+        viewModel.selectMessage(mockMessageViewModel) {}
+        testDispatcher.scheduler.advanceUntilIdle()
 
-            val pagingDataList = mutableListOf<PagingData<MessageItemViewModelApi>>()
-            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-                viewModel.messagePagingDataFlowFiltered.collect {
-                    pagingDataList.add(it)
-                }
-            }
-
-            viewModel.deleteMessage(mockMessageViewModel)
-            advanceUntilIdle()
-
-            pagingDataList.size shouldBe 1
-            verify(VerifyMode.exactly(1)) {
-                mockPagerFactory.create(any(), any(), any())
-            }
-            verifySuspend {
-                mockMessageViewModel.deleteMessage()
-            }
-            deletedMessageIds.value shouldBe setOf(TEST_MESSAGE_ID)
-        }
+        verifySuspend(VerifyMode.exactly(0)) { mockMessageViewModel.tagMessageOpened() }
+    }
 
     @Test
-    fun testDeleteMessage_shouldClearMessageSelection_whenDeleteSucceeded_andSelectedMessageWasDeleted() =
-        runTest {
-            val mockMessageViewModel = mock<MessageItemViewModelApi>(MockMode.autofill)
-            every { mockMessageViewModel.id } returns TEST_MESSAGE_ID
-            everySuspend { mockMessageViewModel.deleteMessage() } returns Result.success(Unit)
+    fun testSelectMessage_shouldNotCall_tagMessageRead_ifTheMessage_isNotOpened_butIncludedInLocallyOpened() = runTest {
+        val mockMessageViewModel = mock<MessageItemViewModelApi>(MockMode.autofill)
+        every { mockMessageViewModel.id } returns TEST_MESSAGE_ID
+        every { mockMessageViewModel.isNotOpened } returns true
+        everySuspend { mockMessageViewModel.tagMessageOpened() } returns Result.success(Unit)
 
-            viewModel.selectMessage(mockMessageViewModel) {}
-            advanceUntilIdle()
-            viewModel.deleteMessage(mockMessageViewModel)
-            advanceUntilIdle()
+        viewModel.selectMessage(mockMessageViewModel) {}
+        testDispatcher.scheduler.advanceUntilIdle()
 
-            viewModel.selectedMessage.value shouldBe null
-            verifySuspend {
-                mockMessageViewModel.deleteMessage()
-            }
-            deletedMessageIds.value shouldBe setOf(TEST_MESSAGE_ID)
-        }
+        readMessageIds.value shouldBe setOf(TEST_MESSAGE_ID)
+
+        viewModel.selectMessage(mockMessageViewModel) {}
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        verifySuspend(VerifyMode.exactly(1)) { mockMessageViewModel.tagMessageOpened() }
+    }
 
     @Test
-    fun testTagMessageRead_shouldTagMessageRead_whenNotAlreadyRead() =
-        runTest {
-            val mockMessageViewModel = mock<MessageItemViewModelApi>(MockMode.autofill)
-            every { mockMessageViewModel.isRead } returns false
-            everySuspend { mockMessageViewModel.tagMessageRead() } returns Result.success(Unit)
+    fun testDeleteMessage_shouldCallMessageViewModel_deleteMessage_andUpdateDeletedMessageIdsFilter() = runTest {
+        val mockMessageViewModel = mock<MessageItemViewModelApi>(MockMode.autofill)
+        every { mockMessageViewModel.id } returns TEST_MESSAGE_ID
+        everySuspend { mockMessageViewModel.deleteMessage() } returns Result.success(Unit)
 
-            viewModel.tagMessageRead(mockMessageViewModel) shouldBe Result.success(Unit)
+        every { mockPagerFactory.create(any(), any(), any()) } returns flowOf(
+            PagingData.from(
+                data = listOf(mockMessageViewModel),
+                placeholdersBefore = 0,
+                placeholdersAfter = 0,
+            ),
+        )
 
-            verifySuspend {
-                mockMessageViewModel.tagMessageRead()
+        val pagingDataList = mutableListOf<PagingData<MessageItemViewModelApi>>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.messagePagingDataFlowFiltered.collect {
+                pagingDataList.add(it)
             }
         }
 
-    @Test
-    fun testTagMessageRead_shouldReturnSuccess_whenAlreadyRead() =
-        runTest {
-            val mockMessageViewModel = mock<MessageItemViewModelApi>(MockMode.autofill)
-            every { mockMessageViewModel.isRead } returns true
+        viewModel.deleteMessage(mockMessageViewModel)
+        advanceUntilIdle()
 
-            viewModel.tagMessageRead(mockMessageViewModel) shouldBe Result.success(Unit)
-
-            verifySuspend(VerifyMode.exactly(0)) {
-                mockMessageViewModel.tagMessageRead()
-            }
+        pagingDataList.size shouldBe 1
+        verify(VerifyMode.exactly(1)) {
+            mockPagerFactory.create(any(), any(), any())
         }
+        verifySuspend {
+            mockMessageViewModel.deleteMessage()
+        }
+        deletedMessageIds.value shouldBe setOf(TEST_MESSAGE_ID)
+    }
+
+    @Test
+    fun testDeleteMessage_shouldClearMessageSelection_whenDeleteSucceeded_andSelectedMessageWasDeleted() = runTest {
+        val mockMessageViewModel = mock<MessageItemViewModelApi>(MockMode.autofill)
+        every { mockMessageViewModel.id } returns TEST_MESSAGE_ID
+        everySuspend { mockMessageViewModel.deleteMessage() } returns Result.success(Unit)
+
+        viewModel.selectMessage(mockMessageViewModel) {}
+        advanceUntilIdle()
+        viewModel.deleteMessage(mockMessageViewModel)
+        advanceUntilIdle()
+
+        viewModel.selectedMessage.value shouldBe null
+        verifySuspend {
+            mockMessageViewModel.deleteMessage()
+        }
+        deletedMessageIds.value shouldBe setOf(TEST_MESSAGE_ID)
+    }
+
+    @Test
+    fun testTagMessageRead_shouldTagMessageRead_whenNotAlreadyRead() = runTest {
+        val mockMessageViewModel = mock<MessageItemViewModelApi>(MockMode.autofill)
+        every { mockMessageViewModel.isRead } returns false
+        everySuspend { mockMessageViewModel.tagMessageRead() } returns Result.success(Unit)
+
+        viewModel.tagMessageRead(mockMessageViewModel) shouldBe Result.success(Unit)
+
+        verifySuspend {
+            mockMessageViewModel.tagMessageRead()
+        }
+    }
+
+    @Test
+    fun testTagMessageRead_shouldReturnSuccess_whenAlreadyRead() = runTest {
+        val mockMessageViewModel = mock<MessageItemViewModelApi>(MockMode.autofill)
+        every { mockMessageViewModel.isRead } returns true
+
+        viewModel.tagMessageRead(mockMessageViewModel) shouldBe Result.success(Unit)
+
+        verifySuspend(VerifyMode.exactly(0)) {
+            mockMessageViewModel.tagMessageRead()
+        }
+    }
 
     @Test
     fun testClearSelection_shouldSetSelectedMessageAndCacheToNull() = runTest {
@@ -475,107 +464,103 @@ class ListPageViewModelTests {
     }
 
     @Test
-    fun testSelectMessage_shouldCancelPreviousSelection_andOnlyApplyLastMessageSideEffects_whenCalledRapidly() =
-        runTest {
-            val mockMessageA = mock<MessageItemViewModelApi>(MockMode.autofill)
-            every { mockMessageA.id } returns "msg-a"
-            every { mockMessageA.isNotOpened } returns true
-            every { mockMessageA.hasRichContent() } returns false
-            everySuspend { mockMessageA.tagMessageOpened() } calls {
-                delay(1000.milliseconds)
-                Result.success(Unit)
-            }
-
-            val mockMessageB = mock<MessageItemViewModelApi>(MockMode.autofill)
-            every { mockMessageB.id } returns "msg-b"
-            every { mockMessageB.isNotOpened } returns true
-            every { mockMessageB.hasRichContent() } returns false
-            everySuspend { mockMessageB.tagMessageOpened() } returns Result.success(Unit)
-
-            viewModel.selectMessage(mockMessageA) {}
-            viewModel.selectMessage(mockMessageB) {}
-            testDispatcher.scheduler.advanceUntilIdle()
-
-            viewModel.selectedMessage.value shouldBe mockMessageB
-            readMessageIds.value shouldBe setOf("msg-b")
-            verifySuspend(VerifyMode.exactly(0)) { mockMessageA.handleDefaultAction() }
-            verifySuspend { mockMessageB.handleDefaultAction() }
+    fun testSelectMessage_shouldCancelPreviousSelection_andOnlyApplyLastMessageSideEffects_whenCalledRapidly() = runTest {
+        val mockMessageA = mock<MessageItemViewModelApi>(MockMode.autofill)
+        every { mockMessageA.id } returns "msg-a"
+        every { mockMessageA.isNotOpened } returns true
+        every { mockMessageA.hasRichContent() } returns false
+        everySuspend { mockMessageA.tagMessageOpened() } calls {
+            delay(1000.milliseconds)
+            Result.success(Unit)
         }
+
+        val mockMessageB = mock<MessageItemViewModelApi>(MockMode.autofill)
+        every { mockMessageB.id } returns "msg-b"
+        every { mockMessageB.isNotOpened } returns true
+        every { mockMessageB.hasRichContent() } returns false
+        everySuspend { mockMessageB.tagMessageOpened() } returns Result.success(Unit)
+
+        viewModel.selectMessage(mockMessageA) {}
+        viewModel.selectMessage(mockMessageB) {}
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        viewModel.selectedMessage.value shouldBe mockMessageB
+        readMessageIds.value shouldBe setOf("msg-b")
+        verifySuspend(VerifyMode.exactly(0)) { mockMessageA.handleDefaultAction() }
+        verifySuspend { mockMessageB.handleDefaultAction() }
+    }
 
     @Test
-    fun testClearMessageSelection_shouldCancelInFlightSelectionCoroutine() =
-        runTest {
-            val mockMessageA = mock<MessageItemViewModelApi>(MockMode.autofill)
-            every { mockMessageA.id } returns "msg-a"
-            every { mockMessageA.isNotOpened } returns true
-            every { mockMessageA.hasRichContent() } returns false
-            everySuspend { mockMessageA.tagMessageOpened() } calls {
-                delay(1000.milliseconds)
-                Result.success(Unit)
-            }
-
-            viewModel.selectMessage(mockMessageA) {}
-            viewModel.clearMessageSelection()
-            testDispatcher.scheduler.advanceUntilIdle()
-
-            viewModel.selectedMessage.value shouldBe null
-            readMessageIds.value shouldBe emptySet()
-            verifySuspend(VerifyMode.exactly(0)) { mockMessageA.handleDefaultAction() }
+    fun testClearMessageSelection_shouldCancelInFlightSelectionCoroutine() = runTest {
+        val mockMessageA = mock<MessageItemViewModelApi>(MockMode.autofill)
+        every { mockMessageA.id } returns "msg-a"
+        every { mockMessageA.isNotOpened } returns true
+        every { mockMessageA.hasRichContent() } returns false
+        everySuspend { mockMessageA.tagMessageOpened() } calls {
+            delay(1000.milliseconds)
+            Result.success(Unit)
         }
+
+        viewModel.selectMessage(mockMessageA) {}
+        viewModel.clearMessageSelection()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        viewModel.selectedMessage.value shouldBe null
+        readMessageIds.value shouldBe emptySet()
+        verifySuspend(VerifyMode.exactly(0)) { mockMessageA.handleDefaultAction() }
+    }
 
     @Test
-    fun testSelectMessage_shouldNotCorruptLocallyOpenedMessageIds_whenStaleTagMessageOpenedCompletes() =
-        runTest {
-            val mockMessageA = mock<MessageItemViewModelApi>(MockMode.autofill)
-            every { mockMessageA.id } returns "msg-a"
-            every { mockMessageA.isNotOpened } returns true
-            every { mockMessageA.hasRichContent() } returns true
-            everySuspend { mockMessageA.tagMessageOpened() } calls {
-                delay(1000.milliseconds)
-                Result.success(Unit)
-            }
-
-            val mockMessageB = mock<MessageItemViewModelApi>(MockMode.autofill)
-            every { mockMessageB.id } returns "msg-b"
-            every { mockMessageB.isNotOpened } returns true
-            every { mockMessageB.hasRichContent() } returns true
-            everySuspend { mockMessageB.tagMessageOpened() } returns Result.success(Unit)
-
-            var navigationCountA = 0
-            var navigationCountB = 0
-            viewModel.selectMessage(mockMessageA) { navigationCountA++ }
-            viewModel.selectMessage(mockMessageB) { navigationCountB++ }
-            testDispatcher.scheduler.advanceUntilIdle()
-
-            viewModel.selectedMessage.value shouldBe mockMessageB
-            readMessageIds.value shouldBe setOf("msg-b")
-            navigationCountA shouldBe 0
-            navigationCountB shouldBe 1
+    fun testSelectMessage_shouldNotCorruptLocallyOpenedMessageIds_whenStaleTagMessageOpenedCompletes() = runTest {
+        val mockMessageA = mock<MessageItemViewModelApi>(MockMode.autofill)
+        every { mockMessageA.id } returns "msg-a"
+        every { mockMessageA.isNotOpened } returns true
+        every { mockMessageA.hasRichContent() } returns true
+        everySuspend { mockMessageA.tagMessageOpened() } calls {
+            delay(1000.milliseconds)
+            Result.success(Unit)
         }
+
+        val mockMessageB = mock<MessageItemViewModelApi>(MockMode.autofill)
+        every { mockMessageB.id } returns "msg-b"
+        every { mockMessageB.isNotOpened } returns true
+        every { mockMessageB.hasRichContent() } returns true
+        everySuspend { mockMessageB.tagMessageOpened() } returns Result.success(Unit)
+
+        var navigationCountA = 0
+        var navigationCountB = 0
+        viewModel.selectMessage(mockMessageA) { navigationCountA++ }
+        viewModel.selectMessage(mockMessageB) { navigationCountB++ }
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        viewModel.selectedMessage.value shouldBe mockMessageB
+        readMessageIds.value shouldBe setOf("msg-b")
+        navigationCountA shouldBe 0
+        navigationCountB shouldBe 1
+    }
 
     @Test
-    fun testSelectMessage_shouldNotInvokeHandleDefaultAction_whenMessageDeselectedBeforeActionRuns() =
-        runTest {
-            val mockMessageA = mock<MessageItemViewModelApi>(MockMode.autofill)
-            every { mockMessageA.id } returns "msg-a"
-            every { mockMessageA.isNotOpened } returns false
-            every { mockMessageA.hasRichContent() } returns false
-            everySuspend { mockMessageA.handleDefaultAction() } calls { delay(500.milliseconds) }
+    fun testSelectMessage_shouldNotInvokeHandleDefaultAction_whenMessageDeselectedBeforeActionRuns() = runTest {
+        val mockMessageA = mock<MessageItemViewModelApi>(MockMode.autofill)
+        every { mockMessageA.id } returns "msg-a"
+        every { mockMessageA.isNotOpened } returns false
+        every { mockMessageA.hasRichContent() } returns false
+        everySuspend { mockMessageA.handleDefaultAction() } calls { delay(500.milliseconds) }
 
-            val mockMessageB = mock<MessageItemViewModelApi>(MockMode.autofill)
-            every { mockMessageB.id } returns "msg-b"
-            every { mockMessageB.isNotOpened } returns false
-            every { mockMessageB.hasRichContent() } returns false
-            everySuspend { mockMessageB.handleDefaultAction() } calls { }
+        val mockMessageB = mock<MessageItemViewModelApi>(MockMode.autofill)
+        every { mockMessageB.id } returns "msg-b"
+        every { mockMessageB.isNotOpened } returns false
+        every { mockMessageB.hasRichContent() } returns false
+        everySuspend { mockMessageB.handleDefaultAction() } calls { }
 
-            viewModel.selectMessage(mockMessageA) {}
-            viewModel.selectMessage(mockMessageB) {}
-            testDispatcher.scheduler.advanceUntilIdle()
+        viewModel.selectMessage(mockMessageA) {}
+        viewModel.selectMessage(mockMessageB) {}
+        testDispatcher.scheduler.advanceUntilIdle()
 
-            viewModel.selectedMessage.value shouldBe mockMessageB
-            verifySuspend(VerifyMode.exactly(0)) { mockMessageA.handleDefaultAction() }
-            verifySuspend { mockMessageB.handleDefaultAction() }
-        }
+        viewModel.selectedMessage.value shouldBe mockMessageB
+        verifySuspend(VerifyMode.exactly(0)) { mockMessageA.handleDefaultAction() }
+        verifySuspend { mockMessageB.handleDefaultAction() }
+    }
 
     @Test
     fun testOpenCategorySelector_shouldSetShowCategorySelectorToTrue() = runTest {
@@ -604,8 +589,8 @@ class ListPageViewModelTests {
             PagingData.from(
                 data = emptyList(),
                 placeholdersBefore = 0,
-                placeholdersAfter = 0
-            )
+                placeholdersAfter = 0,
+            ),
         )
 
         viewModel.openCategorySelector()
@@ -624,8 +609,8 @@ class ListPageViewModelTests {
             PagingData.from(
                 data = emptyList(),
                 placeholdersBefore = 0,
-                placeholdersAfter = 0
-            )
+                placeholdersAfter = 0,
+            ),
         )
 
         viewModel.hasFiltersApplied.value shouldBe false
@@ -644,8 +629,8 @@ class ListPageViewModelTests {
             PagingData.from(
                 data = emptyList(),
                 placeholdersBefore = 0,
-                placeholdersAfter = 0
-            )
+                placeholdersAfter = 0,
+            ),
         )
 
         viewModel.hasFiltersApplied.value shouldBe false
@@ -664,8 +649,8 @@ class ListPageViewModelTests {
             PagingData.from(
                 data = emptyList(),
                 placeholdersBefore = 0,
-                placeholdersAfter = 0
-            )
+                placeholdersAfter = 0,
+            ),
         )
 
         viewModel.hasFiltersApplied.value shouldBe false
@@ -736,18 +721,17 @@ class ListPageViewModelTests {
     }
 
     @Test
-    fun testHasFiltersApplied_shouldEmitFalse_afterClearAllFilters_whenBothFiltersWereActive() =
-        runTest {
-            viewModel.setFilterUnopenedOnly(true)
-            viewModel.setSelectedCategoryIds(setOf(TEST_ID))
-            testDispatcher.scheduler.advanceUntilIdle()
-            viewModel.hasFiltersApplied.value shouldBe true
+    fun testHasFiltersApplied_shouldEmitFalse_afterClearAllFilters_whenBothFiltersWereActive() = runTest {
+        viewModel.setFilterUnopenedOnly(true)
+        viewModel.setSelectedCategoryIds(setOf(TEST_ID))
+        testDispatcher.scheduler.advanceUntilIdle()
+        viewModel.hasFiltersApplied.value shouldBe true
 
-            viewModel.clearAllFilters()
-            testDispatcher.scheduler.advanceUntilIdle()
+        viewModel.clearAllFilters()
+        testDispatcher.scheduler.advanceUntilIdle()
 
-            viewModel.hasFiltersApplied.value shouldBe false
-        }
+        viewModel.hasFiltersApplied.value shouldBe false
+    }
 
     @Test
     fun platformCategory_shouldReturn_platformCategory_fromProvider() {
@@ -780,105 +764,103 @@ class ListPageViewModelTests {
             inputModeProvider = falseProvider,
             sdkEventDistributor = mockSdkEventDistributor,
             _categories = categories,
-            sdkContext = mockSdkContext
+            sdkContext = mockSdkContext,
         )
 
         viewModelWithNoTouch.hasTouchInput shouldBe false
     }
 
     @Test
-    fun testTriggerEmbeddedMessagingRefresh_shouldTriggerPagerRecreation_andClearSelectedMessage() =
-        runTest {
-            val mockMessageViewModel = mock<MessageItemViewModelApi>(MockMode.autofill)
-            every { mockMessageViewModel.id } returns TEST_MESSAGE_ID
+    fun testTriggerEmbeddedMessagingRefresh_shouldTriggerPagerRecreation_andClearSelectedMessage() = runTest {
+        val mockMessageViewModel = mock<MessageItemViewModelApi>(MockMode.autofill)
+        every { mockMessageViewModel.id } returns TEST_MESSAGE_ID
 
-            val sdkEventFlow = MutableSharedFlow<SdkEvent>(replay = 1)
-            every { mockSdkEventDistributor.sdkEventFlow } returns sdkEventFlow
+        val sdkEventFlow = MutableSharedFlow<SdkEvent>(replay = 1)
+        every { mockSdkEventDistributor.sdkEventFlow } returns sdkEventFlow
 
-            every { mockPagerFactory.create(any(), any(), any()) } returns flowOf(
-                PagingData.from(
-                    data = emptyList(),
-                    placeholdersBefore = 0,
-                    placeholdersAfter = 0
-                )
-            )
+        every { mockPagerFactory.create(any(), any(), any()) } returns flowOf(
+            PagingData.from(
+                data = emptyList(),
+                placeholdersBefore = 0,
+                placeholdersAfter = 0,
+            ),
+        )
 
-            val refreshViewModel = ListPageViewModel(
-                embeddedMessagingContext = mockEmbeddedMessagingContext,
-                timestampProvider = mockTimestampProvider,
-                coroutineScope = CoroutineScope(SupervisorJob() + testDispatcher),
-                pagerFactory = mockPagerFactory,
-                connectionWatchDog = mockConnectionWatchDog,
-                locallyDeletedMessageIds = deletedMessageIds,
-                locallyOpenedMessageIds = readMessageIds,
-                platformCategoryProvider = mockPlatformCategoryProvider,
-                inputModeProvider = mockInputModeProvider,
-                sdkEventDistributor = mockSdkEventDistributor,
-                _categories = categories,
-                sdkContext = mockSdkContext
-            )
+        val refreshViewModel = ListPageViewModel(
+            embeddedMessagingContext = mockEmbeddedMessagingContext,
+            timestampProvider = mockTimestampProvider,
+            coroutineScope = CoroutineScope(SupervisorJob() + testDispatcher),
+            pagerFactory = mockPagerFactory,
+            connectionWatchDog = mockConnectionWatchDog,
+            locallyDeletedMessageIds = deletedMessageIds,
+            locallyOpenedMessageIds = readMessageIds,
+            platformCategoryProvider = mockPlatformCategoryProvider,
+            inputModeProvider = mockInputModeProvider,
+            sdkEventDistributor = mockSdkEventDistributor,
+            _categories = categories,
+            sdkContext = mockSdkContext,
+        )
 
-            val pagingDataList = mutableListOf<PagingData<MessageItemViewModelApi>>()
-            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-                refreshViewModel.messagePagingDataFlowFiltered.collect {
-                    pagingDataList.add(it)
-                }
+        val pagingDataList = mutableListOf<PagingData<MessageItemViewModelApi>>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            refreshViewModel.messagePagingDataFlowFiltered.collect {
+                pagingDataList.add(it)
             }
-            advanceUntilIdle()
-
-            val initialCount = pagingDataList.size
-
-            refreshViewModel.selectMessage(mockMessageViewModel) {}
-            advanceUntilIdle()
-
-            refreshViewModel.selectedMessage.value shouldBe mockMessageViewModel
-
-            sdkEventFlow.emit(SdkEvent.Internal.EmbeddedMessaging.TriggerRefresh())
-            advanceUntilIdle()
-
-            pagingDataList.size shouldBe initialCount + 1
-
-            refreshViewModel.selectedMessage.value shouldBe null
         }
+        advanceUntilIdle()
+
+        val initialCount = pagingDataList.size
+
+        refreshViewModel.selectMessage(mockMessageViewModel) {}
+        advanceUntilIdle()
+
+        refreshViewModel.selectedMessage.value shouldBe mockMessageViewModel
+
+        sdkEventFlow.emit(SdkEvent.Internal.EmbeddedMessaging.TriggerRefresh())
+        advanceUntilIdle()
+
+        pagingDataList.size shouldBe initialCount + 1
+
+        refreshViewModel.selectedMessage.value shouldBe null
+    }
 
     @Test
-    fun testCurrentSdkStateChange_shouldTriggerPagerRecreation() =
-        runTest {
-            val sdkEventFlow = MutableSharedFlow<SdkEvent>(replay = 1)
-            every { mockSdkEventDistributor.sdkEventFlow } returns sdkEventFlow
+    fun testCurrentSdkStateChange_shouldTriggerPagerRecreation() = runTest {
+        val sdkEventFlow = MutableSharedFlow<SdkEvent>(replay = 1)
+        every { mockSdkEventDistributor.sdkEventFlow } returns sdkEventFlow
 
-            every { mockPagerFactory.create(any(), any(), any()) } returns flowOf(
-                PagingData.from(
-                    data = emptyList(),
-                    placeholdersBefore = 0,
-                    placeholdersAfter = 0
-                )
-            )
+        every { mockPagerFactory.create(any(), any(), any()) } returns flowOf(
+            PagingData.from(
+                data = emptyList(),
+                placeholdersBefore = 0,
+                placeholdersAfter = 0,
+            ),
+        )
 
-            val currentSdkState = MutableStateFlow(SdkState.Active)
-            everySuspend { mockSdkContext.currentSdkState } returns currentSdkState
+        val currentSdkState = MutableStateFlow(SdkState.Active)
+        everySuspend { mockSdkContext.currentSdkState } returns currentSdkState
 
-            val viewModel = ListPageViewModel(
-                embeddedMessagingContext = mockEmbeddedMessagingContext,
-                timestampProvider = mockTimestampProvider,
-                coroutineScope = CoroutineScope(SupervisorJob() + testDispatcher),
-                pagerFactory = mockPagerFactory,
-                connectionWatchDog = mockConnectionWatchDog,
-                locallyDeletedMessageIds = deletedMessageIds,
-                locallyOpenedMessageIds = readMessageIds,
-                platformCategoryProvider = mockPlatformCategoryProvider,
-                inputModeProvider = mockInputModeProvider,
-                sdkEventDistributor = mockSdkEventDistributor,
-                _categories = categories,
-                sdkContext = mockSdkContext
-            )
-            currentSdkState.value = SdkState.OnHold
-            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-                viewModel.messagePagingDataFlowFiltered.collect()
-            }
-            advanceUntilIdle()
-
-            verifySuspend { mockPagerFactory.create(any(), any(), any()) }
+        val viewModel = ListPageViewModel(
+            embeddedMessagingContext = mockEmbeddedMessagingContext,
+            timestampProvider = mockTimestampProvider,
+            coroutineScope = CoroutineScope(SupervisorJob() + testDispatcher),
+            pagerFactory = mockPagerFactory,
+            connectionWatchDog = mockConnectionWatchDog,
+            locallyDeletedMessageIds = deletedMessageIds,
+            locallyOpenedMessageIds = readMessageIds,
+            platformCategoryProvider = mockPlatformCategoryProvider,
+            inputModeProvider = mockInputModeProvider,
+            sdkEventDistributor = mockSdkEventDistributor,
+            _categories = categories,
+            sdkContext = mockSdkContext,
+        )
+        currentSdkState.value = SdkState.OnHold
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.messagePagingDataFlowFiltered.collect()
         }
+        advanceUntilIdle()
+
+        verifySuspend { mockPagerFactory.create(any(), any(), any()) }
+    }
 }
 

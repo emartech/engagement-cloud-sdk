@@ -61,7 +61,7 @@ class JsRecommendationTests {
             msrp = 75.0,
             brand = null,
             feature = FEATURE,
-            cohort = "AAAA"
+            cohort = "AAAA",
         )
         val product2 = Product(
             productId = "2345",
@@ -77,7 +77,7 @@ class JsRecommendationTests {
             msrp = 650.0,
             brand = null,
             feature = FEATURE,
-            cohort = "AAAA"
+            cohort = "AAAA",
         )
         val recommendationResult = RecommendationResult(
             mapOf(
@@ -86,9 +86,9 @@ class JsRecommendationTests {
                     topicLabel = TOPIC,
                     hasMore = false,
                     merchants = listOf(MERCHANT),
-                    products = listOf(product1, product2)
-                )
-            )
+                    products = listOf(product1, product2),
+                ),
+            ),
         )
     }
 
@@ -137,22 +137,20 @@ class JsRecommendationTests {
                 products.find { it.productId == product2.productId }?.let {
                     validateJsProductFields(it, product2)
                 } ?: throw AssertionError("Product2 is missing!")
-
             } ?: throw AssertionError("Mapped feature is null.")
         }
     }
 
     @Test
-    fun requestRecommendation_shouldThrow_ifExceptionHappens_duringRecommendationRequest() =
-        runTest {
-            everySuspend {
-                mockRecommendation.requestRecommendation(any(), any())
-            } returns Result.failure(RuntimeException("test exception"))
+    fun requestRecommendation_shouldThrow_ifExceptionHappens_duringRecommendationRequest() = runTest {
+        everySuspend {
+            mockRecommendation.requestRecommendation(any(), any())
+        } returns Result.failure(RuntimeException("test exception"))
 
-            shouldThrow<RuntimeException> {
-                jsRecommendation.requestRecommendation(jsRecommendationOptions)
-            }
+        shouldThrow<RuntimeException> {
+            jsRecommendation.requestRecommendation(jsRecommendationOptions)
         }
+    }
 
     @Test
     fun requestRecommendation_shouldCallRecommendation_withCorrectlyParsedValues() = runTest {
@@ -178,7 +176,7 @@ class JsRecommendationTests {
             FilterType.INCLUDE,
             comparison = ComparisonType.HAS,
             field = "shoes",
-            expectations = listOf("sneaker")
+            expectations = listOf("sneaker"),
         )
         val expectedContextEvent = ItemViewEvent(TEST_CONTEXT_EVENT_ITEM_ID)
         val expectedRecommendationOption = RecommendationOptions(
@@ -189,7 +187,7 @@ class JsRecommendationTests {
             filters = listOf(expectedFilter),
             availabilityZone = TEST_ZONE,
             language = LANGUAGE,
-            displayCurrency = CURRENCY
+            displayCurrency = CURRENCY,
         )
         val optionsSlot = slot<RecommendationOptions>()
         val contextEventSlot = slot<TrackedEvent>()
@@ -197,7 +195,7 @@ class JsRecommendationTests {
         everySuspend {
             mockRecommendation.requestRecommendation(
                 capture(optionsSlot),
-                capture(contextEventSlot)
+                capture(contextEventSlot),
             )
         } returns Result.success(recommendationResult)
 
@@ -208,30 +206,29 @@ class JsRecommendationTests {
     }
 
     @Test
-    fun requestRecommendation_shouldCallRecommendation_withCorrectlyParsedValues_customLogic() =
-        runTest {
-            val customLogic = "some custom logic"
-            val jsRecommendationOptions = object : JsRecommendationOptions {
-                override val logic = customLogic
-                override val variants = null
-                override val limit = LIMIT
-                override val offset = OFFSET
-                override val filters = null
-                override val availabilityZone = null
-                override val language = null
-                override val displayCurrency = null
-            }
-
-            val optionsSlot = slot<RecommendationOptions>()
-
-            everySuspend {
-                mockRecommendation.requestRecommendation(capture(optionsSlot), any())
-            } returns Result.success(recommendationResult)
-
-            jsRecommendation.requestRecommendation(jsRecommendationOptions, testContextEvent)
-
-            optionsSlot.getIfPresent()?.logic shouldBe Custom(customLogic)
+    fun requestRecommendation_shouldCallRecommendation_withCorrectlyParsedValues_customLogic() = runTest {
+        val customLogic = "some custom logic"
+        val jsRecommendationOptions = object : JsRecommendationOptions {
+            override val logic = customLogic
+            override val variants = null
+            override val limit = LIMIT
+            override val offset = OFFSET
+            override val filters = null
+            override val availabilityZone = null
+            override val language = null
+            override val displayCurrency = null
         }
+
+        val optionsSlot = slot<RecommendationOptions>()
+
+        everySuspend {
+            mockRecommendation.requestRecommendation(capture(optionsSlot), any())
+        } returns Result.success(recommendationResult)
+
+        jsRecommendation.requestRecommendation(jsRecommendationOptions, testContextEvent)
+
+        optionsSlot.getIfPresent()?.logic shouldBe Custom(customLogic)
+    }
 
     @Test
     fun requestRecommendation_shouldThrow_ifCalledWithInvalidType_comparisonType() = runTest {
@@ -241,7 +238,6 @@ class JsRecommendationTests {
             override val field = "shoes"
             override val comparison = invalidComparison
             override val expectations = arrayOf("sneaker")
-
         }
         val filters = arrayOf<JsRecommendationFilter>(invalidFilter)
         val jsRecommendationOptions = object : JsRecommendationOptions {

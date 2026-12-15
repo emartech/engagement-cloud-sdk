@@ -42,7 +42,7 @@ internal fun MessageItemView(
     onClick: () -> Unit,
     onDeleteClicked: () -> Unit,
     withDeleteIcon: Boolean = true,
-    withSwipeGesture: Boolean = false
+    withSwipeGesture: Boolean = false,
 ) {
     val designValues = LocalDesignValues.current
     val hasCustomElementDefined =
@@ -72,7 +72,7 @@ internal fun MessageItemView(
             hasCustomElementDefined = hasCustomElementDefined,
             classes = classes,
             onClick = onClick,
-            onDeleteClicked = onDeleteClicked
+            onDeleteClicked = onDeleteClicked,
         )
     } else {
         Div({
@@ -115,7 +115,7 @@ internal fun MessageItemView(
                 }) {
                     SvgIcon(
                         path = DELETE_ICON_PATH,
-                        className = EmbeddedMessagingStyleSheet.deleteMessageIcon
+                        className = EmbeddedMessagingStyleSheet.deleteMessageIcon,
                     )
                 }
             }
@@ -131,7 +131,7 @@ private fun SwipeableMessageItem(
     hasCustomElementDefined: Boolean,
     classes: List<String>,
     onClick: () -> Unit,
-    onDeleteClicked: () -> Unit
+    onDeleteClicked: () -> Unit,
 ) {
     val designValues = LocalDesignValues.current
     var swipeElementRef by remember { mutableStateOf<HTMLElement?>(null) }
@@ -154,7 +154,7 @@ private fun SwipeableMessageItem(
         }) {
             SvgIcon(
                 path = DELETE_ICON_PATH,
-                className = EmbeddedMessagingStyleSheet.swipeDeleteIcon
+                className = EmbeddedMessagingStyleSheet.swipeDeleteIcon,
             )
         }
 
@@ -271,44 +271,44 @@ private fun SwipeableMessageItem(
                 swipeContainer.addEventListener(
                     "touchstart",
                     onTouchStart,
-                    options = js("{passive:false}")
+                    options = js("{passive:false}"),
                 )
                 swipeContainer.addEventListener(
                     "touchmove",
                     onTouchMove,
-                    options = js("{passive:false}")
+                    options = js("{passive:false}"),
                 )
                 swipeContainer.addEventListener(
                     "touchend",
                     onTouchEnd,
-                    options = js("{passive:false}")
+                    options = js("{passive:false}"),
                 )
                 swipeContainer.addEventListener(
                     "touchcancel",
                     onTouchEnd,
-                    options = js("{passive:false}")
+                    options = js("{passive:false}"),
                 )
 
                 onDispose {
                     swipeContainer.removeEventListener(
                         "touchstart",
                         onTouchStart,
-                        options = js("{passive:false}")
+                        options = js("{passive:false}"),
                     )
                     swipeContainer.removeEventListener(
                         "touchmove",
                         onTouchMove,
-                        options = js("{passive:false}")
+                        options = js("{passive:false}"),
                     )
                     swipeContainer.removeEventListener(
                         "touchend",
                         onTouchEnd,
-                        options = js("{passive:false}")
+                        options = js("{passive:false}"),
                     )
                     swipeContainer.removeEventListener(
                         "touchcancel",
                         onTouchEnd,
-                        options = js("{passive:false}")
+                        options = js("{passive:false}"),
                     )
                 }
             } else {
@@ -349,8 +349,11 @@ private fun ECMessageItem(viewModel: MessageItemViewModelApi) {
 
     Div({
         classes(
-            if (hasThumbnailImage) EmbeddedMessagingStyleSheet.messageItemContent
-            else EmbeddedMessagingStyleSheet.messageItemContentNoPadding
+            if (hasThumbnailImage) {
+                EmbeddedMessagingStyleSheet.messageItemContent
+            } else {
+                EmbeddedMessagingStyleSheet.messageItemContentNoPadding
+            },
         )
     }) {
         Span({
