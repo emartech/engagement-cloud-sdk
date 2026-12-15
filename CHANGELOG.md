@@ -1,5 +1,16 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- Web: `engagement-cloud-sdk.js` is now the single script to include. It is the former `engagement-cloud-sdk-loader.js`, and it loads the SDK core (`engagement-cloud-sdk-core.js`) from its own directory, so self-hosted setups no longer fetch the core from the CDN. `engagement-cloud-sdk-loader.js` is no longer published.
+
+### Fixed
+
+- Web: `recommendation.requestRecommendation` called through the script now passes its arguments correctly and is queued until the SDK is ready instead of throwing.
+- Web: `registerEventListener` called through the script is now a function instead of an object.
+
 ## [4.0.3]
 
 ### Fixed

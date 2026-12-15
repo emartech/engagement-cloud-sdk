@@ -43,7 +43,8 @@ kotlin {
     explicitApiWarning()
 
     // Binary compatibility validation (official KGP feature), see COMPATIBILITY.md.
-    // macOS only: elsewhere an unpublished jvm() test target is added, which would change the dump.
+    // macOS only: on other hosts a jvm() target is added above (d332fdf0, the reason isn't documented), which would
+    // change the dump.
     if (isMac) {
         @OptIn(ExperimentalAbiValidation::class)
         abiValidation()

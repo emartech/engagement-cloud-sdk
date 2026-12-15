@@ -55,8 +55,10 @@ make api-dump-npm    # same build + `api-extractor run --local`, after an intent
 - The root `package.json` has a `name` (and `"private": true`) only because API Extractor needs a named `package.json`
   next to its config. Keep it equal to the published package name.
 
-**Every change to an `api/**/*.api` or `api/js/*.api.md` file is an API change and must be reviewed as such.** Lines that are only added are
-compatible. Removed or changed lines break consumers and are only acceptable in a major release.
+**Every change to an `api/**/*.api` or `api/js/*.api.md` file is an API change and must be reviewed as such.**
+Additions also require source, binary, and behavioural compatibility review: for example, new abstract members can break
+implementations and new overloads can make source calls ambiguous. Breaking changes are only acceptable in a major
+release.
 
 ## Explicit API mode
 
@@ -96,8 +98,8 @@ Kotlin is 2.5). Most JetBrains and AndroidX KMP libraries follow the same approa
 
 - **Never remove or rename.** Deprecate first with
   `@Deprecated(message = "Use X because Y", replaceWith = ReplaceWith("X(...)"), level = DeprecationLevel.WARNING)`.
-  Raise the level to `ERROR` in a later minor release, then `HIDDEN` (keeps binary compatibility). Remove only in the
-  next major release. List every deprecation in `CHANGELOG.md`.
+  Keep the level at `WARNING` throughout the current major version. Raise it to `ERROR` or `HIDDEN` (which retains
+  binary compatibility), or remove the declaration, only in a major release. List every deprecation in `CHANGELOG.md`.
 - **Don't add parameters** to existing functions or constructors, not even with default values. Add an overload instead.
 - **Don't change return or parameter types**, whether wider or narrower.
 - **Avoid `data class` in new public API**: adding a property changes the constructor, `copy()` and `componentN()`.

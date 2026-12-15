@@ -5,7 +5,7 @@
   "scripts": {
     "api-check": "api-extractor run -c engagement-cloud-sdk/api-extractor.json",
     "api-dump": "api-extractor run --local -c engagement-cloud-sdk/api-extractor.json",
-    "test": "node --test engagement-cloud-sdk/engagement-cloud-sdk-loader/*.spec.js"
+    "test": "node --test engagement-cloud-sdk/engagement-cloud-sdk-entry/*.spec.js"
   },
   "devDependencies": {
     "@microsoft/api-extractor": "7.60.2",
