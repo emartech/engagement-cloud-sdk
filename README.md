@@ -26,6 +26,8 @@ You can access our official documentation here: [SAP Engagement Cloud SDK - Wiki
 
 This project is open to feature requests/suggestions, bug reports etc. via [Zendesk](https://emarsys.zendesk.com). Contribution and feedback are encouraged and always welcome. For more information about how to contribute, the project structure, as well as additional contribution information, see our [Contribution Guidelines](https://github.com/SAP/.github/blob/main/CONTRIBUTING.md).
 
+Working on the SDK itself: static analysis (Detekt) and the baseline process are described in [AGENTS.md](AGENTS.md).
+
 ## Security / Disclosure
 
 If you find any bug that may be a security problem, please follow our instructions at in our [security policy](https://github.com/emartech/engagement-cloud-sdk/security/policy) on how to report it. Please do not create GitHub issues or Zendesk tickets for security-related doubts or problems.

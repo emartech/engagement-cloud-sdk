@@ -155,6 +155,7 @@ The design is in `tasks/plan.md`. The Definition of Done applies to every task. 
   - **Description:**
     1. Run `make detekt-format` and commit it as a single commit: `style: apply ktlint_official formatting`.
     2. In a second commit, add its SHA to `.git-blame-ignore-revs` and regenerate the baselines. They must only shrink.
+    3. Add the `make detekt-format` line to the `AGENTS.md` Detekt section.
   - **Acceptance:**
     - The formatting commit contains formatting changes only (`git diff -w --stat` is near-empty, apart from import order and wrapping).
     - The baseline diff removes entries only.
@@ -175,6 +176,7 @@ The design is in `tasks/plan.md`. The Definition of Done applies to every task. 
     - Resolve findings in code. Baselines change only through `make detekt-baseline` with the `detekt-baseline-update` label.
 
     The principles are **not** restated (D7). `CLAUDE.md` contains `@AGENTS.md`.
+  - **Done early (before Task 12):** the `make detekt-format` line is left out until the formatting commit lands, because before that it rewrites ~960 files. Task 12 adds it. `README.md` points to `AGENTS.md`. The fresh-agent check is still open.
   - **Acceptance:**
     - The section is at most 15 lines.
     - Every command in it exists and works.
