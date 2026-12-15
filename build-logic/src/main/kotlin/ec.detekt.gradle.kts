@@ -33,14 +33,26 @@ dependencies {
 }
 
 tasks.withType<Detekt>().configureEach {
-    // detektFormat rewrites files; the analysis tasks write the reports.
-    val writesReports = name != "detektFormat"
+    // The format tasks rewrite files; the analysis tasks write the reports.
+    val writesReports = !name.startsWith("detektFormat")
     reports {
         sarif.required = writesReports
         markdown.required = writesReports
         html.required = writesReports
         checkstyle.required = false
     }
+}
+
+// Fast loop for one or a few files (detektFiles, detektFormatFiles): `-Pdetekt.files=a.kt,b.kt`, comma- or
+// space-separated, relative to the repository root or absolute. Each module handles the requested files among its sources.
+// The lambdas capture only locals: a reference to a script property would break the configuration cache.
+val requestedFiles = run {
+    val root = repoRoot.asFile
+    providers.gradleProperty("detekt.files").map { value ->
+        value.split(Regex("[,\\s]+")).filter(String::isNotBlank).map { path ->
+            File(path).let { if (it.isAbsolute) it else root.resolve(path) }.canonicalFile
+        }.toSet()
+    }.orElse(emptySet())
 }
 
 // Only the ktlint wrapper goes on the format task's plugin classpath: other rule sets autocorrect too, and
@@ -53,10 +65,9 @@ dependencies {
     detektFormatPlugins(libs.findLibrary("detekt-ktlint").get())
 }
 
-tasks.register<Detekt>("detektFormat") {
+// Shared by detektFormat (all sources) and detektFormatFiles (the files in -Pdetekt.files).
+fun Detekt.formatWithKtlint() {
     group = "formatting"
-    description = "Rewrites Kotlin sources and build scripts with the ktlint rules from detekt.yml."
-    setSource(kotlinSources + buildScripts)
     config.setFrom(detektConfigDir.file("detekt.yml"), detektConfigDir.file("detekt-format.yml"))
     basePath = repoRoot.asFile.absolutePath
     pluginClasspath.setFrom(detektFormatPluginsClasspath)
@@ -69,16 +80,17 @@ tasks.register<Detekt>("detektFormat") {
     ignoreFailures = true
 }
 
-// Fast loop for one or a few files: `-Pdetekt.files=a.kt,b.kt` (comma- or space-separated, relative to the
-// repository root or absolute). Each module analyses the requested files that are among its own sources.
-// The lambdas capture only locals: a reference to a script property would break the configuration cache.
-val requestedFiles = run {
-    val root = repoRoot.asFile
-    providers.gradleProperty("detekt.files").map { value ->
-        value.split(Regex("[,\\s]+")).filter(String::isNotBlank).map { path ->
-            File(path).let { if (it.isAbsolute) it else root.resolve(path) }.canonicalFile
-        }.toSet()
-    }.orElse(emptySet())
+tasks.register<Detekt>("detektFormat") {
+    description = "Rewrites Kotlin sources and build scripts with the ktlint rules from detekt.yml."
+    formatWithKtlint()
+    setSource(kotlinSources + buildScripts)
+}
+
+tasks.register<Detekt>("detektFormatFiles") {
+    description = "Rewrites the files passed in -Pdetekt.files with the ktlint rules from detekt.yml."
+    formatWithKtlint()
+    val wanted = requestedFiles
+    setSource((kotlinSources + buildScripts).filter { it.canonicalFile in wanted.get() })
 }
 
 val detektExtension = the<DetektExtension>()

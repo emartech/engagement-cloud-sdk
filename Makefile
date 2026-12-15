@@ -1,4 +1,4 @@
-.PHONY: build build-pipeline build-android build-ios build-ios-all-archtypes build-js-html build-web check-env clean create-apks detekt detekt-baseline detekt-files detekt-format help install-hooks lint lint-android pipeline-android pipeline-js pipeline-ios prepare-release prepare-local-spm publish-android publish-ios-spm publish-npm release release-locally stage-maven-central test test-android test-android-firebase test-ios test-sdk-loader test-web uninstall-hooks add-privacy-manifest-to-frameworks assemble-npm-package fix-npm-typescript-brand-fields
+.PHONY: build build-pipeline build-android build-ios build-ios-all-archtypes build-js-html build-web check-env clean create-apks detekt detekt-baseline detekt-files detekt-format detekt-format-files help install-hooks lint lint-android pipeline-android pipeline-js pipeline-ios prepare-release prepare-local-spm publish-android publish-ios-spm publish-npm release release-locally stage-maven-central test test-android test-android-firebase test-ios test-sdk-loader test-web uninstall-hooks add-privacy-manifest-to-frameworks assemble-npm-package fix-npm-typescript-brand-fields
 .DEFAULT_GOAL := help
 SHELL := /bin/bash
 
@@ -30,6 +30,7 @@ help:
 	@echo "  detekt                      - Run detekt in every module (fails on findings not in the baseline)"
 	@echo "  detekt-files FILES=<paths>  - Run detekt on the given files only"
 	@echo "  detekt-format               - Apply the ktlint formatting rules to all Kotlin sources"
+	@echo "  detekt-format-files FILES=<paths> - Apply the ktlint formatting rules to the given files only"
 	@echo "  detekt-baseline             - Regenerate the baselines in config/detekt/baseline"
 	@echo "  install-hooks               - Run detekt on staged Kotlin files before each commit"
 	@echo "  test                        - Run all tests"
@@ -112,6 +113,10 @@ detekt-files:
 
 detekt-format:
 	@./gradlew detektFormatAll
+
+detekt-format-files:
+	@test -n "$(FILES)" || { echo "Usage: make detekt-format-files FILES=\"path/A.kt path/B.kt\""; exit 1; }
+	@./gradlew detektFormatFiles -Pdetekt.files="$(FILES)"
 
 detekt-baseline:
 	@./gradlew detektBaselineAll

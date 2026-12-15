@@ -10,6 +10,7 @@ mapOf(
     "detektFormatAll" to "detektFormat",
     "detektBaselineAll" to "detektBaseline",
     "detektFiles" to "detektFiles",
+    "detektFormatFiles" to "detektFormatFiles",
 ).forEach { (aggregate, moduleTask) ->
     tasks.register(aggregate) {
         group = "verification"
