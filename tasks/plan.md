@@ -3,7 +3,7 @@
 - **Worktree:** `../engagement-cloud-sdk-detekt`
 - **Branch:** `chore/SDK-660-detekt-integration`, created from `dev` @ `b200124b`
 - **Task list:** `tasks/todo.md`
-- **Status:** Phases 0–4 are on PR #294 (draft); the Task 13 live-agent check and the required status checks are open. Task 15 (Claude Code hook) was dropped. Next: the Task 13 live-agent check; Phase 5 follows in a second PR.
+- **Status:** Phases 0–4 are on PR #294 (draft); the required status checks are open. Task 15 (Claude Code hook) was dropped. Next: Checkpoint 5 review, then landing #294; Phase 5 follows in a second PR.
 
 ## Overview
 

@@ -169,7 +169,7 @@ The design is in `tasks/plan.md`. The Definition of Done applies to every task. 
 
 ## Phase 4: Agent and developer feedback loop (PR 1)
 
-- [ ] **Task 13: `AGENTS.md` and a `CLAUDE.md` pointer**
+- [x] **Task 13: `AGENTS.md` and a `CLAUDE.md` pointer**
   - **Description:** A short, positively phrased "Kotlin changes" section.
     - The loop: `make detekt-files FILES=…` while editing, `make detekt` before finishing, `make detekt-format` for formatting.
     - Findings carry the fix in their message.
@@ -177,7 +177,7 @@ The design is in `tasks/plan.md`. The Definition of Done applies to every task. 
     - Resolve findings in code. Baselines change only through `make detekt-baseline` with the `detekt-baseline-update` label.
 
     The principles are **not** restated (D7). `CLAUDE.md` contains `@AGENTS.md`.
-  - **Done early (before Task 12):** the `make detekt-format` line is left out until the formatting commit lands, because before that it rewrites ~960 files. Task 12 adds it. `README.md` points to `AGENTS.md`. The fresh-agent check is still open.
+  - **Done early (before Task 12):** the `make detekt-format` line is left out until the formatting commit lands, because before that it rewrites ~960 files. Task 12 adds it. `README.md` points to `AGENTS.md`. Fresh-agent check (Sonnet 5.5 in a throwaway worktree, prompt without any mention of Detekt): `AGENTS.md` reached it through the session's context files; it ran `make detekt-files` on both changed files, then `make detekt`, both green, and compiled commonMain. It logged through the injected `SdkLogger`, unprompted (noted for Checkpoint 6).
   - **Acceptance:**
     - The section is at most 15 lines.
     - Every command in it exists and works.
