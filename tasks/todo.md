@@ -239,6 +239,7 @@ The design is in `tasks/plan.md`. The Definition of Done applies to every task. 
     - The typed-analysis decision and its evidence are recorded in `tasks/plan.md`.
   - **Verify:** `./gradlew :detekt-rules:test :engagement-cloud-sdk:detektMainAndroid --info`
   - **Dependencies:** 16. **Files:** the rule, its test, `detekt-typed.yml`, `ec.detekt.gradle.kts`. **Size:** M
+  - **Also:** remove the `@Suppress` half of the "A `@Suppress` or a baseline entry needs a reason" line from `AGENTS.md` once `SuppressWithReason` reports it (temporary exception to D7, Checkpoint 5).
 
 ### Checkpoint 6
 - [ ] P1–P10 are enforced (by config or custom rules), and `detektAll` and CI are green. Human review.
