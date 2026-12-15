@@ -115,13 +115,15 @@ api-dump: check-env
 
 # npm TypeScript API validation (Microsoft API Extractor, needs `npm install`). Analyses the assembled npm package
 # (dist/npm/*.d.mts, html JS variant) and compares it with engagement-cloud-sdk/api/js/engagement-cloud-sdk.api.md.
-api-check-npm: build-js-html assemble-npm-package
+api-check-npm: build-js-html
+	@$(MAKE) --no-print-directory assemble-npm-package
 	@npm run --silent api-check || { \
 		diff -u engagement-cloud-sdk/api/js/engagement-cloud-sdk.api.md engagement-cloud-sdk/build/api-extractor/engagement-cloud-sdk.api.md; \
 		echo "The public npm TypeScript API changed. If intended, run 'make api-dump-npm' and review the diff (see COMPATIBILITY.md)."; \
 		exit 1; }
 
-api-dump-npm: build-js-html assemble-npm-package
+api-dump-npm: build-js-html
+	@$(MAKE) --no-print-directory assemble-npm-package
 	@npm run --silent api-dump
 
 prepare-local-spm: check-env
