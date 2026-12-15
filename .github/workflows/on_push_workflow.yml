@@ -255,8 +255,9 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6.2.0
 
-      - name: Run lint
-        run: make lint
+      # detekt runs in its own job.
+      - name: Run Android lint
+        run: make lint-android
         env:
           VERSION_OVERRIDE: ${{ needs.derive-version.outputs.version }}
 
