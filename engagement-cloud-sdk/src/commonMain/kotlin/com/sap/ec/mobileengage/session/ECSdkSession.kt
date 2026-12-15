@@ -31,12 +31,12 @@ internal class ECSdkSession(
     private val sdkContext: SdkContextApi,
     private val sdkEventDistributor: SdkEventDistributorApi,
     private val sdkDispatcher: CoroutineDispatcher,
-    private val sdkLogger: Logger
+    private val sdkLogger: Logger,
 ) : SessionApi {
 
     override suspend fun subscribe(lifecycleWatchDog: LifecycleWatchDog) {
         CoroutineScope(sdkDispatcher).launch(
-            start = CoroutineStart.UNDISPATCHED
+            start = CoroutineStart.UNDISPATCHED,
         ) {
             lifecycleWatchDog.lifecycleEvents.collect { event ->
                 when (event) {
@@ -54,8 +54,8 @@ internal class ECSdkSession(
                 sdkEventDistributor.registerEvent(
                     SdkEvent.Internal.Sdk.SessionStart(
                         id = uuidProvider.provide(),
-                        timestamp = sessionStart
-                    )
+                        timestamp = sessionStart,
+                    ),
                 )
             } catch (exception: Exception) {
                 currentCoroutineContext().ensureActive()
@@ -65,10 +65,10 @@ internal class ECSdkSession(
                         buildJsonObject {
                             put(
                                 "error",
-                                JsonPrimitive(exception.message ?: "Start session failed.")
+                                JsonPrimitive(exception.message ?: "Start session failed."),
                             )
-                        }
-                    )
+                        },
+                    ),
                 )
                 resetSessionContext()
             } finally {
@@ -93,17 +93,17 @@ internal class ECSdkSession(
                         buildJsonObject {
                             put(
                                 "error",
-                                JsonPrimitive(exception.message ?: "End session failed")
+                                JsonPrimitive(exception.message ?: "End session failed"),
                             )
-                        }
-                    )
+                        },
+                    ),
                 )
             } finally {
                 resetSessionContext()
             }
         } else {
             sdkLogger.debug(
-                LogEntry("mobile-engage-session-end-not-possible")
+                LogEntry("mobile-engage-session-end-not-possible"),
             )
         }
     }
@@ -113,17 +113,15 @@ internal class ECSdkSession(
         startSession()
     }
 
-    private suspend fun canStartSession() =
-        sdkContext.getSdkConfig()?.applicationCode != null
-                && requestContext.contactToken != null
-                && sessionContext.sessionId == null
-                && sessionContext.sessionStart == null
+    private suspend fun canStartSession() = sdkContext.getSdkConfig()?.applicationCode != null &&
+        requestContext.contactToken != null &&
+        sessionContext.sessionId == null &&
+        sessionContext.sessionStart == null
 
-    private suspend fun canEndSession() =
-        sdkContext.getSdkConfig()?.applicationCode != null
-                && requestContext.contactToken != null
-                && sessionContext.sessionId != null
-                && sessionContext.sessionStart != null
+    private suspend fun canEndSession() = sdkContext.getSdkConfig()?.applicationCode != null &&
+        requestContext.contactToken != null &&
+        sessionContext.sessionId != null &&
+        sessionContext.sessionStart != null
 
     private fun resetSessionContext() {
         sessionContext.sessionStart = null
@@ -137,7 +135,7 @@ internal class ECSdkSession(
         return SdkEvent.Internal.Sdk.SessionEnd(
             id = uuidProvider.provide(),
             duration = duration,
-            timestamp = sessionEnd
+            timestamp = sessionEnd,
         )
     }
 }

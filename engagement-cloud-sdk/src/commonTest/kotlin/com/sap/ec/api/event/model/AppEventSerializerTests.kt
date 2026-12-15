@@ -16,7 +16,7 @@ class AppEventSerializerTests {
             id = "test-id-123",
             name = "testEvent",
             payload = mapOf("key" to "value"),
-            source = EventSource.Push
+            source = EventSource.Push,
         )
 
         val serialized = json.encodeToString(AppEvent.serializer(), original)
@@ -31,7 +31,7 @@ class AppEventSerializerTests {
             id = "test-id-456",
             name = "testEventNoSource",
             payload = mapOf("key" to "value"),
-            source = null
+            source = null,
         )
 
         val serialized = json.encodeToString(AppEvent.serializer(), original)
@@ -45,7 +45,7 @@ class AppEventSerializerTests {
         val event = AppEvent(
             id = "test-id",
             name = "test",
-            source = EventSource.Push
+            source = EventSource.Push,
         )
 
         val serialized = json.encodeToString(AppEvent.serializer(), event)
@@ -58,7 +58,7 @@ class AppEventSerializerTests {
         val event = AppEvent(
             id = "test-id",
             name = "test",
-            source = EventSource.InApp
+            source = EventSource.InApp,
         )
 
         val serialized = json.encodeToString(AppEvent.serializer(), event)
@@ -71,7 +71,7 @@ class AppEventSerializerTests {
         val event = AppEvent(
             id = "test-id",
             name = "test",
-            source = EventSource.InlineInApp
+            source = EventSource.InlineInApp,
         )
 
         val serialized = json.encodeToString(AppEvent.serializer(), event)
@@ -84,7 +84,7 @@ class AppEventSerializerTests {
         val event = AppEvent(
             id = "test-id",
             name = "test",
-            source = EventSource.EmbeddedMessagingRichContent
+            source = EventSource.EmbeddedMessagingRichContent,
         )
 
         val serialized = json.encodeToString(AppEvent.serializer(), event)
@@ -97,7 +97,7 @@ class AppEventSerializerTests {
         val event = AppEvent(
             id = "test-id",
             name = "test",
-            source = EventSource.OnEvent
+            source = EventSource.OnEvent,
         )
 
         val serialized = json.encodeToString(AppEvent.serializer(), event)
@@ -110,7 +110,7 @@ class AppEventSerializerTests {
         val event = AppEvent(
             id = "test-id",
             name = "test",
-            source = null
+            source = null,
         )
 
         val serialized = json.encodeToString(AppEvent.serializer(), event)

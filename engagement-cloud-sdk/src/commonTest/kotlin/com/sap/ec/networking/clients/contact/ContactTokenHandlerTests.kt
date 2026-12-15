@@ -36,7 +36,7 @@ class ContactTokenHandlerTests {
             UrlRequest(Url(""), HttpMethod.Post, null, null),
             HttpStatusCode.OK,
             headersOf(),
-            json.encodeToString(ContactTokenResponseBody(refreshToken, contactToken))
+            json.encodeToString(ContactTokenResponseBody(refreshToken, contactToken)),
         )
 
         contactTokenHandler.handleContactTokens(response)
@@ -51,7 +51,7 @@ class ContactTokenHandlerTests {
             UrlRequest(Url(""), HttpMethod.Post, null, null),
             HttpStatusCode.OK,
             headersOf(),
-            "{}"
+            "{}",
         )
 
         contactTokenHandler.handleContactTokens(response)

@@ -15,13 +15,13 @@ internal class EventTrackerInternal(
     private val threadSafePersistentStore: ThreadSafePersistentStoreApi<EventTrackerCall>,
     private val timestampProvider: InstantProvider,
     private val uuidProvider: UuidProviderApi,
-    private val sdkLogger: Logger
+    private val sdkLogger: Logger,
 ) : EventTrackerInstance {
 
     override suspend fun trackEvent(trackedEvent: TrackedEvent) {
         val event = trackedEvent.toSdkEvent(
             uuidProvider.provide(),
-            timestampProvider.provide()
+            timestampProvider.provide(),
         ).getOrThrow()
 
         sdkEventDistributor.registerEvent(event).await<Response>()

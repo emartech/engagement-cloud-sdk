@@ -22,7 +22,7 @@ internal object DeepLinkInjection {
                 eventsDao = get(),
                 json = get(),
                 sdkLogger = get { parametersOf(DeepLinkClient::class.simpleName) },
-                applicationScope = get(named(CoroutineScopeTypes.Application))
+                applicationScope = get(named(CoroutineScopeTypes.Application)),
             )
         }
         singleOf(::DeepLinkInternal) { bind<DeepLinkApi>() }

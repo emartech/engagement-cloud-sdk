@@ -21,7 +21,7 @@ class RecommendationGathererTests {
         mockSdkLogger = mock(MockMode.autofill)
         recommendationGatherer =
             RecommendationGatherer(
-                mockSdkLogger
+                mockSdkLogger,
             )
     }
 
@@ -33,7 +33,7 @@ class RecommendationGathererTests {
         assertFailsWith<RecommendationApiNotReadyException> {
             recommendationGatherer.requestRecommendation(
                 recommendationOptions,
-                recommendationTrackEvent
+                recommendationTrackEvent,
             )
         }
     }

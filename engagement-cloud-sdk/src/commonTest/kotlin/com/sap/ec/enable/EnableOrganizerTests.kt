@@ -50,94 +50,89 @@ class EnableOrganizerTests {
             mockMeStateMachine,
             mockSdkContext,
             mockSession,
-            SdkLogger("TestLoggerName", mock(MockMode.autofill), logConfigHolder = mock())
+            SdkLogger("TestLoggerName", mock(MockMode.autofill), logConfigHolder = mock()),
         )
     }
 
     @Test
-    fun enable_should_call_activate_onMeStateMachine_and_store_config_and_set_config_and_state_on_context() =
-        runTest {
-            val config = TestEngagementCloudSDKConfig("testAppCode")
+    fun enable_should_call_activate_onMeStateMachine_and_store_config_and_set_config_and_state_on_context() = runTest {
+        val config = TestEngagementCloudSDKConfig("testAppCode")
 
-            enableOrganizer.enable(config)
+        enableOrganizer.enable(config)
 
-            verifySuspend { mockMeStateMachine.activate() }
-            verifySuspend { mockSdkContext.setSdkConfig(config) }
-            verifySuspend { mockSdkContext.setSdkState(SdkState.OnHold) }
-            verifySuspend { mockSdkContext.setSdkState(SdkState.Active) }
-            verifySuspend { mockSession.startSession() }
-        }
-
-    @Test
-    fun testEnableWithValidation_should_throw_whenAConfigWasAlreadyStored() =
-        runTest {
-            val config = TestEngagementCloudSDKConfig("testAppCode")
-            everySuspend { mockSdkContext.isEnabledState() } returns true
-
-            val exception = shouldThrow<SdkAlreadyEnabledException> {
-                enableOrganizer.enableWithValidation(config)
-            }
-            exception.message shouldBe "SAP Engagement Cloud SDK was already enabled!"
-            verifySuspend(VerifyMode.exactly(0)) {
-                mockMeStateMachine.activate()
-            }
-        }
+        verifySuspend { mockMeStateMachine.activate() }
+        verifySuspend { mockSdkContext.setSdkConfig(config) }
+        verifySuspend { mockSdkContext.setSdkState(SdkState.OnHold) }
+        verifySuspend { mockSdkContext.setSdkState(SdkState.Active) }
+        verifySuspend { mockSession.startSession() }
+    }
 
     @Test
-    fun testEnableWithValidation_should_call_setup_whenNoConfigWasStored() =
-        runTest {
-            val config = TestEngagementCloudSDKConfig("testAppCode")
+    fun testEnableWithValidation_should_throw_whenAConfigWasAlreadyStored() = runTest {
+        val config = TestEngagementCloudSDKConfig("testAppCode")
+        everySuspend { mockSdkContext.isEnabledState() } returns true
 
+        val exception = shouldThrow<SdkAlreadyEnabledException> {
             enableOrganizer.enableWithValidation(config)
-
-            verifySuspend { mockMeStateMachine.activate() }
-            verifySuspend { mockSdkContext.setSdkConfig(config) }
-            verifySuspend { mockSdkContext.setSdkState(SdkState.OnHold) }
-            verifySuspend { mockSdkContext.setSdkState(SdkState.Active) }
         }
+        exception.message shouldBe "SAP Engagement Cloud SDK was already enabled!"
+        verifySuspend(VerifyMode.exactly(0)) {
+            mockMeStateMachine.activate()
+        }
+    }
 
     @Test
-    fun testEnableWithValidation_should_throwException_whenStateMachineActivation_returnsFailure() =
-        runTest {
-            val testException = Exception("failure")
-            everySuspend { mockMeStateMachine.activate() } returns Result.failure(testException)
-            everySuspend { mockSdkContext.isEnabledState() } returns false
+    fun testEnableWithValidation_should_call_setup_whenNoConfigWasStored() = runTest {
+        val config = TestEngagementCloudSDKConfig("testAppCode")
 
-            val config = TestEngagementCloudSDKConfig("testAppCode")
+        enableOrganizer.enableWithValidation(config)
 
-            shouldThrow<Exception> { enableOrganizer.enableWithValidation(config) }
-
-            verifySuspend(VerifyMode.order) {
-                 mockSdkContext.setSdkState(SdkState.OnHold)
-                 mockSdkContext.setSdkConfig(config)
-                 mockMeStateMachine.activate()
-                 mockSdkContext.setSdkConfig(null)
-                 mockSdkContext.setSdkState(SdkState.Initialized)
-            }
-
-            verifySuspend(VerifyMode.exactly(0)) { mockSdkContext.setSdkState(SdkState.Active) }
-            verifySuspend(VerifyMode.exactly(0)) { mockSession.startSession() }
-        }
+        verifySuspend { mockMeStateMachine.activate() }
+        verifySuspend { mockSdkContext.setSdkConfig(config) }
+        verifySuspend { mockSdkContext.setSdkState(SdkState.OnHold) }
+        verifySuspend { mockSdkContext.setSdkState(SdkState.Active) }
+    }
 
     @Test
-    fun testEnable_shouldThrowSdkDisabledException_andRollbackStateToInitialized_whenRemoteConfigIsDisabled() =
-        runTest {
-            val sdkDisabledException = SdkDisabledException("SDK is disabled!")
-            everySuspend { mockMeStateMachine.activate() } returns Result.failure(sdkDisabledException)
+    fun testEnableWithValidation_should_throwException_whenStateMachineActivation_returnsFailure() = runTest {
+        val testException = Exception("failure")
+        everySuspend { mockMeStateMachine.activate() } returns Result.failure(testException)
+        everySuspend { mockSdkContext.isEnabledState() } returns false
 
-            val config = TestEngagementCloudSDKConfig("testAppCode")
+        val config = TestEngagementCloudSDKConfig("testAppCode")
 
-            shouldThrow<SdkDisabledException> { enableOrganizer.enable(config) }
+        shouldThrow<Exception> { enableOrganizer.enableWithValidation(config) }
 
-            verifySuspend(VerifyMode.order) {
-                mockSdkContext.setSdkState(SdkState.OnHold)
-                mockSdkContext.setSdkConfig(config)
-                mockMeStateMachine.activate()
-                mockSdkContext.setSdkConfig(null)
-                mockSdkContext.setSdkState(SdkState.Initialized)
-            }
-
-            verifySuspend(VerifyMode.exactly(0)) { mockSdkContext.setSdkState(SdkState.Active) }
-            verifySuspend(VerifyMode.exactly(0)) { mockSession.startSession() }
+        verifySuspend(VerifyMode.order) {
+            mockSdkContext.setSdkState(SdkState.OnHold)
+            mockSdkContext.setSdkConfig(config)
+            mockMeStateMachine.activate()
+            mockSdkContext.setSdkConfig(null)
+            mockSdkContext.setSdkState(SdkState.Initialized)
         }
+
+        verifySuspend(VerifyMode.exactly(0)) { mockSdkContext.setSdkState(SdkState.Active) }
+        verifySuspend(VerifyMode.exactly(0)) { mockSession.startSession() }
+    }
+
+    @Test
+    fun testEnable_shouldThrowSdkDisabledException_andRollbackStateToInitialized_whenRemoteConfigIsDisabled() = runTest {
+        val sdkDisabledException = SdkDisabledException("SDK is disabled!")
+        everySuspend { mockMeStateMachine.activate() } returns Result.failure(sdkDisabledException)
+
+        val config = TestEngagementCloudSDKConfig("testAppCode")
+
+        shouldThrow<SdkDisabledException> { enableOrganizer.enable(config) }
+
+        verifySuspend(VerifyMode.order) {
+            mockSdkContext.setSdkState(SdkState.OnHold)
+            mockSdkContext.setSdkConfig(config)
+            mockMeStateMachine.activate()
+            mockSdkContext.setSdkConfig(null)
+            mockSdkContext.setSdkState(SdkState.Initialized)
+        }
+
+        verifySuspend(VerifyMode.exactly(0)) { mockSdkContext.setSdkState(SdkState.Active) }
+        verifySuspend(VerifyMode.exactly(0)) { mockSession.startSession() }
+    }
 }

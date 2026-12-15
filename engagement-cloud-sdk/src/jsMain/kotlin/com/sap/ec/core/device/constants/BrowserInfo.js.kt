@@ -8,5 +8,5 @@ internal enum class BrowserInfo(val value: String, val versionPrefix: String) {
     Opera(value = "Opera", versionPrefix = "Opera"),
     BlackBerry(value = "CLDC", versionPrefix = "CLDC"),
     Mozilla(value = "Mozilla", versionPrefix = "Mozilla"),
-    Unknown("UnknownBrowser", "UnknownBrowser")
+    Unknown("UnknownBrowser", "UnknownBrowser"),
 }

@@ -7,5 +7,4 @@ import com.sap.ec.api.tracking.model.JsTrackedEvent
 interface JSTrackingApi {
 
     suspend fun track(event: JsTrackedEvent)
-
 }

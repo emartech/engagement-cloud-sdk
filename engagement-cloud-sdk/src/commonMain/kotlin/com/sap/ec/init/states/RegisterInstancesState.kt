@@ -18,7 +18,7 @@ internal class RegisterInstancesState(
     private val inAppApi: InAppApi,
     private val embeddedMessagingApi: EmbeddedMessagingApi,
     private val recommendationApi: RecommendationApi,
-    private val sdkLogger: Logger
+    private val sdkLogger: Logger,
 ) : State {
     override val name: String = "registerInstanceState"
 

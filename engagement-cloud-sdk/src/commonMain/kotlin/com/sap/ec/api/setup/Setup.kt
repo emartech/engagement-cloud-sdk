@@ -14,34 +14,28 @@ internal class Setup(
     private val enableOrganizer: EnableOrganizerApi,
     private val disableOrganizer: DisableOrganizerApi,
     private val sdkContext: SdkContextApi,
-    private val logger: Logger
+    private val logger: Logger,
 ) : SetupApi {
     /**
      * Enables the SDK with the provided configuration.
      * @param config The configuration for the SDK.
      */
-    override suspend fun enable(
-        config: SdkConfig,
-        onContactLinkingFailed: suspend () -> LinkContactData?
-    ): Result<Unit> {
-        return withContext(sdkContext.sdkDispatcher) {
+    override suspend fun enable(config: SdkConfig, onContactLinkingFailed: suspend () -> LinkContactData?): Result<Unit> =
+        withContext(sdkContext.sdkDispatcher) {
             runCatchingWithoutCancellation {
                 config.isValid(logger, sdkContext.globalRemoteConfigApplicationCodeValidationRegex)
                 sdkContext.onContactLinkingFailed = onContactLinkingFailed
                 enableOrganizer.enableWithValidation(config)
             }
         }
-    }
 
     /**
      * Disables the SDK.
      * @returns a [Result] indicating the success or failure of the operation.
      */
-    override suspend fun disable(): Result<Unit> {
-        return withContext(sdkContext.sdkDispatcher) {
-            runCatchingWithoutCancellation {
-                disableOrganizer.disableWithValidation()
-            }
+    override suspend fun disable(): Result<Unit> = withContext(sdkContext.sdkDispatcher) {
+        runCatchingWithoutCancellation {
+            disableOrganizer.disableWithValidation()
         }
     }
 
@@ -49,9 +43,7 @@ internal class Setup(
      * Checks if tracking is enabled.
      * @returns a [Boolean] indicating if tracking is enabled,
      */
-    override suspend fun isEnabled(): Boolean {
-        return sdkContext.getSdkConfig()?.applicationCode != null
-    }
+    override suspend fun isEnabled(): Boolean = sdkContext.getSdkConfig()?.applicationCode != null
 
     /**
      * Sets the setOnContactLinkingFailedCallback used to acquire contact data for contact linking.

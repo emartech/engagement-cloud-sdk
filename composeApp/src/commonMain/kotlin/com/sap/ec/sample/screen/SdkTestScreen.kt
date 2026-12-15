@@ -18,9 +18,7 @@ import androidx.compose.ui.unit.dp
 import com.sap.ec.mobileengage.inapp.view.InlineInAppView
 
 @Composable
-fun SdkTestScreen(
-    viewModel: SdkTestScreenViewModel = getSdkTestScreenViewModel()
-) {
+fun SdkTestScreen(viewModel: SdkTestScreenViewModel = getSdkTestScreenViewModel()) {
     val eventName by viewModel.eventName.collectAsState()
     val switchValue by viewModel.switchValue.collectAsState()
     val inlineInAppViewCount by viewModel.inlineInAppViewCount.collectAsState()
@@ -30,7 +28,7 @@ fun SdkTestScreen(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text("Hello Team SDK!")
 
@@ -55,7 +53,7 @@ fun SdkTestScreen(
 
         TextField(
             value = eventName,
-            onValueChange = { viewModel.updateEventName(it) }
+            onValueChange = { viewModel.updateEventName(it) },
         )
 
         Button(onClick = { viewModel.trackCustomEvent() }) {
@@ -68,7 +66,7 @@ fun SdkTestScreen(
 
         Switch(
             checked = switchValue,
-            onCheckedChange = { viewModel.toggleInAppDnd(it) }
+            onCheckedChange = { viewModel.toggleInAppDnd(it) },
         )
 
         Text("InApp DND: $switchValue")
@@ -90,7 +88,9 @@ fun SdkTestScreen(
                 viewId = "ia",
                 onLoaded = {
                     println("Loaded")
-                }, onClose = { println("Closed") })
+                },
+                onClose = { println("Closed") },
+            )
         }
     }
 }

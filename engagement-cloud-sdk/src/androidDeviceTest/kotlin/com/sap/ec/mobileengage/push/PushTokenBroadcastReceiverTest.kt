@@ -29,7 +29,7 @@ import org.koin.dsl.module
 import org.koin.test.KoinTest
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class PushTokenBroadcastReceiverTest: KoinTest  {
+class PushTokenBroadcastReceiverTest : KoinTest {
     override fun getKoin(): Koin = koin
 
     private companion object {

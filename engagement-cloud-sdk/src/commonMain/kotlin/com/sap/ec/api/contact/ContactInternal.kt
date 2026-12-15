@@ -21,7 +21,7 @@ internal class ContactInternal(
     private val threadSafePersistentStore: ThreadSafePersistentStoreApi<ContactCall>,
     private val requestContext: RequestContextApi,
     private val crypto: CryptoApi,
-    private val sdkLogger: Logger
+    private val sdkLogger: Logger,
 ) : ContactInstance {
     override suspend fun link(contactFieldValue: String) {
         sdkLogger.debug("link")
@@ -31,8 +31,8 @@ internal class ContactInternal(
         }
         sdkEventDistributor.registerEvent(
             SdkEvent.Internal.Sdk.LinkContact(
-                contactFieldValue = contactFieldValue
-            )
+                contactFieldValue = contactFieldValue,
+            ),
         )
     }
 
@@ -44,20 +44,20 @@ internal class ContactInternal(
         }
         sdkEventDistributor.registerEvent(
             SdkEvent.Internal.Sdk.LinkAuthenticatedContact(
-                openIdToken = openIdToken
-            )
+                openIdToken = openIdToken,
+            ),
         )
     }
 
-    private suspend fun isAlreadyLinked(value: String): Boolean {
-        return requestContext.isContactLinked == true &&
-            crypto.hash(value) == requestContext.linkedContactHash
-    }
+    private suspend fun isAlreadyLinked(value: String): Boolean = requestContext.isContactLinked == true &&
+        crypto.hash(value) == requestContext.linkedContactHash
 
     override suspend fun unlink() {
         sdkLogger.debug("unlink")
         if (requestContext.isContactLinked ?: false) {
-            operationalEventDistributor.registerEvent(SdkEvent.Internal.Sdk.UnlinkContact(applicationCode = sdkContext.getSdkConfig()?.applicationCode))
+            operationalEventDistributor.registerEvent(
+                SdkEvent.Internal.Sdk.UnlinkContact(applicationCode = sdkContext.getSdkConfig()?.applicationCode),
+            )
         }
     }
 
@@ -67,21 +67,20 @@ internal class ContactInternal(
             when (it) {
                 is LinkContact -> sdkEventDistributor.registerEvent(
                     SdkEvent.Internal.Sdk.LinkContact(
-                        contactFieldValue = it.contactFieldValue
-                    )
+                        contactFieldValue = it.contactFieldValue,
+                    ),
                 )
 
                 is LinkAuthenticatedContact -> sdkEventDistributor.registerEvent(
                     SdkEvent.Internal.Sdk.LinkAuthenticatedContact(
-                        openIdToken = it.openIdToken
-                    )
+                        openIdToken = it.openIdToken,
+                    ),
                 )
 
                 is UnlinkContact -> operationalEventDistributor.registerEvent(
-                    SdkEvent.Internal.Sdk.UnlinkContact(applicationCode = it.applicationCode)
+                    SdkEvent.Internal.Sdk.UnlinkContact(applicationCode = it.applicationCode),
                 )
             }
         }
     }
-
 }

@@ -78,15 +78,15 @@ class MessageItemModelTests {
             receivedAt = 100000L,
             expiresAt = 110000L,
             properties = emptyMap(),
-            trackingInfo = "anything"
+            trackingInfo = "anything",
         )
         val FALLBACK_IMAGE_BYTEARRAY = Base64.decode(
             EmbeddedMessagingConstants.Image.BASE64_PLACEHOLDER_IMAGE
-                .encodeToByteArray()
+                .encodeToByteArray(),
         )
         val TEST_ACTION = BasicRichContentDisplayActionModel(
             url = "https://example.com",
-            animation = EmbeddedMessageAnimation.FADING_FROM_BOTTOM
+            animation = EmbeddedMessageAnimation.FADING_FROM_BOTTOM,
         )
     }
 
@@ -117,15 +117,14 @@ class MessageItemModelTests {
         messageItemModel = createMessageItemModel()
     }
 
-    private fun createMessageItemModel(message: EmbeddedMessage = TEST_MESSAGE): MessageItemModel =
-        MessageItemModel(
-            message = message,
-            sdkContext = mockSdkContext,
-            downloader = mockDownloader,
-            sdkEventDistributor = mockSdkEventDistributor,
-            actionFactory = mockActionFactory,
-            logger = mockLogger
-        )
+    private fun createMessageItemModel(message: EmbeddedMessage = TEST_MESSAGE): MessageItemModel = MessageItemModel(
+        message = message,
+        sdkContext = mockSdkContext,
+        downloader = mockDownloader,
+        sdkEventDistributor = mockSdkEventDistributor,
+        actionFactory = mockActionFactory,
+        logger = mockLogger,
+    )
 
 
     @Ignore
@@ -145,7 +144,7 @@ class MessageItemModelTests {
         everySuspend {
             mockDownloader.download(
                 expectedUriString,
-                capture(fallbackSlot)
+                capture(fallbackSlot),
             )
         } returns ByteArray(0)
 
@@ -155,7 +154,7 @@ class MessageItemModelTests {
         verifySuspend(VerifyMode.exactly(1)) {
             mockDownloader.download(
                 expectedUriString,
-                any()
+                any(),
             )
         }
     }
@@ -169,18 +168,18 @@ class MessageItemModelTests {
                 listOf(
                     row("deleted", messageItemModel::deleteMessage),
                     row("opened", messageItemModel::tagMessageOpened),
-                )
-            )
+                ),
+            ),
         ) { expectedTag, testMethod ->
             val networkResponse = Response(
                 originalRequest = UrlRequest(Url("https://example.com"), HttpMethod.Patch),
                 status = HttpStatusCode.OK,
                 headers = headersOf(),
-                bodyAsText = ""
+                bodyAsText = "",
             )
             val answerResponse = SdkEvent.Internal.Sdk.Answer.Response(
                 originId = "test-id",
-                result = Result.success(networkResponse)
+                result = Result.success(networkResponse),
             )
 
             everySuspend { mockSdkEventWaiter.await<Response>() } returns answerResponse
@@ -195,24 +194,22 @@ class MessageItemModelTests {
                     messageId = messageItemModel.message.id,
                     operation = TagOperation.Add,
                     tag = expectedTag,
-                    trackingInfo = messageItemModel.message.trackingInfo
+                    trackingInfo = messageItemModel.message.trackingInfo,
                 )
-
             }
         }
     }
 
     @Test
-    fun messageTagging_shouldReturnFailure_andNotRegisterEvent_whenEmbeddedMessagingDisabled() =
-        runTest {
-            every { mockSdkContext.features } returns mutableSetOf()
+    fun messageTagging_shouldReturnFailure_andNotRegisterEvent_whenEmbeddedMessagingDisabled() = runTest {
+        every { mockSdkContext.features } returns mutableSetOf()
 
-            val result = messageItemModel.deleteMessage()
+        val result = messageItemModel.deleteMessage()
 
-            result.isFailure shouldBe true
-            (result.exceptionOrNull() is SdkException.PreconditionFailedException) shouldBe true
-            verifySuspend(VerifyMode.exactly(0)) { mockSdkEventDistributor.registerEvent(any()) }
-        }
+        result.isFailure shouldBe true
+        (result.exceptionOrNull() is SdkException.PreconditionFailedException) shouldBe true
+        verifySuspend(VerifyMode.exactly(0)) { mockSdkEventDistributor.registerEvent(any()) }
+    }
 
     @Test
     fun tagMessageOpened_shouldPropagateCancellationException() = runTest {
@@ -305,24 +302,22 @@ class MessageItemModelTests {
     }
 
     @Test
-    fun shouldNavigate_shouldReturnTrue_whenMessageContainsRichContentDisplayActionAsDefaultAction() =
-        runTest {
-            val model = createMessageItemModel(TEST_MESSAGE.copy(defaultAction = TEST_ACTION))
+    fun shouldNavigate_shouldReturnTrue_whenMessageContainsRichContentDisplayActionAsDefaultAction() = runTest {
+        val model = createMessageItemModel(TEST_MESSAGE.copy(defaultAction = TEST_ACTION))
 
-            model.hasRichContent() shouldBe true
-        }
+        model.hasRichContent() shouldBe true
+    }
 
     @Test
-    fun shouldNavigate_shouldReturnFalse_whenDefaultActionIsNotRichContentDisplayAction() =
-        runTest {
-            val model = createMessageItemModel(
-                TEST_MESSAGE.copy(
-                    defaultAction = BasicOpenExternalUrlActionModel(url = "https://example.com")
-                )
-            )
+    fun shouldNavigate_shouldReturnFalse_whenDefaultActionIsNotRichContentDisplayAction() = runTest {
+        val model = createMessageItemModel(
+            TEST_MESSAGE.copy(
+                defaultAction = BasicOpenExternalUrlActionModel(url = "https://example.com"),
+            ),
+        )
 
-            model.hasRichContent() shouldBe false
-        }
+        model.hasRichContent() shouldBe false
+    }
 
     @Test
     fun handleDefaultAction_shouldCreateActionWithFactory_andInvoke() = runTest {
@@ -337,24 +332,23 @@ class MessageItemModelTests {
     }
 
     @Test
-    fun updateTagsForMessage_shouldPropagateCancellationException_whenCoroutineIsCancelled() =
-        runTest {
-            val testJob = Job()
-            val testScope = CoroutineScope(StandardTestDispatcher(testScheduler) + testJob)
+    fun updateTagsForMessage_shouldPropagateCancellationException_whenCoroutineIsCancelled() = runTest {
+        val testJob = Job()
+        val testScope = CoroutineScope(StandardTestDispatcher(testScheduler) + testJob)
 
-            everySuspend { mockSdkEventDistributor.registerEvent(any()) } calls {
-                testJob.cancel()
-                throw CancellationException("Job was cancelled")
-            }
-
-            var result: Result<Unit>? = null
-            testScope.launch {
-                result = messageItemModel.tagMessageOpened()
-            }
-            advanceUntilIdle()
-
-            result shouldBe null
+        everySuspend { mockSdkEventDistributor.registerEvent(any()) } calls {
+            testJob.cancel()
+            throw CancellationException("Job was cancelled")
         }
+
+        var result: Result<Unit>? = null
+        testScope.launch {
+            result = messageItemModel.tagMessageOpened()
+        }
+        advanceUntilIdle()
+
+        result shouldBe null
+    }
 
     @Test
     fun copyAsOpenedLocally_shouldCreateNewInstance_andLeaveExcludedLocallyAsFalse() = runTest {

@@ -11,6 +11,4 @@ import kotlin.experimental.ExperimentalObjCName
  */
 @OptIn(ExperimentalObjCName::class)
 @ObjCName("NotificationCenterDelegateRegistrationOptions")
-data class NotificationCenterDelegateRegistrationOptions(
-    val includeEngagementCloudMessages: Boolean = false
-)
+data class NotificationCenterDelegateRegistrationOptions(val includeEngagementCloudMessages: Boolean = false)

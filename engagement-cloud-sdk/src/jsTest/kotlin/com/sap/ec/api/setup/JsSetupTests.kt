@@ -51,11 +51,11 @@ class JsSetupTests {
         val serviceWorkerOptions = ServiceWorkerOptions(
             applicationServerKey = "test-key",
             serviceWorkerPath = "/sw.js",
-            serviceWorkerScope = "/"
+            serviceWorkerScope = "/",
         )
         val config = JsApiConfig(
             applicationCode = APPLICATION_CODE,
-            serviceWorkerOptions = serviceWorkerOptions
+            serviceWorkerOptions = serviceWorkerOptions,
         )
         val onContactLinkingFailed: () -> Promise<JsLinkContactData?> = { Promise.resolve(null) }
         everySuspend { mockSetupApi.enable(any(), any()) } returns testSuccessResult

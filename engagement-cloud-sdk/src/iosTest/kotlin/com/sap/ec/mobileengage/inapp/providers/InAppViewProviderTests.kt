@@ -32,7 +32,7 @@ class InAppViewProviderTest {
                 mainDispatcher,
                 mockWebViewFactory,
                 TimestampProvider(),
-                mockContentReplacer
+                mockContentReplacer,
             )
         val result = inAppViewProvider.provide()
 

@@ -12,11 +12,9 @@ internal class CollectDeviceInfoState(
     override val name: String = "collectDeviceInfoState"
     override fun prepare() {}
 
-    override suspend fun active(): Result<Unit> {
-        return runCatchingWithoutCancellation {
-            val clientId = deviceInfoCollector.getClientId()
-            requestContext.clientId = clientId
-        }
+    override suspend fun active(): Result<Unit> = runCatchingWithoutCancellation {
+        val clientId = deviceInfoCollector.getClientId()
+        requestContext.clientId = clientId
     }
 
     override fun relax() {}

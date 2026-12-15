@@ -16,7 +16,7 @@ internal abstract class AbstractSqlDelightEventsDao(db: SapEngagementCloudDB, pr
             id = event.id,
             type = event.type,
             timestamp = event.timestamp.toEpochMilliseconds(),
-            json = json.encodeToString(event)
+            json = json.encodeToString(event),
         )
     }
 
@@ -25,18 +25,16 @@ internal abstract class AbstractSqlDelightEventsDao(db: SapEngagementCloudDB, pr
             id = event.id,
             type = event.type,
             timestamp = event.timestamp.toEpochMilliseconds(),
-            json = json.encodeToString(event)
+            json = json.encodeToString(event),
         )
     }
 
-    override suspend fun getEvents(): Flow<SdkEvent> {
-        return queries.selectAll()
-            .executeAsList()
-            .map {
-                json.decodeFromString<SdkEvent>(it)
-            }
-            .asFlow()
-    }
+    override suspend fun getEvents(): Flow<SdkEvent> = queries.selectAll()
+        .executeAsList()
+        .map {
+            json.decodeFromString<SdkEvent>(it)
+        }
+        .asFlow()
 
     override suspend fun removeEvent(event: SdkEvent) {
         queries.deleteById(event.id)

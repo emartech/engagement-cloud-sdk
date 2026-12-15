@@ -9,9 +9,8 @@ internal interface IosNotificationConstant {
     val value: Long
 
     companion object {
-        inline fun <reified T> fromLong(value: Long?): T where T : Enum<T>, T : IosNotificationConstant {
-            return enumValues<T>().find { it.value == (value ?: 0L) }!!
-        }
+        inline fun <reified T> fromLong(value: Long?): T where T : Enum<T>, T : IosNotificationConstant =
+            enumValues<T>().find { it.value == (value ?: 0L) }!!
     }
 }
 
@@ -30,7 +29,7 @@ enum class IosAuthorizationStatus(override val value: Long) : IosNotificationCon
     Provisional(3),
 
     @SerialName("ephemeral")
-    Ephemeral(4)
+    Ephemeral(4),
 }
 
 @Serializable
@@ -42,7 +41,7 @@ enum class IosNotificationSetting(override val value: Long) : IosNotificationCon
     Disabled(1),
 
     @SerialName("enabled")
-    Enabled(2)
+    Enabled(2),
 }
 
 @Serializable
@@ -54,7 +53,7 @@ enum class IosAlertStyle(override val value: Long) : IosNotificationConstant {
     Banner(1),
 
     @SerialName("alert")
-    Alert(2)
+    Alert(2),
 }
 
 @Serializable
@@ -66,14 +65,12 @@ enum class IosShowPreviewSetting(override val value: Long) : IosNotificationCons
     WhenAuthenticated(1),
 
     @SerialName("never")
-    Never(2)
+    Never(2),
 }
 
-internal fun String.toShowPreviewSetting() : IosShowPreviewSetting {
-    return when (this) {
-        "UNShowPreviewsSettingAlways" -> IosShowPreviewSetting.Always
-        "UNShowPreviewsSettingWhenAuthenticated" -> IosShowPreviewSetting.WhenAuthenticated
-        "UNShowPreviewsSettingNever" -> IosShowPreviewSetting.Never
-        else -> IosShowPreviewSetting.Always
-    }
+internal fun String.toShowPreviewSetting(): IosShowPreviewSetting = when (this) {
+    "UNShowPreviewsSettingAlways" -> IosShowPreviewSetting.Always
+    "UNShowPreviewsSettingWhenAuthenticated" -> IosShowPreviewSetting.WhenAuthenticated
+    "UNShowPreviewsSettingNever" -> IosShowPreviewSetting.Never
+    else -> IosShowPreviewSetting.Always
 }

@@ -9,5 +9,4 @@ internal interface State {
     suspend fun active(): Result<Unit>
 
     fun relax()
-
 }

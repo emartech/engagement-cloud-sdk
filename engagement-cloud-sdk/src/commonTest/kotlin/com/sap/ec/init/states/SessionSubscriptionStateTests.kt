@@ -24,7 +24,11 @@ class SessionSubscriptionStateTests {
         mockLifecycleWatchDog = mock()
 
         sessionSubscriptionState =
-            SessionSubscriptionState(mockMobileEngageSession, mockLifecycleWatchDog, SdkLogger("TestLoggerName", mock(MockMode.autofill), logConfigHolder = mock()))
+            SessionSubscriptionState(
+                mockMobileEngageSession,
+                mockLifecycleWatchDog,
+                SdkLogger("TestLoggerName", mock(MockMode.autofill), logConfigHolder = mock()),
+            )
     }
 
     @Test

@@ -11,10 +11,9 @@ internal interface PushToInAppActionModel {
 
 @Serializable
 @SerialName("InApp")
-internal data class BasicPushToInAppActionModel(
-    override val reporting: String = "",
-    override val payload: PushToInAppPayload
-) : BasicActionModel(), PushToInAppActionModel
+internal data class BasicPushToInAppActionModel(override val reporting: String = "", override val payload: PushToInAppPayload) :
+    BasicActionModel(),
+    PushToInAppActionModel
 
 @Serializable
 @SerialName("InApp")
@@ -22,5 +21,6 @@ internal data class PresentablePushToInAppActionModel(
     override val id: String = UUIDProvider().provide(),
     override val reporting: String,
     override val title: String,
-    override val payload: PushToInAppPayload
-) : PresentableActionModel(), PushToInAppActionModel
+    override val payload: PushToInAppPayload,
+) : PresentableActionModel(),
+    PushToInAppActionModel

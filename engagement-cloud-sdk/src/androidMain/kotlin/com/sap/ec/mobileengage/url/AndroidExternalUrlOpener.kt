@@ -11,10 +11,7 @@ import com.sap.ec.mobileengage.action.models.OpenExternalUrlActionModel
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 
-internal class AndroidExternalUrlOpener(
-    private val applicationContext: Context,
-    private val sdkLogger: Logger
-) : ExternalUrlOpenerApi {
+internal class AndroidExternalUrlOpener(private val applicationContext: Context, private val sdkLogger: Logger) : ExternalUrlOpenerApi {
 
     override suspend fun open(actionModel: OpenExternalUrlActionModel) {
         val url = actionModel.url
@@ -26,11 +23,11 @@ internal class AndroidExternalUrlOpener(
             try {
                 applicationContext.startActivity(externalUrlIntent)
             } catch (exception: ActivityNotFoundException) {
-
                 sdkLogger.error(
                     "Failed to open url: $url",
                     exception,
-                    buildJsonObject { put("url", JsonPrimitive(url)) })
+                    buildJsonObject { put("url", JsonPrimitive(url)) },
+                )
             }
         }
     }

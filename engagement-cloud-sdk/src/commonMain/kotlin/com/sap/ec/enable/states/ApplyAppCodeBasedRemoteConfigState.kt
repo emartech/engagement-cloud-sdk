@@ -8,19 +8,16 @@ import com.sap.ec.response.mapToUnitOrFailure
 import kotlin.time.ExperimentalTime
 
 @OptIn(ExperimentalTime::class)
-internal class ApplyAppCodeBasedRemoteConfigState(private val sdkEventDistributor: SdkEventDistributorApi) :
-    State {
+internal class ApplyAppCodeBasedRemoteConfigState(private val sdkEventDistributor: SdkEventDistributorApi) : State {
 
     override val name = "applyAppCodeBasedRemoteConfig"
 
     override fun prepare() {
     }
 
-    override suspend fun active(): Result<Unit> {
-        return sdkEventDistributor.registerEvent(SdkEvent.Internal.Sdk.ApplyAppCodeBasedRemoteConfig())
-            .await<Response>()
-            .mapToUnitOrFailure()
-    }
+    override suspend fun active(): Result<Unit> = sdkEventDistributor.registerEvent(SdkEvent.Internal.Sdk.ApplyAppCodeBasedRemoteConfig())
+        .await<Response>()
+        .mapToUnitOrFailure()
 
     override fun relax() {
     }

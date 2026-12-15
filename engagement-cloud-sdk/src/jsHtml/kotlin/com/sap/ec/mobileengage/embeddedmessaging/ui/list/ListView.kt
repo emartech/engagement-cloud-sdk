@@ -20,9 +20,7 @@ import web.cssom.atrule.height
 import web.cssom.px
 import web.dom.document
 
-internal fun isTouchDevice(): Boolean {
-    return js("'ontouchstart' in window || navigator.maxTouchPoints > 0") as Boolean
-}
+internal fun isTouchDevice(): Boolean = js("'ontouchstart' in window || navigator.maxTouchPoints > 0") as Boolean
 
 @Composable
 internal fun ListView(
@@ -32,7 +30,7 @@ internal fun ListView(
     onItemClick: (MessageItemViewModelApi) -> Unit,
     withDeleteIcon: Boolean = true,
     paginationId: String,
-    onDeleteIconClicked: (MessageItemViewModelApi) -> Unit = {}
+    onDeleteIconClicked: (MessageItemViewModelApi) -> Unit = {},
 ) {
     val selectedMessage = listViewModel.selectedMessage.collectAsState()
     val isTouchEnabled = remember { isTouchDevice() }
@@ -52,20 +50,21 @@ internal fun ListView(
                         },
                         onDeleteClicked = { onDeleteIconClicked(messageViewModel) },
                         withDeleteIcon = withDeleteIcon && !isTouchEnabled,
-                        withSwipeGesture = isTouchEnabled
+                        withSwipeGesture = isTouchEnabled,
                     )
                 }
             }
         }
         if (lazyPagingMessageItems.itemCount > 0) {
-            Div({
-                attr("shouldLoadNextPage$paginationId", "true")
-                style {
-                    height(1.px)
-                    backgroundColor(Color.transparent)
-                    display(DisplayStyle.Block)
-                }
-            }
+            Div(
+                {
+                    attr("shouldLoadNextPage$paginationId", "true")
+                    style {
+                        height(1.px)
+                        backgroundColor(Color.transparent)
+                        display(DisplayStyle.Block)
+                    }
+                },
             ) {
                 P {}
                 DisposableEffect(Unit) {
@@ -79,7 +78,7 @@ internal fun ListView(
                     val target: web.dom.Element? =
                         document.querySelector("[shouldLoadNextPage$paginationId]")
                     if (target != null && isInViewPort(
-                            target
+                            target,
                         )
                     ) {
                         if (lazyPagingMessageItems.itemCount > 0) {

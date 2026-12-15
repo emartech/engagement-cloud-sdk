@@ -12,7 +12,7 @@ internal interface IosPushInstance : PushInstance {
 
     fun registerNotificationCenterDelegate(
         delegate: UNUserNotificationCenterDelegateProtocol,
-        options: NotificationCenterDelegateRegistrationOptions = NotificationCenterDelegateRegistrationOptions()
+        options: NotificationCenterDelegateRegistrationOptions = NotificationCenterDelegateRegistrationOptions(),
     )
 
     fun unregisterNotificationCenterDelegate(delegate: UNUserNotificationCenterDelegateProtocol)

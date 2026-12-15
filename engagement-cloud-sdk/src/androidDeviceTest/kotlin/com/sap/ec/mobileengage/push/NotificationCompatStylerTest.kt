@@ -58,7 +58,8 @@ class NotificationCompatStylerTest {
         val pushMessage = createPushMessage(NotificationStyle.BIG_TEXT)
 
         notificationCompatStyler.style(
-            mockNotificationBuilder, pushMessage
+            mockNotificationBuilder,
+            pushMessage,
         )
 
         verify { mockNotificationBuilder.setStyle(any()) }
@@ -66,42 +67,43 @@ class NotificationCompatStylerTest {
     }
 
     @Test
-    fun style_shouldCreateBigPictureStyle_andSetLargeIcon_whenNotificationStyleIsBigPictureAndIconIsNotNull() =
-        runTest {
-            val pushMessage =
-                createPushMessage(NotificationStyle.BIG_PICTURE, iconUrlString = ICON_URL)
-            val expectedIcon = mockImageDownload(pushMessage.displayableData.iconUrlString!!)
+    fun style_shouldCreateBigPictureStyle_andSetLargeIcon_whenNotificationStyleIsBigPictureAndIconIsNotNull() = runTest {
+        val pushMessage =
+            createPushMessage(NotificationStyle.BIG_PICTURE, iconUrlString = ICON_URL)
+        val expectedIcon = mockImageDownload(pushMessage.displayableData.iconUrlString!!)
 
-            notificationCompatStyler.style(
-                mockNotificationBuilder, pushMessage
-            )
+        notificationCompatStyler.style(
+            mockNotificationBuilder,
+            pushMessage,
+        )
 
-            verify { mockNotificationBuilder.setLargeIcon(expectedIcon) }
-            verify { mockNotificationBuilder.setStyle(any()) }
-            (styleSlot.captured is NotificationCompat.BigPictureStyle) shouldBe true
-        }
+        verify { mockNotificationBuilder.setLargeIcon(expectedIcon) }
+        verify { mockNotificationBuilder.setStyle(any()) }
+        (styleSlot.captured is NotificationCompat.BigPictureStyle) shouldBe true
+    }
 
     @Test
-    fun style_shouldCreateBigPictureStyle_andNotSetLargeIcon_whenNotificationStyleIsBigPictureAndIconIsNull() =
-        runTest {
-            val pushMessage =
-                createPushMessage(NotificationStyle.BIG_PICTURE, iconUrlString = null)
+    fun style_shouldCreateBigPictureStyle_andNotSetLargeIcon_whenNotificationStyleIsBigPictureAndIconIsNull() = runTest {
+        val pushMessage =
+            createPushMessage(NotificationStyle.BIG_PICTURE, iconUrlString = null)
 
-            notificationCompatStyler.style(
-                mockNotificationBuilder, pushMessage
-            )
+        notificationCompatStyler.style(
+            mockNotificationBuilder,
+            pushMessage,
+        )
 
-            verify(exactly = 0) { mockNotificationBuilder.setLargeIcon(any<Bitmap>()) }
-            verify { mockNotificationBuilder.setStyle(any()) }
-            (styleSlot.captured is NotificationCompat.BigPictureStyle) shouldBe true
-        }
+        verify(exactly = 0) { mockNotificationBuilder.setLargeIcon(any<Bitmap>()) }
+        verify { mockNotificationBuilder.setStyle(any()) }
+        (styleSlot.captured is NotificationCompat.BigPictureStyle) shouldBe true
+    }
 
     @Test
     fun style_shouldCreateMessagingStyle_whenNotificationStyleIsMessage() = runTest {
         val pushMessage = createPushMessage(NotificationStyle.MESSAGE)
 
         notificationCompatStyler.style(
-            mockNotificationBuilder, pushMessage
+            mockNotificationBuilder,
+            pushMessage,
         )
 
         verify { mockNotificationBuilder.setStyle(any()) }
@@ -109,88 +111,85 @@ class NotificationCompatStylerTest {
     }
 
     @Test
-    fun style_shouldCreateBigTextStyle_andSetImageAsLargeIcon_whenNotificationStyleIsThumbnail() =
-        runTest {
-            val pushMessage =
-                createPushMessage(NotificationStyle.THUMBNAIL, imageUrlString = IMAGE_URL)
-            val expectedImage = mockImageDownload(pushMessage.displayableData.imageUrlString!!)
+    fun style_shouldCreateBigTextStyle_andSetImageAsLargeIcon_whenNotificationStyleIsThumbnail() = runTest {
+        val pushMessage =
+            createPushMessage(NotificationStyle.THUMBNAIL, imageUrlString = IMAGE_URL)
+        val expectedImage = mockImageDownload(pushMessage.displayableData.imageUrlString!!)
 
-            notificationCompatStyler.style(
-                mockNotificationBuilder, pushMessage
-            )
+        notificationCompatStyler.style(
+            mockNotificationBuilder,
+            pushMessage,
+        )
 
-            verify { mockNotificationBuilder.setLargeIcon(expectedImage) }
-            verify { mockNotificationBuilder.setStyle(any()) }
-            (styleSlot.captured is NotificationCompat.BigTextStyle) shouldBe true
-        }
-
-    @Test
-    fun style_shouldCreateBigTextStyle_andNotSetLargeIcon_whenNotificationStyleIsThumbnailAndImageIsNull() =
-        runTest {
-            val pushMessage =
-                createPushMessage(NotificationStyle.THUMBNAIL, imageUrlString = null)
-
-            notificationCompatStyler.style(
-                mockNotificationBuilder, pushMessage
-            )
-
-            verify(exactly = 0) { mockNotificationBuilder.setLargeIcon(any<Bitmap>()) }
-            verify { mockNotificationBuilder.setStyle(any()) }
-            (styleSlot.captured is NotificationCompat.BigTextStyle) shouldBe true
-        }
+        verify { mockNotificationBuilder.setLargeIcon(expectedImage) }
+        verify { mockNotificationBuilder.setStyle(any()) }
+        (styleSlot.captured is NotificationCompat.BigTextStyle) shouldBe true
+    }
 
     @Test
-    fun style_shouldCreateBigTextStyle_whenNotificationStyleIsNotSet_andImageUrlIsNull() =
-        runTest {
-            val pushMessage =
-                createPushMessage(style = null, imageUrlString = null)
+    fun style_shouldCreateBigTextStyle_andNotSetLargeIcon_whenNotificationStyleIsThumbnailAndImageIsNull() = runTest {
+        val pushMessage =
+            createPushMessage(NotificationStyle.THUMBNAIL, imageUrlString = null)
 
-            notificationCompatStyler.style(
-                mockNotificationBuilder, pushMessage
-            )
+        notificationCompatStyler.style(
+            mockNotificationBuilder,
+            pushMessage,
+        )
 
-            verify { mockNotificationBuilder.setStyle(any()) }
-            (styleSlot.captured is NotificationCompat.BigTextStyle) shouldBe true
-        }
+        verify(exactly = 0) { mockNotificationBuilder.setLargeIcon(any<Bitmap>()) }
+        verify { mockNotificationBuilder.setStyle(any()) }
+        (styleSlot.captured is NotificationCompat.BigTextStyle) shouldBe true
+    }
 
     @Test
-    fun style_shouldCreateBigPictureStyle_andSetImagesAsLargeIcon_whenNotificationStyleIsNotSet_andImageUrlIsNotNull() =
-        runTest {
-            val pushMessage =
-                createPushMessage(style = null, imageUrlString = IMAGE_URL)
-            val expectedImage = mockImageDownload(pushMessage.displayableData.imageUrlString!!)
+    fun style_shouldCreateBigTextStyle_whenNotificationStyleIsNotSet_andImageUrlIsNull() = runTest {
+        val pushMessage =
+            createPushMessage(style = null, imageUrlString = null)
 
-            notificationCompatStyler.style(
-                mockNotificationBuilder, pushMessage
-            )
+        notificationCompatStyler.style(
+            mockNotificationBuilder,
+            pushMessage,
+        )
 
-            verify { mockNotificationBuilder.setStyle(any()) }
-            verify { mockNotificationBuilder.setLargeIcon(expectedImage) }
-            (styleSlot.captured is NotificationCompat.BigPictureStyle) shouldBe true
-        }
+        verify { mockNotificationBuilder.setStyle(any()) }
+        (styleSlot.captured is NotificationCompat.BigTextStyle) shouldBe true
+    }
+
+    @Test
+    fun style_shouldCreateBigPictureStyle_andSetImagesAsLargeIcon_whenNotificationStyleIsNotSet_andImageUrlIsNotNull() = runTest {
+        val pushMessage =
+            createPushMessage(style = null, imageUrlString = IMAGE_URL)
+        val expectedImage = mockImageDownload(pushMessage.displayableData.imageUrlString!!)
+
+        notificationCompatStyler.style(
+            mockNotificationBuilder,
+            pushMessage,
+        )
+
+        verify { mockNotificationBuilder.setStyle(any()) }
+        verify { mockNotificationBuilder.setLargeIcon(expectedImage) }
+        (styleSlot.captured is NotificationCompat.BigPictureStyle) shouldBe true
+    }
 
 
-    private fun createPushMessage(
-        style: NotificationStyle? = null,
-        iconUrlString: String? = null,
-        imageUrlString: String? = null
-    ) = AndroidPushMessage(
-        trackingInfo = """{"trackingInfoKey":"trackingInfoValue"}""",
-        reporting = """{"defaultReportingKey":"defaultReportingValue"}""",
-        platformData = AndroidPlatformData(
-            channelId = CHANNEL_ID,
-            notificationMethod = NotificationMethod("collapseId", NotificationOperation.INIT),
-            style = style
-        ),
-        badgeCount = null,
-        displayableData = DisplayableData(
-            title = "title",
-            body = "body",
-            iconUrlString = iconUrlString,
-            imageUrlString = imageUrlString
-        ),
-        actionableData = null
-    )
+    private fun createPushMessage(style: NotificationStyle? = null, iconUrlString: String? = null, imageUrlString: String? = null) =
+        AndroidPushMessage(
+            trackingInfo = """{"trackingInfoKey":"trackingInfoValue"}""",
+            reporting = """{"defaultReportingKey":"defaultReportingValue"}""",
+            platformData = AndroidPlatformData(
+                channelId = CHANNEL_ID,
+                notificationMethod = NotificationMethod("collapseId", NotificationOperation.INIT),
+                style = style,
+            ),
+            badgeCount = null,
+            displayableData = DisplayableData(
+                title = "title",
+                body = "body",
+                iconUrlString = iconUrlString,
+                imageUrlString = imageUrlString,
+            ),
+            actionableData = null,
+        )
 
     private fun mockImageDownload(urlString: String): Bitmap {
         val imageByteArray = byteArrayOf(1, 2, 3)
@@ -201,10 +200,9 @@ class NotificationCompatStylerTest {
                 eq(imageByteArray),
                 eq(0),
                 any(),
-                any()
+                any(),
             )
         } returns expectedImage
         return expectedImage
     }
-
 }

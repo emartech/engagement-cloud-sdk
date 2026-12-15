@@ -30,20 +30,20 @@ internal object InAppInjection {
             JsBridgeVerifier(
                 stringStorage = get(),
                 jsBridgeClient = get(),
-                sdkLogger = get { parametersOf(JsBridgeVerifier::class.simpleName) }
+                sdkLogger = get { parametersOf(JsBridgeVerifier::class.simpleName) },
             )
         }
         single<ContentReplacerApi> {
             ContentReplacer(
                 sdkVersionProvider = get(),
                 jsBridgeVerifier = get(),
-                stringStorage = get()
+                stringStorage = get(),
             )
         }
         single<InAppDownloaderApi> {
             InAppDownloader(
                 ecClient = get(named(NetworkClientTypes.EC)),
-                sdkLogger = get { parametersOf(InAppDownloader::class.simpleName) }
+                sdkLogger = get { parametersOf(InAppDownloader::class.simpleName) },
             )
         }
         single<InlineInAppMessageFetcherApi> {
@@ -52,7 +52,7 @@ internal object InAppInjection {
                 networkClient = get(named(NetworkClientTypes.EC)),
                 urlFactory = get(),
                 json = get(),
-                sdkLogger = get { parametersOf(InlineInAppMessageFetcher::class.simpleName) }
+                sdkLogger = get { parametersOf(InlineInAppMessageFetcher::class.simpleName) },
             )
         }
         single<ThreadSafePersistentStoreApi<InAppCall>>(named(ThreadSafePersistentStoreTypes.InAppCall)) {
@@ -68,7 +68,7 @@ internal object InAppInjection {
                 sdkEventManager = get(),
                 sdkLogger = get { parametersOf(InAppEventConsumer::class.simpleName) },
                 inAppPresenter = get(),
-                inAppViewProvider = get()
+                inAppViewProvider = get(),
             )
         }
         single<InAppConfigApi> { InAppConfig() }
@@ -87,7 +87,7 @@ internal object InAppInjection {
         single<InAppInstance>(named(InstanceType.Internal)) {
             InAppInternal(
                 inAppConfig = get(),
-                threadSafePersistentStore = get(named(ThreadSafePersistentStoreTypes.InAppCall))
+                threadSafePersistentStore = get(named(ThreadSafePersistentStoreTypes.InAppCall)),
             )
         }
         single<InAppApi> {
@@ -95,7 +95,7 @@ internal object InAppInjection {
                 loggingApi = get(named(InstanceType.Logging)),
                 gathererApi = get(named(InstanceType.Gatherer)),
                 internalApi = get(named(InstanceType.Internal)),
-                sdkContext = get()
+                sdkContext = get(),
             )
         }
     }

@@ -14,10 +14,7 @@ interface JsSetupApi {
      * @param config is the SDK configuration to use for enabling tracking.
      * @param onContactLinkingFailed The callback to be invoked when contact linking fails, allowing the app to provide contact data that the SDK can use to link.
      */
-    suspend fun enable(
-        config: EngagementCloudConfig,
-        onContactLinkingFailed: () -> Promise<JsLinkContactData?>
-    )
+    suspend fun enable(config: EngagementCloudConfig, onContactLinkingFailed: () -> Promise<JsLinkContactData?>)
 
     /**
      * Disables the SDK and it will no longer send or track any events.

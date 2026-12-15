@@ -20,10 +20,10 @@ external interface JsOpenIdTokenData : JsLinkContactData {
 }
 
 @OptIn(ExperimentalWasmJsInterop::class)
-internal fun JsLinkContactData.toLinkContactData(): LinkContactData? {
-    return if (Object.hasOwn(this, "contactFieldValue")) {
-        LinkContactData.ContactFieldValueData(asDynamic().contactFieldValue)
-    } else if (Object.hasOwn(this, "openIdToken")) {
-        LinkContactData.OpenIdTokenData(asDynamic().openIdToken)
-    } else null
+internal fun JsLinkContactData.toLinkContactData(): LinkContactData? = if (Object.hasOwn(this, "contactFieldValue")) {
+    LinkContactData.ContactFieldValueData(asDynamic().contactFieldValue)
+} else if (Object.hasOwn(this, "openIdToken")) {
+    LinkContactData.OpenIdTokenData(asDynamic().openIdToken)
+} else {
+    null
 }

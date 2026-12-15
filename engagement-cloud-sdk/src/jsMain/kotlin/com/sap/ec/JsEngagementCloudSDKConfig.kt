@@ -7,11 +7,7 @@ internal data class JsEngagementCloudSDKConfig(
     override val applicationCode: String,
     val serviceWorkerOptions: ServiceWorkerOptions? = null,
 ) : SdkConfig {
-    override fun copyWith(
-        applicationCode: String
-    ): SdkConfig {
-        return copy(
-            applicationCode = applicationCode
-        )
-    }
+    override fun copyWith(applicationCode: String): SdkConfig = copy(
+        applicationCode = applicationCode,
+    )
 }

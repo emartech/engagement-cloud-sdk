@@ -27,7 +27,7 @@ class GathererInAppTests {
         threadSafePersistentStore = ThreadSafePersistentStore(
             TEST_STORE_ID,
             mockStorage,
-            InAppCall.serializer()
+            InAppCall.serializer(),
         )
         gathererInApp = GathererInApp(inAppConfig, threadSafePersistentStore)
     }

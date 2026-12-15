@@ -8,19 +8,19 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.sap.ec.mobileengage.inapp.presentation.InlineInAppViewRendererApi
 import com.sap.ec.mobileengage.inapp.webview.WebViewHolder
 
-internal class AndroidInlineInAppViewRenderer: InlineInAppViewRendererApi {
-    
+internal class AndroidInlineInAppViewRenderer : InlineInAppViewRendererApi {
+
     @Composable
     override fun Render(holder: WebViewHolder) {
         val androidHolder = holder as AndroidWebViewHolder
-        
+
         AndroidView(
-            factory = { 
+            factory = {
                 androidHolder.webView.apply {
                     (parent as? ViewGroup)?.removeView(this)
                 }
             },
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize(),
         )
     }
 }

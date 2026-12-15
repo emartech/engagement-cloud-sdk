@@ -17,7 +17,7 @@ internal class JsBridgeClient(
     private val crypto: CryptoApi,
     private val sdkContext: SdkContextApi,
     private val stringStorage: StringStorageApi,
-    private val sdkLogger: Logger
+    private val sdkLogger: Logger,
 ) : JsBridgeClientApi {
 
     override suspend fun fetchJSBridge(): Result<Unit> {
@@ -62,7 +62,7 @@ internal class JsBridgeClient(
     override suspend fun fetchServerMd5(): Result<String> {
         val request = UrlRequest(
             url = Url(sdkContext.defaultUrls.jsBridgeUrl),
-            method = HttpMethod.Head
+            method = HttpMethod.Head,
         )
         val response = networkClient.send(request).getOrElse {
             sdkLogger.error("JsBridge HEAD request failed: ${it.message}")
@@ -76,14 +76,12 @@ internal class JsBridgeClient(
         return Result.success(md5)
     }
 
-    private fun isSignatureCheckEnabled(): Boolean {
-        return sdkContext.features.contains(Features.JsBridgeSignatureCheck)
-    }
+    private fun isSignatureCheckEnabled(): Boolean = sdkContext.features.contains(Features.JsBridgeSignatureCheck)
 
     private suspend fun fetchResponse(url: String): Result<Response> {
         val request = UrlRequest(
             url = Url(url),
-            method = HttpMethod.Get
+            method = HttpMethod.Get,
         )
         return networkClient.send(request)
     }

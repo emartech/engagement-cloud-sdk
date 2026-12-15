@@ -2,6 +2,6 @@ package com.sap.ec.core.log
 
 import kotlinx.serialization.json.JsonObject
 
- internal interface RemoteLoggerApi {
+internal interface RemoteLoggerApi {
     suspend fun logToRemote(level: LogLevel, log: JsonObject)
 }

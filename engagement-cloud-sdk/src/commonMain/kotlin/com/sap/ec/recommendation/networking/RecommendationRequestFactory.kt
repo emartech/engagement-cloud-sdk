@@ -46,7 +46,7 @@ import kotlinx.serialization.json.put
 
 internal class RecommendationRequestFactory(
     private val urlFactory: UrlFactoryApi,
-    private val cartItemStorage: ThreadSafePersistentStoreApi<CartItem>
+    private val cartItemStorage: ThreadSafePersistentStoreApi<CartItem>,
 ) : RecommendationRequestFactoryApi {
 
     override suspend fun create(recommendationEvent: RecommendationEvent): UrlRequest {
@@ -61,23 +61,28 @@ internal class RecommendationRequestFactory(
                 is RequestRecommendation -> {
                     parameters.append(
                         FEATURES_TO_RETRIEVE_RECOMMENDATIONS_FOR_KEY,
-                        createLogicString(recommendationEvent)
+                        createLogicString(recommendationEvent),
                     )
                     recommendationEvent.options.filters?.takeIf { it.isNotEmpty() }
                         ?.let { filters ->
-                            parameters.append(FILTER_EXCLUDE_KEY, buildJsonArray {
-                                filters.forEach { filter ->
-                                    add(buildJsonObject {
-                                        put(FILTER_FIELD_KEY, filter.field)
-                                        put(FILTER_RULE_KEY, filter.comparison.toString())
-                                        put(FILTER_VALUE_KEY, filter.expectations.joinToString("|"))
-                                        put(
-                                            FILTER_NEGATE_KEY,
-                                            filter.type == FilterType.INCLUDE
+                            parameters.append(
+                                FILTER_EXCLUDE_KEY,
+                                buildJsonArray {
+                                    filters.forEach { filter ->
+                                        add(
+                                            buildJsonObject {
+                                                put(FILTER_FIELD_KEY, filter.field)
+                                                put(FILTER_RULE_KEY, filter.comparison.toString())
+                                                put(FILTER_VALUE_KEY, filter.expectations.joinToString("|"))
+                                                put(
+                                                    FILTER_NEGATE_KEY,
+                                                    filter.type == FilterType.INCLUDE,
+                                                )
+                                            },
                                         )
-                                    })
-                                }
-                            }.toString())
+                                    }
+                                }.toString(),
+                            )
                         }
                     recommendationEvent.options.availabilityZone?.takeIf { it.isNotEmpty() }?.let {
                         parameters.append(AVAILABILITY_ZONE_KEY, it)
@@ -97,7 +102,7 @@ internal class RecommendationRequestFactory(
 
         return UrlRequest(
             url = url,
-            method = HttpMethod.Get
+            method = HttpMethod.Get,
         )
     }
 
@@ -106,22 +111,21 @@ internal class RecommendationRequestFactory(
         appendCartParams(event)
     }
 
-    private fun URLBuilder.appendEventParams(
-        event: SdkEvent.External.RecommendationTrackEvent
-    ) {
+    private fun URLBuilder.appendEventParams(event: SdkEvent.External.RecommendationTrackEvent) {
         when (event) {
             is SdkEvent.External.RecommendationTrackEvent.Cart -> {}
+
             is SdkEvent.External.RecommendationTrackEvent.CategoryView -> {
                 parameters.append(
                     VIEW_CATEGORY_KEY,
-                    event.categoryPath
+                    event.categoryPath,
                 )
             }
 
             is SdkEvent.External.RecommendationTrackEvent.ItemView -> {
                 parameters.append(
                     ITEM_VIEW_KEY,
-                    "${ITEM_ID_KEY}:${event.itemId.encodeURLParameter()}"
+                    "${ITEM_ID_KEY}:${event.itemId.encodeURLParameter()}",
                 )
             }
 
@@ -129,14 +133,14 @@ internal class RecommendationRequestFactory(
                 parameters.append(ORDER_ID_KEY, event.orderId)
                 parameters.append(
                     CHECKOUT_ITEMS_KEY,
-                    event.items.toUrlParamValue()
+                    event.items.toUrlParamValue(),
                 )
             }
 
             is SdkEvent.External.RecommendationTrackEvent.Search -> {
                 parameters.append(
                     SEARCH_KEY,
-                    event.searchTerm
+                    event.searchTerm,
                 )
             }
 
@@ -147,9 +151,9 @@ internal class RecommendationRequestFactory(
                         JsonUtil.json.encodeToString(
                             TagWithAttributes(
                                 event.tag,
-                                it
-                            )
-                        )
+                                it,
+                            ),
+                        ),
                     )
                 } ?: parameters.append(TAG_KEY, event.tag)
             }
@@ -178,14 +182,12 @@ internal class RecommendationRequestFactory(
         parameters.append(CART_VERSION_FLAG_KEY, "1")
         parameters.append(
             CART_ITEMS_KEY,
-            cartItems.toUrlParamValue()
+            cartItems.toUrlParamValue(),
         )
     }
 
-    private fun List<CartItem>.toUrlParamValue(): String {
-        return this.joinToString("|") { item ->
-            "${ITEM_ID_KEY}:${item.itemId.encodeURLParameter()},${CART_LIST_ITEM_PRICE_KEY}:${item.price},${CART_LIST_ITEM_QUANTITY_KEY}:${item.quantity}"
-        }
+    private fun List<CartItem>.toUrlParamValue(): String = this.joinToString("|") { item ->
+        "${ITEM_ID_KEY}:${item.itemId.encodeURLParameter()},${CART_LIST_ITEM_PRICE_KEY}:${item.price},${CART_LIST_ITEM_QUANTITY_KEY}:${item.quantity}"
     }
 
     private fun createLogicString(recommendationEvent: RequestRecommendation): String {
@@ -197,10 +199,6 @@ internal class RecommendationRequestFactory(
         } ?: variantToLogic(logicName, recommendationEvent, "")
     }
 
-    private fun variantToLogic(
-        logicName: String,
-        recommendationEvent: RequestRecommendation,
-        variant: String = ""
-    ): String =
+    private fun variantToLogic(logicName: String, recommendationEvent: RequestRecommendation, variant: String = ""): String =
         "${FEATURE_ID_KEY}:$logicName$variant,${LIMIT_KEY}:${recommendationEvent.options.limit},${OFFSET_KEY}:${recommendationEvent.options.offset}"
 }

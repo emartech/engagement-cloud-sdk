@@ -8,7 +8,7 @@ import com.sap.ec.core.state.StateMachineApi
 internal class InitOrganizer(
     override val initStateMachine: StateMachineApi,
     override val sdkContext: SdkContextApi,
-    private val sdkLogger: Logger
+    private val sdkLogger: Logger,
 
 ) : InitOrganizerApi {
 

@@ -51,7 +51,7 @@ class LanguageHandlerTests {
             mockStringStorage,
             mockSdkEventManager,
             mockLogger,
-            mockSdkContext
+            mockSdkContext,
         )
     }
 
@@ -70,7 +70,7 @@ class LanguageHandlerTests {
         runTest {
             val successDeviceEventResponse = SdkEvent.Internal.Sdk.Answer.Response(
                 originId = "any",
-                Result.success(Unit)
+                Result.success(Unit),
             )
             everySuspend { mockEventWaiter.await<Unit>() } returns successDeviceEventResponse
             everySuspend { mockSdkEventManager.registerEvent(any<SdkEvent.Internal.Sdk.ChangeLanguage>()) } returns mockEventWaiter
@@ -96,7 +96,7 @@ class LanguageHandlerTests {
         runTest {
             val failureDeviceEventResponse = SdkEvent.Internal.Sdk.Answer.Response<Exception>(
                 originId = "any",
-                Result.failure(RuntimeException("any"))
+                Result.failure(RuntimeException("any")),
             )
             everySuspend { mockEventWaiter.await<Exception>() } returns failureDeviceEventResponse
             everySuspend { mockSdkEventManager.registerEvent(any()) } returns mockEventWaiter
@@ -111,7 +111,9 @@ class LanguageHandlerTests {
                 mockSdkEventManager.registerEvent(any<SdkEvent.Internal.Sdk.ChangeLanguage>())
             }
             verifySuspend(VerifyMode.exactly(0)) { mockSdkEventManager.registerEvent(any<SdkEvent.Internal.EmbeddedMessaging.FetchMeta>()) }
-            verifySuspend(VerifyMode.exactly(0)) { mockSdkEventManager.emitEvent(any<SdkEvent.Internal.EmbeddedMessaging.TriggerRefresh>()) }
+            verifySuspend(VerifyMode.exactly(0)) {
+                mockSdkEventManager.emitEvent(any<SdkEvent.Internal.EmbeddedMessaging.TriggerRefresh>())
+            }
         }
 
     @Test
@@ -119,7 +121,7 @@ class LanguageHandlerTests {
         runTest {
             val successDeviceEventResponse = SdkEvent.Internal.Sdk.Answer.Response(
                 originId = "any",
-                Result.success(Unit)
+                Result.success(Unit),
             )
             everySuspend { mockEventWaiter.await<Unit>() } returns successDeviceEventResponse
             everySuspend { mockSdkEventManager.registerEvent(any<SdkEvent.Internal.Sdk.ChangeLanguage>()) } returns mockEventWaiter
@@ -146,7 +148,7 @@ class LanguageHandlerTests {
         runTest {
             val failureDeviceEventResponse = SdkEvent.Internal.Sdk.Answer.Response<Exception>(
                 originId = "any",
-                Result.failure(RuntimeException("any"))
+                Result.failure(RuntimeException("any")),
             )
             everySuspend { mockEventWaiter.await<Exception>() } returns failureDeviceEventResponse
             everySuspend { mockSdkEventManager.registerEvent(any()) } returns mockEventWaiter
@@ -162,7 +164,9 @@ class LanguageHandlerTests {
                 mockSdkEventManager.registerEvent(any<SdkEvent.Internal.Sdk.ChangeLanguage>())
             }
             verifySuspend(VerifyMode.exactly(0)) { mockSdkEventManager.registerEvent(any<SdkEvent.Internal.EmbeddedMessaging.FetchMeta>()) }
-            verifySuspend(VerifyMode.exactly(0)) { mockSdkEventManager.emitEvent(any<SdkEvent.Internal.EmbeddedMessaging.TriggerRefresh>()) }
+            verifySuspend(VerifyMode.exactly(0)) {
+                mockSdkEventManager.emitEvent(any<SdkEvent.Internal.EmbeddedMessaging.TriggerRefresh>())
+            }
         }
 
     @Test
@@ -170,7 +174,7 @@ class LanguageHandlerTests {
         runTest {
             val successDeviceEventResponse = SdkEvent.Internal.Sdk.Answer.Response(
                 originId = "any",
-                Result.success(Unit)
+                Result.success(Unit),
             )
             everySuspend { mockEventWaiter.await<Unit>() } returns successDeviceEventResponse
             everySuspend { mockSdkEventManager.registerEvent(any()) } returns mockEventWaiter
@@ -186,7 +190,9 @@ class LanguageHandlerTests {
                 mockSdkEventManager.registerEvent(any<SdkEvent.Internal.Sdk.ChangeLanguage>())
             }
             verifySuspend(VerifyMode.exactly(0)) { mockSdkEventManager.registerEvent(any<SdkEvent.Internal.EmbeddedMessaging.FetchMeta>()) }
-            verifySuspend(VerifyMode.exactly(0)) { mockSdkEventManager.emitEvent(any<SdkEvent.Internal.EmbeddedMessaging.TriggerRefresh>()) }
+            verifySuspend(VerifyMode.exactly(0)) {
+                mockSdkEventManager.emitEvent(any<SdkEvent.Internal.EmbeddedMessaging.TriggerRefresh>())
+            }
         }
 
     @Test
@@ -194,7 +200,7 @@ class LanguageHandlerTests {
         runTest {
             val successDeviceEventResponse = SdkEvent.Internal.Sdk.Answer.Response(
                 originId = "any",
-                Result.success(Unit)
+                Result.success(Unit),
             )
             everySuspend { mockEventWaiter.await<Unit>() } returns successDeviceEventResponse
             everySuspend { mockSdkEventManager.registerEvent(any()) } returns mockEventWaiter
@@ -209,6 +215,8 @@ class LanguageHandlerTests {
                 mockSdkEventManager.registerEvent(any<SdkEvent.Internal.Sdk.ChangeLanguage>())
             }
             verifySuspend(VerifyMode.exactly(0)) { mockSdkEventManager.registerEvent(any<SdkEvent.Internal.EmbeddedMessaging.FetchMeta>()) }
-            verifySuspend(VerifyMode.exactly(0)) { mockSdkEventManager.emitEvent(any<SdkEvent.Internal.EmbeddedMessaging.TriggerRefresh>()) }
+            verifySuspend(VerifyMode.exactly(0)) {
+                mockSdkEventManager.emitEvent(any<SdkEvent.Internal.EmbeddedMessaging.TriggerRefresh>())
+            }
         }
 }

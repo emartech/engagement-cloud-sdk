@@ -9,10 +9,7 @@ import com.sap.ec.core.log.Logger
 import com.sap.ec.core.networking.model.body
 import com.sap.ec.event.OnlineSdkEvent
 
-internal class DefaultClientExceptionHandler(
-    private val eventsDao: EventsDaoApi,
-    private val sdkLogger: Logger
-) : ClientExceptionHandler {
+internal class DefaultClientExceptionHandler(private val eventsDao: EventsDaoApi, private val sdkLogger: Logger) : ClientExceptionHandler {
 
     private companion object {
         const val RESPONSE_ERROR_CODE_INVALID_APPLICATION = "1002"
@@ -31,13 +28,9 @@ internal class DefaultClientExceptionHandler(
         return throwable
     }
 
-    override suspend fun handleException(
-        throwable: Throwable,
-        errorMessage: String,
-        vararg events: OnlineSdkEvent
-    ) {
+    override suspend fun handleException(throwable: Throwable, errorMessage: String, vararg events: OnlineSdkEvent) {
         when (throwable) {
-            is FailedRequestException, is RetryLimitReachedException, is MissingApplicationCodeException ->  {
+            is FailedRequestException, is RetryLimitReachedException, is MissingApplicationCodeException -> {
                 sdkLogger.error(errorMessage, throwable, isRemoteLog = false)
                 events.forEach {
                     it.ack(eventsDao, sdkLogger)

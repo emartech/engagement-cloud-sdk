@@ -34,7 +34,6 @@ class ReregistrationClientTests {
 
     @BeforeTest
     fun setup() {
-
         mockSdkEventManager = mock()
         mockSdkLogger = mock(MockMode.autofill)
         mockSdkContext = mock(MockMode.autofill)
@@ -53,74 +52,69 @@ class ReregistrationClientTests {
     }
 
     @Test
-    fun testStartEventConsumer_shouldSetSdkState_toOnHold_activateMobileEngageStateMachine_andSetSdkStateToOnActive() =
-        runTest {
-            everySuspend { mockMobileEngageReregistrationStateMachine.activate() } returns Result.success(Unit)
-            reregistrationClient = createReregistrationClient(backgroundScope)
-            reregistrationClient.register()
+    fun testStartEventConsumer_shouldSetSdkState_toOnHold_activateMobileEngageStateMachine_andSetSdkStateToOnActive() = runTest {
+        everySuspend { mockMobileEngageReregistrationStateMachine.activate() } returns Result.success(Unit)
+        reregistrationClient = createReregistrationClient(backgroundScope)
+        reregistrationClient.register()
 
-            val event = SdkEvent.Internal.Sdk.ReregistrationRequired()
+        val event = SdkEvent.Internal.Sdk.ReregistrationRequired()
 
-            sdkEventFlow.emit(event)
+        sdkEventFlow.emit(event)
 
-            verifySuspend(VerifyMode.order) {
-                mockSdkContext.setSdkState(SdkState.OnHold)
-                mockMobileEngageReregistrationStateMachine.activate()
-                mockSdkContext.setSdkState(SdkState.Active)
-            }
+        verifySuspend(VerifyMode.order) {
+            mockSdkContext.setSdkState(SdkState.OnHold)
+            mockMobileEngageReregistrationStateMachine.activate()
+            mockSdkContext.setSdkState(SdkState.Active)
         }
-
-    @Test
-    fun testStartEventConsumer_shouldCatchExceptions_andLog() =
-        runTest {
-            reregistrationClient = createReregistrationClient(backgroundScope)
-            reregistrationClient.register()
-            val testException = Exception("Test exception")
-            everySuspend { mockSdkContext.setSdkState(SdkState.OnHold) } throws testException
-
-            val event = SdkEvent.Internal.Sdk.ReregistrationRequired()
-
-            sdkEventFlow.emit(event)
-
-            verifySuspend {
-                mockSdkContext.setSdkState(SdkState.OnHold)
-                mockSdkLogger.error("Error in re-registration flow collection", testException)
-            }
-            verifySuspend(VerifyMode.exactly(0)) {
-                mockMobileEngageReregistrationStateMachine.activate()
-                mockSdkContext.setSdkState(SdkState.Active)
-            }
-        }
-
-    @Test
-    fun testStartEventConsumer_should_notSetStateToActive_andLog_whenStateMachine_returnsFailure() =
-        runTest {
-            reregistrationClient = createReregistrationClient(backgroundScope)
-            reregistrationClient.register()
-            val testException = Exception("Test exception")
-            everySuspend { mockMobileEngageReregistrationStateMachine.activate() } returns Result.failure(testException)
-
-            val event = SdkEvent.Internal.Sdk.ReregistrationRequired()
-
-            sdkEventFlow.emit(event)
-
-            verifySuspend {
-                mockSdkContext.setSdkState(SdkState.OnHold)
-                mockMobileEngageReregistrationStateMachine.activate()
-                mockSdkLogger.error("Error during re-registration", testException)
-            }
-            verifySuspend(VerifyMode.exactly(0)) {
-                mockSdkContext.setSdkState(SdkState.Active)
-            }
-        }
-
-    private fun createReregistrationClient(applicationScope: CoroutineScope): ReregistrationClient {
-        return ReregistrationClient(
-            sdkEventManager = mockSdkEventManager,
-            sdkContext = mockSdkContext,
-            mobileEngageReregistrationStateMachine = mockMobileEngageReregistrationStateMachine,
-            applicationScope = applicationScope,
-            sdkLogger = mockSdkLogger,
-        )
     }
+
+    @Test
+    fun testStartEventConsumer_shouldCatchExceptions_andLog() = runTest {
+        reregistrationClient = createReregistrationClient(backgroundScope)
+        reregistrationClient.register()
+        val testException = Exception("Test exception")
+        everySuspend { mockSdkContext.setSdkState(SdkState.OnHold) } throws testException
+
+        val event = SdkEvent.Internal.Sdk.ReregistrationRequired()
+
+        sdkEventFlow.emit(event)
+
+        verifySuspend {
+            mockSdkContext.setSdkState(SdkState.OnHold)
+            mockSdkLogger.error("Error in re-registration flow collection", testException)
+        }
+        verifySuspend(VerifyMode.exactly(0)) {
+            mockMobileEngageReregistrationStateMachine.activate()
+            mockSdkContext.setSdkState(SdkState.Active)
+        }
+    }
+
+    @Test
+    fun testStartEventConsumer_should_notSetStateToActive_andLog_whenStateMachine_returnsFailure() = runTest {
+        reregistrationClient = createReregistrationClient(backgroundScope)
+        reregistrationClient.register()
+        val testException = Exception("Test exception")
+        everySuspend { mockMobileEngageReregistrationStateMachine.activate() } returns Result.failure(testException)
+
+        val event = SdkEvent.Internal.Sdk.ReregistrationRequired()
+
+        sdkEventFlow.emit(event)
+
+        verifySuspend {
+            mockSdkContext.setSdkState(SdkState.OnHold)
+            mockMobileEngageReregistrationStateMachine.activate()
+            mockSdkLogger.error("Error during re-registration", testException)
+        }
+        verifySuspend(VerifyMode.exactly(0)) {
+            mockSdkContext.setSdkState(SdkState.Active)
+        }
+    }
+
+    private fun createReregistrationClient(applicationScope: CoroutineScope): ReregistrationClient = ReregistrationClient(
+        sdkEventManager = mockSdkEventManager,
+        sdkContext = mockSdkContext,
+        mobileEngageReregistrationStateMachine = mockMobileEngageReregistrationStateMachine,
+        applicationScope = applicationScope,
+        sdkLogger = mockSdkLogger,
+    )
 }

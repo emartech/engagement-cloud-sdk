@@ -7,8 +7,8 @@ import com.sap.ec.core.networking.model.Response
 import com.sap.ec.core.networking.model.UrlRequest
 import com.sap.ec.event.SdkEvent
 import com.sap.ec.mobileengage.embeddedmessaging.pagination.EmbeddedMessagingPaginationState
-import com.sap.ec.networking.clients.embedded.messaging.model.EmbeddedMessage
 import com.sap.ec.networking.clients.embedded.messaging.model.Category
+import com.sap.ec.networking.clients.embedded.messaging.model.EmbeddedMessage
 import com.sap.ec.networking.clients.embedded.messaging.model.MessageCategory
 import com.sap.ec.networking.clients.embedded.messaging.model.MessagesResponse
 import com.sap.ec.networking.clients.embedded.messaging.model.Meta
@@ -58,7 +58,7 @@ class ListPageModelTests {
         model = ListPageModel(
             mockSdkEventDistributor,
             mockSdkLogger,
-            EmbeddedMessagingPaginationState()
+            EmbeddedMessagingPaginationState(),
         )
     }
 
@@ -69,21 +69,22 @@ class ListPageModelTests {
             val networkResponse = Response(
                 originalRequest = UrlRequest(
                     url = Url("https://example.net/embedded-messaging/api/v1/APPCODE/messages"),
-                    method = HttpMethod.Get
+                    method = HttpMethod.Get,
                 ),
                 status = HttpStatusCode.OK,
                 headers = headersOf(),
                 bodyAsText = json.encodeToString(
                     MessagesResponse.serializer(),
-                    lastPageOfMessagesResponse
-                )
+                    lastPageOfMessagesResponse,
+                ),
             )
             val answerResponse = SdkEvent.Internal.Sdk.Answer.Response(
                 originId = "test-id",
-                result = Result.success(networkResponse)
+                result = Result.success(networkResponse),
             )
             everySuspend { mockSdkEventWaiter.await<Response>() } returns answerResponse
-            everySuspend { mockSdkEventDistributor.registerEvent(any<SdkEvent.Internal.EmbeddedMessaging.FetchMessages>()) } returns mockSdkEventWaiter
+            everySuspend { mockSdkEventDistributor.registerEvent(any<SdkEvent.Internal.EmbeddedMessaging.FetchMessages>()) } returns
+                mockSdkEventWaiter
 
             val result = model.fetchMessagesWithCategories(false, emptyList()).getOrThrow()
 
@@ -99,18 +100,19 @@ class ListPageModelTests {
             val networkResponse = Response(
                 originalRequest = UrlRequest(
                     url = Url("https://example.net/embedded-messaging/api/v1/APPCODE/messages"),
-                    method = HttpMethod.Get
+                    method = HttpMethod.Get,
                 ),
                 status = HttpStatusCode.OK,
                 headers = headersOf(),
-                bodyAsText = json.encodeToString(MessagesResponse.serializer(), messagesResponse)
+                bodyAsText = json.encodeToString(MessagesResponse.serializer(), messagesResponse),
             )
             val answerResponse = SdkEvent.Internal.Sdk.Answer.Response(
                 originId = "test-id",
-                result = Result.success(networkResponse)
+                result = Result.success(networkResponse),
             )
             everySuspend { mockSdkEventWaiter.await<Response>() } returns answerResponse
-            everySuspend { mockSdkEventDistributor.registerEvent(any<SdkEvent.Internal.EmbeddedMessaging.FetchMessages>()) } returns mockSdkEventWaiter
+            everySuspend { mockSdkEventDistributor.registerEvent(any<SdkEvent.Internal.EmbeddedMessaging.FetchMessages>()) } returns
+                mockSdkEventWaiter
 
             val result = model.fetchMessagesWithCategories(false, emptyList()).getOrThrow()
 
@@ -120,80 +122,81 @@ class ListPageModelTests {
         }
 
     @Test
-    fun fetchMessagesWithCategories_shouldSendFetchMessagesEvent_withFilterUnopenedMessagesFalse_whenFilterUnopenedOnlyIsFalse() =
-        runTest {
-            val testCategoryIds = listOf("1")
-            val messagesResponse = createTestMessagesResponse(10, 10, 2)
-            val networkResponse = Response(
-                originalRequest = UrlRequest(
-                    url = Url("https://example.net/embedded-messaging/api/v1/APPCODE/messages"),
-                    method = HttpMethod.Get
-                ),
-                status = HttpStatusCode.OK,
-                headers = headersOf(),
-                bodyAsText = json.encodeToString(MessagesResponse.serializer(), messagesResponse)
-            )
-            val answerResponse = SdkEvent.Internal.Sdk.Answer.Response(
-                originId = "test-id",
-                result = Result.success(networkResponse)
-            )
-            everySuspend { mockSdkEventWaiter.await<Response>() } returns answerResponse
-            everySuspend { mockSdkEventDistributor.registerEvent(any<SdkEvent.Internal.EmbeddedMessaging.FetchMessages>()) } returns mockSdkEventWaiter
+    fun fetchMessagesWithCategories_shouldSendFetchMessagesEvent_withFilterUnopenedMessagesFalse_whenFilterUnopenedOnlyIsFalse() = runTest {
+        val testCategoryIds = listOf("1")
+        val messagesResponse = createTestMessagesResponse(10, 10, 2)
+        val networkResponse = Response(
+            originalRequest = UrlRequest(
+                url = Url("https://example.net/embedded-messaging/api/v1/APPCODE/messages"),
+                method = HttpMethod.Get,
+            ),
+            status = HttpStatusCode.OK,
+            headers = headersOf(),
+            bodyAsText = json.encodeToString(MessagesResponse.serializer(), messagesResponse),
+        )
+        val answerResponse = SdkEvent.Internal.Sdk.Answer.Response(
+            originId = "test-id",
+            result = Result.success(networkResponse),
+        )
+        everySuspend { mockSdkEventWaiter.await<Response>() } returns answerResponse
+        everySuspend { mockSdkEventDistributor.registerEvent(any<SdkEvent.Internal.EmbeddedMessaging.FetchMessages>()) } returns
+            mockSdkEventWaiter
 
-            val capturedEvent = slot<SdkEvent.Internal.EmbeddedMessaging.FetchMessages>()
-            everySuspend {
-                mockSdkEventDistributor.registerEvent(capture(capturedEvent))
-            } returns mockSdkEventWaiter
+        val capturedEvent = slot<SdkEvent.Internal.EmbeddedMessaging.FetchMessages>()
+        everySuspend {
+            mockSdkEventDistributor.registerEvent(capture(capturedEvent))
+        } returns mockSdkEventWaiter
 
-            model.fetchMessagesWithCategories(false, testCategoryIds)
+        model.fetchMessagesWithCategories(false, testCategoryIds)
 
-            capturedEvent.get() shouldNotBe null
-            capturedEvent.get().filterUnopenedMessages shouldBe false
-            capturedEvent.get().categoryIds shouldBe testCategoryIds
-        }
+        capturedEvent.get() shouldNotBe null
+        capturedEvent.get().filterUnopenedMessages shouldBe false
+        capturedEvent.get().categoryIds shouldBe testCategoryIds
+    }
 
     @Test
-    fun fetchMessagesWithCategories_shouldSendFetchMessagesEvent_withFilterUnopenedMessagesTrue_whenFilterUnopenedOnlyIsTrue() =
-        runTest {
-            val testCategoryIds = listOf("1", "2", "3")
-            val messagesResponse = createTestMessagesResponse(10, 10, 2)
-            val networkResponse = Response(
-                originalRequest = UrlRequest(
-                    url = Url("https://example.net/embedded-messaging/api/v1/APPCODE/messages"),
-                    method = HttpMethod.Get
-                ),
-                status = HttpStatusCode.OK,
-                headers = headersOf(),
-                bodyAsText = json.encodeToString(MessagesResponse.serializer(), messagesResponse)
-            )
-            val answerResponse = SdkEvent.Internal.Sdk.Answer.Response(
-                originId = "test-id",
-                result = Result.success(networkResponse)
-            )
-            everySuspend { mockSdkEventWaiter.await<Response>() } returns answerResponse
-            everySuspend { mockSdkEventDistributor.registerEvent(any<SdkEvent.Internal.EmbeddedMessaging.FetchMessages>()) } returns mockSdkEventWaiter
+    fun fetchMessagesWithCategories_shouldSendFetchMessagesEvent_withFilterUnopenedMessagesTrue_whenFilterUnopenedOnlyIsTrue() = runTest {
+        val testCategoryIds = listOf("1", "2", "3")
+        val messagesResponse = createTestMessagesResponse(10, 10, 2)
+        val networkResponse = Response(
+            originalRequest = UrlRequest(
+                url = Url("https://example.net/embedded-messaging/api/v1/APPCODE/messages"),
+                method = HttpMethod.Get,
+            ),
+            status = HttpStatusCode.OK,
+            headers = headersOf(),
+            bodyAsText = json.encodeToString(MessagesResponse.serializer(), messagesResponse),
+        )
+        val answerResponse = SdkEvent.Internal.Sdk.Answer.Response(
+            originId = "test-id",
+            result = Result.success(networkResponse),
+        )
+        everySuspend { mockSdkEventWaiter.await<Response>() } returns answerResponse
+        everySuspend { mockSdkEventDistributor.registerEvent(any<SdkEvent.Internal.EmbeddedMessaging.FetchMessages>()) } returns
+            mockSdkEventWaiter
 
-            val capturedEvent = slot<SdkEvent.Internal.EmbeddedMessaging.FetchMessages>()
-            everySuspend {
-                mockSdkEventDistributor.registerEvent(capture(capturedEvent))
-            } returns mockSdkEventWaiter
+        val capturedEvent = slot<SdkEvent.Internal.EmbeddedMessaging.FetchMessages>()
+        everySuspend {
+            mockSdkEventDistributor.registerEvent(capture(capturedEvent))
+        } returns mockSdkEventWaiter
 
-            model.fetchMessagesWithCategories(true, testCategoryIds)
+        model.fetchMessagesWithCategories(true, testCategoryIds)
 
-            capturedEvent.get() shouldNotBe null
-            capturedEvent.get().filterUnopenedMessages shouldBe true
-            capturedEvent.get().categoryIds shouldBe testCategoryIds
-        }
+        capturedEvent.get() shouldNotBe null
+        capturedEvent.get().filterUnopenedMessages shouldBe true
+        capturedEvent.get().categoryIds shouldBe testCategoryIds
+    }
 
     @Test
     fun fetchMessagesWithCategories_shouldReturnFailureResult_whenResponseFails() = runTest {
         val testException = Exception("Network error")
         val answerResponse = SdkEvent.Internal.Sdk.Answer.Response<Response>(
             originId = "test-id",
-            result = Result.failure(testException)
+            result = Result.failure(testException),
         )
         everySuspend { mockSdkEventWaiter.await<Response>() } returns answerResponse
-        everySuspend { mockSdkEventDistributor.registerEvent(any<SdkEvent.Internal.EmbeddedMessaging.FetchMessages>()) } returns mockSdkEventWaiter
+        everySuspend { mockSdkEventDistributor.registerEvent(any<SdkEvent.Internal.EmbeddedMessaging.FetchMessages>()) } returns
+            mockSdkEventWaiter
 
         val result = model.fetchMessagesWithCategories(false, emptyList())
 
@@ -205,7 +208,8 @@ class ListPageModelTests {
     @Test
     fun fetchMessagesWithCategories_shouldLogAndReturnFailureResult_onException() = runTest {
         val testException = Exception("Test exception")
-        everySuspend { mockSdkEventDistributor.registerEvent(any<SdkEvent.Internal.EmbeddedMessaging.FetchMessages>()) } throws testException
+        everySuspend { mockSdkEventDistributor.registerEvent(any<SdkEvent.Internal.EmbeddedMessaging.FetchMessages>()) } throws
+            testException
 
         val result = model.fetchMessagesWithCategories(false, emptyList())
 
@@ -214,7 +218,7 @@ class ListPageModelTests {
         verifySuspend {
             mockSdkLogger.error(
                 "FetchMessagesWithCategories exception.",
-                testException
+                testException,
             )
         }
     }
@@ -225,11 +229,11 @@ class ListPageModelTests {
             originalRequest = UrlRequest(Url("https://example.com"), HttpMethod.Get),
             status = HttpStatusCode.OK,
             headers = headersOf(),
-            bodyAsText = """{"version":"1.0","count":5}"""
+            bodyAsText = """{"version":"1.0","count":5}""",
         )
         val answerResponse = SdkEvent.Internal.Sdk.Answer.Response(
             originId = "test-id",
-            result = Result.success(networkResponse)
+            result = Result.success(networkResponse),
         )
         everySuspend { mockSdkEventWaiter.await<Response>() } returns answerResponse
         everySuspend { mockSdkEventDistributor.registerEvent(any()) } returns mockSdkEventWaiter
@@ -244,7 +248,7 @@ class ListPageModelTests {
         val testException = Exception("Network error")
         val answerResponse = SdkEvent.Internal.Sdk.Answer.Response<Response>(
             originId = "test-id",
-            result = Result.failure(testException)
+            result = Result.failure(testException),
         )
         everySuspend { mockSdkEventWaiter.await<Response>() } returns answerResponse
         everySuspend { mockSdkEventDistributor.registerEvent(any()) } returns mockSdkEventWaiter
@@ -267,76 +271,77 @@ class ListPageModelTests {
     }
 
     @Test
-    fun fetchNextPage_shouldSendNextPageEvent_andReturnResultWithEndReachedTrue_onSuccess_whenLastPageReceived() =
-        runTest {
-            val lastPageOfMessagesResponse = createTestMessagesResponse(0, 10, 2)
-            val networkResponse = Response(
-                originalRequest = UrlRequest(
-                    url = Url("https://example.net/embedded-messaging/api/v1/APPCODE/messages"),
-                    method = HttpMethod.Get
-                ),
-                status = HttpStatusCode.OK,
-                headers = headersOf(),
-                bodyAsText = json.encodeToString(
-                    MessagesResponse.serializer(),
-                    lastPageOfMessagesResponse
-                )
-            )
-            val answerResponse = SdkEvent.Internal.Sdk.Answer.Response(
-                originId = "test-id",
-                result = Result.success(networkResponse)
-            )
-            everySuspend { mockSdkEventWaiter.await<Response>() } returns answerResponse
-            everySuspend { mockSdkEventDistributor.registerEvent(any<SdkEvent.Internal.EmbeddedMessaging.FetchNextPage>()) } returns mockSdkEventWaiter
+    fun fetchNextPage_shouldSendNextPageEvent_andReturnResultWithEndReachedTrue_onSuccess_whenLastPageReceived() = runTest {
+        val lastPageOfMessagesResponse = createTestMessagesResponse(0, 10, 2)
+        val networkResponse = Response(
+            originalRequest = UrlRequest(
+                url = Url("https://example.net/embedded-messaging/api/v1/APPCODE/messages"),
+                method = HttpMethod.Get,
+            ),
+            status = HttpStatusCode.OK,
+            headers = headersOf(),
+            bodyAsText = json.encodeToString(
+                MessagesResponse.serializer(),
+                lastPageOfMessagesResponse,
+            ),
+        )
+        val answerResponse = SdkEvent.Internal.Sdk.Answer.Response(
+            originId = "test-id",
+            result = Result.success(networkResponse),
+        )
+        everySuspend { mockSdkEventWaiter.await<Response>() } returns answerResponse
+        everySuspend { mockSdkEventDistributor.registerEvent(any<SdkEvent.Internal.EmbeddedMessaging.FetchNextPage>()) } returns
+            mockSdkEventWaiter
 
-            val result = model.fetchNextPage().getOrThrow()
+        val result = model.fetchNextPage().getOrThrow()
 
-            result.messages.size shouldBe 0
-            result.messages shouldBe lastPageOfMessagesResponse.messages
-            result.categories.size shouldBe 2
-            result.categories shouldBe lastPageOfMessagesResponse.meta.categories.map { Category(it.id, it.value) }
-            result.isEndReached shouldBe true
-        }
+        result.messages.size shouldBe 0
+        result.messages shouldBe lastPageOfMessagesResponse.messages
+        result.categories.size shouldBe 2
+        result.categories shouldBe lastPageOfMessagesResponse.meta.categories.map { Category(it.id, it.value) }
+        result.isEndReached shouldBe true
+    }
 
     @Test
-    fun fetchNextPage_shouldSendNextPageEvent_andReturnResultWithEndReachedFalse_onSuccess_whenMorePagesAvailable() =
-        runTest {
-            val response = createTestMessagesResponse(10, 10, 2)
-            val networkResponse = Response(
-                originalRequest = UrlRequest(
-                    url = Url("https://example.net/embedded-messaging/api/v1/APPCODE/messages"),
-                    method = HttpMethod.Get
-                ),
-                status = HttpStatusCode.OK,
-                headers = headersOf(),
-                bodyAsText = json.encodeToString(
-                    MessagesResponse.serializer(),
-                    response
-                )
-            )
-            val answerResponse = SdkEvent.Internal.Sdk.Answer.Response(
-                originId = "test-id",
-                result = Result.success(networkResponse)
-            )
-            everySuspend { mockSdkEventWaiter.await<Response>() } returns answerResponse
-            everySuspend { mockSdkEventDistributor.registerEvent(any<SdkEvent.Internal.EmbeddedMessaging.FetchNextPage>()) } returns mockSdkEventWaiter
+    fun fetchNextPage_shouldSendNextPageEvent_andReturnResultWithEndReachedFalse_onSuccess_whenMorePagesAvailable() = runTest {
+        val response = createTestMessagesResponse(10, 10, 2)
+        val networkResponse = Response(
+            originalRequest = UrlRequest(
+                url = Url("https://example.net/embedded-messaging/api/v1/APPCODE/messages"),
+                method = HttpMethod.Get,
+            ),
+            status = HttpStatusCode.OK,
+            headers = headersOf(),
+            bodyAsText = json.encodeToString(
+                MessagesResponse.serializer(),
+                response,
+            ),
+        )
+        val answerResponse = SdkEvent.Internal.Sdk.Answer.Response(
+            originId = "test-id",
+            result = Result.success(networkResponse),
+        )
+        everySuspend { mockSdkEventWaiter.await<Response>() } returns answerResponse
+        everySuspend { mockSdkEventDistributor.registerEvent(any<SdkEvent.Internal.EmbeddedMessaging.FetchNextPage>()) } returns
+            mockSdkEventWaiter
 
-            val result = model.fetchNextPage().getOrThrow()
+        val result = model.fetchNextPage().getOrThrow()
 
-            result.messages shouldBe response.messages
-            result.categories shouldBe response.meta.categories.map { Category(it.id, it.value) }
-            result.isEndReached shouldBe false
-        }
+        result.messages shouldBe response.messages
+        result.categories shouldBe response.meta.categories.map { Category(it.id, it.value) }
+        result.isEndReached shouldBe false
+    }
 
     @Test
     fun fetchNextPage_shouldReturnFailureResult_onFailure() = runTest {
         val testException = Exception("Network error")
         val answerResponse = SdkEvent.Internal.Sdk.Answer.Response<Response>(
             originId = "test-id",
-            result = Result.failure(testException)
+            result = Result.failure(testException),
         )
         everySuspend { mockSdkEventWaiter.await<Response>() } returns answerResponse
-        everySuspend { mockSdkEventDistributor.registerEvent(any<SdkEvent.Internal.EmbeddedMessaging.FetchNextPage>()) } returns mockSdkEventWaiter
+        everySuspend { mockSdkEventDistributor.registerEvent(any<SdkEvent.Internal.EmbeddedMessaging.FetchNextPage>()) } returns
+            mockSdkEventWaiter
 
         val result = model.fetchNextPage()
 
@@ -358,89 +363,85 @@ class ListPageModelTests {
     }
 
     @Test
-    fun fetchNextPage_shouldNotSendNextPageEvent_andReturnFailureResult_whenPaginationStateEndReachedIsTrue() =
-        runTest {
-            model = ListPageModel(
-                mockSdkEventDistributor,
-                mockSdkLogger,
-                EmbeddedMessagingPaginationState(isEndReached = true)
-            )
+    fun fetchNextPage_shouldNotSendNextPageEvent_andReturnFailureResult_whenPaginationStateEndReachedIsTrue() = runTest {
+        model = ListPageModel(
+            mockSdkEventDistributor,
+            mockSdkLogger,
+            EmbeddedMessagingPaginationState(isEndReached = true),
+        )
 
-            val result = model.fetchNextPage()
+        val result = model.fetchNextPage()
 
-            result.isFailure shouldBe true
-            result.exceptionOrNull()?.message shouldBe "Can't fetch more pages because last page reached"
-            verifySuspend { mockSdkLogger.debug("Can't fetch more messages, final page reached") }
-        }
-
-    @Test
-    fun fetchMessagesWithCategories_shouldPropagateCancellationException_whenCoroutineIsCancelled() =
-        runTest {
-            val testJob = Job()
-            val testScope = CoroutineScope(StandardTestDispatcher(testScheduler) + testJob)
-
-            everySuspend { mockSdkEventDistributor.registerEvent(any()) } calls {
-                testJob.cancel()
-                throw CancellationException("Job was cancelled")
-            }
-
-            testScope.launch {
-                model.fetchMessagesWithCategories(false, emptyList())
-            }
-            advanceUntilIdle()
-
-            verifySuspend(VerifyMode.exactly(0)) {
-                mockSdkLogger.error("FetchMessagesWithCategories exception.", any<Throwable>())
-            }
-        }
+        result.isFailure shouldBe true
+        result.exceptionOrNull()?.message shouldBe "Can't fetch more pages because last page reached"
+        verifySuspend { mockSdkLogger.debug("Can't fetch more messages, final page reached") }
+    }
 
     @Test
-    fun fetchBadgeCount_shouldPropagateCancellationException_whenCoroutineIsCancelled() =
-        runTest {
-            val testJob = Job()
-            val testScope = CoroutineScope(StandardTestDispatcher(testScheduler) + testJob)
+    fun fetchMessagesWithCategories_shouldPropagateCancellationException_whenCoroutineIsCancelled() = runTest {
+        val testJob = Job()
+        val testScope = CoroutineScope(StandardTestDispatcher(testScheduler) + testJob)
 
-            everySuspend { mockSdkEventDistributor.registerEvent(any()) } calls {
-                testJob.cancel()
-                throw CancellationException("Job was cancelled")
-            }
-
-            testScope.launch {
-                model.fetchBadgeCount()
-            }
-            advanceUntilIdle()
-
-            verifySuspend(VerifyMode.exactly(0)) {
-                mockSdkLogger.error("FetchBadgeCount exception.", any<Throwable>())
-            }
+        everySuspend { mockSdkEventDistributor.registerEvent(any()) } calls {
+            testJob.cancel()
+            throw CancellationException("Job was cancelled")
         }
+
+        testScope.launch {
+            model.fetchMessagesWithCategories(false, emptyList())
+        }
+        advanceUntilIdle()
+
+        verifySuspend(VerifyMode.exactly(0)) {
+            mockSdkLogger.error("FetchMessagesWithCategories exception.", any<Throwable>())
+        }
+    }
 
     @Test
-    fun fetchNextPage_shouldPropagateCancellationException_whenCoroutineIsCancelled() =
-        runTest {
-            val testJob = Job()
-            val testScope = CoroutineScope(StandardTestDispatcher(testScheduler) + testJob)
+    fun fetchBadgeCount_shouldPropagateCancellationException_whenCoroutineIsCancelled() = runTest {
+        val testJob = Job()
+        val testScope = CoroutineScope(StandardTestDispatcher(testScheduler) + testJob)
 
-            everySuspend { mockSdkEventDistributor.registerEvent(any()) } calls {
-                testJob.cancel()
-                throw CancellationException("Job was cancelled")
-            }
-
-            testScope.launch {
-                model.fetchNextPage()
-            }
-            advanceUntilIdle()
-
-            verifySuspend(VerifyMode.exactly(0)) {
-                mockSdkLogger.error("FetchNextPage exception.", any<Throwable>())
-            }
+        everySuspend { mockSdkEventDistributor.registerEvent(any()) } calls {
+            testJob.cancel()
+            throw CancellationException("Job was cancelled")
         }
+
+        testScope.launch {
+            model.fetchBadgeCount()
+        }
+        advanceUntilIdle()
+
+        verifySuspend(VerifyMode.exactly(0)) {
+            mockSdkLogger.error("FetchBadgeCount exception.", any<Throwable>())
+        }
+    }
+
+    @Test
+    fun fetchNextPage_shouldPropagateCancellationException_whenCoroutineIsCancelled() = runTest {
+        val testJob = Job()
+        val testScope = CoroutineScope(StandardTestDispatcher(testScheduler) + testJob)
+
+        everySuspend { mockSdkEventDistributor.registerEvent(any()) } calls {
+            testJob.cancel()
+            throw CancellationException("Job was cancelled")
+        }
+
+        testScope.launch {
+            model.fetchNextPage()
+        }
+        advanceUntilIdle()
+
+        verifySuspend(VerifyMode.exactly(0)) {
+            mockSdkLogger.error("FetchNextPage exception.", any<Throwable>())
+        }
+    }
 
     private fun createTestMessagesResponse(
         messagesReturned: Int,
         maximumMessagesPerPageReturned: Int,
-        categoriesReturned: Int
-        ): MessagesResponse {
+        categoriesReturned: Int,
+    ): MessagesResponse {
         val messages = mutableListOf<EmbeddedMessage>()
         for (num in 1..messagesReturned) {
             messages.add(
@@ -456,8 +457,8 @@ class ListPageModelTests {
                     100000,
                     110000,
                     mapOf(),
-                    "trackingInfo$num"
-                )
+                    "trackingInfo$num",
+                ),
             )
         }
         val categories = mutableListOf<MessageCategory>()
@@ -468,7 +469,7 @@ class ListPageModelTests {
             "1.0",
             maximumMessagesPerPageReturned,
             Meta(categories),
-            messages
+            messages,
         )
         return messagesResponse
     }

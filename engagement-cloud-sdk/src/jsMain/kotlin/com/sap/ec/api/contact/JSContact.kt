@@ -1,8 +1,7 @@
 package com.sap.ec.api.contact
 
 
-internal class JSContact(private val contactApi: ContactApi) :
-    JSContactApi {
+internal class JSContact(private val contactApi: ContactApi) : JSContactApi {
 
     /**
      * Links a contact to the SDK using the specified contact value.

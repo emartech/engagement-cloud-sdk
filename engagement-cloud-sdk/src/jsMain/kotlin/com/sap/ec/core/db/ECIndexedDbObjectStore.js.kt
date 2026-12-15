@@ -29,76 +29,75 @@ internal class ECIndexedDbObjectStore<T>(
     private val sdkDispatcher: CoroutineDispatcher,
 ) : ECIndexedDbObjectStoreApi<T> {
 
-    override suspend fun put(id: String, value: T): String {
-        return engagementCloudIndexedDb.execute { database ->
-            val savedId = suspendCoroutine { continuation ->
-                val transaction = database.transaction(
-                    engagementCloudObjectStoreConfig.name,
-                    IDBTransactionMode.readwrite
-                )
-                val request = transaction.objectStore(engagementCloudObjectStoreConfig.name)
-                    .put(
-                        JSON.parse(
-                            json.encodeToString(
-                                engagementCloudObjectStoreConfig.serializer,
-                                value
-                            )
+    override suspend fun put(id: String, value: T): String = engagementCloudIndexedDb.execute { database ->
+        val savedId = suspendCoroutine { continuation ->
+            val transaction = database.transaction(
+                engagementCloudObjectStoreConfig.name,
+                IDBTransactionMode.readwrite,
+            )
+            val request = transaction.objectStore(engagementCloudObjectStoreConfig.name)
+                .put(
+                    JSON.parse(
+                        json.encodeToString(
+                            engagementCloudObjectStoreConfig.serializer,
+                            value,
                         ),
-                        IDBValidKey(id)
-                    )
+                    ),
+                    IDBValidKey(id),
+                )
 
-                transaction.oncomplete = EventHandler {
-                    continuation.resume(request.result.unsafeCast<String>())
-                }
+            transaction.oncomplete = EventHandler {
+                continuation.resume(request.result.unsafeCast<String>())
+            }
 
-                transaction.onerror = EventHandler {
-                    CoroutineScope(sdkDispatcher).launch {
-                        logger.error("ECIndexedDbObjectStore - put", buildJsonObject {
+            transaction.onerror = EventHandler {
+                CoroutineScope(sdkDispatcher).launch {
+                    logger.error(
+                        "ECIndexedDbObjectStore - put",
+                        buildJsonObject {
                             put("value", JsonPrimitive(value.toString()))
                             put("id", JsonPrimitive(id))
-                        }, isRemoteLog = value !is SdkEvent.Internal.LogEvent)
-                    }
-                    continuation.resumeWithException(request.error ?: Exception("Unknown IndexedDB error"))
+                        },
+                        isRemoteLog = value !is SdkEvent.Internal.LogEvent,
+                    )
                 }
+                continuation.resumeWithException(request.error ?: Exception("Unknown IndexedDB error"))
             }
-            savedId
         }
+        savedId
     }
 
-    override suspend fun getAll(): Flow<T> {
-        return engagementCloudIndexedDb.execute { database ->
-            suspendCoroutine { continuation ->
-                val transaction = database.transaction(
-                    engagementCloudObjectStoreConfig.name,
-                    IDBTransactionMode.readonly
-                )
-                val request = transaction.objectStore(engagementCloudObjectStoreConfig.name)
-                    .getAll()
+    override suspend fun getAll(): Flow<T> = engagementCloudIndexedDb.execute { database ->
+        suspendCoroutine { continuation ->
+            val transaction = database.transaction(
+                engagementCloudObjectStoreConfig.name,
+                IDBTransactionMode.readonly,
+            )
+            val request = transaction.objectStore(engagementCloudObjectStoreConfig.name)
+                .getAll()
 
-                transaction.oncomplete = EventHandler {
-                    val result = request.result.unsafeCast<Array<Any>>()
-                        .mapNotNull {
-                            try {
-                                json.decodeFromString(
-                                    engagementCloudObjectStoreConfig.serializer,
-                                    JSON.stringify(it)
-                                )
-                            } catch (_: Exception) {
-                                null
-                            }
+            transaction.oncomplete = EventHandler {
+                val result = request.result.unsafeCast<Array<Any>>()
+                    .mapNotNull {
+                        try {
+                            json.decodeFromString(
+                                engagementCloudObjectStoreConfig.serializer,
+                                JSON.stringify(it),
+                            )
+                        } catch (_: Exception) {
+                            null
                         }
-                    continuation.resume(result)
-                }
-
-                transaction.onerror = EventHandler {
-                    CoroutineScope(sdkDispatcher).launch {
-                        logger.error("Failed to retrieve data from store: ${engagementCloudObjectStoreConfig.name}")
                     }
-                    continuation.resumeWithException(request.error ?: Exception("Unknown IndexedDB error"))
-                }
-            }.asFlow()
-        }
+                continuation.resume(result)
+            }
 
+            transaction.onerror = EventHandler {
+                CoroutineScope(sdkDispatcher).launch {
+                    logger.error("Failed to retrieve data from store: ${engagementCloudObjectStoreConfig.name}")
+                }
+                continuation.resumeWithException(request.error ?: Exception("Unknown IndexedDB error"))
+            }
+        }.asFlow()
     }
 
     suspend fun get(id: String): T? {
@@ -106,7 +105,7 @@ internal class ECIndexedDbObjectStore<T>(
             suspendCoroutine { continuation ->
                 val transaction = database.transaction(
                     engagementCloudObjectStoreConfig.name,
-                    IDBTransactionMode.readonly
+                    IDBTransactionMode.readonly,
                 )
 
                 val request =
@@ -117,7 +116,7 @@ internal class ECIndexedDbObjectStore<T>(
                         try {
                             json.decodeFromString(
                                 engagementCloudObjectStoreConfig.serializer,
-                                JSON.stringify(request.result)
+                                JSON.stringify(request.result),
                             )
                         } catch (exception: Exception) {
                             continuation.resumeWithException(exception)
@@ -133,7 +132,7 @@ internal class ECIndexedDbObjectStore<T>(
                             "ECIndexedDbObjectStore - get",
                             buildJsonObject {
                                 put("id", JsonPrimitive(id))
-                            }
+                            },
                         )
                     }
                     continuation.resumeWithException(request.error ?: Exception("Unknown IndexedDB error"))
@@ -142,57 +141,53 @@ internal class ECIndexedDbObjectStore<T>(
         }
     }
 
-    override suspend fun delete(id: String) {
-        return engagementCloudIndexedDb.execute { database ->
-            suspendCoroutine { continuation ->
-                val transaction = database.transaction(
-                    engagementCloudObjectStoreConfig.name,
-                    IDBTransactionMode.readwrite
-                )
+    override suspend fun delete(id: String) = engagementCloudIndexedDb.execute { database ->
+        suspendCoroutine { continuation ->
+            val transaction = database.transaction(
+                engagementCloudObjectStoreConfig.name,
+                IDBTransactionMode.readwrite,
+            )
 
-                val request =
-                    transaction.objectStore(engagementCloudObjectStoreConfig.name).delete(IDBValidKey(id))
+            val request =
+                transaction.objectStore(engagementCloudObjectStoreConfig.name).delete(IDBValidKey(id))
 
-                transaction.oncomplete = EventHandler {
-                    continuation.resume(Unit)
+            transaction.oncomplete = EventHandler {
+                continuation.resume(Unit)
+            }
+
+            transaction.onerror = EventHandler {
+                CoroutineScope(sdkDispatcher).launch {
+                    logger.error(
+                        "delete",
+                        buildJsonObject {
+                            put("id", id)
+                        },
+                    )
                 }
-
-                transaction.onerror = EventHandler {
-                    CoroutineScope(sdkDispatcher).launch {
-                        logger.error(
-                            "delete",
-                            buildJsonObject {
-                                put("id", id)
-                            }
-                        )
-                    }
-                    continuation.resumeWithException(request.error ?: Exception("Unknown IndexedDB error"))
-                }
+                continuation.resumeWithException(request.error ?: Exception("Unknown IndexedDB error"))
             }
         }
     }
 
-    override suspend fun removeAll() {
-        return engagementCloudIndexedDb.execute { database ->
-            suspendCoroutine { continuation ->
-                val transaction = database.transaction(
-                    engagementCloudObjectStoreConfig.name,
-                    IDBTransactionMode.readwrite
-                )
+    override suspend fun removeAll() = engagementCloudIndexedDb.execute { database ->
+        suspendCoroutine { continuation ->
+            val transaction = database.transaction(
+                engagementCloudObjectStoreConfig.name,
+                IDBTransactionMode.readwrite,
+            )
 
-                val request =
-                    transaction.objectStore(engagementCloudObjectStoreConfig.name).clear()
+            val request =
+                transaction.objectStore(engagementCloudObjectStoreConfig.name).clear()
 
-                transaction.oncomplete = EventHandler {
-                    continuation.resume(Unit)
+            transaction.oncomplete = EventHandler {
+                continuation.resume(Unit)
+            }
+
+            transaction.onerror = EventHandler {
+                CoroutineScope(sdkDispatcher).launch {
+                    logger.error("clear")
                 }
-
-                transaction.onerror = EventHandler {
-                    CoroutineScope(sdkDispatcher).launch {
-                        logger.error("clear")
-                    }
-                    continuation.resumeWithException(request.error ?: Exception("Unknown IndexedDB error"))
-                }
+                continuation.resumeWithException(request.error ?: Exception("Unknown IndexedDB error"))
             }
         }
     }

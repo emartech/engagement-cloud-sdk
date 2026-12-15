@@ -28,7 +28,7 @@ internal class ContactTokenRefresher(
     private val requestContext: RequestContextApi,
     private val urlFactory: UrlFactoryApi,
     private val json: Json,
-    private val sdkLogger: Logger
+    private val sdkLogger: Logger,
 ) : ContactTokenRefresherApi {
 
     private companion object {
@@ -37,18 +37,15 @@ internal class ContactTokenRefresher(
 
     private val refreshMutex = Mutex()
 
-    override suspend fun executeWithTokenRefresh(
-        retryCount: Long,
-        callback: suspend () -> Result<Response>
-    ): Result<Response> {
+    override suspend fun executeWithTokenRefresh(retryCount: Long, callback: suspend () -> Result<Response>): Result<Response> {
         val tokenUsedForRequest = requestContext.contactToken
         val originalResponse = callback()
 
         val exception = originalResponse.exceptionOrNull()
         val shouldRefresh = exception is SdkException.FailedRequestException &&
-                exception.response.status == HttpStatusCode.Unauthorized &&
-                requestContext.refreshToken != null &&
-                retryCount < MAX_RETRY_COUNT
+            exception.response.status == HttpStatusCode.Unauthorized &&
+            requestContext.refreshToken != null &&
+            retryCount < MAX_RETRY_COUNT
 
         if (!shouldRefresh) {
             return originalResponse
@@ -57,7 +54,7 @@ internal class ContactTokenRefresher(
         val refreshSucceeded = refreshContactToken(
             retryCount = retryCount,
             status = exception.response.status.value,
-            tokenUsedForRequest = tokenUsedForRequest
+            tokenUsedForRequest = tokenUsedForRequest,
         )
 
         return if (refreshSucceeded) {
@@ -67,17 +64,13 @@ internal class ContactTokenRefresher(
         }
     }
 
-    private suspend fun refreshContactToken(
-        retryCount: Long,
-        status: Int,
-        tokenUsedForRequest: String?
-    ): Boolean = refreshMutex.withLock {
+    private suspend fun refreshContactToken(retryCount: Long, status: Int, tokenUsedForRequest: String?): Boolean = refreshMutex.withLock {
         if (requestContext.contactToken != tokenUsedForRequest) {
             sdkLogger.debug(
                 "contact token already refreshed by a concurrent request, skipping refresh",
                 buildJsonObject {
                     put("retryCount", JsonPrimitive(retryCount))
-                }
+                },
             )
             return@withLock true
         }
@@ -87,7 +80,7 @@ internal class ContactTokenRefresher(
             buildJsonObject {
                 put("retryCount", JsonPrimitive(retryCount))
                 put("status", JsonPrimitive(status))
-            }
+            },
         )
         delay((retryCount + 1).seconds)
         val refreshToken = requestContext.refreshToken ?: return@withLock false
@@ -99,7 +92,7 @@ internal class ContactTokenRefresher(
             },
             onFailure = {
                 false
-            }
+            },
         )
     }
 
@@ -115,6 +108,6 @@ internal class ContactTokenRefresher(
         mapOf(
             CLIENT_ID_HEADER to requestContext.clientId,
             CLIENT_STATE_HEADER to requestContext.clientState,
-        )
+        ),
     )
 }

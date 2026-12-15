@@ -48,30 +48,47 @@ class SilentAndroidPushV2MapperTest {
     @Test
     fun map_shouldReturnAndroidPushMessage_whenInputIsValid() = runTest {
         val input = buildJsonObject {
-            put("ems", buildJsonObject {
-                put("trackingInfo", buildJsonObject {
-                    put("trackingInfoKey", "trackingInfoValue")
-                }.toString())
-            }.toString())
+            put(
+                "ems",
+                buildJsonObject {
+                    put(
+                        "trackingInfo",
+                        buildJsonObject {
+                            put("trackingInfoKey", "trackingInfoValue")
+                        }.toString(),
+                    )
+                }.toString(),
+            )
             put("notification.channelId", "channelId")
             put("notification.collapseId", "collapseKey")
             put("notification.reporting", DEFAULT_REPORTING)
             put("notification.operation", "INIT")
             put("notification.style", "BIG_TEXT")
-            put("notification.badgeCount", buildJsonObject {
-                put("method", "ADD")
-                put("value", 1)
-            }.toString())
-            put("notification.actions", buildJsonArray {
-                add(buildJsonObject {
-                    put("type", "MEAppEvent")
-                    put("reporting", REPORTING)
-                    put("name", "testEvent")
-                    put("payload", buildJsonObject {
-                        put("key", "value")
-                    })
-                })
-            }.toString())
+            put(
+                "notification.badgeCount",
+                buildJsonObject {
+                    put("method", "ADD")
+                    put("value", 1)
+                }.toString(),
+            )
+            put(
+                "notification.actions",
+                buildJsonArray {
+                    add(
+                        buildJsonObject {
+                            put("type", "MEAppEvent")
+                            put("reporting", REPORTING)
+                            put("name", "testEvent")
+                            put(
+                                "payload",
+                                buildJsonObject {
+                                    put("key", "value")
+                                },
+                            )
+                        },
+                    )
+                }.toString(),
+            )
         }
         val expected = SilentAndroidPushMessage(
             trackingInfo = """{"trackingInfoKey":"trackingInfoValue"}""",
@@ -80,13 +97,13 @@ class SilentAndroidPushV2MapperTest {
                 channelId = "channelId",
                 notificationMethod = NotificationMethod(
                     collapseId = "collapseKey",
-                    operation = NotificationOperation.INIT
+                    operation = NotificationOperation.INIT,
                 ),
-                style = NotificationStyle.BIG_TEXT
+                style = NotificationStyle.BIG_TEXT,
             ),
             badgeCount = BadgeCount(
                 method = BadgeCountMethod.ADD,
-                value = 1
+                value = 1,
             ),
             actionableData = ActionableData(
                 actions = listOf(
@@ -96,15 +113,14 @@ class SilentAndroidPushV2MapperTest {
                         payload = buildMap {
                             put("key", "value")
                         },
-                        source = EventSource.Push
-                    )
-                )
-            )
+                        source = EventSource.Push,
+                    ),
+                ),
+            ),
         )
 
         val result = mapper.map(input)
 
         result shouldBe expected
     }
-
 }

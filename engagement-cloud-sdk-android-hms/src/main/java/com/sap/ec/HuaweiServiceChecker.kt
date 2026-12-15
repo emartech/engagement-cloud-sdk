@@ -6,8 +6,6 @@ import com.huawei.hms.api.HuaweiApiAvailability
 
 class HuaweiServiceChecker {
 
-    fun check(context: Context): Boolean {
-        return HuaweiApiAvailability.getInstance()
-            .isHuaweiMobileServicesAvailable(context) == ConnectionResult.SUCCESS
-    }
+    fun check(context: Context): Boolean = HuaweiApiAvailability.getInstance()
+        .isHuaweiMobileServicesAvailable(context) == ConnectionResult.SUCCESS
 }

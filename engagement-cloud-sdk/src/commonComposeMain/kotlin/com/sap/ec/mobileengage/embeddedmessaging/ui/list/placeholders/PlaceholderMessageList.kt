@@ -37,7 +37,7 @@ internal fun PlaceholderMessageList() {
             modifier = Modifier
                 .fillMaxSize()
                 .padding(DEFAULT_PADDING),
-            verticalArrangement = Arrangement.spacedBy(LocalDesignValues.current.listItemSpacing)
+            verticalArrangement = Arrangement.spacedBy(LocalDesignValues.current.listItemSpacing),
         ) {
             repeat(3) {
                 PlaceholderMessageItem()
@@ -52,38 +52,38 @@ private fun PlaceholderMessageItem() {
     EmbeddedMessagingTheme {
         Card(
             shape = RoundedCornerShape(
-                LocalDesignValues.current.messageItemCardCornerRadius
+                LocalDesignValues.current.messageItemCardCornerRadius,
             ),
             elevation = cardElevation(
-                LocalDesignValues.current.messageItemCardElevation
+                LocalDesignValues.current.messageItemCardElevation,
             ),
             colors = cardColors(
-                containerColor = MaterialTheme.colorScheme.surface
+                containerColor = MaterialTheme.colorScheme.surface,
             ),
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(DEFAULT_PADDING)
+                modifier = Modifier.padding(DEFAULT_PADDING),
             ) {
                 Box(
                     modifier = Modifier
                         .size(MESSAGE_ITEM_IMAGE_SIZE)
                         .background(
                             placeholderColor,
-                            shape = RoundedCornerShape(8.dp)
+                            shape = RoundedCornerShape(8.dp),
                         )
-                        .shimmerEffect()
+                        .shimmerEffect(),
                 )
 
                 Spacer(
-                    modifier = Modifier.padding(DEFAULT_PADDING)
+                    modifier = Modifier.padding(DEFAULT_PADDING),
                 )
 
                 Column(
                     modifier = Modifier
                         .weight(1f)
-                        .padding(DEFAULT_PADDING)
+                        .padding(DEFAULT_PADDING),
                 ) {
                     Box(
                         modifier = Modifier
@@ -91,10 +91,10 @@ private fun PlaceholderMessageItem() {
                             .padding(vertical = SMALL_PADDING)
                             .background(
                                 placeholderColor,
-                                shape = RoundedCornerShape(4.dp)
+                                shape = RoundedCornerShape(4.dp),
                             )
                             .size(height = 16.dp, width = 100.dp)
-                            .shimmerEffect()
+                            .shimmerEffect(),
                     )
 
                     Box(
@@ -103,10 +103,10 @@ private fun PlaceholderMessageItem() {
                             .padding(vertical = SMALL_PADDING)
                             .background(
                                 placeholderColor,
-                                shape = RoundedCornerShape(4.dp)
+                                shape = RoundedCornerShape(4.dp),
                             )
                             .size(height = 14.dp, width = 150.dp)
-                            .shimmerEffect()
+                            .shimmerEffect(),
                     )
 
                     Box(
@@ -114,10 +114,10 @@ private fun PlaceholderMessageItem() {
                             .padding(vertical = SMALL_PADDING)
                             .background(
                                 placeholderColor,
-                                shape = RoundedCornerShape(4.dp)
+                                shape = RoundedCornerShape(4.dp),
                             )
                             .size(height = 14.dp, width = 30.dp)
-                            .shimmerEffect()
+                            .shimmerEffect(),
                     )
                 }
             }
@@ -131,7 +131,7 @@ private fun Modifier.shimmerEffect(): Modifier {
         highlightColor = MaterialTheme.colorScheme.surfaceTint.copy(alpha = 0.6f),
         intensity = 0.2f,
         dropOff = 0.5f,
-        tilt = 20f
+        tilt = 20f,
     )
 
     val transition = rememberInfiniteTransition(label = "shimmer")
@@ -139,7 +139,7 @@ private fun Modifier.shimmerEffect(): Modifier {
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = shimmer.animationSpec,
-        label = "shimmer_progress"
+        label = "shimmer_progress",
     )
 
     return this.drawWithContent {

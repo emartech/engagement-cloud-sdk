@@ -34,5 +34,5 @@ enum class EventSource(val value: String) {
     /**
      * Event was triggered by an on-event action.
      */
-    OnEvent("on_event")
+    OnEvent("on_event"),
 }

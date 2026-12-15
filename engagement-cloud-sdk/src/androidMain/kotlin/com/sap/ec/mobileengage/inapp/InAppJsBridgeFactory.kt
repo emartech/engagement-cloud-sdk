@@ -11,15 +11,13 @@ internal class InAppJsBridgeFactory(
     private val actionFactory: EventActionFactoryApi,
     private val json: Json,
     private val applicationScope: CoroutineScope,
-    private val logger: Logger
+    private val logger: Logger,
 ) : Factory<InAppJsBridgeData, InAppJsBridge> {
-    override fun create(value: InAppJsBridgeData): InAppJsBridge {
-        return InAppJsBridge(
-            value,
-            actionFactory,
-            applicationScope,
-            json,
-            logger
-        )
-    }
+    override fun create(value: InAppJsBridgeData): InAppJsBridge = InAppJsBridge(
+        value,
+        actionFactory,
+        applicationScope,
+        json,
+        logger,
+    )
 }

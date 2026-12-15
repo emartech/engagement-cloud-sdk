@@ -20,10 +20,7 @@ import com.sap.ec.mobileengage.embeddedmessaging.ui.translation.LocalStringResou
 
 
 @Composable
-internal fun CategorySelectorButton(
-    isCategorySelectionActive: Boolean,
-    onClick: () -> Unit
-) {
+internal fun CategorySelectorButton(isCategorySelectionActive: Boolean, onClick: () -> Unit) {
     EmbeddedMessagingTheme {
         ExtendedFloatingActionButton(
             onClick = onClick,
@@ -31,25 +28,25 @@ internal fun CategorySelectorButton(
             icon = {
                 Icon(
                     if (isCategorySelectionActive) Icons.Filled.FilterAlt else Icons.Outlined.FilterAlt,
-                    LocalStringResources.current.categoriesFilterIconAltText
+                    LocalStringResources.current.categoriesFilterIconAltText,
                 )
             },
             elevation = FloatingActionButtonDefaults.elevation(
                 defaultElevation = 0.dp,
                 pressedElevation = 0.dp,
                 hoveredElevation = 0.dp,
-                focusedElevation = 0.dp
+                focusedElevation = 0.dp,
             ),
             text = {
                 Text(
                     LocalStringResources.current.categoriesFilterButtonLabel,
                     style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = BUTTON_LABEL_FONT_WEIGHT
+                    fontWeight = BUTTON_LABEL_FONT_WEIGHT,
                 )
             },
             containerColor = if (isCategorySelectionActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
             contentColor = if (isCategorySelectionActive) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-            shape = MaterialTheme.shapes.small
+            shape = MaterialTheme.shapes.small,
         )
     }
 }

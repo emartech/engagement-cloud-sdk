@@ -45,7 +45,7 @@ class SdkConfigLoaderStateTests {
                 mockSdkContext,
                 mockSetupOrganizer,
                 applicationScope = backgroundScope,
-                sdkLogger = mock(MockMode.autofill)
+                sdkLogger = mock(MockMode.autofill),
             )
         everySuspend { mockSdkContext.getSdkConfig() } returns null
 
@@ -63,9 +63,12 @@ class SdkConfigLoaderStateTests {
     fun testActive_should_loadSdkConfig_andSetup_whenConfigIsSaved() = runTest {
         sdkConfigLoaderState =
             SdkConfigLoaderState(
-                mockSdkContext, mockSetupOrganizer, applicationScope = TestScope(
-                    StandardTestDispatcher()
-                ), sdkLogger = mock(MockMode.autofill)
+                mockSdkContext,
+                mockSetupOrganizer,
+                applicationScope = TestScope(
+                    StandardTestDispatcher(),
+                ),
+                sdkLogger = mock(MockMode.autofill),
             )
         val testConfig = TestEngagementCloudSDKConfig(applicationCode = "test-app-code")
         everySuspend { mockSdkContext.getSdkConfig() } returns testConfig
@@ -85,7 +88,7 @@ class SdkConfigLoaderStateTests {
                 mockSdkContext,
                 mockSetupOrganizer,
                 applicationScope = backgroundScope,
-                sdkLogger = mock(MockMode.autofill)
+                sdkLogger = mock(MockMode.autofill),
             )
         val testConfig = TestEngagementCloudSDKConfig(applicationCode = "test-app-code")
         val testException = RuntimeException("Enable failed")

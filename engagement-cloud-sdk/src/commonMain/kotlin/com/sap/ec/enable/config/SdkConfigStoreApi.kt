@@ -9,12 +9,9 @@ internal interface SdkConfigStoreApi<out LoadedType : SdkConfig> {
     val typedStorage: TypedStorageApi
     val deserializer: KSerializer<out LoadedType>
 
-    suspend fun load(): LoadedType? {
-        return typedStorage.get(StorageConstants.SDK_CONFIG_STORAGE_KEY, deserializer)
-    }
+    suspend fun load(): LoadedType? = typedStorage.get(StorageConstants.SDK_CONFIG_STORAGE_KEY, deserializer)
 
     suspend fun store(config: SdkConfig)
 
     suspend fun clear()
-
 }

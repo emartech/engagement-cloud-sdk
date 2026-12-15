@@ -10,5 +10,5 @@ data class UrlRequest(
     val bodyString: String? = null,
     val headers: Map<String, Any?>? = null,
     val shouldRetryOnFail: Boolean = true,
-    val isLogRequest: Boolean = false
+    val isLogRequest: Boolean = false,
 )

@@ -34,7 +34,7 @@ class JsBridgeVerifierTests {
         verifier = JsBridgeVerifier(
             stringStorage = mockStringStorage,
             jsBridgeClient = mockJsBridgeClient,
-            sdkLogger = mockSdkLogger
+            sdkLogger = mockSdkLogger,
         )
     }
 

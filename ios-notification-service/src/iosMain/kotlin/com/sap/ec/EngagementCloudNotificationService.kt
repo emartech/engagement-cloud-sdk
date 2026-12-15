@@ -43,15 +43,13 @@ import kotlin.experimental.ExperimentalObjCName
 
 enum class PayloadVersion {
     V1,
-    V2
+    V2,
 }
 
 @OptIn(ExperimentalObjCName::class)
 @ObjCName("EngagementCloudNotificationService")
 @BetaInteropApi
-class EngagementCloudNotificationService(
-    private val notificationCenter: NotificationCenterApi = NotificationCenter()
-) {
+class EngagementCloudNotificationService(private val notificationCenter: NotificationCenterApi = NotificationCenter()) {
 
     private val mutex = Mutex()
 
@@ -76,10 +74,7 @@ class EngagementCloudNotificationService(
     private val fileSmith: FileSmith by lazy { FileSmith(uuidProvider) }
     private val downloader: Downloader by lazy { Downloader(sessionProvider.provide(), fileSmith) }
 
-    fun didReceiveNotificationRequest(
-        request: UNNotificationRequest,
-        withContentHandler: (UNNotificationContent) -> Unit
-    ) {
+    fun didReceiveNotificationRequest(request: UNNotificationRequest, withContentHandler: (UNNotificationContent) -> Unit) {
         runBlocking {
             withContext(Dispatchers.Default) {
                 contentHandler = withContentHandler
@@ -116,7 +111,7 @@ class EngagementCloudNotificationService(
                 uuidProvider.provide().UUIDString(),
                 notificationActions,
                 emptyList<String>(),
-                UNNotificationCategoryOptionNone
+                UNNotificationCategoryOptionNone,
             )
 
             notificationCenter.addCategory(category)
@@ -176,7 +171,7 @@ class EngagementCloudNotificationService(
                     it.lastPathComponent!!,
                     it,
                     null,
-                    null
+                    null,
                 )
                 mutex.withLock {
                     bestAttemptContent.setAttachments(listOf(attachment))
@@ -185,29 +180,25 @@ class EngagementCloudNotificationService(
         }
     }
 
-    private fun actionModels(): List<ActionModel>? {
-        return notificationJson?.get("actions")?.jsonArray?.let {
-            json.decodeFromJsonElement(it)
-        }
+    private fun actionModels(): List<ActionModel>? = notificationJson?.get("actions")?.jsonArray?.let {
+        json.decodeFromJsonElement(it)
     }
 
-    private fun imageUrl(): NSURL? {
-        return notificationJson?.get("imageUrl")?.jsonPrimitive?.contentOrNull?.let {
-            if (it.isNotBlank()) {
-                NSURL(string = it)
-            } else null
+    private fun imageUrl(): NSURL? = notificationJson?.get("imageUrl")?.jsonPrimitive?.contentOrNull?.let {
+        if (it.isNotBlank()) {
+            NSURL(string = it)
+        } else {
+            null
         }
     }
 
     @OptIn(ExperimentalForeignApi::class)
-    private fun extractJsonObject(userInfo: Map<String, Any>, key: String): JsonObject? {
-        return userInfo[key]?.let { extractedMap ->
-            NSJSONSerialization.dataWithJSONObject(extractedMap, NSJSONWritingPrettyPrinted, null)
-                ?.let { data ->
-                    NSString.create(data, NSUTF8StringEncoding)?.let { jsonString ->
-                        json.decodeFromString(jsonString.toString())
-                    }
+    private fun extractJsonObject(userInfo: Map<String, Any>, key: String): JsonObject? = userInfo[key]?.let { extractedMap ->
+        NSJSONSerialization.dataWithJSONObject(extractedMap, NSJSONWritingPrettyPrinted, null)
+            ?.let { data ->
+                NSString.create(data, NSUTF8StringEncoding)?.let { jsonString ->
+                    json.decodeFromString(jsonString.toString())
                 }
-        }
+            }
     }
 }

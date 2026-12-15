@@ -66,12 +66,12 @@ import kotlinx.coroutines.launch
 @Composable
 fun EmbeddedMessagingView(
     showFilters: Boolean = true,
-    customMessageItem: (@Composable (message: CustomMessageItemViewModelApi, isSelected: Boolean) -> Unit)? = null
+    customMessageItem: (@Composable (message: CustomMessageItemViewModelApi, isSelected: Boolean) -> Unit)? = null,
 ) {
     EmbeddedMessagingTheme {
         InternalListPageView(
             showFilters,
-            customMessageItem = customMessageItem
+            customMessageItem = customMessageItem,
         )
     }
 }
@@ -81,7 +81,7 @@ fun EmbeddedMessagingView(
 internal fun InternalListPageView(
     showFilters: Boolean = true,
     viewModel: ListPageViewModelApi = koin.get<ListPageViewModelApi>(),
-    customMessageItem: (@Composable (viewModel: CustomMessageItemViewModelApi, isSelected: Boolean) -> Unit)? = null
+    customMessageItem: (@Composable (viewModel: CustomMessageItemViewModelApi, isSelected: Boolean) -> Unit)? = null,
 ) {
     EmbeddedMessagingTheme {
         DisposableEffect(Unit) {
@@ -91,7 +91,7 @@ internal fun InternalListPageView(
             MessageList(
                 showFilters,
                 customMessageItem,
-                viewModel
+                viewModel,
             )
         }
     }
@@ -102,7 +102,7 @@ internal fun InternalListPageView(
 private fun MessageList(
     showFilters: Boolean,
     customMessageItem: (@Composable (viewModel: CustomMessageItemViewModelApi, isSelected: Boolean) -> Unit)?,
-    viewModel: ListPageViewModelApi
+    viewModel: ListPageViewModelApi,
 ) {
     val lazyPagingMessageItems = viewModel.messagePagingDataFlowFiltered.collectAsLazyPagingItems()
 
@@ -142,7 +142,7 @@ private fun MessageList(
             val result = snackbarHostState.showSnackbar(
                 message = snackbarNoConnectionMessage,
                 actionLabel = snackbarNoConnectionButtonLabel,
-                duration = SnackbarDuration.Long
+                duration = SnackbarDuration.Long,
             )
             if (result == SnackbarResult.ActionPerformed) {
                 viewModel.refreshMessagesWithThrottling { lazyPagingMessageItems.refresh() }
@@ -150,7 +150,7 @@ private fun MessageList(
         } else if (hasConnection && hasMessages && snackbarHostState.currentSnackbarData != null) {
             snackbarHostState.showSnackbar(
                 message = snackbarConnectionRestoredMessage,
-                duration = SnackbarDuration.Short
+                duration = SnackbarDuration.Short,
             )
         }
     }
@@ -186,7 +186,7 @@ private fun MessageList(
                         },
                         onDismiss = {
                             showCategorySelector = false
-                        }
+                        },
                     )
                 }
 
@@ -222,7 +222,7 @@ private fun MessageList(
                                                     viewModel.deleteMessage(messageViewModel).onFailure {
                                                         snackbarHostState.showSnackbar(
                                                             message = failedToDeleteMessageErrorMessage,
-                                                            duration = SnackbarDuration.Short
+                                                            duration = SnackbarDuration.Short,
                                                         )
                                                     }
                                                 }
@@ -241,9 +241,8 @@ private fun MessageList(
                                     onFilterChange = {
                                         viewModel.setFilterUnopenedOnly(it)
                                     },
-                                    showCategorySelector = { showCategorySelector = true }
+                                    showCategorySelector = { showCategorySelector = true },
                                 )
-
                             }
                         }
                     },
@@ -253,7 +252,7 @@ private fun MessageList(
                                 targetState = selectedMessageViewModel,
                                 transitionSpec = {
                                     fadeIn() + slideInVertically() togetherWith fadeOut() + slideOutVertically()
-                                }
+                                },
                             ) { targetMessage ->
                                 targetMessage?.let { messageViewModel ->
                                     if (messageViewModel.hasRichContent()) {
@@ -263,17 +262,17 @@ private fun MessageList(
                                                 messageViewModel.trackingInfo,
                                                 Modifier.onScreenTime(
                                                     3000L,
-                                                    0.5f
+                                                    0.5f,
                                                 ) {
                                                     scope.launch {
                                                         viewModel.tagMessageRead(messageViewModel)
                                                     }
-                                                }
+                                                },
                                             ) {
                                                 scope.launch {
                                                     viewModel.clearMessageSelection()
                                                     navigator.navigateTo(
-                                                        ListDetailPaneScaffoldRole.List
+                                                        ListDetailPaneScaffoldRole.List,
                                                     )
                                                 }
                                             }
@@ -283,23 +282,20 @@ private fun MessageList(
                                     }
                                 } ?: Box(
                                     modifier = Modifier.fillMaxSize(),
-                                    contentAlignment = Alignment.Center
+                                    contentAlignment = Alignment.Center,
                                 ) {
                                     Text(LocalStringResources.current.detailedMessageEmptyStateText)
                                 }
                             }
                         }
-                    }
+                    },
                 )
             }
         }
     }
 }
 
-private fun navigateToListPane(
-    scope: CoroutineScope,
-    navigator: ThreePaneScaffoldNavigator<String>
-) {
+private fun navigateToListPane(scope: CoroutineScope, navigator: ThreePaneScaffoldNavigator<String>) {
     scope.launch {
         navigator.navigateTo(ListDetailPaneScaffoldRole.List)
     }
@@ -312,9 +308,9 @@ internal fun AdaptiveCardContainer(isTabletScale: Boolean, content: @Composable 
             shape = if (isTabletScale) MaterialTheme.shapes.medium else RectangleShape,
             colors = CardDefaults.cardColors(
                 containerColor = if (isTabletScale) MaterialTheme.colorScheme.surface else Color.Transparent,
-                contentColor = MaterialTheme.colorScheme.onSurface
+                contentColor = MaterialTheme.colorScheme.onSurface,
             ),
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize(),
         ) {
             content()
         }

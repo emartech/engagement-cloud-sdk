@@ -8,11 +8,11 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonClassDiscriminator
 
 
-//needs to be exposed for ServiceWorker
+// needs to be exposed for ServiceWorker
 @InternalSdkApi
 sealed interface ActionModel
 
-//needs to be exposed for ServiceWorker
+// needs to be exposed for ServiceWorker
 @InternalSdkApi
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable
@@ -21,7 +21,7 @@ sealed class BasicActionModel : ActionModel {
     abstract val reporting: String
 }
 
-//needs to be exposed for ServiceWorker
+// needs to be exposed for ServiceWorker
 @InternalSdkApi
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable
@@ -32,21 +32,22 @@ sealed class PresentableActionModel : ActionModel {
     abstract val title: String
 }
 
-internal fun BasicActionModel.amendForJsBridge(data: InAppJsBridgeData): BasicActionModel {
-    return when (this) {
-        is DismissActionModel -> {
-            this.dismissId = data.dismissId
-            this.inAppType = data.inAppType
-            this
-        }
-        is BasicInAppButtonClickedActionModel -> {
-            this.trackingInfo = data.trackingInfo
-            this.inAppType = data.inAppType
-            this
-        }
-        is BasicAppEventActionModel -> {
-            this.addSource(data.toEventSource())
-        }
-        else -> this
+internal fun BasicActionModel.amendForJsBridge(data: InAppJsBridgeData): BasicActionModel = when (this) {
+    is DismissActionModel -> {
+        this.dismissId = data.dismissId
+        this.inAppType = data.inAppType
+        this
     }
+
+    is BasicInAppButtonClickedActionModel -> {
+        this.trackingInfo = data.trackingInfo
+        this.inAppType = data.inAppType
+        this
+    }
+
+    is BasicAppEventActionModel -> {
+        this.addSource(data.toEventSource())
+    }
+
+    else -> this
 }

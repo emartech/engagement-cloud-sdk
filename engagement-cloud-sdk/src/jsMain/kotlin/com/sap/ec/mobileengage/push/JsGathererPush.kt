@@ -8,7 +8,7 @@ import com.sap.ec.core.log.Logger
 internal class JsGathererPush(
     private val jsPushInternal: JsPushInstance,
     private val sdkLogger: Logger,
-    private val threadSafePersistentStore: ThreadSafePersistentStoreApi<PushCall>
+    private val threadSafePersistentStore: ThreadSafePersistentStoreApi<PushCall>,
 ) : JsPushInstance {
 
     override suspend fun subscribe(): Result<Unit> {
@@ -28,12 +28,9 @@ internal class JsGathererPush(
         return jsPushInternal.isSubscribed()
     }
 
-    override suspend fun getPermissionState(): PermissionState {
-        return jsPushInternal.getPermissionState()
-    }
+    override suspend fun getPermissionState(): PermissionState = jsPushInternal.getPermissionState()
 
     override suspend fun activate() {
-
     }
 }
 

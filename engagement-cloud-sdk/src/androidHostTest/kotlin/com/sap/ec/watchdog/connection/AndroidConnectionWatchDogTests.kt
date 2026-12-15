@@ -66,5 +66,4 @@ class AndroidConnectionWatchDogTests {
 
         androidConnectionWatchDog.isOnline.value shouldBe false
     }
-
 }

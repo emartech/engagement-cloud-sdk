@@ -13,7 +13,7 @@ import kotlin.time.ExperimentalTime
 internal class AppStartState(
     private val sdkEventDistributor: SdkEventDistributorApi,
     private val timestampProvider: InstantProvider,
-    private val uuidProvider: UuidProviderApi
+    private val uuidProvider: UuidProviderApi,
 ) : State {
     private var alreadyCompleted = false
 
@@ -21,21 +21,19 @@ internal class AppStartState(
     override fun prepare() {
     }
 
-    override suspend fun active(): Result<Unit> {
-        return if (!alreadyCompleted) {
-            val appStartEvent = SdkEvent.Internal.Sdk.AppStart(
-                id = uuidProvider.provide(),
-                timestamp = timestampProvider.provide()
-            )
-            sdkEventDistributor.registerEvent(appStartEvent)
-                .await<Response>()
-                .mapToUnitOrFailure()
-                .onSuccess {
-                    alreadyCompleted = true
-                }
-        } else {
-            Result.success(Unit)
-        }
+    override suspend fun active(): Result<Unit> = if (!alreadyCompleted) {
+        val appStartEvent = SdkEvent.Internal.Sdk.AppStart(
+            id = uuidProvider.provide(),
+            timestamp = timestampProvider.provide(),
+        )
+        sdkEventDistributor.registerEvent(appStartEvent)
+            .await<Response>()
+            .mapToUnitOrFailure()
+            .onSuccess {
+                alreadyCompleted = true
+            }
+    } else {
+        Result.success(Unit)
     }
 
     override fun relax() {

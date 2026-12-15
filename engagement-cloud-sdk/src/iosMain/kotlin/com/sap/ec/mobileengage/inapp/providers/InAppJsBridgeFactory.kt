@@ -14,16 +14,14 @@ internal class InAppJsBridgeFactory(
     private val json: Json,
     private val mainDispatcher: CoroutineDispatcher,
     private val sdkDispatcher: CoroutineDispatcher,
-    private val sdkLogger: Logger
+    private val sdkLogger: Logger,
 ) : Factory<InAppJsBridgeData, InAppJsBridge> {
-    override fun create(value: InAppJsBridgeData): InAppJsBridge {
-        return InAppJsBridge(
-            actionFactory,
-            value,
-            mainDispatcher,
-            sdkDispatcher,
-            sdkLogger,
-            json
-        )
-    }
+    override fun create(value: InAppJsBridgeData): InAppJsBridge = InAppJsBridge(
+        actionFactory,
+        value,
+        mainDispatcher,
+        sdkDispatcher,
+        sdkLogger,
+        json,
+    )
 }

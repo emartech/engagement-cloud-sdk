@@ -7,5 +7,4 @@ internal interface ActivityFinderApi {
     suspend fun waitForActivity(): Activity
 
     suspend fun currentActivity(): Activity?
-
 }

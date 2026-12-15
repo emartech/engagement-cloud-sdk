@@ -21,9 +21,11 @@ import org.koin.core.component.inject
 import org.koin.core.parameter.parametersOf
 import org.koin.core.qualifier.named
 
-internal class PushMessageBroadcastReceiver : BroadcastReceiver(), SdkComponent {
+internal class PushMessageBroadcastReceiver :
+    BroadcastReceiver(),
+    SdkComponent {
     private val sdkDispatcher: CoroutineDispatcher by inject(named(DispatcherTypes.Sdk))
-    private val logger: Logger by inject() { parametersOf(PushMessageBroadcastReceiver::class.simpleName) }
+    private val logger: Logger by inject { parametersOf(PushMessageBroadcastReceiver::class.simpleName) }
     private val json: Json by inject()
     private val pushMessagePresenter: PushMessagePresenter by inject()
     private val silentPushMessageHandler: SilentPushMessageHandler by inject()
@@ -43,7 +45,8 @@ internal class PushMessageBroadcastReceiver : BroadcastReceiver(), SdkComponent 
                                 buildJsonObject {
                                     put("type", JsonPrimitive("silent"))
                                     put("message", JsonPrimitive(pushMessage.toString()))
-                                })
+                                },
+                            )
                             silentPushMessageHandler.handle(pushMessage)
                         }
 
@@ -53,7 +56,7 @@ internal class PushMessageBroadcastReceiver : BroadcastReceiver(), SdkComponent 
                                 buildJsonObject {
                                     put("type", JsonPrimitive("notification"))
                                     put("message", JsonPrimitive(pushMessage.toString()))
-                                }
+                                },
                             )
                             pushMessagePresenter.present(pushMessage)
                         }

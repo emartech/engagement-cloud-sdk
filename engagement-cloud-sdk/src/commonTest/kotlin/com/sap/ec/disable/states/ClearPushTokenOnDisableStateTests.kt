@@ -42,9 +42,9 @@ class ClearPushTokenOnDisableStateTests {
                     originalRequest = UrlRequest(Url("https://example.com"), HttpMethod.Post),
                     status = HttpStatusCode.OK,
                     headers = headersOf(),
-                    bodyAsText = "testBody"
-                )
-            )
+                    bodyAsText = "testBody",
+                ),
+            ),
         )
         val testException = Exception("testExceptionMessage")
         val failureResult =
@@ -65,7 +65,7 @@ class ClearPushTokenOnDisableStateTests {
         everySuspend { mockStorage.get(LAST_SENT_PUSH_TOKEN_STORAGE_KEY) } returns "testToken"
         mockSdkContext = mock()
         everySuspend { mockSdkContext.getSdkConfig() } returns TestEngagementCloudSDKConfig(
-            TEST_APPLICATION_CODE
+            TEST_APPLICATION_CODE,
         )
         mockWaiter = mock(MockMode.autofill)
         slot = slot()
@@ -75,39 +75,36 @@ class ClearPushTokenOnDisableStateTests {
     }
 
     @Test
-    fun active_shouldRegisterClearPushTokenEvent_without_deletingTokenFromStorage_onSuccess() =
-        runTest {
-            everySuspend { mockOperationalEventDistributor.registerEvent(capture(slot)) } returns mockWaiter
+    fun active_shouldRegisterClearPushTokenEvent_without_deletingTokenFromStorage_onSuccess() = runTest {
+        everySuspend { mockOperationalEventDistributor.registerEvent(capture(slot)) } returns mockWaiter
 
-            val result = clearPushTokenOnDisableState.active()
+        val result = clearPushTokenOnDisableState.active()
 
-            result shouldBe Result.success(Unit)
-            val emittedEvent = slot.get()
-            (emittedEvent is SdkEvent.Internal.Sdk.ClearPushToken) shouldBe true
-            (emittedEvent as SdkEvent.Internal.Sdk.ClearPushToken).applicationCode shouldBe TEST_APPLICATION_CODE
-        }
-
-    @Test
-    fun active_shouldRegisterClearPushTokenEvent_without_deletingTokenFromStorage_onFailure() =
-        runTest {
-            everySuspend { mockOperationalEventDistributor.registerEvent(capture(slot)) } returns mockWaiter
-            everySuspend { mockWaiter.await<Response>() } returns failureResult
-
-            val result = clearPushTokenOnDisableState.active()
-
-            val emittedEvent = slot.get()
-            (emittedEvent is SdkEvent.Internal.Sdk.ClearPushToken) shouldBe true
-            result shouldBe Result.failure(testException)
-        }
+        result shouldBe Result.success(Unit)
+        val emittedEvent = slot.get()
+        (emittedEvent is SdkEvent.Internal.Sdk.ClearPushToken) shouldBe true
+        (emittedEvent as SdkEvent.Internal.Sdk.ClearPushToken).applicationCode shouldBe TEST_APPLICATION_CODE
+    }
 
     @Test
-    fun active_shouldNOTRegisterClearPushTokenEvent_whenNoToken_isStored() =
-        runTest {
-            everySuspend { mockStorage.get(LAST_SENT_PUSH_TOKEN_STORAGE_KEY) } returns null
+    fun active_shouldRegisterClearPushTokenEvent_without_deletingTokenFromStorage_onFailure() = runTest {
+        everySuspend { mockOperationalEventDistributor.registerEvent(capture(slot)) } returns mockWaiter
+        everySuspend { mockWaiter.await<Response>() } returns failureResult
 
-            val result = clearPushTokenOnDisableState.active()
+        val result = clearPushTokenOnDisableState.active()
 
-            result.isSuccess shouldBe true
-            verifySuspend(VerifyMode.exactly(0)) { mockOperationalEventDistributor.registerEvent(any()) }
-        }
+        val emittedEvent = slot.get()
+        (emittedEvent is SdkEvent.Internal.Sdk.ClearPushToken) shouldBe true
+        result shouldBe Result.failure(testException)
+    }
+
+    @Test
+    fun active_shouldNOTRegisterClearPushTokenEvent_whenNoToken_isStored() = runTest {
+        everySuspend { mockStorage.get(LAST_SENT_PUSH_TOKEN_STORAGE_KEY) } returns null
+
+        val result = clearPushTokenOnDisableState.active()
+
+        result.isSuccess shouldBe true
+        verifySuspend(VerifyMode.exactly(0)) { mockOperationalEventDistributor.registerEvent(any()) }
+    }
 }

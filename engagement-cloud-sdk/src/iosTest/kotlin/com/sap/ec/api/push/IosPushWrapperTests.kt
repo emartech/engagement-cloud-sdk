@@ -47,42 +47,47 @@ class IosPushWrapperTests {
         const val URL_STRING = "https://www.sap.com"
         val SILENT_USER_INFO_MAP = buildMap {
             put(
-                "ems", mapOf(
+                "ems",
+                mapOf(
                     "version" to VERSION,
-                    "trackingInfo" to TRACKING_INFO
-                )
+                    "trackingInfo" to TRACKING_INFO,
+                ),
             )
-            put("notification", buildMap {
-                put(
-                    "actions", listOf(
-                        mapOf(
-                            "type" to "OpenExternalUrl",
-                            "reporting" to REPORTING,
-                            "url" to URL_STRING
+            put(
+                "notification",
+                buildMap {
+                    put(
+                        "actions",
+                        listOf(
+                            mapOf(
+                                "type" to "OpenExternalUrl",
+                                "reporting" to REPORTING,
+                                "url" to URL_STRING,
+                            ),
+                            mapOf(
+                                "type" to "MEAppEvent",
+                                "reporting" to REPORTING2,
+                                "name" to NAME,
+                                "payload" to PAYLOAD,
+                            ),
                         ),
-                        mapOf(
-                            "type" to "MEAppEvent",
-                            "reporting" to REPORTING2,
-                            "name" to NAME,
-                            "payload" to PAYLOAD
-                        )
                     )
-                )
-            })
+                },
+            )
         }
         val SILENT_PUSH_USER_INFO = SilentPushUserInfo(
             ems = Ems(
                 version = VERSION,
-                trackingInfo = TRACKING_INFO
+                trackingInfo = TRACKING_INFO,
             ),
             SilentNotification(
                 silent = false,
                 actions = listOf(
                     BasicOpenExternalUrlActionModel(REPORTING, URL_STRING),
-                    BasicAppEventActionModel(REPORTING2, NAME, PAYLOAD)
+                    BasicAppEventActionModel(REPORTING2, NAME, PAYLOAD),
                 ),
-                reporting = DEFAULT_REPORTING
-            )
+                reporting = DEFAULT_REPORTING,
+            ),
         )
     }
 
@@ -122,7 +127,7 @@ class IosPushWrapperTests {
                 mockGathererPush,
                 mockPushInternal,
                 mockSdkContext,
-                mockSdkLogger
+                mockSdkLogger,
             )
     }
 
@@ -335,18 +340,19 @@ class IosPushWrapperTests {
     }
 
     @Test
-    fun testHandleSilentMessageWithUserInfo_onActiveState_whenUserInfoDeSerializationFails() =
-        runTest {
-            val invalidUserInfoMap = mapOf("key" to "value")
-            every { mockSdkContext.currentSdkState } returns MutableStateFlow(SdkState.Active)
+    fun testHandleSilentMessageWithUserInfo_onActiveState_whenUserInfoDeSerializationFails() = runTest {
+        val invalidUserInfoMap = mapOf("key" to "value")
+        every { mockSdkContext.currentSdkState } returns MutableStateFlow(SdkState.Active)
 
-            iosPushWrapper.registerOnContext()
+        iosPushWrapper.registerOnContext()
 
-            val result = iosPushWrapper.handleSilentMessageWithUserInfo(invalidUserInfoMap)
+        val result = iosPushWrapper.handleSilentMessageWithUserInfo(invalidUserInfoMap)
 
-            result.isFailure shouldBe true
-            result.exceptionOrNull() shouldBe PreconditionFailedException("Error while handling silent push message, the userInfo can't be parsed")
-            verifySuspend { mockSdkLogger.error(any(), any<Throwable>()) }
-            verifySuspend(exactly(0)) { mockPushInternal.handleSilentMessageWithUserInfo(any()) }
-        }
+        result.isFailure shouldBe true
+        result.exceptionOrNull() shouldBe PreconditionFailedException(
+            "Error while handling silent push message, the userInfo can't be parsed",
+        )
+        verifySuspend { mockSdkLogger.error(any(), any<Throwable>()) }
+        verifySuspend(exactly(0)) { mockPushInternal.handleSilentMessageWithUserInfo(any()) }
+    }
 }

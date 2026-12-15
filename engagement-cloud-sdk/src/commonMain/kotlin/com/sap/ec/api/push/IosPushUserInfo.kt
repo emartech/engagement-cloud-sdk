@@ -14,15 +14,13 @@ import kotlinx.serialization.encoding.Encoder
 object FlexibleBooleanSerializer : KSerializer<Boolean> {
     override val descriptor: SerialDescriptor = PrimitiveSerialDescriptor("FlexibleBoolean", PrimitiveKind.BOOLEAN)
 
-    override fun deserialize(decoder: Decoder): Boolean {
-        return try {
-            decoder.decodeBoolean()
-        } catch (e: Exception) {
-            try {
-                decoder.decodeInt() != 0
-            } catch (e2: Exception) {
-                false
-            }
+    override fun deserialize(decoder: Decoder): Boolean = try {
+        decoder.decodeBoolean()
+    } catch (e: Exception) {
+        try {
+            decoder.decodeInt() != 0
+        } catch (e2: Exception) {
+            false
         }
     }
 
@@ -32,16 +30,10 @@ object FlexibleBooleanSerializer : KSerializer<Boolean> {
 }
 
 @Serializable
-internal data class PushUserInfo(
-    val ems: Ems,
-    val notification: Notification
-)
+internal data class PushUserInfo(val ems: Ems, val notification: Notification)
 
 @Serializable
-internal data class SilentPushUserInfo(
-    val ems: Ems,
-    val notification: SilentNotification
-)
+internal data class SilentPushUserInfo(val ems: Ems, val notification: SilentNotification)
 
 @Serializable
 internal data class Notification(
@@ -50,7 +42,7 @@ internal data class Notification(
     val defaultAction: BasicActionModel? = null,
     val actions: List<PresentableActionModel>? = null,
     val badgeCount: BadgeCount? = null,
-    val reporting: String
+    val reporting: String,
 )
 
 @Serializable
@@ -60,11 +52,8 @@ internal data class SilentNotification(
     val defaultAction: BasicActionModel? = null,
     val actions: List<BasicActionModel>? = null,
     val badgeCount: BadgeCount? = null,
-    val reporting: String
+    val reporting: String,
 )
 
 @Serializable
-data class Ems(
-    val version: String,
-    val trackingInfo: String
-)
+data class Ems(val version: String, val trackingInfo: String)

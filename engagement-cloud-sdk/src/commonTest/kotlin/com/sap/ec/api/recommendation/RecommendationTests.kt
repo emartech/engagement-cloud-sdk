@@ -55,7 +55,7 @@ class RecommendationTests {
                 mockLoggingRecommendation,
                 mockGathererRecommendation,
                 mockRecommendationInternal,
-                mockSdkContext
+                mockSdkContext,
             )
     }
 
@@ -74,7 +74,7 @@ class RecommendationTests {
         verifySuspend {
             mockLoggingRecommendation.requestRecommendation(
                 recommendationOptions,
-                recommendationTrackEvent
+                recommendationTrackEvent,
             )
         }
     }
@@ -89,7 +89,7 @@ class RecommendationTests {
         verifySuspend {
             mockLoggingRecommendation.requestRecommendation(
                 recommendationOptions,
-                recommendationTrackEvent
+                recommendationTrackEvent,
             )
         }
     }
@@ -104,7 +104,7 @@ class RecommendationTests {
         verifySuspend {
             mockGathererRecommendation.requestRecommendation(
                 recommendationOptions,
-                recommendationTrackEvent
+                recommendationTrackEvent,
             )
         }
     }
@@ -119,7 +119,7 @@ class RecommendationTests {
         verifySuspend {
             mockRecommendationInternal.requestRecommendation(
                 recommendationOptions,
-                recommendationTrackEvent
+                recommendationTrackEvent,
             )
         }
     }
@@ -130,7 +130,7 @@ class RecommendationTests {
         everySuspend {
             mockRecommendationInternal.requestRecommendation(
                 recommendationOptions,
-                recommendationTrackEvent
+                recommendationTrackEvent,
             )
         } throws testException
         recommendation.registerOnContext()

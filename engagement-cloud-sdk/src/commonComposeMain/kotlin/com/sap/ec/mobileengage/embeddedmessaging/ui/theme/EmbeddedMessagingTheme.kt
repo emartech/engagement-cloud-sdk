@@ -24,18 +24,18 @@ internal fun EmbeddedMessagingTheme(content: @Composable () -> Unit) {
 
         CompositionLocalProvider(
             LocalDesignValues provides designValues,
-            LocalStringResources provides stringValues
+            LocalStringResources provides stringValues,
         ) {
             MaterialTheme(
                 colorScheme = themeMapper.mapColorScheme(),
                 typography = themeMapper.mapTypography(),
                 shapes = themeMapper.mapShapes(),
-                content = content
+                content = content,
             )
         }
     } ?: CompositionLocalProvider(
         LocalDesignValues provides EmbeddedMessagingDesignValues(),
-        LocalStringResources provides StringResources()
+        LocalStringResources provides StringResources(),
     ) {
         MaterialTheme { content() }
     }

@@ -73,27 +73,31 @@ class AndroidPushV2MapperTest {
     }
 
     @Test
-    fun map_shouldReturnAndroidPushMessage_whenInputIsValid_withPushToInApp_defaultAction() =
-        runTest {
-            val input = createTestJson(buildJsonObject {
+    fun map_shouldReturnAndroidPushMessage_whenInputIsValid_withPushToInApp_defaultAction() = runTest {
+        val input = createTestJson(
+            buildJsonObject {
                 put("type", "InApp")
                 put("id", "testId")
                 put("reporting", "{\"reportingKey\":\"reportingValue\"}")
-                put("payload", buildJsonObject {
-                    put("url", "testUrl")
-                })
-            })
-            val expected = createExpectedAndroidPushMessage(
-                BasicPushToInAppActionModel(
-                    reporting = REPORTING,
-                    payload = PushToInAppPayload("testUrl")
+                put(
+                    "payload",
+                    buildJsonObject {
+                        put("url", "testUrl")
+                    },
                 )
-            )
+            },
+        )
+        val expected = createExpectedAndroidPushMessage(
+            BasicPushToInAppActionModel(
+                reporting = REPORTING,
+                payload = PushToInAppPayload("testUrl"),
+            ),
+        )
 
-            val result = mapper.map(input)
+        val result = mapper.map(input)
 
-            result shouldBe expected
-        }
+        result shouldBe expected
+    }
 
     private fun createExpectedAndroidPushMessage(
         defaultActionModel: BasicActionModel = BasicCustomEventActionModel(
@@ -101,8 +105,8 @@ class AndroidPushV2MapperTest {
             name = "testName",
             payload = buildMap {
                 put("key", "value")
-            }
-        )
+            },
+        ),
     ): AndroidPushMessage = AndroidPushMessage(
         trackingInfo = TRACKING_INFO,
         reporting = DEFAULT_REPORTING,
@@ -110,19 +114,19 @@ class AndroidPushV2MapperTest {
             channelId = "channelId",
             notificationMethod = NotificationMethod(
                 collapseId = "collapseKey",
-                operation = NotificationOperation.INIT
+                operation = NotificationOperation.INIT,
             ),
-            style = NotificationStyle.BIG_TEXT
+            style = NotificationStyle.BIG_TEXT,
         ),
         badgeCount = BadgeCount(
             method = BadgeCountMethod.ADD,
-            value = 1
+            value = 1,
         ),
         displayableData = DisplayableData(
             title = "title",
             body = "body",
             iconUrlString = "icon",
-            imageUrlString = "image"
+            imageUrlString = "image",
         ),
         actionableData = ActionableData(
             actions = listOf(
@@ -134,11 +138,11 @@ class AndroidPushV2MapperTest {
                     payload = buildMap {
                         put("key", "value")
                     },
-                    source = EventSource.Push
-                )
+                    source = EventSource.Push,
+                ),
             ),
-            defaultTapAction = defaultActionModel
-        )
+            defaultTapAction = defaultActionModel,
+        ),
     )
 
     private fun createTestJson(
@@ -146,10 +150,13 @@ class AndroidPushV2MapperTest {
             put("type", "MECustomEvent")
             put("reporting", REPORTING)
             put("name", "testName")
-            put("payload", buildJsonObject {
-                put("key", "value")
-            })
-        }
+            put(
+                "payload",
+                buildJsonObject {
+                    put("key", "value")
+                },
+            )
+        },
     ): JsonObject {
         val input = buildJsonObject {
             put("ems.version", "version")
@@ -159,29 +166,39 @@ class AndroidPushV2MapperTest {
             put("notification.collapseId", "collapseKey")
             put("notification.operation", "init")
             put("notification.style", "BIG_TEXT")
-            put("notification.badgeCount", buildJsonObject {
-                put("method", "ADD")
-                put("value", 1)
-            }.toString())
+            put(
+                "notification.badgeCount",
+                buildJsonObject {
+                    put("method", "ADD")
+                    put("value", 1)
+                }.toString(),
+            )
             put("notification.title", "title")
             put("notification.body", "body")
             put("notification.icon", "icon")
             put("notification.imageUrl", "image")
-            put("notification.actions", buildJsonArray {
-                add(buildJsonObject {
-                    put("type", "MEAppEvent")
-                    put("id", ID)
-                    put("title", "testTitle")
-                    put("reporting", REPORTING)
-                    put("name", "testEvent")
-                    put("payload", buildJsonObject {
-                        put("key", "value")
-                    })
-                })
-            }.toString())
+            put(
+                "notification.actions",
+                buildJsonArray {
+                    add(
+                        buildJsonObject {
+                            put("type", "MEAppEvent")
+                            put("id", ID)
+                            put("title", "testTitle")
+                            put("reporting", REPORTING)
+                            put("name", "testEvent")
+                            put(
+                                "payload",
+                                buildJsonObject {
+                                    put("key", "value")
+                                },
+                            )
+                        },
+                    )
+                }.toString(),
+            )
             put("notification.defaultAction", defaultActionModel.toString())
         }
         return input
     }
-
 }

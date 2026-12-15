@@ -41,25 +41,23 @@ class DeviceInfoStorageTests {
     }
 
     @Test
-    fun hasDeviceInfoChanged_shouldReturnTrue_ifActualDeviceInfo_isDifferent_fromTheStored() =
-        runTest {
-            val storedDeviceInfo = "storedDeviceInfo"
-            everySuspend { mockStringStorage.get(DEVICE_INFO_STORAGE_KEY) } returns storedDeviceInfo
+    fun hasDeviceInfoChanged_shouldReturnTrue_ifActualDeviceInfo_isDifferent_fromTheStored() = runTest {
+        val storedDeviceInfo = "storedDeviceInfo"
+        everySuspend { mockStringStorage.get(DEVICE_INFO_STORAGE_KEY) } returns storedDeviceInfo
 
-            val hasChanged = deviceInfoStorage.hasDeviceInfoChanged(TEST_DEVICE_INFO)
+        val hasChanged = deviceInfoStorage.hasDeviceInfoChanged(TEST_DEVICE_INFO)
 
-            verify { mockStringStorage.get(DEVICE_INFO_STORAGE_KEY) }
-            hasChanged shouldBe true
-        }
+        verify { mockStringStorage.get(DEVICE_INFO_STORAGE_KEY) }
+        hasChanged shouldBe true
+    }
 
     @Test
-    fun hasDeviceInfoChanged_shouldReturnFalse_ifActualDeviceInfo_isTheSame_asTheStored() =
-        runTest {
-            everySuspend { mockStringStorage.get(DEVICE_INFO_STORAGE_KEY) } returns TEST_DEVICE_INFO
+    fun hasDeviceInfoChanged_shouldReturnFalse_ifActualDeviceInfo_isTheSame_asTheStored() = runTest {
+        everySuspend { mockStringStorage.get(DEVICE_INFO_STORAGE_KEY) } returns TEST_DEVICE_INFO
 
-            val hasChanged = deviceInfoStorage.hasDeviceInfoChanged(TEST_DEVICE_INFO)
+        val hasChanged = deviceInfoStorage.hasDeviceInfoChanged(TEST_DEVICE_INFO)
 
-            verify { mockStringStorage.get(DEVICE_INFO_STORAGE_KEY) }
-            hasChanged shouldBe false
-        }
+        verify { mockStringStorage.get(DEVICE_INFO_STORAGE_KEY) }
+        hasChanged shouldBe false
+    }
 }

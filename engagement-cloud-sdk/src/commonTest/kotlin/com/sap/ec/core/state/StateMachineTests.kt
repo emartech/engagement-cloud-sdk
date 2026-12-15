@@ -22,7 +22,6 @@ internal class TestState(override val name: String) : State {
     override fun relax() {
         functionCalls?.invoke(name, this::relax.name)
     }
-
 }
 
 internal class StateMachineTests {
@@ -41,7 +40,7 @@ internal class StateMachineTests {
             StateMachine(
                 listOf(state1, state2, state3),
                 "testMachine",
-                mock(MockMode.autofill)
+                mock(MockMode.autofill),
             )
     }
 
@@ -56,7 +55,7 @@ internal class StateMachineTests {
             "state2 - relax",
             "state3 - prepare",
             "state3 - active",
-            "state3 - relax"
+            "state3 - relax",
         )
 
         val functionCalls = mutableListOf<String>()
@@ -75,5 +74,4 @@ internal class StateMachineTests {
 
         functionCalls shouldBe excepted
     }
-
 }

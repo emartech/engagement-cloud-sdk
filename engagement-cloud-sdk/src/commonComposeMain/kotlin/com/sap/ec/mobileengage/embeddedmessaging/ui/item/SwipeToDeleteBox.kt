@@ -27,12 +27,12 @@ internal fun SwipeToDeleteBox(
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
     backgroundContent: @Composable RowScope.() -> Unit,
-    content: @Composable RowScope.() -> Unit
+    content: @Composable RowScope.() -> Unit,
 ) {
     val state = remember {
         AnchoredDraggableState(
             initialValue = SwipeValue.Visible,
-            anchors = DraggableAnchors { SwipeValue.Visible at 0f }
+            anchors = DraggableAnchors { SwipeValue.Visible at 0f },
         )
     }
 
@@ -62,10 +62,10 @@ internal fun SwipeToDeleteBox(
             interactionSource = interactionSource,
             flingBehavior = AnchoredDraggableDefaults.flingBehavior(
                 state = state,
-                positionalThreshold = { distance -> distance * 0.3f }
-            )
+                positionalThreshold = { distance -> distance * 0.3f },
+            ),
         ),
-        propagateMinConstraints = true
+        propagateMinConstraints = true,
     ) {
         Row(modifier = Modifier.matchParentSize(), content = backgroundContent)
         Row(
@@ -78,17 +78,17 @@ internal fun SwipeToDeleteBox(
                                 SwipeValue.Dismissed at -size.width.toFloat()
                             }
                         },
-                        newTarget = SwipeValue.Visible
+                        newTarget = SwipeValue.Visible,
                     )
                     scope.launch { state.snapTo(SwipeValue.Visible) }
                 }
                 .offset { IntOffset(state.requireOffset().roundToInt(), 0) },
-            content = content
+            content = content,
         )
     }
 }
 
 private enum class SwipeValue {
     Visible,
-    Dismissed
+    Dismissed,
 }

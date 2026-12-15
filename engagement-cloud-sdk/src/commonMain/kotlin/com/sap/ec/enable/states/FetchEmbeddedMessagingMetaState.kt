@@ -11,11 +11,10 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.ExperimentalTime
 
 @OptIn(ExperimentalTime::class)
-
 internal class FetchEmbeddedMessagingMetaState(
     private val sdkContext: SdkContextApi,
     private val sdkEventDistributor: SdkEventDistributorApi,
-    private val sdkLogger: Logger
+    private val sdkLogger: Logger,
 ) : State {
     private companion object {
         val META_FETCH_TIMEOUT = 10.seconds
@@ -34,14 +33,14 @@ internal class FetchEmbeddedMessagingMetaState(
         }
 
         sdkEventDistributor.registerEvent(
-            SdkEvent.Internal.EmbeddedMessaging.FetchMeta()
+            SdkEvent.Internal.EmbeddedMessaging.FetchMeta(),
         ).await<Response>(META_FETCH_TIMEOUT)
             .result
             .onFailure {
                 sdkLogger.error(
                     "Failed to fetch Embedded Messaging Meta data, proceeding with defaults",
                     it,
-                    isRemoteLog = false
+                    isRemoteLog = false,
                 )
             }
         return Result.success(Unit)

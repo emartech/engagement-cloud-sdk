@@ -18,21 +18,20 @@ class StringStorageTests {
     fun setup() {
         storage = StringStorage(window.localStorage)
     }
-    
+
     @AfterTest
     fun tearDown() {
         window.localStorage.removeItem(KEY)
     }
-    
+
     @Test
     fun testStorage() = runTest {
         val expected = "testValue"
-        
+
         storage.put(KEY, expected)
-        
+
         val result = storage.get(KEY)
-        
+
         result shouldBe expected
     }
-
 }

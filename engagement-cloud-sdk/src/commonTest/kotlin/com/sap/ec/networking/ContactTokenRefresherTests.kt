@@ -93,17 +93,20 @@ class ContactTokenRefresherTests {
         requestContext = mockRequestContext,
         urlFactory = mockUrlFactory,
         json = json,
-        sdkLogger = mockSdkLogger
+        sdkLogger = mockSdkLogger,
     )
 
     private fun unauthorizedResponse() = ByteReadChannel(
         buildJsonObject {
-            put("error", buildJsonObject {
-                put("code", "1000")
-                put("message", "the contact-token needs to be refreshed")
-                put("target", "/v4/apps/EMS-1234/client")
-            })
-        }.toString()
+            put(
+                "error",
+                buildJsonObject {
+                    put("code", "1000")
+                    put("message", "the contact-token needs to be refreshed")
+                    put("target", "/v4/apps/EMS-1234/client")
+                },
+            )
+        }.toString(),
     )
 
     @Test
@@ -113,21 +116,21 @@ class ContactTokenRefresherTests {
                 respond(
                     unauthorizedResponse(),
                     status = HttpStatusCode.Unauthorized,
-                    headers = headersOf("Content-Type", "application/json")
+                    headers = headersOf("Content-Type", "application/json"),
                 )
             }
             addHandler {
                 respond(
                     ByteReadChannel("""{"contactToken":"$NEW_CONTACT_TOKEN"}"""),
                     status = HttpStatusCode.OK,
-                    headers = headersOf("Content-Type", "application/json")
+                    headers = headersOf("Content-Type", "application/json"),
                 )
             }
             addHandler {
                 respond(
                     ByteReadChannel(json.encodeToString(testData)),
                     status = HttpStatusCode.OK,
-                    headers = headersOf("Content-Type", "application/json")
+                    headers = headersOf("Content-Type", "application/json"),
                 )
             }
         }
@@ -155,7 +158,7 @@ class ContactTokenRefresherTests {
                 respond(
                     unauthorizedResponse(),
                     status = HttpStatusCode.Unauthorized,
-                    headers = headersOf("Content-Type", "application/json")
+                    headers = headersOf("Content-Type", "application/json"),
                 )
             }
         }
@@ -177,24 +180,30 @@ class ContactTokenRefresherTests {
     fun testExecuteWithTokenRefresh_should_return_original_failure_when_refreshRequest_fails() = runTest {
         val mockNetworkClient: NetworkClientApi = mock()
         val unauthorizedBody = buildJsonObject {
-            put("error", buildJsonObject {
-                put("code", "1000")
-                put("message", "the contact-token needs to be refreshed")
-                put("target", "/v4/apps/EMS-1234/client")
-            })
+            put(
+                "error",
+                buildJsonObject {
+                    put("code", "1000")
+                    put("message", "the contact-token needs to be refreshed")
+                    put("target", "/v4/apps/EMS-1234/client")
+                },
+            )
         }.toString()
         val unauthorizedResponse = Response(
             UrlRequest(BASE_URL, HttpMethod.Get, null),
             HttpStatusCode.Unauthorized,
             headersOf("Content-Type", "application/json"),
-            unauthorizedBody
+            unauthorizedBody,
         )
         val originalFailure = Result.failure<Response>(SdkException.FailedRequestException(unauthorizedResponse))
         var callCount = 0
         everySuspend { mockNetworkClient.send(any()) }.returnsBy {
             callCount++
-            if (callCount == 1) originalFailure
-            else Result.failure(RuntimeException("refresh endpoint down"))
+            if (callCount == 1) {
+                originalFailure
+            } else {
+                Result.failure(RuntimeException("refresh endpoint down"))
+            }
         }
 
         val refresher = buildRefresher(mockNetworkClient)
@@ -211,14 +220,14 @@ class ContactTokenRefresherTests {
                     respond(
                         unauthorizedResponse(),
                         status = HttpStatusCode.Unauthorized,
-                        headers = headersOf("Content-Type", "application/json")
+                        headers = headersOf("Content-Type", "application/json"),
                     )
                 }
                 addHandler {
                     respond(
                         ByteReadChannel("""{"contactToken":"$NEW_CONTACT_TOKEN"}"""),
                         status = HttpStatusCode.OK,
-                        headers = headersOf("Content-Type", "application/json")
+                        headers = headersOf("Content-Type", "application/json"),
                     )
                 }
             }
@@ -244,21 +253,21 @@ class ContactTokenRefresherTests {
                 respond(
                     unauthorizedResponse(),
                     status = HttpStatusCode.Unauthorized,
-                    headers = headersOf("Content-Type", "application/json")
+                    headers = headersOf("Content-Type", "application/json"),
                 )
             }
             addHandler {
                 respond(
                     ByteReadChannel("""{"contactToken":"$NEW_CONTACT_TOKEN"}"""),
                     status = HttpStatusCode.OK,
-                    headers = headersOf("Content-Type", "application/json")
+                    headers = headersOf("Content-Type", "application/json"),
                 )
             }
             addHandler {
                 respond(
                     ByteReadChannel(json.encodeToString(testData)),
                     status = HttpStatusCode.OK,
-                    headers = headersOf("Content-Type", "application/json")
+                    headers = headersOf("Content-Type", "application/json"),
                 )
             }
         }
@@ -273,7 +282,7 @@ class ContactTokenRefresherTests {
                 buildJsonObject {
                     put("retryCount", 0L)
                     put("status", HttpStatusCode.Unauthorized.value)
-                }
+                },
             )
         }
     }
@@ -290,11 +299,14 @@ class ContactTokenRefresherTests {
         }
 
         val unauthorizedBody = buildJsonObject {
-            put("error", buildJsonObject {
-                put("code", "1000")
-                put("message", "the contact-token needs to be refreshed")
-                put("target", "/v4/apps/EMS-1234/client")
-            })
+            put(
+                "error",
+                buildJsonObject {
+                    put("code", "1000")
+                    put("message", "the contact-token needs to be refreshed")
+                    put("target", "/v4/apps/EMS-1234/client")
+                },
+            )
         }.toString()
 
         var refreshRequestCount = 0
@@ -312,8 +324,8 @@ class ContactTokenRefresherTests {
                             request,
                             HttpStatusCode.OK,
                             headersOf("Content-Type", "application/json"),
-                            """{"contactToken":"$NEW_CONTACT_TOKEN"}"""
-                        )
+                            """{"contactToken":"$NEW_CONTACT_TOKEN"}""",
+                        ),
                     )
                 }
                 // Suspend first so every caller captures the same (expired) token before any refresh.
@@ -325,9 +337,9 @@ class ContactTokenRefresherTests {
                                 request,
                                 HttpStatusCode.Unauthorized,
                                 headersOf("Content-Type", "application/json"),
-                                unauthorizedBody
-                            )
-                        )
+                                unauthorizedBody,
+                            ),
+                        ),
                     )
                 } else {
                     Result.success(
@@ -335,8 +347,8 @@ class ContactTokenRefresherTests {
                             request,
                             HttpStatusCode.OK,
                             headersOf("Content-Type", "application/json"),
-                            json.encodeToString(testData)
-                        )
+                            json.encodeToString(testData),
+                        ),
                     )
                 }
             }
@@ -346,7 +358,7 @@ class ContactTokenRefresherTests {
         val request = UrlRequest(
             originalRequestUrl,
             HttpMethod.Post,
-            """{"event":"test"}"""
+            """{"event":"test"}""",
         )
 
         val results = (1..concurrentRequestCount).map {

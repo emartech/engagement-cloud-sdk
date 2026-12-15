@@ -44,7 +44,6 @@ internal fun PlaceholderMessageItemView() {
             Div({
                 classes(EmbeddedMessagingStyleSheet.shimmerEffect, EmbeddedMessagingStyleSheet.messageItemTextPlaceholder)
                 style {
-
                     width(70.percent)
                 }
             })
@@ -63,6 +62,5 @@ internal fun PlaceholderMessageItemView() {
                 }
             })
         }
-
     }
 }

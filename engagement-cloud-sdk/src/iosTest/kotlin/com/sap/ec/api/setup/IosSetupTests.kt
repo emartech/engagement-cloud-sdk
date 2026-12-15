@@ -40,8 +40,8 @@ class IosSetupTests {
         val onContactLinkingFailed: OnContactLinkingFailed = { onSuccess, onError -> }
         everySuspend { mockSetup.enable(iosConfig, any()) } returns Result.failure(
             InvalidApplicationCodeException(
-                "Enable failed - Invalid app code"
-            )
+                "Enable failed - Invalid app code",
+            ),
         )
 
         shouldThrow<InvalidApplicationCodeException> {
@@ -57,8 +57,8 @@ class IosSetupTests {
         val onContactLinkingFailed: OnContactLinkingFailed = { onSuccess, onError -> }
         everySuspend { mockSetup.enable(iosConfig, any()) } returns Result.failure(
             RuntimeException(
-                "Enable failed"
-            )
+                "Enable failed",
+            ),
         )
 
         shouldThrow<RuntimeException> {

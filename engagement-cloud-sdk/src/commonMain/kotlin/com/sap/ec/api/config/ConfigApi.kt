@@ -9,7 +9,7 @@ import com.sap.ec.core.device.NotificationSettings
  *
  * This API allows retrieving and modifying various configuration parameters.
  */
-interface ConfigApi: AutoRegisterable {
+interface ConfigApi : AutoRegisterable {
 
     /**
      * Retrieves the application code configured.

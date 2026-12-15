@@ -61,69 +61,64 @@ class JSTrackingTests {
     }
 
     @Test
-    fun track_shouldCall_track_onEventTrackerApi_withCustomEvent() =
-        runTest {
-            val testName = "testName"
-            val testAttributesMap = mapOf("testKey" to "testValue")
+    fun track_shouldCall_track_onEventTrackerApi_withCustomEvent() = runTest {
+        val testName = "testName"
+        val testAttributesMap = mapOf("testKey" to "testValue")
 
-            val jsCustomEvent: JsCustomEvent =
-                js("{ type: 'CUSTOM', name: testName, attributes: { 'testKey': 'testValue' } }").unsafeCast<JsCustomEvent>()
+        val jsCustomEvent: JsCustomEvent =
+            js("{ type: 'CUSTOM', name: testName, attributes: { 'testKey': 'testValue' } }").unsafeCast<JsCustomEvent>()
 
-            jsTracking.track(jsCustomEvent)
+        jsTracking.track(jsCustomEvent)
 
-            verifySuspend { mockEventTrackerApi.track(CustomEvent(testName, testAttributesMap)) }
-        }
-
-    @Test
-    fun track_shouldCall_track_onEventTrackerApi_withCustomEvent_withLowercase_eventType() =
-        runTest {
-            val testName = "testName"
-            val testAttributesMap = mapOf("testKey" to "testValue")
-
-            val jsCustomEvent: JsCustomEvent =
-                js("{ type: 'custom', name: testName, attributes: { 'testKey': 'testValue' } }").unsafeCast<JsCustomEvent>()
-
-            jsTracking.track(jsCustomEvent)
-
-            verifySuspend { mockEventTrackerApi.track(CustomEvent(testName, testAttributesMap)) }
-        }
+        verifySuspend { mockEventTrackerApi.track(CustomEvent(testName, testAttributesMap)) }
+    }
 
     @Test
-    fun track_shouldCall_track_onEventTrackerApi_withCustomEvent_withoutAttributes() =
-        runTest {
-            val testName = "testName"
+    fun track_shouldCall_track_onEventTrackerApi_withCustomEvent_withLowercase_eventType() = runTest {
+        val testName = "testName"
+        val testAttributesMap = mapOf("testKey" to "testValue")
 
-            val jsCustomEvent: JsCustomEvent =
-                js("{ type: 'custom', name: testName }").unsafeCast<JsCustomEvent>()
+        val jsCustomEvent: JsCustomEvent =
+            js("{ type: 'custom', name: testName, attributes: { 'testKey': 'testValue' } }").unsafeCast<JsCustomEvent>()
 
-            jsTracking.track(jsCustomEvent)
+        jsTracking.track(jsCustomEvent)
 
-            verifySuspend { mockEventTrackerApi.track(CustomEvent(testName)) }
-        }
-
-    @Test
-    fun track_shouldCall_track_onEventTrackerApi_withNavigateEvent() =
-        runTest {
-            val location = "https://example.com"
-            val jsNavigateEvent: JsNavigateEvent =
-                js("{ type: 'NAVIGATE', location: location }").unsafeCast<JsNavigateEvent>()
-
-            jsTracking.track(jsNavigateEvent)
-
-            verifySuspend { mockEventTrackerApi.track(NavigateEvent(location)) }
-        }
+        verifySuspend { mockEventTrackerApi.track(CustomEvent(testName, testAttributesMap)) }
+    }
 
     @Test
-    fun track_shouldThrowException_ifEventIsMissingARequiredProperty() =
-        runTest {
-            val jsNavigateEvent: JsNavigateEvent =
-                js("{ type: 'NAVIGATE', location: undefined }").unsafeCast<JsNavigateEvent>()
+    fun track_shouldCall_track_onEventTrackerApi_withCustomEvent_withoutAttributes() = runTest {
+        val testName = "testName"
 
-            val exception =
-                shouldThrow<IllegalArgumentException> { jsTracking.track(jsNavigateEvent) }
+        val jsCustomEvent: JsCustomEvent =
+            js("{ type: 'custom', name: testName }").unsafeCast<JsCustomEvent>()
 
-            exception.message shouldBe "Failed to parse event."
-        }
+        jsTracking.track(jsCustomEvent)
+
+        verifySuspend { mockEventTrackerApi.track(CustomEvent(testName)) }
+    }
+
+    @Test
+    fun track_shouldCall_track_onEventTrackerApi_withNavigateEvent() = runTest {
+        val location = "https://example.com"
+        val jsNavigateEvent: JsNavigateEvent =
+            js("{ type: 'NAVIGATE', location: location }").unsafeCast<JsNavigateEvent>()
+
+        jsTracking.track(jsNavigateEvent)
+
+        verifySuspend { mockEventTrackerApi.track(NavigateEvent(location)) }
+    }
+
+    @Test
+    fun track_shouldThrowException_ifEventIsMissingARequiredProperty() = runTest {
+        val jsNavigateEvent: JsNavigateEvent =
+            js("{ type: 'NAVIGATE', location: undefined }").unsafeCast<JsNavigateEvent>()
+
+        val exception =
+            shouldThrow<IllegalArgumentException> { jsTracking.track(jsNavigateEvent) }
+
+        exception.message shouldBe "Failed to parse event."
+    }
 
     @Test
     fun track_shouldThrowException_ifInvalidEventTypeIsPassed() = runTest {
@@ -219,7 +214,7 @@ class JSTrackingTests {
         val item2 = js("{itemId: 'item2', price: 45.78 , quantity: 11.5}").unsafeCast<JsCartItem>()
         val expectedItems = listOf(
             CartItem("item1", 123.456, 99.toDouble()),
-            CartItem("item2", 45.78, 11.5)
+            CartItem("item2", 45.78, 11.5),
         )
         val cartEvent: JsCartEvent =
             js("{ type: '$RECOMMENDATION_EVENT_TYPE', recommendationEventType: 'CART', items: [item1, item2] }").unsafeCast<JsCartEvent>()
@@ -236,7 +231,7 @@ class JSTrackingTests {
         val item2 = js("{itemId: 'item2', price: 45.78 , quantity: 11.5}").unsafeCast<JsCartItem>()
         val expectedItems = listOf(
             CartItem("item1", 123.456, 99.toDouble()),
-            CartItem("item2", 45.78, 11.5)
+            CartItem("item2", 45.78, 11.5),
         )
         val purchaseEvent: JsPurchaseEvent =
             js("{ type: '$RECOMMENDATION_EVENT_TYPE', recommendationEventType: 'PURCHASE', orderId: testOrderId, items: [item1, item2] }").unsafeCast<JsPurchaseEvent>()
@@ -260,38 +255,39 @@ class JSTrackingTests {
     fun track_shouldCallTrack_onEventTracker_withTagEvent() = runTest {
         val testTag = "testMyTag"
         val purchaseEvent: JsTagEvent =
-            js("{ type: '$RECOMMENDATION_EVENT_TYPE', recommendationEventType: 'TAG', tag: testTag, attributes: { 'testKey': 'testValue' } }").unsafeCast<JsTagEvent>()
+            js(
+                "{ type: '$RECOMMENDATION_EVENT_TYPE', recommendationEventType: 'TAG', tag: testTag, attributes: { 'testKey': 'testValue' } }",
+            ).unsafeCast<JsTagEvent>()
 
         jsTracking.track(purchaseEvent)
 
         verifySuspend {
             mockEventTrackerApi.track(
-                TagEvent(testTag, mapOf("testKey" to "testValue"))
+                TagEvent(testTag, mapOf("testKey" to "testValue")),
             )
         }
     }
 
     @Test
-    fun track_shouldCallTrack_onEventTracker_withTagEvent_withNullAttribute_ifAttributesAreEmpty() =
-        runTest {
-            val testTag = "testMyTag"
-            val jsTagEvent: JsTagEvent =
-                js("{ type: '$RECOMMENDATION_EVENT_TYPE', recommendationEventType: 'TAG', tag: testTag, attributes: { } }").unsafeCast<JsTagEvent>()
+    fun track_shouldCallTrack_onEventTracker_withTagEvent_withNullAttribute_ifAttributesAreEmpty() = runTest {
+        val testTag = "testMyTag"
+        val jsTagEvent: JsTagEvent =
+            js("{ type: '$RECOMMENDATION_EVENT_TYPE', recommendationEventType: 'TAG', tag: testTag, attributes: { } }").unsafeCast<JsTagEvent>()
 
-            jsTracking.track(jsTagEvent)
+        jsTracking.track(jsTagEvent)
 
-            verifySuspend { mockEventTrackerApi.track(TagEvent(testTag, null)) }
-        }
+        verifySuspend { mockEventTrackerApi.track(TagEvent(testTag, null)) }
+    }
 
     @Test
-    fun track_shouldThrowException_whenRecommendationEventType_isNotAvailable() =
-        runTest {
-            val testTag = "testMyTag"
-            val jsTagEvent: JsTagEvent =
-                js("{ type: '$RECOMMENDATION_EVENT_TYPE', recommendationEventType: 'SOME_TYPE', tag: testTag, attributes: { } }").unsafeCast<JsTagEvent>()
+    fun track_shouldThrowException_whenRecommendationEventType_isNotAvailable() = runTest {
+        val testTag = "testMyTag"
+        val jsTagEvent: JsTagEvent =
+            js("{ type: '$RECOMMENDATION_EVENT_TYPE', recommendationEventType: 'SOME_TYPE', tag: testTag, attributes: { } }").unsafeCast<JsTagEvent>()
 
-            val exception = shouldThrow<IllegalArgumentException> { jsTracking.track(jsTagEvent) }
+        val exception = shouldThrow<IllegalArgumentException> { jsTracking.track(jsTagEvent) }
 
-            exception.cause?.message shouldBe "Invalid recommendation event type: SOME_TYPE. Valid types are: category_view, item_view, search, cart, purchase, tag"
-        }
+        exception.cause?.message shouldBe
+            "Invalid recommendation event type: SOME_TYPE. Valid types are: category_view, item_view, search, cart, purchase, tag"
+    }
 }

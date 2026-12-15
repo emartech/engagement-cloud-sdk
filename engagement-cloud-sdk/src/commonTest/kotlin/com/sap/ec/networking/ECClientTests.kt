@@ -115,7 +115,7 @@ class ECClientTests {
                 respond(
                     ByteReadChannel(json.encodeToString(testData)),
                     status = HttpStatusCode.OK,
-                    headers = headersOf("Content-Type", "application/json")
+                    headers = headersOf("Content-Type", "application/json"),
                 )
             }
         }
@@ -136,7 +136,7 @@ class ECClientTests {
             urlString,
             HttpMethod.Get,
             null,
-            mapOf("test-header" to "testHeader")
+            mapOf("test-header" to "testHeader"),
         )
 
         val response: Response = eCClient.send(request).getOrNull()!!
@@ -162,27 +162,32 @@ class ECClientTests {
                     HttpStatusCode(400, "test"),
                     headersOf("Content-Type", "application/json"),
                     buildJsonObject {
-                        put("error", buildJsonObject {
-                            put("code", "1112")
-                            put("message", "The contact-token could be not verified")
-                            put("target", "/v4/apps/EMS-1234/client")
-                            putJsonArray("details") {
-                                add(buildJsonObject {
-                                    put("code", "1100")
-                                    put(
-                                        "message",
-                                        "refresh token could not be decrypted, complete re-registration required"
+                        put(
+                            "error",
+                            buildJsonObject {
+                                put("code", "1112")
+                                put("message", "The contact-token could be not verified")
+                                put("target", "/v4/apps/EMS-1234/client")
+                                putJsonArray("details") {
+                                    add(
+                                        buildJsonObject {
+                                            put("code", "1100")
+                                            put(
+                                                "message",
+                                                "refresh token could not be decrypted, complete re-registration required",
+                                            )
+                                        },
                                     )
-                                })
-                            }
-                        })
-                    }.toString()
-                )
+                                }
+                            },
+                        )
+                    }.toString(),
+                ),
             )
 
             everySuspend {
                 mockSdkEventDistributor.registerEvent(
-                    sdkEvent = capture(eventSlot)
+                    sdkEvent = capture(eventSlot),
                 )
             } returns mock(MockMode.autofill)
 
@@ -208,26 +213,31 @@ class ECClientTests {
                     HttpStatusCode(401, "test"),
                     headersOf("Content-Type", "application/json"),
                     buildJsonObject {
-                        put("error", buildJsonObject {
-                            put("code", "1200")
-                            put("message", "The contact-token could be not verified")
-                            put("target", "/v4/apps/EMS-1234/client")
-                            putJsonArray("details") {
-                                add(buildJsonObject {
-                                    put("code", "1201")
-                                    put(
-                                        "message",
-                                        "refresh token could not be decrypted, complete re-registration required"
+                        put(
+                            "error",
+                            buildJsonObject {
+                                put("code", "1200")
+                                put("message", "The contact-token could be not verified")
+                                put("target", "/v4/apps/EMS-1234/client")
+                                putJsonArray("details") {
+                                    add(
+                                        buildJsonObject {
+                                            put("code", "1201")
+                                            put(
+                                                "message",
+                                                "refresh token could not be decrypted, complete re-registration required",
+                                            )
+                                        },
                                     )
-                                })
-                            }
-                        })
-                    }.toString()
-                )
+                                }
+                            },
+                        )
+                    }.toString(),
+                ),
             )
             everySuspend {
                 mockSdkEventDistributor.registerEvent(
-                    sdkEvent = capture(eventSlot)
+                    sdkEvent = capture(eventSlot),
                 )
             } returns mock(MockMode.autofill)
 
@@ -251,19 +261,24 @@ class ECClientTests {
                 HttpStatusCode(401, "test"),
                 headersOf("Content-Type", "application/json"),
                 buildJsonObject {
-                    put("error", buildJsonObject {
-                        put("code", invalidErrorCode)
-                        put("message", "Anything")
-                        put("target", "Anything")
-                        putJsonArray("details") {
-                            add(buildJsonObject {
-                                put("code", "1201")
-                                put("message", "TestMessage")
-                            })
-                        }
-                    })
-                }.toString()
-            )
+                    put(
+                        "error",
+                        buildJsonObject {
+                            put("code", invalidErrorCode)
+                            put("message", "Anything")
+                            put("target", "Anything")
+                            putJsonArray("details") {
+                                add(
+                                    buildJsonObject {
+                                        put("code", "1201")
+                                        put("message", "TestMessage")
+                                    },
+                                )
+                            }
+                        },
+                    )
+                }.toString(),
+            ),
         )
 
         eCClient.send(UrlRequest(Url("https://testUrl.com"), HttpMethod.Get, null))
@@ -271,7 +286,7 @@ class ECClientTests {
         verifySuspend {
             mockSdkLogger.debug(
                 "Response error code can't be parsed to Int. Error code value: $invalidErrorCode",
-                true
+                true,
             )
         }
         verifySuspend(VerifyMode.exactly(0)) {
@@ -286,8 +301,8 @@ class ECClientTests {
                 UrlRequest(Url("https://testUrl.com"), HttpMethod.Get, null),
                 HttpStatusCode.OK,
                 headersOf("Content-Type", "application/json"),
-                "{}"
-            )
+                "{}",
+            ),
         )
 
         eCClient.send(UrlRequest(Url("https://testUrl.com"), HttpMethod.Get, null))

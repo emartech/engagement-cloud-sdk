@@ -88,35 +88,35 @@ class RecommendationNetworkClientSmokeTest {
                 respond(
                     ByteReadChannel(""),
                     status = HttpStatusCode.Unauthorized,
-                    headers = headersOf("Content-Type", "application/json")
+                    headers = headersOf("Content-Type", "application/json"),
                 )
             }
             addHandler {
                 respond(
                     ByteReadChannel("""{"contactToken":"$NEW_CONTACT_TOKEN"}"""),
                     status = HttpStatusCode.OK,
-                    headers = headersOf("Content-Type", "application/json")
+                    headers = headersOf("Content-Type", "application/json"),
                 )
             }
             addHandler {
                 respond(
                     ByteReadChannel(""),
                     status = HttpStatusCode.OK,
-                    headers = headersOf("Content-Type", "application/json")
+                    headers = headersOf("Content-Type", "application/json"),
                 )
             }
         }
 
         val genericNetworkClient = GenericNetworkClient(
             HttpClient(mockHttpEngine) { install(HttpRequestRetry) },
-            mock(MockMode.autofill)
+            mock(MockMode.autofill),
         )
         val contactTokenRefresher = ContactTokenRefresher(
             networkClient = genericNetworkClient,
             requestContext = mockRequestContext,
             urlFactory = mockUrlFactory,
             json = JsonUtil.json,
-            sdkLogger = mock(MockMode.autofill)
+            sdkLogger = mock(MockMode.autofill),
         )
         val recommendationNetworkClient = RecommendationNetworkClient(
             genericNetworkClient,
@@ -124,7 +124,7 @@ class RecommendationNetworkClientSmokeTest {
             mockRequestContext,
             mockUserAgentProvider,
             contactTokenRefresher,
-            sdkLogger = mock(MockMode.autofill)
+            sdkLogger = mock(MockMode.autofill),
         )
 
         val result = recommendationNetworkClient.send(UrlRequest(BASE_URL, HttpMethod.Get, null))
@@ -142,28 +142,28 @@ class RecommendationNetworkClientSmokeTest {
                 respond(
                     ByteReadChannel(""),
                     status = HttpStatusCode.InternalServerError,
-                    headers = headersOf("Content-Type", "application/json")
+                    headers = headersOf("Content-Type", "application/json"),
                 )
             }
             addHandler {
                 respond(
                     ByteReadChannel(""),
                     status = HttpStatusCode.OK,
-                    headers = headersOf("Content-Type", "application/json")
+                    headers = headersOf("Content-Type", "application/json"),
                 )
             }
         }
 
         val genericNetworkClient = GenericNetworkClient(
             HttpClient(mockHttpEngine) { install(HttpRequestRetry) },
-            mock(MockMode.autofill)
+            mock(MockMode.autofill),
         )
         val contactTokenRefresher = ContactTokenRefresher(
             networkClient = genericNetworkClient,
             requestContext = mockRequestContext,
             urlFactory = mockUrlFactory,
             json = JsonUtil.json,
-            sdkLogger = mock(MockMode.autofill)
+            sdkLogger = mock(MockMode.autofill),
         )
         val recommendationNetworkClient = RecommendationNetworkClient(
             genericNetworkClient,
@@ -171,7 +171,7 @@ class RecommendationNetworkClientSmokeTest {
             mockRequestContext,
             mockUserAgentProvider,
             contactTokenRefresher,
-            sdkLogger = mock(MockMode.autofill)
+            sdkLogger = mock(MockMode.autofill),
         )
 
         val trackEventRequest = UrlRequest(BASE_URL, HttpMethod.Get, null, shouldRetryOnFail = true)
@@ -188,20 +188,20 @@ class RecommendationNetworkClientSmokeTest {
             respond(
                 ByteReadChannel(""),
                 status = HttpStatusCode.InternalServerError,
-                headers = headersOf("Content-Type", "application/json")
+                headers = headersOf("Content-Type", "application/json"),
             )
         }
 
         val genericNetworkClient = GenericNetworkClient(
             HttpClient(mockHttpEngine) { install(HttpRequestRetry) },
-            mock(MockMode.autofill)
+            mock(MockMode.autofill),
         )
         val contactTokenRefresher = ContactTokenRefresher(
             networkClient = genericNetworkClient,
             requestContext = mockRequestContext,
             urlFactory = mockUrlFactory,
             json = JsonUtil.json,
-            sdkLogger = mock(MockMode.autofill)
+            sdkLogger = mock(MockMode.autofill),
         )
         val recommendationNetworkClient = RecommendationNetworkClient(
             genericNetworkClient,
@@ -209,7 +209,7 @@ class RecommendationNetworkClientSmokeTest {
             mockRequestContext,
             mockUserAgentProvider,
             contactTokenRefresher,
-            sdkLogger = mock(MockMode.autofill)
+            sdkLogger = mock(MockMode.autofill),
         )
 
         val recommendationEventRequest = UrlRequest(BASE_URL, HttpMethod.Get, null, shouldRetryOnFail = false)

@@ -33,7 +33,7 @@ internal class PushClient(
     private val applicationScope: CoroutineScope,
     private val eventsDao: EventsDaoApi,
     private val json: Json,
-    private val sdkLogger: Logger
+    private val sdkLogger: Logger,
 ) : EventBasedClientApi {
 
     override suspend fun register() {
@@ -51,15 +51,15 @@ internal class PushClient(
                     sdkLogger.debug("PushClient - consumePushEvents")
                     val response = createRequest(sdkEvent).let { request ->
                         ecClient.send(
-                            request
+                            request,
                         )
                     }
                     response.onSuccess {
                         sdkEventManager.emitEvent(
                             SdkEvent.Internal.Sdk.Answer.Response(
                                 originId = sdkEvent.id,
-                                response
-                            )
+                                response,
+                            ),
                         )
                         sdkEvent.ack(eventsDao, sdkLogger)
                     }
@@ -80,34 +80,32 @@ internal class PushClient(
             sdkEventManager.emitEvent(
                 SdkEvent.Internal.Sdk.Answer.Response(
                     originId = sdkEvent.id,
-                    Result.failure<Exception>(exception)
-                )
+                    Result.failure<Exception>(exception),
+                ),
             )
 
             clientExceptionHandler.handleException(
                 exception,
                 "PushClient - consumePushEvents",
-                sdkEvent
+                sdkEvent,
             )
         }
     }
 
-    private suspend fun createRequest(sdkEvent: OnlineSdkEvent): UrlRequest {
-        return when (sdkEvent) {
-            is SdkEvent.Internal.Sdk.RegisterPushToken -> {
-                val url = urlFactory.create(ECUrlType.PushToken)
-                val pushToken = sdkEvent.pushToken
-                val body = json.encodeToString(PushToken(pushToken))
-                UrlRequest(url, HttpMethod.Put, body)
-            }
-
-            is SdkEvent.Internal.Sdk.ClearPushToken -> {
-                sdkEvent.targetUrl?.let {
-                    UrlRequest(it, HttpMethod.Delete)
-                } ?: throw MissingEventUrlException()
-            }
-
-            else -> throw IllegalArgumentException("Unsupported event type: $sdkEvent")
+    private suspend fun createRequest(sdkEvent: OnlineSdkEvent): UrlRequest = when (sdkEvent) {
+        is SdkEvent.Internal.Sdk.RegisterPushToken -> {
+            val url = urlFactory.create(ECUrlType.PushToken)
+            val pushToken = sdkEvent.pushToken
+            val body = json.encodeToString(PushToken(pushToken))
+            UrlRequest(url, HttpMethod.Put, body)
         }
+
+        is SdkEvent.Internal.Sdk.ClearPushToken -> {
+            sdkEvent.targetUrl?.let {
+                UrlRequest(it, HttpMethod.Delete)
+            } ?: throw MissingEventUrlException()
+        }
+
+        else -> throw IllegalArgumentException("Unsupported event type: $sdkEvent")
     }
 }

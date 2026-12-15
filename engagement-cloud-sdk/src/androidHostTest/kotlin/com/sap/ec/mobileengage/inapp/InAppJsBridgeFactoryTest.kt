@@ -25,15 +25,15 @@ class InAppJsBridgeFactoryTest {
             mockActionFactory,
             JsonUtil.json,
             TestScope(StandardTestDispatcher()),
-            mockk(relaxed = true)
+            mockk(relaxed = true),
         )
 
         inAppJsBridgeProvider.create(
             InAppJsBridgeData(
                 DISMISS_ID,
                 TRACKING_INFO,
-                InAppType.INLINE
-            )
+                InAppType.INLINE,
+            ),
         )::class.java shouldBe InAppJsBridge::class.java
     }
 }

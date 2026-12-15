@@ -16,7 +16,7 @@ class JsEmbeddedMessagingTests {
     private companion object {
         val CATEGORIES = listOf(
             Category("1", "Category 1"),
-            Category("2", "Category 2")
+            Category("2", "Category 2"),
         )
         val jsMessageCategories = CATEGORIES.map {
             JSApiMessageCategory(it.id, it.text)

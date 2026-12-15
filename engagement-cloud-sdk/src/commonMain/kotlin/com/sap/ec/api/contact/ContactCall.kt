@@ -8,17 +8,12 @@ internal sealed interface ContactCall {
     data class LinkContact(val contactFieldValue: String) : ContactCall
 
     @Serializable
-    data class LinkAuthenticatedContact(val openIdToken: String) :
-        ContactCall
+    data class LinkAuthenticatedContact(val openIdToken: String) : ContactCall
 
     @Serializable
     data class UnlinkContact(val applicationCode: String?) : ContactCall {
-        override fun equals(other: Any?): Boolean {
-            return other is UnlinkContact
-        }
+        override fun equals(other: Any?): Boolean = other is UnlinkContact
 
-        override fun hashCode(): Int {
-            return this::class.hashCode()
-        }
+        override fun hashCode(): Int = this::class.hashCode()
     }
 }

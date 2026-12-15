@@ -114,20 +114,18 @@ class RemoteConfigClientTests {
         resetAnswers()
     }
 
-    private fun createClient(applicationsScope: CoroutineScope): RemoteConfigClient {
-        return RemoteConfigClient(
-            mockNetworkClient,
-            mockClientExceptionHandler,
-            mockUrlFactory,
-            mockSdkEventManager,
-            mockRemoteConfigResponseHandler,
-            applicationsScope,
-            mockEventsDao,
-            mockCrypto,
-            JsonUtil.json,
-            mockSdkLogger
-        )
-    }
+    private fun createClient(applicationsScope: CoroutineScope): RemoteConfigClient = RemoteConfigClient(
+        mockNetworkClient,
+        mockClientExceptionHandler,
+        mockUrlFactory,
+        mockSdkEventManager,
+        mockRemoteConfigResponseHandler,
+        applicationsScope,
+        mockEventsDao,
+        mockCrypto,
+        JsonUtil.json,
+        mockSdkLogger,
+    )
 
     @Test
     fun testConsumer_shouldCall_responseHandler_withAppCodeBasedRemoteConfig() = runTest {
@@ -139,7 +137,7 @@ class RemoteConfigClientTests {
             configSignatureRequest,
             HttpStatusCode.OK,
             Headers.Empty,
-            CONFIG_SIGNATURE_RESULT
+            CONFIG_SIGNATURE_RESULT,
         )
         everySuspend { mockUrlFactory.create(ECUrlType.RemoteConfig) } returns configUrl
         everySuspend {
@@ -148,7 +146,7 @@ class RemoteConfigClientTests {
         everySuspend { mockNetworkClient.send(configRequest) } returns Result.success(configResponse)
         everySuspend {
             mockNetworkClient.send(
-                configSignatureRequest
+                configSignatureRequest,
             )
         } returns Result.success(configSignatureResponse)
         everySuspend { mockCrypto.verify(any(), any()) } returns true
@@ -182,7 +180,7 @@ class RemoteConfigClientTests {
             configSignatureRequest,
             HttpStatusCode.OK,
             Headers.Empty,
-            CONFIG_SIGNATURE_RESULT
+            CONFIG_SIGNATURE_RESULT,
         )
 
         everySuspend { mockUrlFactory.create(ECUrlType.GlobalRemoteConfig) } returns configUrl
@@ -192,7 +190,7 @@ class RemoteConfigClientTests {
         everySuspend { mockNetworkClient.send(configRequest) } returns Result.success(configResponse)
         everySuspend {
             mockNetworkClient.send(
-                configSignatureRequest
+                configSignatureRequest,
             )
         } returns Result.success(configSignatureResponse)
         everySuspend { mockCrypto.verify(any(), any()) } returns true
@@ -226,7 +224,7 @@ class RemoteConfigClientTests {
             configSignatureRequest,
             HttpStatusCode.OK,
             Headers.Empty,
-            CONFIG_SIGNATURE_RESULT
+            CONFIG_SIGNATURE_RESULT,
         )
 
         everySuspend { mockUrlFactory.create(ECUrlType.RemoteConfig) } returns configUrl
@@ -236,14 +234,14 @@ class RemoteConfigClientTests {
         everySuspend { mockNetworkClient.send(configRequest) } returns Result.success(configResponse)
         everySuspend {
             mockNetworkClient.send(
-                configSignatureRequest
+                configSignatureRequest,
             )
         } returns Result.success(configSignatureResponse)
         everySuspend { mockCrypto.verify(any(), any()) } returns false
         val eventSlot = Capture.slot<SdkEvent.Internal.Sdk.Answer.Response<Response>>()
         everySuspend {
             mockSdkEventManager.emitEvent(
-                capture(eventSlot)
+                capture(eventSlot),
             )
         } calls {
             sdkEvents.emit(it.args[0] as SdkEvent)
@@ -275,70 +273,69 @@ class RemoteConfigClientTests {
     }
 
     @Test
-    fun testConsumer_shouldNotCall_responseHandler_butAckEvent_andNotReemitEvent_whenConfigIsNotFound() =
-        runTest {
-            createClient(backgroundScope).register()
+    fun testConsumer_shouldNotCall_responseHandler_butAckEvent_andNotReemitEvent_whenConfigIsNotFound() = runTest {
+        createClient(backgroundScope).register()
 
-            val configResponse =
-                Response(configRequest, HttpStatusCode.NotFound, Headers.Empty, CONFIG_RESULT)
-            val configSignatureResponse = Response(
+        val configResponse =
+            Response(configRequest, HttpStatusCode.NotFound, Headers.Empty, CONFIG_RESULT)
+        val configSignatureResponse = Response(
+            configSignatureRequest,
+            HttpStatusCode.OK,
+            Headers.Empty,
+            CONFIG_SIGNATURE_RESULT,
+        )
+
+        everySuspend { mockUrlFactory.create(ECUrlType.RemoteConfig) } returns configUrl
+        everySuspend {
+            mockUrlFactory.create(
+                ECUrlType.RemoteConfigSignature,
+            )
+        } returns configSignatureUrl
+        val exception = SdkException.FailedRequestException(
+            configResponse,
+        )
+        everySuspend { mockNetworkClient.send(configRequest) } returns Result.failure(
+            exception,
+        )
+        everySuspend {
+            mockNetworkClient.send(
                 configSignatureRequest,
-                HttpStatusCode.OK,
-                Headers.Empty,
-                CONFIG_SIGNATURE_RESULT
             )
+        } returns Result.success(configSignatureResponse)
 
-            everySuspend { mockUrlFactory.create(ECUrlType.RemoteConfig) } returns configUrl
-            everySuspend {
-                mockUrlFactory.create(
-                    ECUrlType.RemoteConfigSignature
-                )
-            } returns configSignatureUrl
-            val exception = SdkException.FailedRequestException(
-                configResponse
-            )
-            everySuspend { mockNetworkClient.send(configRequest) } returns Result.failure(
-                exception
-            )
-            everySuspend {
-                mockNetworkClient.send(
-                    configSignatureRequest
-                )
-            } returns Result.success(configSignatureResponse)
+        val appCodeBasedRemoteConfigEvent =
+            SdkEvent.Internal.Sdk.ApplyAppCodeBasedRemoteConfig()
 
-            val appCodeBasedRemoteConfigEvent =
-                SdkEvent.Internal.Sdk.ApplyAppCodeBasedRemoteConfig()
-
-            val responseEvents = backgroundScope.async {
-                sdkEvents.filterIsInstance(SdkEvent.Internal.Sdk.Answer.Response::class).take(1)
-                    .toList()
-            }
-
-            onlineEvents.emit(appCodeBasedRemoteConfigEvent)
-            advanceUntilIdle()
-
-            responseEvents.await().size shouldBe 1
-
-            verifySuspend(VerifyMode.exactly(0)) { mockRemoteConfigResponseHandler.handle(any()) }
-            verifySuspend(VerifyMode.exactly(1)) {
-                mockClientExceptionHandler.handleException(
-                    exception,
-                    any(),
-                    appCodeBasedRemoteConfigEvent
-                )
-            }
-            verifySuspend {
-                mockSdkEventManager.emitEvent(
-                    SdkEvent.Internal.Sdk.Answer.Response(
-                        appCodeBasedRemoteConfigEvent.id,
-                        Result.success(Unit)
-                    )
-                )
-            }
-            verifySuspend(VerifyMode.exactly(0)) {
-                mockSdkEventManager.emitEvent(appCodeBasedRemoteConfigEvent)
-            }
+        val responseEvents = backgroundScope.async {
+            sdkEvents.filterIsInstance(SdkEvent.Internal.Sdk.Answer.Response::class).take(1)
+                .toList()
         }
+
+        onlineEvents.emit(appCodeBasedRemoteConfigEvent)
+        advanceUntilIdle()
+
+        responseEvents.await().size shouldBe 1
+
+        verifySuspend(VerifyMode.exactly(0)) { mockRemoteConfigResponseHandler.handle(any()) }
+        verifySuspend(VerifyMode.exactly(1)) {
+            mockClientExceptionHandler.handleException(
+                exception,
+                any(),
+                appCodeBasedRemoteConfigEvent,
+            )
+        }
+        verifySuspend {
+            mockSdkEventManager.emitEvent(
+                SdkEvent.Internal.Sdk.Answer.Response(
+                    appCodeBasedRemoteConfigEvent.id,
+                    Result.success(Unit),
+                ),
+            )
+        }
+        verifySuspend(VerifyMode.exactly(0)) {
+            mockSdkEventManager.emitEvent(appCodeBasedRemoteConfigEvent)
+        }
+    }
 
     @Test
     fun testConsumer_shouldNotCall_responseHandler_butAckEvent_whenSignatureIsNotFound() = runTest {
@@ -350,20 +347,20 @@ class RemoteConfigClientTests {
             configSignatureRequest,
             HttpStatusCode.NotFound,
             Headers.Empty,
-            CONFIG_SIGNATURE_RESULT
+            CONFIG_SIGNATURE_RESULT,
         )
 
         everySuspend { mockUrlFactory.create(ECUrlType.RemoteConfig) } returns configUrl
         everySuspend {
             mockUrlFactory.create(
-                ECUrlType.RemoteConfigSignature
+                ECUrlType.RemoteConfigSignature,
             )
         } returns configSignatureUrl
         everySuspend { mockNetworkClient.send(configRequest) } returns Result.success(configResponse)
         val exception = SdkException.FailedRequestException(configSignatureResponse)
         everySuspend {
             mockNetworkClient.send(
-                configSignatureRequest
+                configSignatureRequest,
             )
         } returns Result.failure(exception)
 
@@ -383,121 +380,119 @@ class RemoteConfigClientTests {
             mockClientExceptionHandler.handleException(
                 exception,
                 any(),
-                appCodeBasedRemoteConfigEvent
+                appCodeBasedRemoteConfigEvent,
             )
         }
     }
 
     @Test
-    fun testConsumer_shouldNotCall_responseHandler_butAckEvent_andNotReemitEvent_whenConfigAndSignatureAreNotFound() =
-        runTest {
-            createClient(backgroundScope).register()
+    fun testConsumer_shouldNotCall_responseHandler_butAckEvent_andNotReemitEvent_whenConfigAndSignatureAreNotFound() = runTest {
+        createClient(backgroundScope).register()
 
-            val configResponse =
-                Response(configRequest, HttpStatusCode.NotFound, Headers.Empty, CONFIG_RESULT)
+        val configResponse =
+            Response(configRequest, HttpStatusCode.NotFound, Headers.Empty, CONFIG_RESULT)
 
-            everySuspend { mockUrlFactory.create(ECUrlType.RemoteConfig) } returns configUrl
-            everySuspend {
-                mockUrlFactory.create(
-                    ECUrlType.RemoteConfigSignature
-                )
-            } returns configSignatureUrl
-            val exception = SdkException.FailedRequestException(
-                configResponse
+        everySuspend { mockUrlFactory.create(ECUrlType.RemoteConfig) } returns configUrl
+        everySuspend {
+            mockUrlFactory.create(
+                ECUrlType.RemoteConfigSignature,
             )
-            everySuspend { mockNetworkClient.send(configRequest) } returns Result.failure(
-                exception
+        } returns configSignatureUrl
+        val exception = SdkException.FailedRequestException(
+            configResponse,
+        )
+        everySuspend { mockNetworkClient.send(configRequest) } returns Result.failure(
+            exception,
+        )
+        everySuspend {
+            mockNetworkClient.send(
+                configSignatureRequest,
             )
-            everySuspend {
-                mockNetworkClient.send(
-                    configSignatureRequest
-                )
-            } returns Result.failure(
-                exception
-            )
+        } returns Result.failure(
+            exception,
+        )
 
-            val appCodeBasedRemoteConfigEvent =
-                SdkEvent.Internal.Sdk.ApplyAppCodeBasedRemoteConfig()
+        val appCodeBasedRemoteConfigEvent =
+            SdkEvent.Internal.Sdk.ApplyAppCodeBasedRemoteConfig()
 
-            val responseEvents = backgroundScope.async {
-                sdkEvents.filterIsInstance(SdkEvent.Internal.Sdk.Answer.Response::class).take(1)
-                    .toList()
-            }
-
-            onlineEvents.emit(appCodeBasedRemoteConfigEvent)
-            advanceUntilIdle()
-
-            responseEvents.await().size shouldBe 1
-
-            verifySuspend(VerifyMode.exactly(0)) { mockRemoteConfigResponseHandler.handle(any()) }
-            verifySuspend(VerifyMode.exactly(1)) {
-                mockClientExceptionHandler.handleException(
-                    exception,
-                    any(),
-                    appCodeBasedRemoteConfigEvent
-                )
-            }
-            verifySuspend {
-                mockSdkEventManager.emitEvent(
-                    SdkEvent.Internal.Sdk.Answer.Response(
-                        appCodeBasedRemoteConfigEvent.id,
-                        Result.success(Unit)
-                    )
-                )
-            }
-            verifySuspend(VerifyMode.exactly(0)) {
-                mockSdkEventManager.emitEvent(appCodeBasedRemoteConfigEvent)
-            }
+        val responseEvents = backgroundScope.async {
+            sdkEvents.filterIsInstance(SdkEvent.Internal.Sdk.Answer.Response::class).take(1)
+                .toList()
         }
+
+        onlineEvents.emit(appCodeBasedRemoteConfigEvent)
+        advanceUntilIdle()
+
+        responseEvents.await().size shouldBe 1
+
+        verifySuspend(VerifyMode.exactly(0)) { mockRemoteConfigResponseHandler.handle(any()) }
+        verifySuspend(VerifyMode.exactly(1)) {
+            mockClientExceptionHandler.handleException(
+                exception,
+                any(),
+                appCodeBasedRemoteConfigEvent,
+            )
+        }
+        verifySuspend {
+            mockSdkEventManager.emitEvent(
+                SdkEvent.Internal.Sdk.Answer.Response(
+                    appCodeBasedRemoteConfigEvent.id,
+                    Result.success(Unit),
+                ),
+            )
+        }
+        verifySuspend(VerifyMode.exactly(0)) {
+            mockSdkEventManager.emitEvent(appCodeBasedRemoteConfigEvent)
+        }
+    }
 
     @Test
-    fun testConsumer_shouldNotCall_responseHandler_andCallClientExceptionHandler_whenFetchingSignatureThrows() =
-        runTest {
-            createClient(backgroundScope).register()
+    fun testConsumer_shouldNotCall_responseHandler_andCallClientExceptionHandler_whenFetchingSignatureThrows() = runTest {
+        createClient(backgroundScope).register()
 
-            val testException = Exception("Test exception")
-            val configResponse =
-                Response(configRequest, HttpStatusCode.OK, Headers.Empty, CONFIG_RESULT)
+        val testException = Exception("Test exception")
+        val configResponse =
+            Response(configRequest, HttpStatusCode.OK, Headers.Empty, CONFIG_RESULT)
 
-            everySuspend {
-                mockUrlFactory.create(ECUrlType.RemoteConfig)
-            } returns configUrl
-            everySuspend { mockNetworkClient.send(configRequest) } returns Result.success(
-                configResponse
+        everySuspend {
+            mockUrlFactory.create(ECUrlType.RemoteConfig)
+        } returns configUrl
+        everySuspend { mockNetworkClient.send(configRequest) } returns Result.success(
+            configResponse,
+        )
+        everySuspend {
+            mockUrlFactory.create(ECUrlType.RemoteConfigSignature)
+        } returns configSignatureUrl
+        everySuspend {
+            mockNetworkClient.send(
+                configSignatureRequest,
             )
-            everySuspend {
-                mockUrlFactory.create(ECUrlType.RemoteConfigSignature)
-            } returns configSignatureUrl
-            everySuspend {
-                mockNetworkClient.send(
-                    configSignatureRequest
-                )
-            } throws testException
+        } throws testException
 
-            val remoteConfigEvent = SdkEvent.Internal.Sdk.ApplyAppCodeBasedRemoteConfig(
-                id = EVENT_ID,
-                timestamp = timestamp
-            )
+        val remoteConfigEvent = SdkEvent.Internal.Sdk.ApplyAppCodeBasedRemoteConfig(
+            id = EVENT_ID,
+            timestamp = timestamp,
+        )
 
-            val responseEvents = backgroundScope.async {
-                sdkEvents.filterIsInstance(SdkEvent.Internal.Sdk.Answer.Response::class).take(1)
-                    .toList()
-            }
-
-            onlineEvents.emit(remoteConfigEvent)
-            advanceUntilIdle()
-
-            responseEvents.await().size shouldBe 1
-            verifySuspend(VerifyMode.exactly(0)) { mockCrypto.verify(any(), any()) }
-            verifySuspend(VerifyMode.exactly(0)) { mockRemoteConfigResponseHandler.handle(any()) }
-            verifySuspend {
-                mockClientExceptionHandler.handleException(
-                    any<Exception>(),
-                    "RemoteConfigClient: ConsumeRemoteConfigEvents error",
-                    remoteConfigEvent
-                )
-            }
+        val responseEvents = backgroundScope.async {
+            sdkEvents.filterIsInstance(SdkEvent.Internal.Sdk.Answer.Response::class).take(1)
+                .toList()
         }
+
+        onlineEvents.emit(remoteConfigEvent)
+        advanceUntilIdle()
+
+        responseEvents.await().size shouldBe 1
+        verifySuspend(VerifyMode.exactly(0)) { mockCrypto.verify(any(), any()) }
+        verifySuspend(VerifyMode.exactly(0)) { mockRemoteConfigResponseHandler.handle(any()) }
+        verifySuspend {
+            mockClientExceptionHandler.handleException(
+                any<Exception>(),
+                "RemoteConfigClient: ConsumeRemoteConfigEvents error",
+                remoteConfigEvent,
+            )
+        }
+    }
 
     @Test
     fun testConsumer_should_reEmit_events_on_network_error() = runTest {
@@ -513,7 +508,7 @@ class RemoteConfigClientTests {
         everySuspend { mockNetworkClient.send(any()) } returns Result.failure(testException)
         val remoteConfigEvent = SdkEvent.Internal.Sdk.ApplyAppCodeBasedRemoteConfig(
             id = EVENT_ID,
-            timestamp = timestamp
+            timestamp = timestamp,
         )
 
         val responseEvents = backgroundScope.async {
@@ -533,7 +528,7 @@ class RemoteConfigClientTests {
             mockClientExceptionHandler.handleException(
                 any<IOException>(),
                 "RemoteConfigClient: ConsumeRemoteConfigEvents error",
-                remoteConfigEvent
+                remoteConfigEvent,
             )
         }
     }
@@ -552,7 +547,7 @@ class RemoteConfigClientTests {
         everySuspend { mockNetworkClient.send(any()) } returns Result.failure(testException)
         val remoteConfigEvent = SdkEvent.Internal.Sdk.ApplyAppCodeBasedRemoteConfig(
             id = EVENT_ID,
-            timestamp = timestamp
+            timestamp = timestamp,
         )
 
         val responseEvents = backgroundScope.async {
@@ -572,7 +567,7 @@ class RemoteConfigClientTests {
             mockClientExceptionHandler.handleException(
                 any<IOException>(),
                 "RemoteConfigClient: ConsumeRemoteConfigEvents error",
-                remoteConfigEvent
+                remoteConfigEvent,
             )
         }
     }

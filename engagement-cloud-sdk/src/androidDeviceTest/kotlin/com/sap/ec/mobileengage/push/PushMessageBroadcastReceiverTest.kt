@@ -62,7 +62,8 @@ class PushMessageBroadcastReceiverTest : KoinTest {
                     }
                 }
             }
-        }""".trimIndent()
+        }
+        """.trimIndent()
 
         val SILENT_PUSH_MESSAGE_STRING = """{
         "messageId":"testMessageId",
@@ -80,7 +81,8 @@ class PushMessageBroadcastReceiverTest : KoinTest {
                     "value":1
                 }
             }
-        }""".trimIndent()
+        }
+        """.trimIndent()
         val tesMethod = NotificationMethod(COLLAPSE_ID, INIT)
         val expectedPushMessage = AndroidPushMessage(
             trackingInfo = TRACKING_INFO,
@@ -88,14 +90,14 @@ class PushMessageBroadcastReceiverTest : KoinTest {
             AndroidPlatformData(CHANNEL_ID, tesMethod),
             null,
             DisplayableData(TITLE, BODY),
-            null
+            null,
         )
         val expectedSilentPushMessage = SilentAndroidPushMessage(
             TRACKING_INFO,
             REPORTING,
             AndroidPlatformData(CHANNEL_ID, tesMethod),
             BadgeCount(BadgeCountMethod.ADD, 1),
-            actionableData = ActionableData()
+            actionableData = ActionableData(),
         )
     }
 
@@ -207,6 +209,4 @@ class PushMessageBroadcastReceiverTest : KoinTest {
 
         coVerify { listOf(mockPresenter, mockSilentPushHandler) wasNot Called }
     }
-
-
 }

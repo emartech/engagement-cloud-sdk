@@ -51,10 +51,10 @@ internal class EmbeddedMessagingClient(
         applicationScope.launch(start = CoroutineStart.UNDISPATCHED) {
             sdkEventManager.onlineSdkEvents
                 .filter {
-                    it is SdkEvent.Internal.EmbeddedMessaging.FetchBadgeCount
-                            || it is SdkEvent.Internal.EmbeddedMessaging.FetchMessages
-                            || it is SdkEvent.Internal.EmbeddedMessaging.FetchMeta
-                            || it is SdkEvent.Internal.EmbeddedMessaging.FetchNextPage
+                    it is SdkEvent.Internal.EmbeddedMessaging.FetchBadgeCount ||
+                        it is SdkEvent.Internal.EmbeddedMessaging.FetchMessages ||
+                        it is SdkEvent.Internal.EmbeddedMessaging.FetchMeta ||
+                        it is SdkEvent.Internal.EmbeddedMessaging.FetchNextPage
                 }
                 .collect {
                     try {
@@ -76,7 +76,7 @@ internal class EmbeddedMessagingClient(
                                     }.onFailure { exception ->
                                         sdkLogger.error(
                                             "Error happened while fetching Embedded Messaging Meta data",
-                                            exception
+                                            exception,
                                         )
                                         settleFailure(it, exception)
                                     }
@@ -105,7 +105,7 @@ internal class EmbeddedMessagingClient(
                 .filterIsInstance<SdkEvent.Internal.EmbeddedMessaging.UpdateTagsForMessages>()
                 .batched(
                     embeddedMessagingContext.tagUpdateBatchSize,
-                    embeddedMessagingContext.tagUpdateFrequencyCapSeconds * 1000L
+                    embeddedMessagingContext.tagUpdateFrequencyCapSeconds * 1000L,
                 )
                 .collect { tagEvents ->
                     @Suppress("UNCHECKED_CAST")
@@ -133,8 +133,7 @@ internal class EmbeddedMessagingClient(
         }
     }
 
-    private fun isEmbeddedMessagingEnabled() =
-        sdkContext.features.contains(Features.EmbeddedMessaging)
+    private fun isEmbeddedMessagingEnabled() = sdkContext.features.contains(Features.EmbeddedMessaging)
 
     private suspend fun settleFeatureDisabled(event: OnlineSdkEvent) {
         sdkLogger.debug("Embedded Messaging feature is disabled, skipping request")
@@ -146,29 +145,23 @@ internal class EmbeddedMessagingClient(
         sdkEventManager.emitEvent(
             SdkEvent.Internal.Sdk.Answer.Response(
                 event.id,
-                Result.failure<Response>(exception)
-            )
+                Result.failure<Response>(exception),
+            ),
         )
         event.ack(eventsDao, sdkLogger)
     }
 
-    private suspend fun handleSuccess(
-        event: OnlineSdkEvent,
-        response: Response
-    ) {
+    private suspend fun handleSuccess(event: OnlineSdkEvent, response: Response) {
         sdkEventManager.emitEvent(
             SdkEvent.Internal.Sdk.Answer.Response(
                 event.id,
-                Result.success(response)
-            )
+                Result.success(response),
+            ),
         )
         event.ack(eventsDao, sdkLogger)
     }
 
-    private suspend fun handleException(
-        exception: Throwable,
-        sdkEvent: OnlineSdkEvent
-    ) {
+    private suspend fun handleException(exception: Throwable, sdkEvent: OnlineSdkEvent) {
         currentCoroutineContext().ensureActive()
         if (exception is NetworkIOException) {
             sdkEventManager.emitEvent(sdkEvent)
@@ -176,13 +169,13 @@ internal class EmbeddedMessagingClient(
             sdkEventManager.emitEvent(
                 SdkEvent.Internal.Sdk.Answer.Response(
                     sdkEvent.id,
-                    Result.failure<Response>(exception)
-                )
+                    Result.failure<Response>(exception),
+                ),
             )
             clientExceptionHandler.handleException(
                 exception,
                 "exception while consuming EmbeddedMessaging events",
-                sdkEvent
+                sdkEvent,
             )
         }
     }

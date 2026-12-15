@@ -29,7 +29,9 @@ class DownloaderTests {
 
     @Test
     fun download_shouldReturn_withUrl_thatContainsTheDownloadedContent() = runTest {
-        val url = NSURL(string = "https://gist.githubusercontent.com/LasOri/9a2c4eda66ca6a31f7b5afb5e20ba4c1/raw/7d0935addb36e01861a534ef0adc79d9c8a32e53/test.txt")
+        val url = NSURL(
+            string = "https://gist.githubusercontent.com/LasOri/9a2c4eda66ca6a31f7b5afb5e20ba4c1/raw/7d0935addb36e01861a534ef0adc79d9c8a32e53/test.txt",
+        )
 
         val result = downloader.downloadFile(url)
 
@@ -39,11 +41,12 @@ class DownloaderTests {
     @Suppress("CAST_NEVER_SUCCEEDS")
     @Test
     fun download_shouldReturn_withData_thatContainsTheDownloadedContent() = runTest {
-        val url = NSURL(string = "https://gist.githubusercontent.com/LasOri/9a2c4eda66ca6a31f7b5afb5e20ba4c1/raw/7d0935addb36e01861a534ef0adc79d9c8a32e53/test.txt")
+        val url = NSURL(
+            string = "https://gist.githubusercontent.com/LasOri/9a2c4eda66ca6a31f7b5afb5e20ba4c1/raw/7d0935addb36e01861a534ef0adc79d9c8a32e53/test.txt",
+        )
 
         val result = downloader.downloadData(url)
 
         result shouldBe ("TEST" as NSString).dataUsingEncoding(NSUTF8StringEncoding)
     }
-
 }

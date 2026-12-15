@@ -15,10 +15,7 @@ import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
 
 @OptIn(ExperimentalEncodingApi::class)
-internal class Crypto(
-    private val logger: Logger,
-    private val publicKey: String
-) : CryptoApi {
+internal class Crypto(private val logger: Logger, private val publicKey: String) : CryptoApi {
     private companion object {
         const val SECRET_START_INDEX = 0
         const val SECRET_END_INDEX = 32
@@ -30,9 +27,7 @@ internal class Crypto(
     private val ecdsaProvider = CryptographyProvider.Default.get(ECDSA)
 
 
-    override suspend fun hash(value: String): String {
-        return Base64.encode(sha256Hasher.hash(value.encodeToByteArray()))
-    }
+    override suspend fun hash(value: String): String = Base64.encode(sha256Hasher.hash(value.encodeToByteArray()))
 
     override suspend fun verify(message: String, signatureStr: String): Boolean {
         val decodedKey = ecdsaProvider.publicKeyDecoder(EC.Curve.P256)
@@ -55,7 +50,7 @@ internal class Crypto(
         return verifier
             .tryVerifySignature(
                 message.encodeToByteArray(),
-                signature
+                signature,
             )
     }
 
@@ -102,12 +97,11 @@ internal class Crypto(
 
 
     override suspend fun encrypt(value: String, secret: String): String {
-
         val key = hasher.hash(secret.encodeToByteArray())
         val decodedKey: AES.GCM.Key =
             aesGcm.keyDecoder().decodeFromByteArray(
                 AES.Key.Format.RAW,
-                key.copyOfRange(SECRET_START_INDEX, SECRET_END_INDEX)
+                key.copyOfRange(SECRET_START_INDEX, SECRET_END_INDEX),
             )
 
         val encryptedValue = decodedKey.cipher().encrypt(value.encodeToByteArray())
@@ -122,7 +116,7 @@ internal class Crypto(
                 aesGcm.keyDecoder()
                     .decodeFromByteArray(
                         AES.Key.Format.RAW,
-                        key.copyOfRange(SECRET_START_INDEX, SECRET_END_INDEX)
+                        key.copyOfRange(SECRET_START_INDEX, SECRET_END_INDEX),
                     )
 
             decodedKey.cipher().decrypt(Base64.decode(encryptedValue))
@@ -132,5 +126,4 @@ internal class Crypto(
 
         return decrypted.decodeToString()
     }
-
 }

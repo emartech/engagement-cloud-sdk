@@ -16,7 +16,10 @@ interface IosRecommendationApi {
         RecommendationApiNotReadyException::class,
         MissingRecommendationConfigurationException::class,
         InvalidRecommendationConfigurationException::class,
-        RecommendationRequestFailedException::class
+        RecommendationRequestFailedException::class,
     )
-    suspend fun requestRecommendation(recommendationOptions: RecommendationOptions, contextEvent: TrackedRecommendationEvent? = null): RecommendationResult
+    suspend fun requestRecommendation(
+        recommendationOptions: RecommendationOptions,
+        contextEvent: TrackedRecommendationEvent? = null,
+    ): RecommendationResult
 }

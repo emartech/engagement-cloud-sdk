@@ -25,7 +25,7 @@ class RegisterWatchdogsStateTests {
         registerWatchDogsState = RegisterWatchdogsState(
             lifecycleWatchDog,
             connectionWatchDog,
-            SdkLogger("TestLoggerName", mock(MockMode.autofill), logConfigHolder = mock())
+            SdkLogger("TestLoggerName", mock(MockMode.autofill), logConfigHolder = mock()),
         )
     }
 
@@ -48,7 +48,7 @@ class RegisterWatchdogsStateTests {
     @Test
     fun testActive_should_return_failureResult_ifRegistrationFails() = runTest {
         val testException = Exception("failure")
-        everySuspend { lifecycleWatchDog.register() }  throws testException
+        everySuspend { lifecycleWatchDog.register() } throws testException
         everySuspend { connectionWatchDog.register() } returns Unit
 
         registerWatchDogsState.active() shouldBe Result.failure(testException)

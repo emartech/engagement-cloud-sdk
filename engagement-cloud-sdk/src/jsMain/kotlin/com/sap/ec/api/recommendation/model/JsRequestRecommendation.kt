@@ -24,7 +24,7 @@ enum class JsRecommendationLogic {
     POPULAR,
     SEARCH,
     PERSONAL,
-    HOME
+    HOME,
 }
 
 @JsExport
@@ -38,12 +38,12 @@ interface JsRecommendationFilter {
 
 enum class JsFilterType {
     INCLUDE,
-    EXCLUDE
+    EXCLUDE,
 }
 
 enum class JsComparisonType {
     IS,
     IN,
     HAS,
-    OVERLAPS
+    OVERLAPS,
 }

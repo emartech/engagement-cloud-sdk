@@ -57,7 +57,7 @@ class LegacySDKMigrationStateTests {
             requestContext = mockRequestContext,
             sdkContext = mockSdkContext,
             stringStorage = fakeStringStorage,
-            sdkLogger = mockLogger
+            sdkLogger = mockLogger,
         )
     }
 
@@ -146,7 +146,7 @@ class LegacySDKMigrationStateTests {
     fun active_shouldMigrateClientId_fromIndexedDB() = runTest {
         setupLegacyDatabase(
             "browserIds" to """{"$TEST_APP_CODE":"$TEST_CLIENT_ID"}""",
-            "emarsysApplicationCode" to TEST_APP_CODE
+            "emarsysApplicationCode" to TEST_APP_CODE,
         )
 
         migrationState.active()
@@ -198,7 +198,7 @@ class LegacySDKMigrationStateTests {
             "contactToken" to TEST_CONTACT_TOKEN,
             "refreshToken" to TEST_REFRESH_TOKEN,
             "xClientState" to TEST_CLIENT_STATE,
-            "pushToken" to TEST_PUSH_TOKEN
+            "pushToken" to TEST_PUSH_TOKEN,
         )
 
         migrationState.active()
@@ -233,7 +233,7 @@ class LegacySDKMigrationStateTests {
     fun active_shouldNotSetClientId_whenAppCodeNotInBrowserIds() = runTest {
         setupLegacyDatabase(
             "browserIds" to """{"OTHER_CODE":"other_client_id"}""",
-            "emarsysApplicationCode" to TEST_APP_CODE
+            "emarsysApplicationCode" to TEST_APP_CODE,
         )
 
         migrationState.active()
@@ -266,14 +266,13 @@ class LegacySDKMigrationStateTests {
         }
     }
 
-    private suspend fun putValue(db: IDBDatabase, key: String, value: String): Unit =
-        suspendCoroutine { cont ->
-            val transaction = db.transaction(arrayOf(STORE_KEY_VALUE), IDBTransactionMode.readwrite)
-            val store = transaction.objectStore(STORE_KEY_VALUE)
-            store.put(js("{ key: key, value: value }"))
-            transaction.oncomplete = EventHandler { cont.resume(Unit) }
-            transaction.onerror = EventHandler { cont.resume(Unit) }
-        }
+    private suspend fun putValue(db: IDBDatabase, key: String, value: String): Unit = suspendCoroutine { cont ->
+        val transaction = db.transaction(arrayOf(STORE_KEY_VALUE), IDBTransactionMode.readwrite)
+        val store = transaction.objectStore(STORE_KEY_VALUE)
+        store.put(js("{ key: key, value: value }"))
+        transaction.oncomplete = EventHandler { cont.resume(Unit) }
+        transaction.onerror = EventHandler { cont.resume(Unit) }
+    }
 
     private suspend fun deleteLegacyDatabase(): Unit = suspendCoroutine { cont ->
         val request = indexedDB.deleteDatabase(LEGACY_DB_NAME)

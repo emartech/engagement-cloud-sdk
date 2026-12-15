@@ -8,7 +8,10 @@ import androidx.compose.ui.graphics.Brush
 internal interface Effect {
     val animationSpec: InfiniteRepeatableSpec<Float>?
 
-    fun brush(@FloatRange(from = 0.0, to = 1.0) progress: Float, size: Size): Brush
+    fun brush(
+        @FloatRange(from = 0.0, to = 1.0) progress: Float,
+        size: Size,
+    ): Brush
 
     @FloatRange(from = 0.0, to = 1.0)
     fun alpha(progress: Float): Float

@@ -38,7 +38,7 @@ class AndroidPermissionHandlerTests {
         mockCurrentActivityWatchdog = mockk<TransitionSafeCurrentActivityWatchdog>()
         androidPermissionHandler = AndroidPermissionHandler(
             mockContext,
-            mockCurrentActivityWatchdog
+            mockCurrentActivityWatchdog,
         )
     }
 
@@ -58,55 +58,53 @@ class AndroidPermissionHandlerTests {
     }
 
     @Test
-    fun requestPushPermission_shouldNoRequestPermission_whenAndroidVersionIsAtLeastTiramisu_andPermissionIsAlreadyGranted() =
-        runTest {
-            every { AndroidVersionUtils.isTiramisuOrAbove } returns true
-            every {
-                ContextCompat.checkSelfPermission(
-                    mockContext,
-                    Manifest.permission.POST_NOTIFICATIONS
-                )
-            } returns PackageManager.PERMISSION_GRANTED
+    fun requestPushPermission_shouldNoRequestPermission_whenAndroidVersionIsAtLeastTiramisu_andPermissionIsAlreadyGranted() = runTest {
+        every { AndroidVersionUtils.isTiramisuOrAbove } returns true
+        every {
+            ContextCompat.checkSelfPermission(
+                mockContext,
+                Manifest.permission.POST_NOTIFICATIONS,
+            )
+        } returns PackageManager.PERMISSION_GRANTED
 
-            androidPermissionHandler.requestPushPermission()
+        androidPermissionHandler.requestPushPermission()
 
-            verify {
-                ContextCompat.checkSelfPermission(
-                    mockContext,
-                    Manifest.permission.POST_NOTIFICATIONS
-                )
-            }
-            verify(exactly = 0) { ActivityCompat.requestPermissions(any(), any(), any()) }
+        verify {
+            ContextCompat.checkSelfPermission(
+                mockContext,
+                Manifest.permission.POST_NOTIFICATIONS,
+            )
         }
+        verify(exactly = 0) { ActivityCompat.requestPermissions(any(), any(), any()) }
+    }
 
     @Test
-    fun requestPushPermission_shouldRequestPermission_whenAndroidVersionIsAtLeastTiramisu_andPermissionIsNotGranted() =
-        runTest {
-            every { AndroidVersionUtils.isTiramisuOrAbove } returns true
-            every {
-                ContextCompat.checkSelfPermission(
-                    mockContext,
-                    Manifest.permission.POST_NOTIFICATIONS
-                )
-            } returns PackageManager.PERMISSION_DENIED
-            every { ActivityCompat.requestPermissions(any(), any(), any()) } returns Unit
-            val mockActivity = mockk<Activity>()
-            coEvery { mockCurrentActivityWatchdog.waitForActivity() } returns mockActivity
+    fun requestPushPermission_shouldRequestPermission_whenAndroidVersionIsAtLeastTiramisu_andPermissionIsNotGranted() = runTest {
+        every { AndroidVersionUtils.isTiramisuOrAbove } returns true
+        every {
+            ContextCompat.checkSelfPermission(
+                mockContext,
+                Manifest.permission.POST_NOTIFICATIONS,
+            )
+        } returns PackageManager.PERMISSION_DENIED
+        every { ActivityCompat.requestPermissions(any(), any(), any()) } returns Unit
+        val mockActivity = mockk<Activity>()
+        coEvery { mockCurrentActivityWatchdog.waitForActivity() } returns mockActivity
 
-            androidPermissionHandler.requestPushPermission()
+        androidPermissionHandler.requestPushPermission()
 
-            verify {
-                ContextCompat.checkSelfPermission(
-                    mockContext,
-                    Manifest.permission.POST_NOTIFICATIONS
-                )
-            }
-            verify {
-                ActivityCompat.requestPermissions(
-                    mockActivity,
-                    arrayOf(Manifest.permission.POST_NOTIFICATIONS),
-                    PERMISSION_REQUEST_CODE
-                )
-            }
+        verify {
+            ContextCompat.checkSelfPermission(
+                mockContext,
+                Manifest.permission.POST_NOTIFICATIONS,
+            )
         }
+        verify {
+            ActivityCompat.requestPermissions(
+                mockActivity,
+                arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                PERMISSION_REQUEST_CODE,
+            )
+        }
+    }
 }

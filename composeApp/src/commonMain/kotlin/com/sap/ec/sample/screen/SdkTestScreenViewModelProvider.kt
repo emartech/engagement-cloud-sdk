@@ -5,6 +5,4 @@ import androidx.compose.runtime.remember
 
 
 @Composable
-fun getSdkTestScreenViewModel(): SdkTestScreenViewModel {
-    return remember { SdkTestScreenViewModel() }
-}
+fun getSdkTestScreenViewModel(): SdkTestScreenViewModel = remember { SdkTestScreenViewModel() }

@@ -17,39 +17,36 @@ import platform.WebKit.WKWebViewConfiguration
 
 internal class IosWebViewFactory(
     private val mainDispatcher: CoroutineDispatcher,
-    private val inAppJsBridgeFactory: Factory<InAppJsBridgeData, InAppJsBridge>
+    private val inAppJsBridgeFactory: Factory<InAppJsBridgeData, InAppJsBridge>,
 ) : IosWebViewFactoryApi {
 
     @OptIn(ExperimentalForeignApi::class)
-    override suspend fun create(
-        dismissId: String,
-        trackingInfo: String,
-        inAppType: InAppType
-    ): WKWebView {
-        return withContext(mainDispatcher) {
-            val inAppJsBridge = inAppJsBridgeFactory.create(
-                InAppJsBridgeData(
-                    dismissId = dismissId,
-                    trackingInfo = trackingInfo,
-                    inAppType = inAppType
-                )
-            )
-            val webView =
-                WKWebView(CGRectZero.readValue(), WKWebViewConfiguration().apply {
+    override suspend fun create(dismissId: String, trackingInfo: String, inAppType: InAppType): WKWebView = withContext(mainDispatcher) {
+        val inAppJsBridge = inAppJsBridgeFactory.create(
+            InAppJsBridgeData(
+                dismissId = dismissId,
+                trackingInfo = trackingInfo,
+                inAppType = inAppType,
+            ),
+        )
+        val webView =
+            WKWebView(
+                CGRectZero.readValue(),
+                WKWebViewConfiguration().apply {
                     userContentController = inAppJsBridge.registerContentController()
                     setProcessPool(WKProcessPool())
-                })
-            webView.setBackgroundColor(UIColor.clearColor)
-            webView.setOpaque(false)
-            webView.scrollView.setBackgroundColor(UIColor.clearColor)
-            if (inAppType != InAppType.EMBEDDED_MESSAGING) {
-                webView.scrollView.setScrollEnabled(false)
-            }
-            webView.scrollView.setBounces(false)
-            webView.scrollView.setBouncesZoom(false)
-            webView.scrollView.contentInsetAdjustmentBehavior =
-                UIScrollViewContentInsetAdjustmentBehavior.UIScrollViewContentInsetAdjustmentNever
-            webView
+                },
+            )
+        webView.setBackgroundColor(UIColor.clearColor)
+        webView.setOpaque(false)
+        webView.scrollView.setBackgroundColor(UIColor.clearColor)
+        if (inAppType != InAppType.EMBEDDED_MESSAGING) {
+            webView.scrollView.setScrollEnabled(false)
         }
+        webView.scrollView.setBounces(false)
+        webView.scrollView.setBouncesZoom(false)
+        webView.scrollView.contentInsetAdjustmentBehavior =
+            UIScrollViewContentInsetAdjustmentBehavior.UIScrollViewContentInsetAdjustmentNever
+        webView
     }
 }

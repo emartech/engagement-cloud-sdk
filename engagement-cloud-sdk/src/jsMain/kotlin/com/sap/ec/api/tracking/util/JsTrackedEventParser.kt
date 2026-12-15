@@ -18,9 +18,8 @@ internal inline fun <reified ValidationData : JsEventValidationData, JSTrackedEv
 }
 
 @OptIn(ExperimentalSerializationApi::class)
-internal fun parseAttributesMap(attributes: dynamic): Map<String, String> =
-    try {
-        JsonUtil.json.decodeFromDynamic<Map<String, String>>(attributes)
-    } catch (e: Exception) {
-        throw IllegalArgumentException("Failed to parse attributes map.", e)
-    }
+internal fun parseAttributesMap(attributes: dynamic): Map<String, String> = try {
+    JsonUtil.json.decodeFromDynamic<Map<String, String>>(attributes)
+} catch (e: Exception) {
+    throw IllegalArgumentException("Failed to parse attributes map.", e)
+}

@@ -14,40 +14,36 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
-internal class SharedPreferenceCrypto(
-    private val sdkLogger: Logger
-) {
+internal class SharedPreferenceCrypto(private val sdkLogger: Logger) {
     companion object {
         const val KEYSTORE_ALIAS = "emarsys_sdk_key_shared_pref_key_v3"
     }
 
     private var secretKey: SecretKey = getOrCreateSecretKey()
 
-    suspend fun decrypt(value: String): String? {
-        return try {
-            val ivBytes = Base64.decode(value.substring(0, 16), Base64.DEFAULT)
-            val encryptedBytes = Base64.decode(value.substring(16), Base64.DEFAULT)
+    suspend fun decrypt(value: String): String? = try {
+        val ivBytes = Base64.decode(value.substring(0, 16), Base64.DEFAULT)
+        val encryptedBytes = Base64.decode(value.substring(16), Base64.DEFAULT)
 
-            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-            cipher.init(Cipher.DECRYPT_MODE, secretKey, GCMParameterSpec(128, ivBytes))
-            val decrypted = cipher.doFinal(encryptedBytes)
-            String(decrypted)
-        } catch (exception: GeneralSecurityException) {
-            logCryptoError(value, exception)
-            secretKey = createSecretKey()
-            null
-        } catch (exception: IllegalArgumentException) {
-            logCryptoError(value, exception)
-            if (exception.message?.contains("bad base-64") == true) {
-                value
-            } else {
-                null
-            }
-        } catch (exception: Exception) {
-            currentCoroutineContext().ensureActive()
-            logCryptoError(value, exception)
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.DECRYPT_MODE, secretKey, GCMParameterSpec(128, ivBytes))
+        val decrypted = cipher.doFinal(encryptedBytes)
+        String(decrypted)
+    } catch (exception: GeneralSecurityException) {
+        logCryptoError(value, exception)
+        secretKey = createSecretKey()
+        null
+    } catch (exception: IllegalArgumentException) {
+        logCryptoError(value, exception)
+        if (exception.message?.contains("bad base-64") == true) {
+            value
+        } else {
             null
         }
+    } catch (exception: Exception) {
+        currentCoroutineContext().ensureActive()
+        logCryptoError(value, exception)
+        null
     }
 
     private fun getOrCreateSecretKey(): SecretKey {
@@ -66,7 +62,7 @@ internal class SharedPreferenceCrypto(
             KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES)
         val keyGenParameterSpec = KeyGenParameterSpec.Builder(
             KEYSTORE_ALIAS,
-            KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
+            KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT,
         )
             .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
             .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)

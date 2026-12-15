@@ -31,7 +31,7 @@ class PushToInAppHandlerTests {
             dismissId = ID,
             type = InAppType.OVERLAY,
             trackingInfo = TRACKING_INFO,
-            content = CONTENT
+            content = CONTENT,
         )
     }
 
@@ -49,16 +49,15 @@ class PushToInAppHandlerTests {
         pushToInAppHandler = PushToInAppHandler(
             mockInAppDownLoader,
             mockLogger,
-            mockSdkEventManager
+            mockSdkEventManager,
         )
-
     }
 
     @Test
     fun handle_shouldCall_downLoad_andEmitPresentEvent_ifDownload_succeeds() = runTest {
         val eventSlot = Capture.slot<SdkEvent.Internal.InApp.Present>()
         everySuspend { mockInAppDownLoader.download(URL) } returns INAPP_MESSAGE
-        everySuspend { mockSdkEventManager.emitEvent(capture(eventSlot))} returns Unit
+        everySuspend { mockSdkEventManager.emitEvent(capture(eventSlot)) } returns Unit
 
         pushToInAppHandler.handle(URL)
 
@@ -70,20 +69,19 @@ class PushToInAppHandlerTests {
     }
 
     @Test
-    fun handle_shouldNot_emitPresentEvent_ifDownload_succeeds_but_contentIsEmpty() =
-        runTest {
-            val inAppMessageWithEmptyContent = INAPP_MESSAGE.copy(content = "")
-            everySuspend { mockInAppDownLoader.download(URL) } returns inAppMessageWithEmptyContent
+    fun handle_shouldNot_emitPresentEvent_ifDownload_succeeds_but_contentIsEmpty() = runTest {
+        val inAppMessageWithEmptyContent = INAPP_MESSAGE.copy(content = "")
+        everySuspend { mockInAppDownLoader.download(URL) } returns inAppMessageWithEmptyContent
 
-            pushToInAppHandler.handle(URL)
+        pushToInAppHandler.handle(URL)
 
-            verifySuspend {
-                mockInAppDownLoader.download(URL)
-            }
-            verifySuspend(VerifyMode.exactly(0)) {
-                mockSdkEventManager.emitEvent(any())
-            }
+        verifySuspend {
+            mockInAppDownLoader.download(URL)
         }
+        verifySuspend(VerifyMode.exactly(0)) {
+            mockSdkEventManager.emitEvent(any())
+        }
+    }
 
     @Test
     fun handle_shouldNot_emitPresentEvent_ifDownload_returnsNull() = runTest {

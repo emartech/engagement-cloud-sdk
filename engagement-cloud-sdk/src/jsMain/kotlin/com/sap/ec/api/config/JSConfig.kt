@@ -8,29 +8,17 @@ internal class JSConfig(
     private val webNotificationSettingsCollector: WebNotificationSettingsCollectorApi,
 ) : JSConfigApi {
 
-    override suspend fun getApplicationCode(): String? {
-        return configApi.getApplicationCode()
-    }
+    override suspend fun getApplicationCode(): String? = configApi.getApplicationCode()
 
-    override suspend fun getClientId(): String {
-        return configApi.getClientId()
-    }
+    override suspend fun getClientId(): String = configApi.getClientId()
 
-    override suspend fun getLanguageCode(): String {
-        return configApi.getLanguageCode()
-    }
+    override suspend fun getLanguageCode(): String = configApi.getLanguageCode()
 
-    override suspend fun getApplicationVersion(): String {
-        return configApi.getApplicationVersion()
-    }
+    override suspend fun getApplicationVersion(): String = configApi.getApplicationVersion()
 
-    override suspend fun getSdkVersion(): String {
-        return configApi.getSdkVersion()
-    }
+    override suspend fun getSdkVersion(): String = configApi.getSdkVersion()
 
-    override suspend fun getCurrentSdkState(): String {
-        return configApi.getCurrentSdkState().toJsSdkState()
-    }
+    override suspend fun getCurrentSdkState(): String = configApi.getCurrentSdkState().toJsSdkState()
 
     override suspend fun changeApplicationCode(applicationCode: String) {
         configApi.changeApplicationCode(applicationCode).getOrThrow()
@@ -44,7 +32,5 @@ internal class JSConfig(
         configApi.resetLanguage().getOrThrow()
     }
 
-    override suspend fun getNotificationSettings(): WebNotificationSettings {
-        return webNotificationSettingsCollector.collect()
-    }
+    override suspend fun getNotificationSettings(): WebNotificationSettings = webNotificationSettingsCollector.collect()
 }

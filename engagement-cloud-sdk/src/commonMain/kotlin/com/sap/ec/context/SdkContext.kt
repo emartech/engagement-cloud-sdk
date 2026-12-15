@@ -13,14 +13,12 @@ internal class SdkContext(
     override var onContactLinkingFailed: (suspend () -> LinkContactData?)?,
     override var defaultUrls: DefaultUrlsApi,
     override val features: MutableSet<Features>,
-    private val sdkConfigStore: SdkConfigStoreApi<SdkConfig>
+    private val sdkConfigStore: SdkConfigStoreApi<SdkConfig>,
 ) : SdkContextApi {
     private var _cachedConfig: SdkConfig? = null
     override var globalRemoteConfigApplicationCodeValidationRegex: Regex? = null
 
-    override suspend fun getSdkConfig(): SdkConfig? {
-        return _cachedConfig ?: sdkConfigStore.load().also { _cachedConfig = it }
-    }
+    override suspend fun getSdkConfig(): SdkConfig? = _cachedConfig ?: sdkConfigStore.load().also { _cachedConfig = it }
 
     override suspend fun setSdkConfig(config: SdkConfig?) {
         config?.let {
@@ -31,8 +29,7 @@ internal class SdkContext(
 
     override val currentSdkState = MutableStateFlow(SdkState.UnInitialized)
 
-    override suspend fun isEnabledState(): Boolean =
-        currentSdkState.value == SdkState.OnHold || currentSdkState.value == SdkState.Active
+    override suspend fun isEnabledState(): Boolean = currentSdkState.value == SdkState.OnHold || currentSdkState.value == SdkState.Active
 
     override suspend fun setSdkState(sdkState: SdkState) {
         currentSdkState.value = sdkState

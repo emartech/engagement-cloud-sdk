@@ -3,9 +3,7 @@ package com.sap.ec.init.states
 import com.sap.ec.core.Registerable
 import com.sap.ec.core.state.State
 
-internal class RegisterEventConsumersState(
-    private val consumers: List<Registerable>
-) : State {
+internal class RegisterEventConsumersState(private val consumers: List<Registerable>) : State {
     override val name: String = "registerEventConsumersState"
 
     override fun prepare() {}
@@ -16,5 +14,4 @@ internal class RegisterEventConsumersState(
     }
 
     override fun relax() {}
-
 }

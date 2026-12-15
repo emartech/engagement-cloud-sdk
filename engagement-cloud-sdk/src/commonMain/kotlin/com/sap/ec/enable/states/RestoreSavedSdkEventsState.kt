@@ -12,7 +12,7 @@ import kotlinx.serialization.json.put
 internal class RestoreSavedSdkEventsState(
     private val eventsDao: EventsDaoApi,
     private val sdkEventEmitter: SdkEventEmitterApi,
-    private val sdkLogger: Logger
+    private val sdkLogger: Logger,
 ) : State {
 
     override val name: String = "restoreSavedSdkEventsState"
@@ -31,7 +31,7 @@ internal class RestoreSavedSdkEventsState(
                     exception,
                     buildJsonObject {
                         put("event", it.toString())
-                    }
+                    },
                 )
             }
         }

@@ -55,15 +55,13 @@ class JsRecommendationFilterBuilder {
         return this
     }
 
-    fun build(): JsRecommendationFilter {
-        return object : JsRecommendationFilter {
-            override val type: String =
-                this@JsRecommendationFilterBuilder.filterType ?: throw IllegalStateException("FilterType is not set!")
-            override val field: String = this@JsRecommendationFilterBuilder.field ?: throw IllegalStateException("Field is not set!")
-            override val comparison: String =
-                this@JsRecommendationFilterBuilder.comparison ?: throw IllegalStateException("Comparison is not set!")
-            override val expectations: Array<String> =
-                this@JsRecommendationFilterBuilder.expectations ?: throw IllegalStateException("Expectations is not set!")
-        }
+    fun build(): JsRecommendationFilter = object : JsRecommendationFilter {
+        override val type: String =
+            this@JsRecommendationFilterBuilder.filterType ?: throw IllegalStateException("FilterType is not set!")
+        override val field: String = this@JsRecommendationFilterBuilder.field ?: throw IllegalStateException("Field is not set!")
+        override val comparison: String =
+            this@JsRecommendationFilterBuilder.comparison ?: throw IllegalStateException("Comparison is not set!")
+        override val expectations: Array<String> =
+            this@JsRecommendationFilterBuilder.expectations ?: throw IllegalStateException("Expectations is not set!")
     }
 }

@@ -40,7 +40,7 @@ internal class ContactClient(
     private val eventsDao: EventsDaoApi,
     private val json: Json,
     private val sdkLogger: Logger,
-    private val sdkDispatcher: CoroutineDispatcher
+    private val sdkDispatcher: CoroutineDispatcher,
 ) : EventBasedClientApi {
 
     override suspend fun register() {
@@ -58,7 +58,7 @@ internal class ContactClient(
                     sdkLogger.debug("ContactClient - consumeContactChanges")
                     val request = createUrlRequest(sdkEvent)
                     val response = ecClient.send(
-                        request
+                        request,
                     )
                     response.onSuccess {
                         if (it.status != HttpStatusCode.NoContent) {
@@ -83,14 +83,14 @@ internal class ContactClient(
             sdkEventManager.emitEvent(
                 SdkEvent.Internal.Sdk.Answer.Response(
                     originId = sdkEvent.id,
-                    Result.failure<Exception>(exception)
-                )
+                    Result.failure<Exception>(exception),
+                ),
             )
         }
         clientExceptionHandler.handleException(
             exception,
             "ContactClient - consumeContactChanges",
-            sdkEvent
+            sdkEvent,
         )
     }
 
@@ -121,15 +121,15 @@ internal class ContactClient(
         sdkEventManager.emitEvent(
             SdkEvent.Internal.Sdk.Answer.Response(
                 originId = event.id,
-                Result.success(response)
-            )
+                Result.success(response),
+            ),
         )
         sdkEventManager.emitEvent(SdkEvent.Internal.EmbeddedMessaging.TriggerRefresh())
     }
 
-    private fun isContactEvent(event: OnlineSdkEvent): Boolean {
-        return event is SdkEvent.Internal.Sdk.LinkContact || event is SdkEvent.Internal.Sdk.LinkAuthenticatedContact || event is SdkEvent.Internal.Sdk.UnlinkContact
-    }
+    private fun isContactEvent(event: OnlineSdkEvent): Boolean =
+        event is SdkEvent.Internal.Sdk.LinkContact || event is SdkEvent.Internal.Sdk.LinkAuthenticatedContact ||
+            event is SdkEvent.Internal.Sdk.UnlinkContact
 
     private suspend fun createUrlRequest(event: SdkEvent): UrlRequest {
         val headers = mutableMapOf<String, Any?>()
@@ -138,8 +138,8 @@ internal class ContactClient(
                 val requestBody = json.encodeToString(
                     LinkContactRequestBody(
                         event.contactFieldValue,
-                        null
-                    )
+                        null,
+                    ),
                 )
                 val url = urlFactory.create(ECUrlType.LinkContact)
                 UrlRequest(url, HttpMethod.Post, requestBody, headers)
@@ -149,8 +149,8 @@ internal class ContactClient(
                 val requestBody = json.encodeToString(
                     LinkContactRequestBody(
                         null,
-                        event.openIdToken
-                    )
+                        event.openIdToken,
+                    ),
                 )
                 val url = urlFactory.create(ECUrlType.LinkContact)
                 UrlRequest(url, HttpMethod.Post, requestBody, headers)
@@ -159,7 +159,7 @@ internal class ContactClient(
             is SdkEvent.Internal.Sdk.UnlinkContact -> {
                 event.targetUrl?.let {
                     UrlRequest(it, HttpMethod.Delete, null, headers)
-                }  ?: throw MissingEventUrlException()
+                } ?: throw MissingEventUrlException()
             }
 
             else -> {

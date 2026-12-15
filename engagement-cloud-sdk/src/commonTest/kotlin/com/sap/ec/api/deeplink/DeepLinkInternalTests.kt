@@ -41,34 +41,31 @@ class DeepLinkInternalTests {
         eventSlot = slot()
         mockSdkEventDistributor = mock(MockMode.autofill)
         everySuspend { mockSdkEventDistributor.registerEvent(capture(eventSlot)) } returns mock(
-            MockMode.autofill
+            MockMode.autofill,
         )
         deepLinkInternal = DeepLinkInternal(mockSdkContext, mockSdkEventDistributor)
     }
 
     @Test
-    fun testTrack_should_emit_trackEvent_into_sdkEventFlow_and_return_true_if_url_contains_ems_dl_param() =
-        runTest {
-            val url = Url("https://example.com?ems_dl=123")
+    fun testTrack_should_emit_trackEvent_into_sdkEventFlow_and_return_true_if_url_contains_ems_dl_param() = runTest {
+        val url = Url("https://example.com?ems_dl=123")
 
-            val result = deepLinkInternal.track(url)
+        val result = deepLinkInternal.track(url)
 
-            val emittedEvent = eventSlot.get()
+        val emittedEvent = eventSlot.get()
 
-            (emittedEvent is SdkEvent.Internal.Sdk.TrackDeepLink) shouldBe true
-            (emittedEvent as SdkEvent.Internal.Sdk.TrackDeepLink).trackingId shouldBe "123"
-            result.getOrNull() shouldBe true
-        }
+        (emittedEvent is SdkEvent.Internal.Sdk.TrackDeepLink) shouldBe true
+        (emittedEvent as SdkEvent.Internal.Sdk.TrackDeepLink).trackingId shouldBe "123"
+        result.getOrNull() shouldBe true
+    }
 
     @Test
-    fun testTrack_should_return_false_if_url_doesnt_contain_ems_dl_param() =
-        runTest {
-            val url = Url("https://example.com?any_param=any")
+    fun testTrack_should_return_false_if_url_doesnt_contain_ems_dl_param() = runTest {
+        val url = Url("https://example.com?any_param=any")
 
-            val result = deepLinkInternal.track(url)
+        val result = deepLinkInternal.track(url)
 
-            result.getOrNull() shouldBe false
-            verifySuspend(VerifyMode.exactly(0)) { mockSdkEventDistributor.registerEvent(any()) }
-        }
-
+        result.getOrNull() shouldBe false
+        verifySuspend(VerifyMode.exactly(0)) { mockSdkEventDistributor.registerEvent(any()) }
+    }
 }

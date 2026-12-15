@@ -46,8 +46,12 @@ class IosLoggingPushTests {
         mockIosPushInternal = mock()
         testDelegate = object : NSObject(), UNUserNotificationCenterDelegateProtocol {}
 
-        iosLoggingPush = IosLoggingPush(mockLogger,
-            StandardTestDispatcher(), mockStorage, mockIosPushInternal)
+        iosLoggingPush = IosLoggingPush(
+            mockLogger,
+            StandardTestDispatcher(),
+            mockStorage,
+            mockIosPushInternal,
+        )
     }
 
     @Test
@@ -70,7 +74,7 @@ class IosLoggingPushTests {
                 actions = null,
                 badgeCount = null,
                 reporting = "testReporting",
-            )
+            ),
         )
 
         iosLoggingPush.handleSilentMessageWithUserInfo(userInfo)
@@ -88,7 +92,7 @@ class IosLoggingPushTests {
     @Test
     fun testRegisteredNotificationDelegates_shouldDelegateToInternal() {
         val expectedRegistrations = listOf(
-            NotificationCenterDelegateRegistration(testDelegate)
+            NotificationCenterDelegateRegistration(testDelegate),
         )
         every { mockIosPushInternal.registeredNotificationCenterDelegates } returns expectedRegistrations
 

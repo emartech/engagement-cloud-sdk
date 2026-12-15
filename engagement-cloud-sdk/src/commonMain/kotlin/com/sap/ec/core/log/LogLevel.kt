@@ -4,7 +4,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-enum class LogLevel(val priority:Int) {
+enum class LogLevel(val priority: Int) {
     @SerialName("TRACE")
     Trace(0),
 
@@ -18,5 +18,5 @@ enum class LogLevel(val priority:Int) {
     Error(3),
 
     @SerialName("METRIC")
-    Metric(4)
+    Metric(4),
 }

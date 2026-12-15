@@ -7,5 +7,5 @@ import kotlinx.serialization.Serializable
 data class AndroidNotificationSettings(
     val areNotificationsEnabled: Boolean,
     val importance: Int,
-    val channelSettings: List<ChannelSettings>
+    val channelSettings: List<ChannelSettings>,
 )

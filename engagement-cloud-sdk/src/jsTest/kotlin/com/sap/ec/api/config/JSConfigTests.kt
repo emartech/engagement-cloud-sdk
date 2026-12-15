@@ -75,37 +75,35 @@ class JSConfigTests {
     }
 
     @Test
-    fun getCurrentSdkState_shouldCall_getCurrentSdkState_onConfigApi_andReturnCorrectStateString() =
-        runTest {
-            everySuspend { mockConfigApi.getCurrentSdkState() } returns SdkState.Active
+    fun getCurrentSdkState_shouldCall_getCurrentSdkState_onConfigApi_andReturnCorrectStateString() = runTest {
+        everySuspend { mockConfigApi.getCurrentSdkState() } returns SdkState.Active
 
-            jSConfig.getCurrentSdkState() shouldBe JSSdkState.ACTIVE
-        }
+        jSConfig.getCurrentSdkState() shouldBe JSSdkState.ACTIVE
+    }
 
     @Test
-    fun getNotificationSettings_shouldCall_collect_onWebNotificationSettingsCollectorApi() =
-        runTest {
-            val testWebNotificationSettings = WebNotificationSettings(
-                permissionState = PermissionState.Granted,
-                isServiceWorkerRegistered = false,
-                isSubscribed = false
-            )
-            everySuspend {
-                mockWebNotificationSettingsCollector.collect()
-            } returns testWebNotificationSettings
+    fun getNotificationSettings_shouldCall_collect_onWebNotificationSettingsCollectorApi() = runTest {
+        val testWebNotificationSettings = WebNotificationSettings(
+            permissionState = PermissionState.Granted,
+            isServiceWorkerRegistered = false,
+            isSubscribed = false,
+        )
+        everySuspend {
+            mockWebNotificationSettingsCollector.collect()
+        } returns testWebNotificationSettings
 
-            val webNotificationSettings = jSConfig.getNotificationSettings()
+        val webNotificationSettings = jSConfig.getNotificationSettings()
 
-            webNotificationSettings shouldBe testWebNotificationSettings
-            verifySuspend { mockWebNotificationSettingsCollector.collect() }
-        }
+        webNotificationSettings shouldBe testWebNotificationSettings
+        verifySuspend { mockWebNotificationSettingsCollector.collect() }
+    }
 
     @Test
     fun changeApplicationCode_shouldCall_changeApplicationCode_onConfigApi() = runTest {
         val testAppCode = "testAppCode"
         val mockConfigApi: ConfigApi = mock(MockMode.autofill)
         everySuspend { mockConfigApi.changeApplicationCode(testAppCode) } returns Result.success(
-            Unit
+            Unit,
         )
 
         jSConfig = JSConfig(mockConfigApi, mockWebNotificationSettingsCollector)
@@ -120,7 +118,7 @@ class JSConfigTests {
         val testAppCode = "testAppCode"
         val mockConfigApi: ConfigApi = mock(MockMode.autofill)
         everySuspend { mockConfigApi.changeApplicationCode(testAppCode) } returns Result.failure(
-            CancellationException()
+            CancellationException(),
         )
 
         val jSConfig = JSConfig(mockConfigApi, mockWebNotificationSettingsCollector)

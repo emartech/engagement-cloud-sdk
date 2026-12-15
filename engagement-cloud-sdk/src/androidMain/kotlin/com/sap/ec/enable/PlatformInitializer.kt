@@ -12,7 +12,7 @@ import kotlinx.coroutines.launch
 internal class PlatformInitializer(
     private val sdkEventDistributor: SdkEventDistributorApi,
     private val notificationManager: NotificationManager,
-    private val sdkDispatcher: CoroutineDispatcher
+    private val sdkDispatcher: CoroutineDispatcher,
 ) : PlatformInitializerApi {
 
     override suspend fun init() {
@@ -23,5 +23,4 @@ internal class PlatformInitializer(
             }
         }
     }
-
 }

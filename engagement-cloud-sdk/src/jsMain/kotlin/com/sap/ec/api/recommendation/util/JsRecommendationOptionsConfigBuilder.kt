@@ -4,9 +4,7 @@ import com.sap.ec.api.recommendation.model.JsRecommendationFilter
 import com.sap.ec.api.recommendation.model.JsRecommendationOptions
 import com.sap.ec.api.recommendation.model.JsRecommendationOptionsConfigApi
 
-internal class JsRecommendationOptionsConfigBuilder(
-    private val logic: String
-) : JsRecommendationOptionsConfigApi {
+internal class JsRecommendationOptionsConfigBuilder(private val logic: String) : JsRecommendationOptionsConfigApi {
 
     private var variants: Array<String>? = null
     private var limit: Int? = null
@@ -51,19 +49,17 @@ internal class JsRecommendationOptionsConfigBuilder(
         return this
     }
 
-    override fun build(): JsRecommendationOptions {
-        return object : JsRecommendationOptions {
-            override val logic: String = this@JsRecommendationOptionsConfigBuilder.logic
-            override val variants: Array<String>? = this@JsRecommendationOptionsConfigBuilder.variants
-            override val limit: Int? = this@JsRecommendationOptionsConfigBuilder.limit
-            override val offset: Int? = this@JsRecommendationOptionsConfigBuilder.offset
-            override val filters: Array<JsRecommendationFilter>? =
-                this@JsRecommendationOptionsConfigBuilder.filters
-            override val availabilityZone: String? =
-                this@JsRecommendationOptionsConfigBuilder.availabilityZone
-            override val language: String? = this@JsRecommendationOptionsConfigBuilder.language
-            override val displayCurrency: String? =
-                this@JsRecommendationOptionsConfigBuilder.displayCurrency
-        }
+    override fun build(): JsRecommendationOptions = object : JsRecommendationOptions {
+        override val logic: String = this@JsRecommendationOptionsConfigBuilder.logic
+        override val variants: Array<String>? = this@JsRecommendationOptionsConfigBuilder.variants
+        override val limit: Int? = this@JsRecommendationOptionsConfigBuilder.limit
+        override val offset: Int? = this@JsRecommendationOptionsConfigBuilder.offset
+        override val filters: Array<JsRecommendationFilter>? =
+            this@JsRecommendationOptionsConfigBuilder.filters
+        override val availabilityZone: String? =
+            this@JsRecommendationOptionsConfigBuilder.availabilityZone
+        override val language: String? = this@JsRecommendationOptionsConfigBuilder.language
+        override val displayCurrency: String? =
+            this@JsRecommendationOptionsConfigBuilder.displayCurrency
     }
 }

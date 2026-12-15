@@ -23,10 +23,7 @@ import kotlinx.serialization.json.JsonPrimitive
 
 
 @InternalSdkApi
-class PushMessageWebV2Mapper(
-    private val json: Json,
-    private val logger: ConsoleLogger
-) : Mapper<String, JsPushMessage> {
+class PushMessageWebV2Mapper(private val json: Json, private val logger: ConsoleLogger) : Mapper<String, JsPushMessage> {
 
     override suspend fun map(from: String): JsPushMessage? {
         return try {
@@ -45,9 +42,11 @@ class PushMessageWebV2Mapper(
                 if (actions != null || defaultTapAction != null || pushToInAppPayload != null) {
                     ActionableData(
                         actions = actions,
-                        defaultTapAction = defaultTapAction
+                        defaultTapAction = defaultTapAction,
                     )
-                } else null
+                } else {
+                    null
+                }
 
             return JsPushMessage(
                 trackingInfo = remoteMessage.ems.trackingInfo,
@@ -59,8 +58,8 @@ class PushMessageWebV2Mapper(
                     remoteMessage.notification.title,
                     remoteMessage.notification.body,
                     iconUrlString = remoteMessage.notification.icon,
-                    imageUrlString = remoteMessage.notification.imageUrl
-                )
+                    imageUrlString = remoteMessage.notification.imageUrl,
+                ),
             )
         } catch (exception: Exception) {
             currentCoroutineContext().ensureActive()
@@ -71,9 +70,9 @@ class PushMessageWebV2Mapper(
                 exception,
                 JsonObject(
                     mapOf(
-                        "payload" to JsonPrimitive(from)
-                    )
-                )
+                        "payload" to JsonPrimitive(from),
+                    ),
+                ),
             )
             null
         }

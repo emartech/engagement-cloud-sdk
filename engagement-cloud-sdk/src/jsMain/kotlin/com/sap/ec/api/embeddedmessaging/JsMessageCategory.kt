@@ -12,15 +12,8 @@ interface JsMessageCategory {
 }
 
 @Serializable
-internal data class JSApiMessageCategory(
-    override val id: String,
-    override val value: String
-) : JsMessageCategory
+internal data class JSApiMessageCategory(override val id: String, override val value: String) : JsMessageCategory
 
-internal fun JsMessageCategory.toCategory(): Category {
-    return Category(id, value)
-}
+internal fun JsMessageCategory.toCategory(): Category = Category(id, value)
 
-internal fun Category.toJsApiCategory(): JSApiMessageCategory {
-    return JSApiMessageCategory(id, text)
-}
+internal fun Category.toJsApiCategory(): JSApiMessageCategory = JSApiMessageCategory(id, text)

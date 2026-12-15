@@ -30,27 +30,23 @@ internal actual class DeviceInfoCollector(
     private val sdkContext: SdkContextApi,
     private val platformCategoryProvider: PlatformCategoryProviderApi,
 ) : DeviceInfoCollectorApi {
-    actual override suspend fun collect(): String {
-        return json.encodeToString(collectAsDeviceInfo())
-    }
+    actual override suspend fun collect(): String = json.encodeToString(collectAsDeviceInfo())
 
-    actual override suspend fun collectAsDeviceInfo(): DeviceInfo {
-        return DeviceInfo(
-            KotlinPlatform.IOS.name.lowercase(),
-            platformCategory = platformCategoryProvider.provide(),
-            platformWrapper = getWrapperInfo()?.platformWrapper,
-            platformWrapperVersion = getWrapperInfo()?.wrapperVersion,
-            applicationVersion = applicationVersionProvider.provide(),
-            deviceModel = deviceInformation.deviceModel(),
-            deviceCategory = DeviceCategory.MOBILE,
-            osVersion = deviceInformation.osVersion(),
-            sdkVersion = BuildConfig.VERSION_NAME,
-            language = stringStorage.get(SdkConstants.LANGUAGE_STORAGE_KEY)
-                ?: languageProvider.provide(),
-            timezone = timezoneProvider.provide(),
-            clientId = clientIdProvider.provide()
-        )
-    }
+    actual override suspend fun collectAsDeviceInfo(): DeviceInfo = DeviceInfo(
+        KotlinPlatform.IOS.name.lowercase(),
+        platformCategory = platformCategoryProvider.provide(),
+        platformWrapper = getWrapperInfo()?.platformWrapper,
+        platformWrapperVersion = getWrapperInfo()?.wrapperVersion,
+        applicationVersion = applicationVersionProvider.provide(),
+        deviceModel = deviceInformation.deviceModel(),
+        deviceCategory = DeviceCategory.MOBILE,
+        osVersion = deviceInformation.osVersion(),
+        sdkVersion = BuildConfig.VERSION_NAME,
+        language = stringStorage.get(SdkConstants.LANGUAGE_STORAGE_KEY)
+            ?: languageProvider.provide(),
+        timezone = timezoneProvider.provide(),
+        clientId = clientIdProvider.provide(),
+    )
 
     @OptIn(ExperimentalNativeApi::class)
     actual override suspend fun collectAsDeviceInfoForLogs(): DeviceInfoForLogs {
@@ -69,25 +65,17 @@ internal actual class DeviceInfoCollector(
             applicationCode = sdkContext.getSdkConfig()?.applicationCode,
             language = deviceInfo.language,
             timezone = deviceInfo.timezone,
-            clientId = clientIdProvider.provide()
+            clientId = clientIdProvider.provide(),
         )
     }
 
-    private suspend fun getWrapperInfo(): WrapperInfo? {
-        return wrapperInfoStorage.get(StorageConstants.WRAPPER_INFO_KEY, WrapperInfo.serializer())
-    }
+    private suspend fun getWrapperInfo(): WrapperInfo? = wrapperInfoStorage.get(StorageConstants.WRAPPER_INFO_KEY, WrapperInfo.serializer())
 
-    actual override suspend fun getClientId(): String {
-        return clientIdProvider.provide()
-    }
+    actual override suspend fun getClientId(): String = clientIdProvider.provide()
 
-    actual override suspend fun getNotificationSettings(): NotificationSettings {
-        return NotificationSettings(
-            iosNotificationSettingsCollector.collect().authorizationStatus == IosAuthorizationStatus.Authorized
-        )
-    }
+    actual override suspend fun getNotificationSettings(): NotificationSettings = NotificationSettings(
+        iosNotificationSettingsCollector.collect().authorizationStatus == IosAuthorizationStatus.Authorized,
+    )
 
-    actual override fun getPlatformCategory(): String {
-        return platformCategoryProvider.provide()
-    }
+    actual override fun getPlatformCategory(): String = platformCategoryProvider.provide()
 }

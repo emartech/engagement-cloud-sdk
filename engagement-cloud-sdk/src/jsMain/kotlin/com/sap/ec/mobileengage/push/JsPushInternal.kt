@@ -22,46 +22,42 @@ internal class JsPushInternal(
     private val sdkLogger: Logger,
     private val pushService: PushServiceApi,
 ) : PushInternal(
-    storage,
-    threadSafePersistentStore,
-    sdkEventDistributor,
-    operationalEventDistributor,
-    sdkContext,
-    sdkLogger
-), JsPushInstance {
+        storage,
+        threadSafePersistentStore,
+        sdkEventDistributor,
+        operationalEventDistributor,
+        sdkContext,
+        sdkLogger,
+    ),
+    JsPushInstance {
 
-    override suspend fun subscribe(): Result<Unit> {
-        return pushService.subscribe().mapCatching {
-            it?.let {
-                registerPushToken(it)
-            }
+    override suspend fun subscribe(): Result<Unit> = pushService.subscribe().mapCatching {
+        it?.let {
+            registerPushToken(it)
         }
     }
 
-    override suspend fun unsubscribe(): Result<Unit> {
-        return runCatchingWithoutCancellation {
-            clearPushToken()
-            pushService.unsubscribe().getOrThrow()
-        }
+    override suspend fun unsubscribe(): Result<Unit> = runCatchingWithoutCancellation {
+        clearPushToken()
+        pushService.unsubscribe().getOrThrow()
     }
 
-    override suspend fun isSubscribed(): Boolean {
-        return getPushToken() != null
-    }
+    override suspend fun isSubscribed(): Boolean = getPushToken() != null
 
-    override suspend fun getPermissionState(): PermissionState {
-        return pushService.getPermissionState()
-    }
+    override suspend fun getPermissionState(): PermissionState = pushService.getPermissionState()
 
     override suspend fun activate() {
         sdkLogger.debug("JsPushInternal - activate")
         threadSafePersistentStore.dequeue { call ->
             when (call) {
                 PushCall.Subscribe -> subscribe()
+
                 PushCall.Unsubscribe -> unsubscribe()
+
                 is ClearPushToken,
                 is PushCall.HandleSilentMessageWithUserInfo,
-                is RegisterPushToken -> {
+                is RegisterPushToken,
+                -> {
                 }
             }
         }

@@ -8,7 +8,10 @@ import kotlin.time.ExperimentalTime
 
 @OptIn(ExperimentalTime::class)
 internal class TimezoneProvider(private val timestampProvider: InstantProvider) : TimezoneProviderApi {
-    private val offSetFormat = UtcOffset.Format { offsetHours(); offsetMinutesOfHour() }
+    private val offSetFormat = UtcOffset.Format {
+        offsetHours()
+        offsetMinutesOfHour()
+    }
 
     override fun provide(): String {
         val now = timestampProvider.provide()

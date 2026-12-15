@@ -8,10 +8,7 @@ import kotlin.coroutines.resumeWithException
 
 class IosSetup(private val setup: SetupApi) : IosSetupApi {
 
-    override suspend fun enable(
-        config: IosEngagementCloudSDKConfig,
-        onContactLinkingFailed: OnContactLinkingFailed
-    ) {
+    override suspend fun enable(config: IosEngagementCloudSDKConfig, onContactLinkingFailed: OnContactLinkingFailed) {
         val suspendOnContactLinkingFailed =
             convertOnContactLinkingFailedCallbackToSuspendFunction(onContactLinkingFailed)
         setup.enable(config, suspendOnContactLinkingFailed).getOrThrow()
@@ -22,9 +19,7 @@ class IosSetup(private val setup: SetupApi) : IosSetupApi {
         setup.disable().getOrThrow()
     }
 
-    override suspend fun isEnabled(): Boolean {
-        return setup.isEnabled()
-    }
+    override suspend fun isEnabled(): Boolean = setup.isEnabled()
 
     override fun setOnContactLinkingFailedCallback(onContactLinkingFailed: OnContactLinkingFailed) {
         val suspendOnContactLinkingFailed =
@@ -33,19 +28,17 @@ class IosSetup(private val setup: SetupApi) : IosSetupApi {
     }
 
     private fun convertOnContactLinkingFailedCallbackToSuspendFunction(
-        onContactLinkingFailed: OnContactLinkingFailed
-    ): suspend () -> LinkContactData? =
-        suspend {
-            suspendCancellableCoroutine { continuation ->
-                onContactLinkingFailed({
-                    continuation.resume(it)
-                }, { error ->
-                    continuation.resumeWithException(
-                        error?.let { RuntimeException(error.localizedDescription) }
-                            ?: Exception("Unknown error occurred in onContactLinkingFailedCallback")
-                    )
-                })
-            }
-
+        onContactLinkingFailed: OnContactLinkingFailed,
+    ): suspend () -> LinkContactData? = suspend {
+        suspendCancellableCoroutine { continuation ->
+            onContactLinkingFailed({
+                continuation.resume(it)
+            }, { error ->
+                continuation.resumeWithException(
+                    error?.let { RuntimeException(error.localizedDescription) }
+                        ?: Exception("Unknown error occurred in onContactLinkingFailedCallback"),
+                )
+            })
         }
+    }
 }

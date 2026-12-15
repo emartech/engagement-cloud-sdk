@@ -6,10 +6,7 @@ import org.w3c.dom.Window
 import org.w3c.dom.events.Event
 
 
-internal class WebConnectionWatchDog(
-    private val window: Window
-) :
-    ConnectionWatchDog {
+internal class WebConnectionWatchDog(private val window: Window) : ConnectionWatchDog {
 
     private val _isOnline = MutableStateFlow(window.navigator.onLine)
 

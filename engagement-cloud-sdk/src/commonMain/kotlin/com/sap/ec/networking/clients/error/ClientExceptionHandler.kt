@@ -6,9 +6,5 @@ internal interface ClientExceptionHandler {
 
     fun transformException(throwable: Throwable): Throwable
 
-    suspend fun handleException(
-        throwable: Throwable,
-        errorMessage: String,
-        vararg events: OnlineSdkEvent
-    )
+    suspend fun handleException(throwable: Throwable, errorMessage: String, vararg events: OnlineSdkEvent)
 }

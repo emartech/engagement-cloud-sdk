@@ -33,5 +33,4 @@ class MutableListTests {
         list.size shouldBe 0
         resultList.toList() shouldBe expected
     }
-
 }

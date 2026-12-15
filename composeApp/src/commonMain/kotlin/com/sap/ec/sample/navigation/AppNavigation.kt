@@ -19,23 +19,20 @@ import com.sap.ec.sample.safeAreaPadding
 import com.sap.ec.sample.screen.SdkTestScreen
 
 @Composable
-fun AppNavigation(
-    selectedTab: NavigationTab,
-    onTabSelected: (NavigationTab) -> Unit
-) {
+fun AppNavigation(selectedTab: NavigationTab, onTabSelected: (NavigationTab) -> Unit) {
     Scaffold(
         bottomBar = {
             BottomNavigationBar(
                 selectedTab = selectedTab,
-                onTabSelected = onTabSelected
+                onTabSelected = onTabSelected,
             )
-        }
+        },
     ) { paddingValues ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .safeAreaPadding()
-                .padding(paddingValues)
+                .padding(paddingValues),
         ) {
             when (selectedTab) {
                 NavigationTab.SDK_TEST -> {
@@ -53,7 +50,7 @@ fun AppNavigation(
                         },
                         customMessageItem = { viewModel: CustomMessageItemViewModelApi, isSelected: Boolean ->
                             CustomMessageItemView(viewModel)
-                        }
+                        },
                     )
                 }
             }
@@ -68,19 +65,18 @@ private fun CustomMessageItemView(viewModel: CustomMessageItemViewModelApi) {
             Column(modifier = Modifier.padding(8.dp)) {
                 Text(
                     viewModel.title,
-                    style = MaterialTheme.typography.h4
+                    style = MaterialTheme.typography.h4,
                 )
                 Text(
                     viewModel.lead,
-                    style = MaterialTheme.typography.body1
+                    style = MaterialTheme.typography.body1,
                 )
                 Divider()
                 Text(
                     "Is message pinned? -> ${viewModel.isPinned}",
-                    style = MaterialTheme.typography.caption
+                    style = MaterialTheme.typography.caption,
                 )
             }
-
         }
     }
 }

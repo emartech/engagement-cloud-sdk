@@ -46,7 +46,6 @@ class UrlFactoryTests {
 
     @Test
     fun testCreate_changeApplicationCode_should_return_url() = runTest {
-
         val result = urlFactory.create(ECUrlType.ChangeApplicationCode)
 
         result shouldBe Url("https://me-client.gservice.emarsys.net/v4/apps/$APPLICATION_CODE/client/app")
@@ -54,7 +53,6 @@ class UrlFactoryTests {
 
     @Test
     fun testCreate_registerPushToken_should_return_url() = runTest {
-
         val result = urlFactory.create(ECUrlType.PushToken)
 
         result shouldBe Url("https://me-client.gservice.emarsys.net/v4/apps/$APPLICATION_CODE/client/push-token")
@@ -69,7 +67,6 @@ class UrlFactoryTests {
 
     @Test
     fun testCreate_registerDeviceInfo_should_return_url() = runTest {
-
         val result = urlFactory.create(ECUrlType.RegisterDeviceInfo)
 
         result shouldBe Url("https://me-client.gservice.emarsys.net/v4/apps/$APPLICATION_CODE/client")

@@ -90,13 +90,12 @@ class EventClientTests {
         val testEventAttributes = buildJsonObject {
             put("key", JsonPrimitive("value"))
             put("key1", JsonPrimitive(5))
-
         }
         val testEvent = SdkEvent.External.Custom(
             id = UUID,
             name = EVENT_NAME,
             attributes = testEventAttributes,
-            timestamp = TIMESTAMP
+            timestamp = TIMESTAMP,
         )
     }
 
@@ -161,7 +160,7 @@ class EventClientTests {
         applicationScope,
         mockUuidProvider,
         mockDeviceInfoCollector,
-        mockPageLocationProvider
+        mockPageLocationProvider,
     )
 
     @AfterTest
@@ -219,9 +218,9 @@ class EventClientTests {
             everySuspend { mockEmarsysClient.send(any()) }.returns(
                 Result.success(
                     createTestResponse(
-                        responseBody
-                    )
-                )
+                        responseBody,
+                    ),
+                ),
             )
             everySuspend { mockUrlFactory.create(ECUrlType.Event) }.returns(TEST_BASE_URL)
             val expectedUrlRequest = createTestRequest()
@@ -254,7 +253,7 @@ class EventClientTests {
                 dismissId = UUID,
                 InAppType.OVERLAY,
                 trackingInfo = TRACKING_INFO,
-                content = html
+                content = html,
             )
         val deviceEventResponse = DeviceEventResponse(listOf(testInapp), null, DEVICE_EVENT_STATE)
         val body = json.encodeToString(deviceEventResponse)
@@ -262,9 +261,9 @@ class EventClientTests {
         everySuspend { mockEmarsysClient.send(any()) }.returns(
             Result.success(
                 createTestResponse(
-                    body
-                )
-            )
+                    body,
+                ),
+            ),
         )
         everySuspend { mockSdkEventManager.emitEvent(capture(eventContainer)) } returns Unit
         val expectedUrlRequest = createTestRequest()
@@ -301,9 +300,9 @@ class EventClientTests {
         everySuspend { mockEmarsysClient.send(any()) }.returns(
             Result.success(
                 createTestResponse(
-                    body
-                )
-            )
+                    body,
+                ),
+            ),
         )
         val expectedUrlRequest = createTestRequest()
         val onlineSdkEvents = backgroundScope.async(start = CoroutineStart.UNDISPATCHED) {
@@ -322,39 +321,38 @@ class EventClientTests {
     }
 
     @Test
-    fun testConsumer_shouldAckEvents_andEmitAnswerResponses_whenResponseStatusCodeIs204() =
-        runTest {
-            val testResult = Result.success(
-                createTestResponse(
-                    statusCode = HttpStatusCode.NoContent,
-                    body = ""
-                )
+    fun testConsumer_shouldAckEvents_andEmitAnswerResponses_whenResponseStatusCodeIs204() = runTest {
+        val testResult = Result.success(
+            createTestResponse(
+                statusCode = HttpStatusCode.NoContent,
+                body = "",
+            ),
+        )
+        val expectedAnswerResponse =
+            SdkEvent.Internal.Sdk.Answer.Response(
+                testEvent.id,
+                testResult,
             )
-            val expectedAnswerResponse =
-                SdkEvent.Internal.Sdk.Answer.Response(
-                    testEvent.id,
-                    testResult
-                )
-            eventClient = createEventClient(backgroundScope)
-            eventClient.register()
+        eventClient = createEventClient(backgroundScope)
+        eventClient.register()
 
-            everySuspend { mockEmarsysClient.send(any()) }.returns(testResult)
-            val expectedUrlRequest = createTestRequest()
-            val onlineSdkEvents = backgroundScope.async(start = CoroutineStart.UNDISPATCHED) {
-                onlineEvents.take(1).toList()
-            }
-
-            onlineEvents.emit(testEvent)
-
-            advanceUntilIdle()
-
-            onlineSdkEvents.await() shouldBe listOf(testEvent)
-            verifySuspend { mockEmarsysClient.send(expectedUrlRequest) }
-            verifySuspend(VerifyMode.exactly(0)) { mockOnEventActionFactory.create(any()) }
-            verifySuspend(VerifyMode.exactly(0)) { mockSdkLogger.error(any(), any<Throwable>()) }
-            verifySuspend { mockEventsDao.removeEvent(testEvent) }
-            verifySuspend { mockSdkEventManager.emitEvent(expectedAnswerResponse) }
+        everySuspend { mockEmarsysClient.send(any()) }.returns(testResult)
+        val expectedUrlRequest = createTestRequest()
+        val onlineSdkEvents = backgroundScope.async(start = CoroutineStart.UNDISPATCHED) {
+            onlineEvents.take(1).toList()
         }
+
+        onlineEvents.emit(testEvent)
+
+        advanceUntilIdle()
+
+        onlineSdkEvents.await() shouldBe listOf(testEvent)
+        verifySuspend { mockEmarsysClient.send(expectedUrlRequest) }
+        verifySuspend(VerifyMode.exactly(0)) { mockOnEventActionFactory.create(any()) }
+        verifySuspend(VerifyMode.exactly(0)) { mockSdkLogger.error(any(), any<Throwable>()) }
+        verifySuspend { mockEventsDao.removeEvent(testEvent) }
+        verifySuspend { mockSdkEventManager.emitEvent(expectedAnswerResponse) }
+    }
 
     @Test
     fun testConsumer_shouldReEmitEventsToEventFlow_whenOnRecoverCallbackIsCalled() = runTest {
@@ -383,227 +381,225 @@ class EventClientTests {
             mockClientExceptionHandler.handleException(
                 testException,
                 "EventClient: Error during event consumption",
-                *arrayOf(testEvent)
+                *arrayOf(testEvent),
             )
         }
         verifySuspend {
             mockClientExceptionHandler.handleException(
                 testException,
                 "EventClient: Error during event consumption",
-                *arrayOf(testEvent1)
+                *arrayOf(testEvent1),
             )
         }
         verifySuspend {
             mockSdkEventManager.emitEvent(
                 SdkEvent.Internal.Sdk.Answer.Response(
                     originId = testEvent.id,
-                    Result.failure<Throwable>(testException)
-                )
+                    Result.failure<Throwable>(testException),
+                ),
             )
         }
         verifySuspend {
             mockSdkEventManager.emitEvent(
                 SdkEvent.Internal.Sdk.Answer.Response(
                     originId = testEvent1.id,
-                    Result.failure<Throwable>(testException)
-                )
+                    Result.failure<Throwable>(testException),
+                ),
             )
         }
     }
 
     @Test
-    fun testConsumer_shouldHandleOnEventActionCampaigns_executeActions_andReportThem_whenPresent() =
-        runTest {
-            val mockAction = mock<Action<Unit>>() {
-                everySuspend { invoke(any()) } returns Unit
-            }
-            everySuspend { mockOnEventActionFactory.create(any()) } returns mockAction
-            eventClient = createEventClient(backgroundScope)
-            eventClient.register()
-
-            val action1 = BasicOpenExternalUrlActionModel(
-                reporting = "reporting1",
-                url = "https://example.com"
-            )
-            val action2 = BasicAppEventActionModel(
-                reporting = "reporting2",
-                name = "appEvent",
-                payload = mapOf("key" to "value")
-            )
-            val onEventActionCampaign1 =
-                OnEventActionCampaign(
-                    trackingInfo = TRACKING_INFO,
-                    actions = listOf(action1, action2)
-                )
-
-            val action3 = BasicOpenExternalUrlActionModel(
-                reporting = "reporting3",
-                url = "https://example2.com",
-            )
-            val onEventActionCampaign2 = OnEventActionCampaign(
-                trackingInfo = TRACKING_INFO_1,
-                actions = listOf(
-                    action3
-                )
-            )
-
-            val deviceEventResponse = DeviceEventResponse(
-                emptyList(),
-                listOf(onEventActionCampaign1, onEventActionCampaign2),
-                DEVICE_EVENT_STATE
-            )
-            val body = json.encodeToString(deviceEventResponse)
-
-            everySuspend { mockEmarsysClient.send(any()) }.returns(
-                Result.success(
-                    createTestResponse(
-                        body
-                    )
-                )
-            )
-            val onEventActionExecutedEventCaptureContainer =
-                Capture.container<SdkEvent.Internal.OnEventActionExecuted>()
-            everySuspend {
-                mockSdkEventManager.registerEvent(capture(onEventActionExecutedEventCaptureContainer))
-            } returns mock()
-            val expectedUrlRequest = createTestRequest()
-            val onlineSdkEvents = backgroundScope.async(start = CoroutineStart.UNDISPATCHED) {
-                onlineEvents.take(1).toList()
-            }
-
-            onlineEvents.emit(testEvent)
-            advanceUntilIdle()
-
-            onlineSdkEvents.await() shouldBe listOf(testEvent)
-            verifySuspend { mockEmarsysClient.send(expectedUrlRequest) }
-            verifySuspend {
-                mockOnEventActionFactory.create(action1)
-            }
-            verifySuspend {
-                mockOnEventActionFactory.create(action2)
-            }
-            verifySuspend {
-                mockOnEventActionFactory.create(action3)
-            }
-            verifySuspend(VerifyMode.exactly(3)) {
-                mockSdkEventManager.registerEvent(
-                    any()
-                )
-            }
-            onEventActionExecutedEventCaptureContainer.values.size shouldBe 3
-            onEventActionExecutedEventCaptureContainer.values[0].trackingInfo shouldBe onEventActionCampaign1.trackingInfo
-            onEventActionExecutedEventCaptureContainer.values[0].reporting shouldBe action1.reporting
-            onEventActionExecutedEventCaptureContainer.values[1].trackingInfo shouldBe onEventActionCampaign1.trackingInfo
-            onEventActionExecutedEventCaptureContainer.values[1].reporting shouldBe action2.reporting
-            onEventActionExecutedEventCaptureContainer.values[2].trackingInfo shouldBe onEventActionCampaign2.trackingInfo
-            onEventActionExecutedEventCaptureContainer.values[2].reporting shouldBe action3.reporting
-
-            verifySuspend(VerifyMode.exactly(0)) { mockSdkLogger.error(any(), any<Throwable>()) }
+    fun testConsumer_shouldHandleOnEventActionCampaigns_executeActions_andReportThem_whenPresent() = runTest {
+        val mockAction = mock<Action<Unit>> {
+            everySuspend { invoke(any()) } returns Unit
         }
+        everySuspend { mockOnEventActionFactory.create(any()) } returns mockAction
+        eventClient = createEventClient(backgroundScope)
+        eventClient.register()
+
+        val action1 = BasicOpenExternalUrlActionModel(
+            reporting = "reporting1",
+            url = "https://example.com",
+        )
+        val action2 = BasicAppEventActionModel(
+            reporting = "reporting2",
+            name = "appEvent",
+            payload = mapOf("key" to "value"),
+        )
+        val onEventActionCampaign1 =
+            OnEventActionCampaign(
+                trackingInfo = TRACKING_INFO,
+                actions = listOf(action1, action2),
+            )
+
+        val action3 = BasicOpenExternalUrlActionModel(
+            reporting = "reporting3",
+            url = "https://example2.com",
+        )
+        val onEventActionCampaign2 = OnEventActionCampaign(
+            trackingInfo = TRACKING_INFO_1,
+            actions = listOf(
+                action3,
+            ),
+        )
+
+        val deviceEventResponse = DeviceEventResponse(
+            emptyList(),
+            listOf(onEventActionCampaign1, onEventActionCampaign2),
+            DEVICE_EVENT_STATE,
+        )
+        val body = json.encodeToString(deviceEventResponse)
+
+        everySuspend { mockEmarsysClient.send(any()) }.returns(
+            Result.success(
+                createTestResponse(
+                    body,
+                ),
+            ),
+        )
+        val onEventActionExecutedEventCaptureContainer =
+            Capture.container<SdkEvent.Internal.OnEventActionExecuted>()
+        everySuspend {
+            mockSdkEventManager.registerEvent(capture(onEventActionExecutedEventCaptureContainer))
+        } returns mock()
+        val expectedUrlRequest = createTestRequest()
+        val onlineSdkEvents = backgroundScope.async(start = CoroutineStart.UNDISPATCHED) {
+            onlineEvents.take(1).toList()
+        }
+
+        onlineEvents.emit(testEvent)
+        advanceUntilIdle()
+
+        onlineSdkEvents.await() shouldBe listOf(testEvent)
+        verifySuspend { mockEmarsysClient.send(expectedUrlRequest) }
+        verifySuspend {
+            mockOnEventActionFactory.create(action1)
+        }
+        verifySuspend {
+            mockOnEventActionFactory.create(action2)
+        }
+        verifySuspend {
+            mockOnEventActionFactory.create(action3)
+        }
+        verifySuspend(VerifyMode.exactly(3)) {
+            mockSdkEventManager.registerEvent(
+                any(),
+            )
+        }
+        onEventActionExecutedEventCaptureContainer.values.size shouldBe 3
+        onEventActionExecutedEventCaptureContainer.values[0].trackingInfo shouldBe onEventActionCampaign1.trackingInfo
+        onEventActionExecutedEventCaptureContainer.values[0].reporting shouldBe action1.reporting
+        onEventActionExecutedEventCaptureContainer.values[1].trackingInfo shouldBe onEventActionCampaign1.trackingInfo
+        onEventActionExecutedEventCaptureContainer.values[1].reporting shouldBe action2.reporting
+        onEventActionExecutedEventCaptureContainer.values[2].trackingInfo shouldBe onEventActionCampaign2.trackingInfo
+        onEventActionExecutedEventCaptureContainer.values[2].reporting shouldBe action3.reporting
+
+        verifySuspend(VerifyMode.exactly(0)) { mockSdkLogger.error(any(), any<Throwable>()) }
+    }
 
     @Test
-    fun testConsumer_shouldExecuteAllActions_whenSomeActionsFail() =
-        runTest {
-            val mockAction = mock<Action<Unit>> {
-                everySuspend { invoke(any()) } returns Unit
-            }
-            val mockFailingAppEventAction = mock<Action<Unit>> {
-                everySuspend { invoke(any()) } throws Exception("This action fails.")
-            }
-            everySuspend { mockOnEventActionFactory.create(any()) } calls { args ->
-                if (args.arg<ActionModel>(0) is BasicOpenExternalUrlActionModel) {
-                    mockAction
-                } else {
-                    mockFailingAppEventAction
-                }
-            }
-            eventClient = createEventClient(backgroundScope)
-            eventClient.register()
-
-            val action1 = BasicOpenExternalUrlActionModel(
-                reporting = "reporting1",
-                url = "https://example.com",
-            )
-            val action2 = BasicAppEventActionModel(
-                reporting = "reporting2",
-                name = "appEvent",
-                payload = mapOf("key" to "value")
-            )
-            val action3 = BasicOpenExternalUrlActionModel(
-                reporting = "reporting3",
-                url = "https://example3.com"
-            )
-            val onEventActionCampaign1 =
-                OnEventActionCampaign(
-                    trackingInfo = TRACKING_INFO,
-                    actions = listOf(action1, action2, action3)
-                )
-
-            val action4 = BasicOpenExternalUrlActionModel(
-                reporting = "reporting4",
-                url = "https://example4.com",
-            )
-            val onEventActionCampaign2 = OnEventActionCampaign(
-                trackingInfo = TRACKING_INFO_1,
-                actions = listOf(action4)
-            )
-
-            val deviceEventResponse = DeviceEventResponse(
-                null,
-                listOf(onEventActionCampaign1, onEventActionCampaign2),
-                DEVICE_EVENT_STATE
-            )
-            val body = json.encodeToString(deviceEventResponse)
-
-            everySuspend { mockEmarsysClient.send(any()) }.returns(
-                Result.success(
-                    createTestResponse(
-                        body
-                    )
-                )
-            )
-            val onEventActionExecutedEventCaptureContainer =
-                Capture.container<SdkEvent.Internal.OnEventActionExecuted>()
-            everySuspend {
-                mockSdkEventManager.registerEvent(capture(onEventActionExecutedEventCaptureContainer))
-            } returns mock()
-            val expectedUrlRequest = createTestRequest()
-            val onlineSdkEvents = backgroundScope.async(start = CoroutineStart.UNDISPATCHED) {
-                onlineEvents.take(1).toList()
-            }
-
-            onlineEvents.emit(testEvent)
-            advanceUntilIdle()
-
-            onlineSdkEvents.await() shouldBe listOf(testEvent)
-            verifySuspend { mockEmarsysClient.send(expectedUrlRequest) }
-            verifySuspend {
-                mockOnEventActionFactory.create(action1)
-            }
-            verifySuspend {
-                mockOnEventActionFactory.create(action2)
-            }
-            verifySuspend {
-                mockOnEventActionFactory.create(action3)
-            }
-            verifySuspend {
-                mockOnEventActionFactory.create(action4)
-            }
-            verifySuspend(VerifyMode.exactly(3)) {
-                mockSdkEventManager.registerEvent(
-                    any()
-                )
-            }
-            onEventActionExecutedEventCaptureContainer.values.size shouldBe 3
-            onEventActionExecutedEventCaptureContainer.values[0].trackingInfo shouldBe onEventActionCampaign1.trackingInfo
-            onEventActionExecutedEventCaptureContainer.values[0].reporting shouldBe action1.reporting
-            onEventActionExecutedEventCaptureContainer.values[1].trackingInfo shouldBe onEventActionCampaign1.trackingInfo
-            onEventActionExecutedEventCaptureContainer.values[1].reporting shouldBe action3.reporting
-            onEventActionExecutedEventCaptureContainer.values[2].trackingInfo shouldBe onEventActionCampaign2.trackingInfo
-            onEventActionExecutedEventCaptureContainer.values[2].reporting shouldBe action4.reporting
-
-            verifySuspend(VerifyMode.exactly(1)) { mockSdkLogger.error(any(), any<Throwable>()) }
+    fun testConsumer_shouldExecuteAllActions_whenSomeActionsFail() = runTest {
+        val mockAction = mock<Action<Unit>> {
+            everySuspend { invoke(any()) } returns Unit
         }
+        val mockFailingAppEventAction = mock<Action<Unit>> {
+            everySuspend { invoke(any()) } throws Exception("This action fails.")
+        }
+        everySuspend { mockOnEventActionFactory.create(any()) } calls { args ->
+            if (args.arg<ActionModel>(0) is BasicOpenExternalUrlActionModel) {
+                mockAction
+            } else {
+                mockFailingAppEventAction
+            }
+        }
+        eventClient = createEventClient(backgroundScope)
+        eventClient.register()
+
+        val action1 = BasicOpenExternalUrlActionModel(
+            reporting = "reporting1",
+            url = "https://example.com",
+        )
+        val action2 = BasicAppEventActionModel(
+            reporting = "reporting2",
+            name = "appEvent",
+            payload = mapOf("key" to "value"),
+        )
+        val action3 = BasicOpenExternalUrlActionModel(
+            reporting = "reporting3",
+            url = "https://example3.com",
+        )
+        val onEventActionCampaign1 =
+            OnEventActionCampaign(
+                trackingInfo = TRACKING_INFO,
+                actions = listOf(action1, action2, action3),
+            )
+
+        val action4 = BasicOpenExternalUrlActionModel(
+            reporting = "reporting4",
+            url = "https://example4.com",
+        )
+        val onEventActionCampaign2 = OnEventActionCampaign(
+            trackingInfo = TRACKING_INFO_1,
+            actions = listOf(action4),
+        )
+
+        val deviceEventResponse = DeviceEventResponse(
+            null,
+            listOf(onEventActionCampaign1, onEventActionCampaign2),
+            DEVICE_EVENT_STATE,
+        )
+        val body = json.encodeToString(deviceEventResponse)
+
+        everySuspend { mockEmarsysClient.send(any()) }.returns(
+            Result.success(
+                createTestResponse(
+                    body,
+                ),
+            ),
+        )
+        val onEventActionExecutedEventCaptureContainer =
+            Capture.container<SdkEvent.Internal.OnEventActionExecuted>()
+        everySuspend {
+            mockSdkEventManager.registerEvent(capture(onEventActionExecutedEventCaptureContainer))
+        } returns mock()
+        val expectedUrlRequest = createTestRequest()
+        val onlineSdkEvents = backgroundScope.async(start = CoroutineStart.UNDISPATCHED) {
+            onlineEvents.take(1).toList()
+        }
+
+        onlineEvents.emit(testEvent)
+        advanceUntilIdle()
+
+        onlineSdkEvents.await() shouldBe listOf(testEvent)
+        verifySuspend { mockEmarsysClient.send(expectedUrlRequest) }
+        verifySuspend {
+            mockOnEventActionFactory.create(action1)
+        }
+        verifySuspend {
+            mockOnEventActionFactory.create(action2)
+        }
+        verifySuspend {
+            mockOnEventActionFactory.create(action3)
+        }
+        verifySuspend {
+            mockOnEventActionFactory.create(action4)
+        }
+        verifySuspend(VerifyMode.exactly(3)) {
+            mockSdkEventManager.registerEvent(
+                any(),
+            )
+        }
+        onEventActionExecutedEventCaptureContainer.values.size shouldBe 3
+        onEventActionExecutedEventCaptureContainer.values[0].trackingInfo shouldBe onEventActionCampaign1.trackingInfo
+        onEventActionExecutedEventCaptureContainer.values[0].reporting shouldBe action1.reporting
+        onEventActionExecutedEventCaptureContainer.values[1].trackingInfo shouldBe onEventActionCampaign1.trackingInfo
+        onEventActionExecutedEventCaptureContainer.values[1].reporting shouldBe action3.reporting
+        onEventActionExecutedEventCaptureContainer.values[2].trackingInfo shouldBe onEventActionCampaign2.trackingInfo
+        onEventActionExecutedEventCaptureContainer.values[2].reporting shouldBe action4.reporting
+
+        verifySuspend(VerifyMode.exactly(1)) { mockSdkLogger.error(any(), any<Throwable>()) }
+    }
 
     @Test
     fun testConsumer_shouldCallClientExceptionHandler_whenExceptionIsThrown() = runTest {
@@ -632,14 +628,14 @@ class EventClientTests {
             mockClientExceptionHandler.handleException(
                 testException,
                 "EventClient: Error during event consumption",
-                *arrayOf(testEvent)
+                *arrayOf(testEvent),
             )
         }
         verifySuspend {
             mockClientExceptionHandler.handleException(
                 testException,
                 "EventClient: Error during event consumption",
-                *arrayOf(testEvent1)
+                *arrayOf(testEvent1),
             )
         }
     }
@@ -670,7 +666,7 @@ class EventClientTests {
             mockClientExceptionHandler.handleException(
                 any(),
                 any<String>(),
-                any()
+                any(),
             )
         }
     }
@@ -686,11 +682,14 @@ class EventClientTests {
 
     private fun createTestResponse(
         body: String = """{ "deviceEventState": "$DEVICE_EVENT_STATE" }""",
-        statusCode: HttpStatusCode = HttpStatusCode.OK
+        statusCode: HttpStatusCode = HttpStatusCode.OK,
     ) = Response(
         UrlRequest(
             TEST_BASE_URL,
-            HttpMethod.Post
-        ), statusCode, Headers.Empty, bodyAsText = body
+            HttpMethod.Post,
+        ),
+        statusCode,
+        Headers.Empty,
+        bodyAsText = body,
     )
 }

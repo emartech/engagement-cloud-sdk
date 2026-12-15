@@ -18,14 +18,12 @@ import platform.Foundation.writeToFile
 @OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
 internal class IosFileCache(private val fileManager: NSFileManager) : FileCacheApi {
 
-    override fun get(fileName: String): ByteArray? {
-        return getCacheDir()?.let { dir ->
-            val path = "$dir/$fileName"
-            if (exists(path)) {
-                readFromFile(path)
-            } else {
-                null
-            }
+    override fun get(fileName: String): ByteArray? = getCacheDir()?.let { dir ->
+        val path = "$dir/$fileName"
+        if (exists(path)) {
+            readFromFile(path)
+        } else {
+            null
         }
     }
 
@@ -44,33 +42,29 @@ internal class IosFileCache(private val fileManager: NSFileManager) : FileCacheA
     }
 
     @OptIn(ExperimentalForeignApi::class)
-    private fun getCacheDir(): String? {
-        return try {
-            val cachesDir = NSSearchPathForDirectoriesInDomains(
-                NSCachesDirectory,
-                NSUserDomainMask,
-                true
-            ).first() as String
+    private fun getCacheDir(): String? = try {
+        val cachesDir = NSSearchPathForDirectoriesInDomains(
+            NSCachesDirectory,
+            NSUserDomainMask,
+            true,
+        ).first() as String
 
-            val cacheDirPath = "$cachesDir/$CACHE_DIR_NAME"
+        val cacheDirPath = "$cachesDir/$CACHE_DIR_NAME"
 
-            if (!exists(cacheDirPath)) {
-                fileManager.createDirectoryAtPath(
-                    cacheDirPath,
-                    withIntermediateDirectories = true,
-                    attributes = null,
-                    error = null
-                )
-            }
-            cacheDirPath
-        } catch (exception: Exception) {
-            null
+        if (!exists(cacheDirPath)) {
+            fileManager.createDirectoryAtPath(
+                cacheDirPath,
+                withIntermediateDirectories = true,
+                attributes = null,
+                error = null,
+            )
         }
+        cacheDirPath
+    } catch (exception: Exception) {
+        null
     }
 
-    private fun exists(path: String): Boolean {
-        return fileManager.fileExistsAtPath(path)
-    }
+    private fun exists(path: String): Boolean = fileManager.fileExistsAtPath(path)
 
     private fun readFromFile(path: String): ByteArray? {
         val data = fileManager.contentsAtPath(path)

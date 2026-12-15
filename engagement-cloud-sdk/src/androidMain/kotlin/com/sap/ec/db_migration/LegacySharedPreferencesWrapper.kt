@@ -4,7 +4,7 @@ import android.content.SharedPreferences
 
 internal class LegacySharedPreferencesWrapper(
     private val legacySharedPreferences: SharedPreferences,
-    private val sharedPreferenceCrypto: SharedPreferenceCrypto
+    private val sharedPreferenceCrypto: SharedPreferenceCrypto,
 ) {
 
     companion object Companion {

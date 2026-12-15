@@ -36,7 +36,7 @@ internal class DeviceClient(
     private val sdkEventManager: SdkEventManagerApi,
     private val eventsDao: EventsDaoApi,
     private val applicationScope: CoroutineScope,
-    private val sdkLogger: Logger
+    private val sdkLogger: Logger,
 ) : EventBasedClientApi {
     override suspend fun register() {
         applicationScope.launch(start = CoroutineStart.UNDISPATCHED) {
@@ -62,8 +62,8 @@ internal class DeviceClient(
                             sdkEventManager.emitEvent(
                                 SdkEvent.Internal.Sdk.Answer.Response(
                                     originId = sdkEvent.id,
-                                    Result.success(Unit)
-                                )
+                                    Result.success(Unit),
+                                ),
                             )
                             deviceInfoStorage.store(deviceInfo)
                             sdkEvent.ack(eventsDao, sdkLogger)
@@ -77,8 +77,8 @@ internal class DeviceClient(
                         sdkEventManager.emitEvent(
                             SdkEvent.Internal.Sdk.Answer.Response(
                                 originId = sdkEvent.id,
-                                Result.success(Unit)
-                            )
+                                Result.success(Unit),
+                            ),
                         )
                     }
                 } catch (e: Exception) {
@@ -96,14 +96,14 @@ internal class DeviceClient(
             sdkEventManager.emitEvent(
                 SdkEvent.Internal.Sdk.Answer.Response(
                     originId = sdkEvent.id,
-                    Result.failure<Exception>(transformedException)
-                )
+                    Result.failure<Exception>(transformedException),
+                ),
             )
         }
         clientExceptionHandler.handleException(
             exception,
             "DeviceClient - consume ${sdkEvent::class.simpleName}",
-            sdkEvent
+            sdkEvent,
         )
     }
 
@@ -112,7 +112,7 @@ internal class DeviceClient(
         return UrlRequest(
             url,
             HttpMethod.Post,
-            deviceInfoString
+            deviceInfoString,
         )
     }
 }

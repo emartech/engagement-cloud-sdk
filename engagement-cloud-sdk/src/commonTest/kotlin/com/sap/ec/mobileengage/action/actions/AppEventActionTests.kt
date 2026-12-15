@@ -74,7 +74,7 @@ class AppEventActionTests {
             reporting = "testReporting",
             trackingInfo = "testTrackingInfo",
             origin = "testOrigin",
-            reportingName = "inapp:click"
+            reportingName = "inapp:click",
         )
 
         AppEventAction(testActionModel, mockSdkEventDistributor).invoke(inAppEvent)
@@ -91,7 +91,7 @@ class AppEventActionTests {
         val pushEvent = SdkEvent.Internal.Push.Clicked(
             reporting = "testReporting",
             trackingInfo = "testTrackingInfo",
-            origin = "testOrigin"
+            origin = "testOrigin",
         )
 
         AppEventAction(testActionModel, mockSdkEventDistributor).invoke(pushEvent)
@@ -106,7 +106,7 @@ class AppEventActionTests {
     fun invoke_shouldSetSource_toOnEvent_whenSdkEventIsOnEventAction() = runTest {
         val testActionModel = BasicAppEventActionModel(name = TEST_NAME, payload = null, source = EventSource.OnEvent)
         val onEventAction = SdkEvent.Internal.OnEventAction(
-            timestamp = kotlin.time.Clock.System.now()
+            timestamp = kotlin.time.Clock.System.now(),
         )
 
         AppEventAction(testActionModel, mockSdkEventDistributor).invoke(onEventAction)

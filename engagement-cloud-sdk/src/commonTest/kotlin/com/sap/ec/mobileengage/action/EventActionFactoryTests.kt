@@ -53,7 +53,7 @@ class EventActionFactoryTests {
             mockPermissionHandler,
             mockExternalUrlOpener,
             mockClipboardHandler,
-            SdkLogger("TestLoggerName", mock(MockMode.autofill), logConfigHolder = mock())
+            SdkLogger("TestLoggerName", mock(MockMode.autofill), logConfigHolder = mock()),
         )
     }
 
@@ -112,7 +112,7 @@ class EventActionFactoryTests {
         val action = BasicRichContentDisplayActionModel(
             REPORTING,
             "url",
-            animation = EmbeddedMessageAnimation.FADING_FROM_BOTTOM
+            animation = EmbeddedMessageAnimation.FADING_FROM_BOTTOM,
         )
 
         val result = actionFactory.create(action)

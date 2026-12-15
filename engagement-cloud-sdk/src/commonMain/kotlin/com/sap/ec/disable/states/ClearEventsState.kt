@@ -12,15 +12,13 @@ internal class ClearEventsState(private val eventsDao: EventsDaoApi) : State {
     override fun prepare() {
     }
 
-    override suspend fun active(): Result<Unit> {
-        return runCatchingWithoutCancellation {
-            eventsDao.getEvents()
-                .filter {
-                    it !is SdkEvent.Internal.LogEvent && it !is SdkEvent.Internal.OperationalEvent
-                }.collect { event ->
-                    eventsDao.removeEvent(event)
-                }
-        }
+    override suspend fun active(): Result<Unit> = runCatchingWithoutCancellation {
+        eventsDao.getEvents()
+            .filter {
+                it !is SdkEvent.Internal.LogEvent && it !is SdkEvent.Internal.OperationalEvent
+            }.collect { event ->
+                eventsDao.removeEvent(event)
+            }
     }
 
     override fun relax() {

@@ -34,13 +34,13 @@ internal class InAppPresenter(
     private val sdkEventDistributor: SdkEventDistributorApi,
     private val timestampProvider: InstantProvider,
     private val logger: Logger,
-    private val applicationScope: CoroutineScope
+    private val applicationScope: CoroutineScope,
 ) : InAppPresenterApi {
     override suspend fun trackMetric(
         trackingInfo: String,
         loadingMetric: InAppLoadingMetric,
         onScreenTimeStart: Long,
-        onScreenTimeEnd: Long
+        onScreenTimeEnd: Long,
     ) {
         logger.metric(
             message = "InAppMetric",
@@ -48,23 +48,23 @@ internal class InAppPresenter(
                 put("trackingInfo", JsonPrimitive(trackingInfo))
                 put(
                     "loadingTimeStart",
-                    JsonPrimitive(loadingMetric.loadingStarted)
+                    JsonPrimitive(loadingMetric.loadingStarted),
                 )
                 put(
                     "loadingTimeEnd",
-                    JsonPrimitive(loadingMetric.loadingEnded)
+                    JsonPrimitive(loadingMetric.loadingEnded),
                 )
                 put(
                     "loadingTimeDuration",
-                    JsonPrimitive(loadingMetric.loadingEnded - loadingMetric.loadingStarted)
+                    JsonPrimitive(loadingMetric.loadingEnded - loadingMetric.loadingStarted),
                 )
                 put("onScreenTimeStart", JsonPrimitive(onScreenTimeStart))
                 put("onScreenTimeEnd", JsonPrimitive(onScreenTimeEnd))
                 put(
                     "onScreenTimeDuration",
-                    JsonPrimitive(onScreenTimeEnd - onScreenTimeStart)
+                    JsonPrimitive(onScreenTimeEnd - onScreenTimeStart),
                 )
-            }
+            },
         )
     }
 
@@ -73,7 +73,7 @@ internal class InAppPresenter(
         inAppView: InAppViewApi,
         webViewHolder: WebViewHolder,
         mode: InAppPresentationMode,
-        animation: InAppPresentationAnimation?
+        animation: InAppPresentationAnimation?,
     ) {
         val inAppDialog = inAppDialogProvider.provide().apply {
             setInAppView(inAppView)
@@ -91,8 +91,8 @@ internal class InAppPresenter(
             sdkEventDistributor.registerEvent(
                 SdkEvent.Internal.InApp.Viewed(
                     trackingInfo = inAppView.inAppMessage.trackingInfo,
-                    attributes = null
-                )
+                    attributes = null,
+                ),
             )
 
             applicationScope.launch(start = CoroutineStart.UNDISPATCHED) {
@@ -105,7 +105,7 @@ internal class InAppPresenter(
                     inAppView.inAppMessage.trackingInfo,
                     webViewHolder.metrics,
                     onScreenTimeStart,
-                    onScreenTimeEnd
+                    onScreenTimeEnd,
                 )
                 withContext(mainDispatcher) {
                     val activity = currentActivityWatchdog.currentActivity()

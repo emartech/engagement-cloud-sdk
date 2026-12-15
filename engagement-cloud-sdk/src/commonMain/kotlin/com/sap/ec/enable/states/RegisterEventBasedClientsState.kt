@@ -3,8 +3,7 @@ package com.sap.ec.enable.states
 import com.sap.ec.core.state.State
 import com.sap.ec.networking.clients.EventBasedClientApi
 
-internal class RegisterEventBasedClientsState(private val clients: List<EventBasedClientApi>) :
-    State {
+internal class RegisterEventBasedClientsState(private val clients: List<EventBasedClientApi>) : State {
     override val name: String
         get() = "registerMobileEngageClients"
 

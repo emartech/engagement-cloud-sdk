@@ -47,7 +47,7 @@ class ContentReplacerTests {
         contentReplacer = ContentReplacer(
             mockSdkVersionProvider,
             mockJsBridgeVerifier,
-            mockStringStorage
+            mockStringStorage,
         )
     }
 
@@ -76,7 +76,6 @@ class ContentReplacerTests {
 
     @Test
     fun replace_shouldAdd_theSdkVersion_toTheContent_byReplacing_thePlaceholder() = runTest {
-
         val result = contentReplacer.replace(TEST_INAPP_CONTENT)
 
         result.contains(TEST_SDK_VERSION) shouldBe true

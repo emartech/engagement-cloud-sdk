@@ -47,14 +47,12 @@ class LegacySDKMigrationStateTests {
             0x1a, 0x2b, 0x3c, 0x4d, 0x5e, 0x6f, 0x70.toByte(), 0x81.toByte(),
             0x92.toByte(), 0xa3.toByte(), 0xb4.toByte(), 0xc5.toByte(), 0xd6.toByte(), 0xe7.toByte(), 0xf8.toByte(), 0x09,
             0x00, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77,
-            0x88.toByte(), 0x99.toByte(), 0xaa.toByte(), 0xbb.toByte(), 0xcc.toByte(), 0xdd.toByte(), 0xee.toByte(), 0xff.toByte()
+            0x88.toByte(), 0x99.toByte(), 0xaa.toByte(), 0xbb.toByte(), 0xcc.toByte(), 0xdd.toByte(), 0xee.toByte(), 0xff.toByte(),
         )
         const val PUSH_TOKEN = "1a2b3c4d5e6f708192a3b4c5d6e7f80900112233445566778899aabbccddeeff"
 
-        fun createNSDataFromBytes(bytes: ByteArray): NSData {
-            return bytes.usePinned { pinned ->
-                NSData.create(bytes = pinned.addressOf(0), length = bytes.size.toULong())
-            }
+        fun createNSDataFromBytes(bytes: ByteArray): NSData = bytes.usePinned { pinned ->
+            NSData.create(bytes = pinned.addressOf(0), length = bytes.size.toULong())
         }
     }
 
@@ -70,7 +68,7 @@ class LegacySDKMigrationStateTests {
             sdkContext = mockSdkContext,
             stringStorage = fakeStringStorage,
             keychainStorage = mockKeychainStorage,
-            sdkLogger = mockLogger
+            sdkLogger = mockLogger,
         )
     }
 
@@ -133,7 +131,7 @@ class LegacySDKMigrationStateTests {
     fun active_shouldMigratePushToken_fromKeychain() = runTest {
         val tokenData =
             createNSDataFromBytes(
-                DEVICE_TOKEN_BYTES
+                DEVICE_TOKEN_BYTES,
             )
         every { mockKeychainStorage.readData("EMSPushTokenKey") } returns tokenData
 
@@ -148,8 +146,9 @@ class LegacySDKMigrationStateTests {
 
         migrationState.active()
 
-        verify { mockRequestContext.contactToken =
-            TEST_CONTACT_TOKEN
+        verify {
+            mockRequestContext.contactToken =
+                TEST_CONTACT_TOKEN
         }
     }
 
@@ -168,8 +167,9 @@ class LegacySDKMigrationStateTests {
 
         migrationState.active()
 
-        verify { mockRequestContext.refreshToken =
-            TEST_REFRESH_TOKEN
+        verify {
+            mockRequestContext.refreshToken =
+                TEST_REFRESH_TOKEN
         }
     }
 
@@ -188,8 +188,9 @@ class LegacySDKMigrationStateTests {
 
         migrationState.active()
 
-        verify { mockRequestContext.clientState =
-            TEST_CLIENT_STATE
+        verify {
+            mockRequestContext.clientState =
+                TEST_CLIENT_STATE
         }
     }
 
@@ -208,8 +209,9 @@ class LegacySDKMigrationStateTests {
 
         migrationState.active()
 
-        verify { mockRequestContext.deviceEventState =
-            TEST_DEVICE_EVENT_STATE
+        verify {
+            mockRequestContext.deviceEventState =
+                TEST_DEVICE_EVENT_STATE
         }
     }
 
@@ -226,7 +228,7 @@ class LegacySDKMigrationStateTests {
     fun active_shouldMigrateAllValues_whenAllExist() = runTest {
         val pushTokenData =
             createNSDataFromBytes(
-                DEVICE_TOKEN_BYTES
+                DEVICE_TOKEN_BYTES,
             )
 
         every { mockKeychainStorage.readString("kHardwareIdKey") } returns TEST_CLIENT_ID
@@ -239,18 +241,22 @@ class LegacySDKMigrationStateTests {
         migrationState.active()
 
         fakeStringStorage.get(CLIENT_ID_STORAGE_KEY) shouldBe TEST_CLIENT_ID
-        verify { mockRequestContext.contactToken =
-            TEST_CONTACT_TOKEN
+        verify {
+            mockRequestContext.contactToken =
+                TEST_CONTACT_TOKEN
         }
-        verify { mockRequestContext.refreshToken =
-            TEST_REFRESH_TOKEN
+        verify {
+            mockRequestContext.refreshToken =
+                TEST_REFRESH_TOKEN
         }
-        verify { mockRequestContext.clientState =
-            TEST_CLIENT_STATE
+        verify {
+            mockRequestContext.clientState =
+                TEST_CLIENT_STATE
         }
         fakeStringStorage.get(PushConstants.LAST_SENT_PUSH_TOKEN_STORAGE_KEY) shouldBe PUSH_TOKEN
-        verify { mockRequestContext.deviceEventState =
-            TEST_DEVICE_EVENT_STATE
+        verify {
+            mockRequestContext.deviceEventState =
+                TEST_DEVICE_EVENT_STATE
         }
         fakeStringStorage.get(SdkConstants.LEGACY_SDK_MIGRATION_DONE_KEY) shouldBe "true"
     }

@@ -6,10 +6,7 @@ import okio.Path.Companion.toPath
 import okio.buffer
 import okio.use
 
-internal class AndroidFileCache(
-    private val context: Context,
-    private val fileSystem: FileSystem
-) : FileCacheApi {
+internal class AndroidFileCache(private val context: Context, private val fileSystem: FileSystem) : FileCacheApi {
 
     override fun get(fileName: String): ByteArray? {
         val cacheDir = getCacheDir()?.toPath()

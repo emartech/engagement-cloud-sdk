@@ -7,12 +7,11 @@ import kotlin.time.Instant
 
 data class CartEvent(val items: List<CartItem>) : TrackedRecommendationEvent {
     @OptIn(ExperimentalTime::class)
-    override fun toSdkEvent(uuid: String, timestamp: Instant): Result<SdkEvent.External.RecommendationTrackEvent> =
-        Result.success(
-            SdkEvent.External.RecommendationTrackEvent.Cart(
-                items = items,
-                id = uuid,
-                timestamp = timestamp
-            )
-        )
+    override fun toSdkEvent(uuid: String, timestamp: Instant): Result<SdkEvent.External.RecommendationTrackEvent> = Result.success(
+        SdkEvent.External.RecommendationTrackEvent.Cart(
+            items = items,
+            id = uuid,
+            timestamp = timestamp,
+        ),
+    )
 }

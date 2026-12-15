@@ -59,6 +59,4 @@ class IosNotificationConstantTests {
 
         result shouldBe expected
     }
-
-
 }

@@ -5,7 +5,7 @@ import com.sap.ec.core.collections.ThreadSafePersistentStoreApi
 
 internal class InAppInternal(
     private val inAppConfig: InAppConfigApi,
-    private val threadSafePersistentStore: ThreadSafePersistentStoreApi<InAppCall>
+    private val threadSafePersistentStore: ThreadSafePersistentStoreApi<InAppCall>,
 ) : InAppInstance {
     override suspend fun pause() {
         inAppConfig.inAppDnd = true

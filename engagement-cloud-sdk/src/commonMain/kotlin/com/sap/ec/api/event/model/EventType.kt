@@ -15,13 +15,12 @@ import kotlin.native.ObjCName
 @ObjCName("EngagementCloudEventType")
 enum class EventType(val value: String) {
     APP_EVENT("app_event"),
-    BADGE_COUNT("badge_count");
+    BADGE_COUNT("badge_count"),
+    ;
 
     companion object {
-        fun fromValue(value: String): EventType {
-            return entries.find { it.value == value }
-                ?: throw IllegalArgumentException("Unknown EventType value: $value")
-        }
+        fun fromValue(value: String): EventType = entries.find { it.value == value }
+            ?: throw IllegalArgumentException("Unknown EventType value: $value")
     }
 }
 
@@ -33,7 +32,5 @@ internal object EventTypeSerializer : KSerializer<EventType> {
         encoder.encodeString(value.value)
     }
 
-    override fun deserialize(decoder: Decoder): EventType {
-        return EventType.fromValue(decoder.decodeString())
-    }
+    override fun deserialize(decoder: Decoder): EventType = EventType.fromValue(decoder.decodeString())
 }

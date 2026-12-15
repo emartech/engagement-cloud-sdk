@@ -27,7 +27,7 @@ class ApplyAppCodeBasedRemoteConfigStateTests {
         mockWaiter = mock()
         everySuspend { mockWaiter.await<Any>() } returns SdkEvent.Internal.Sdk.Answer.Response(
             "0",
-            Result.success(Any())
+            Result.success(Any()),
         )
         eventSlot = slot()
         mockSdkEventDistributor = mock()
@@ -56,7 +56,7 @@ class ApplyAppCodeBasedRemoteConfigStateTests {
         val testException = Exception("test exception")
         everySuspend { mockWaiter.await<Any>() } returns SdkEvent.Internal.Sdk.Answer.Response(
             "0",
-            Result.failure(testException)
+            Result.failure(testException),
         )
         everySuspend { mockSdkEventDistributor.registerEvent(capture(eventSlot)) } returns mockWaiter
 

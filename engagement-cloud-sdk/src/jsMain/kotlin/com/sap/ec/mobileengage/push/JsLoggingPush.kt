@@ -4,9 +4,7 @@ import com.sap.ec.core.device.notification.PermissionState
 import com.sap.ec.core.log.LogEntry
 import com.sap.ec.core.log.Logger
 
-internal class JsLoggingPush(
-    private val logger: Logger,
-) : JsPushInstance {
+internal class JsLoggingPush(private val logger: Logger) : JsPushInstance {
 
     override suspend fun subscribe(): Result<Unit> {
         val entry = LogEntry.createMethodNotAllowed(this, this::subscribe.name)

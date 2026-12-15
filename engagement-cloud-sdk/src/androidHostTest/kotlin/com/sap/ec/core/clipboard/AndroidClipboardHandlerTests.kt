@@ -29,5 +29,4 @@ class AndroidClipboardHandlerTests {
             mockClipboardManager.setPrimaryClip(mockClipData)
         }
     }
-
 }

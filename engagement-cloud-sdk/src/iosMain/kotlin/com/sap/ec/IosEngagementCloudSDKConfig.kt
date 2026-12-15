@@ -12,14 +12,8 @@ import kotlin.experimental.ExperimentalObjCName
 @Serializable
 @OptIn(ExperimentalObjCName::class)
 @ObjCName("EngagementCloudConfig")
-data class IosEngagementCloudSDKConfig(
-    override val applicationCode: String,
-): SdkConfig {
-    override fun copyWith(
-        applicationCode: String
-    ): SdkConfig {
-        return copy(
-            applicationCode = applicationCode
-        )
-    }
+data class IosEngagementCloudSDKConfig(override val applicationCode: String) : SdkConfig {
+    override fun copyWith(applicationCode: String): SdkConfig = copy(
+        applicationCode = applicationCode,
+    )
 }

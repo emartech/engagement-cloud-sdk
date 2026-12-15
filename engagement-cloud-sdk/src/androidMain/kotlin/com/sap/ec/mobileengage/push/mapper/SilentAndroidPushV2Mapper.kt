@@ -19,10 +19,8 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 
-internal class SilentAndroidPushV2Mapper(
-    private val logger: Logger,
-    private val json: Json
-) : Mapper<JsonObject, SilentAndroidPushMessage> {
+internal class SilentAndroidPushV2Mapper(private val logger: Logger, private val json: Json) :
+    Mapper<JsonObject, SilentAndroidPushMessage> {
 
     companion object {
         private const val DEFAULT_CHANNEL_ID = "Missing Channel Id"
@@ -37,42 +35,40 @@ internal class SilentAndroidPushV2Mapper(
         private const val TRACKING_INFO = "trackingInfo"
     }
 
-    override suspend fun map(from: JsonObject): SilentAndroidPushMessage? {
-        return try {
-            val ems: JsonObject = from.getValue(EMS).jsonPrimitive.content.fromString(json)!!
+    override suspend fun map(from: JsonObject): SilentAndroidPushMessage? = try {
+        val ems: JsonObject = from.getValue(EMS).jsonPrimitive.content.fromString(json)!!
 
-            val actions: List<BasicActionModel>? =
-                from.getValue(ACTIONS).jsonPrimitive.content.fromString<List<BasicActionModel>>(json)
-                    ?.addAppEventSource(EventSource.Push)
-            val actionableData = ActionableData(actions)
+        val actions: List<BasicActionModel>? =
+            from.getValue(ACTIONS).jsonPrimitive.content.fromString<List<BasicActionModel>>(json)
+                ?.addAppEventSource(EventSource.Push)
+        val actionableData = ActionableData(actions)
 
-            SilentAndroidPushMessage(
-                trackingInfo = ems.getValue(TRACKING_INFO).jsonPrimitive.content,
-                reporting = from[REPORTING].getStringOrDefault(PushConstants.PUSH_DEFAULT_REPORTING),
-                platformData = AndroidPlatformData(
-                    channelId = from[CHANNEL_ID]?.jsonPrimitive?.contentOrNull
-                        ?: DEFAULT_CHANNEL_ID,
-                    notificationMethod = NotificationMethod(
-                        collapseId = from.getValue(COLLAPSE_ID).jsonPrimitive.content,
-                        operation = from.getValue(OPERATION).jsonPrimitive.content.let {
-                            NotificationOperation.valueOf(
-                                it
-                            )
-                        }
-                    ),
-                    style = from[STYLE]?.jsonPrimitive?.contentOrNull?.let {
-                        NotificationStyle.valueOf(
-                            it
+        SilentAndroidPushMessage(
+            trackingInfo = ems.getValue(TRACKING_INFO).jsonPrimitive.content,
+            reporting = from[REPORTING].getStringOrDefault(PushConstants.PUSH_DEFAULT_REPORTING),
+            platformData = AndroidPlatformData(
+                channelId = from[CHANNEL_ID]?.jsonPrimitive?.contentOrNull
+                    ?: DEFAULT_CHANNEL_ID,
+                notificationMethod = NotificationMethod(
+                    collapseId = from.getValue(COLLAPSE_ID).jsonPrimitive.content,
+                    operation = from.getValue(OPERATION).jsonPrimitive.content.let {
+                        NotificationOperation.valueOf(
+                            it,
                         )
-                    }
+                    },
                 ),
-                badgeCount = from[BADGE_COUNT]?.jsonPrimitive?.contentOrNull.fromString(json),
-                actionableData = actionableData
-            )
-        } catch (e: Exception) {
-            currentCoroutineContext().ensureActive()
-            logger.error("push mapping failed", e)
-            null
-        }
+                style = from[STYLE]?.jsonPrimitive?.contentOrNull?.let {
+                    NotificationStyle.valueOf(
+                        it,
+                    )
+                },
+            ),
+            badgeCount = from[BADGE_COUNT]?.jsonPrimitive?.contentOrNull.fromString(json),
+            actionableData = actionableData,
+        )
+    } catch (e: Exception) {
+        currentCoroutineContext().ensureActive()
+        logger.error("push mapping failed", e)
+        null
     }
 }

@@ -9,7 +9,8 @@ import platform.UIKit.UISceneActivationStateForegroundInactive
 internal class SceneProvider(private val application: UIApplication) : Provider<UIScene> {
     override fun provide(): UIScene {
         val scene = (application.connectedScenes() as Set<UIScene>).first { scene: UIScene ->
-            scene.activationState == UISceneActivationStateForegroundActive || scene.activationState == UISceneActivationStateForegroundInactive
+            scene.activationState == UISceneActivationStateForegroundActive ||
+                scene.activationState == UISceneActivationStateForegroundInactive
         }
         return scene
     }

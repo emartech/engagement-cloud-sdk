@@ -40,7 +40,7 @@ class LogEventRegistryTests {
         }
         val logEvent = SdkEvent.Internal.Sdk.Log(
             level = LogLevel.Info,
-            attributes = logAttributes
+            attributes = logAttributes,
         )
 
         val emittedEvent = backgroundScope.async {

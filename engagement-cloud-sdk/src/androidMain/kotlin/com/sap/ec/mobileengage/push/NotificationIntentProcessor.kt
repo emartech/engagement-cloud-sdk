@@ -30,7 +30,7 @@ internal class NotificationIntentProcessor(
     private val actionFactory: PushActionFactoryApi,
     private val actionHandler: ActionHandlerApi,
     private val applicationScope: CoroutineScope,
-    private val sdkLogger: Logger
+    private val sdkLogger: Logger,
 ) {
     fun processIntent(intent: Intent?) {
         if (intent != null) {
@@ -55,68 +55,67 @@ internal class NotificationIntentProcessor(
                 ?: defaultAction?.let { json.decodeFromString<BasicActionModel>(it) }
         } catch (exception: Exception) {
             currentCoroutineContext().ensureActive()
-            sdkLogger.error("Action parsing failed", exception, buildJsonObject {
-                put("action", action)
-                put("defaultAction", defaultAction)
-            })
+            sdkLogger.error(
+                "Action parsing failed",
+                exception,
+                buildJsonObject {
+                    put("action", action)
+                    put("defaultAction", defaultAction)
+                },
+            )
             null
         }
     }
 
-    private suspend fun getMandatoryActions(
-        intent: Intent,
-        triggeredActionModel: ActionModel?
-    ): List<Action<*>> {
-        return buildList {
-            try {
-                val pushMessage =
-                    intent.getStringExtra(INTENT_EXTRA_PAYLOAD_KEY)?.let { pushString ->
-                        json.decodeFromString<AndroidPushMessage>(pushString)
-                    }
-
-                if (triggeredActionModel !is DismissActionModel) {
-                    val launchApplicationAction =
-                        actionFactory.create(BasicLaunchApplicationActionModel)
-                    add(launchApplicationAction)
-                    pushMessage?.platformData?.notificationMethod?.collapseId?.let {
-                        val dismissAction = actionFactory.create(BasicDismissActionModel(it, it))
-                        add(dismissAction)
-                    }
+    private suspend fun getMandatoryActions(intent: Intent, triggeredActionModel: ActionModel?): List<Action<*>> = buildList {
+        try {
+            val pushMessage =
+                intent.getStringExtra(INTENT_EXTRA_PAYLOAD_KEY)?.let { pushString ->
+                    json.decodeFromString<AndroidPushMessage>(pushString)
                 }
 
-                pushMessage?.let {
-                    val reportingAction = when (triggeredActionModel) {
-                        is PresentableActionModel -> {
-                            BasicPushButtonClickedActionModel(
-                                triggeredActionModel.reporting,
-                                it.trackingInfo
-                            )
-                        }
-
-                        is BasicActionModel -> {
-                            NotificationOpenedActionModel(
-                                triggeredActionModel.reporting,
-                                it.trackingInfo
-                            )
-                        }
-
-                        null -> NotificationOpenedActionModel(
-                            it.reporting,
-                            it.trackingInfo
-                        )
-
-                        else -> null
-                    }
-
-                    reportingAction?.let { add(actionFactory.create(reportingAction)) }
+            if (triggeredActionModel !is DismissActionModel) {
+                val launchApplicationAction =
+                    actionFactory.create(BasicLaunchApplicationActionModel)
+                add(launchApplicationAction)
+                pushMessage?.platformData?.notificationMethod?.collapseId?.let {
+                    val dismissAction = actionFactory.create(BasicDismissActionModel(it, it))
+                    add(dismissAction)
                 }
-            } catch (exception: Exception) {
-                currentCoroutineContext().ensureActive()
-                sdkLogger.error(
-                    "Notification intent processor failed",
-                    exception
-                )
             }
+
+            pushMessage?.let {
+                val reportingAction = when (triggeredActionModel) {
+                    is PresentableActionModel -> {
+                        BasicPushButtonClickedActionModel(
+                            triggeredActionModel.reporting,
+                            it.trackingInfo,
+                        )
+                    }
+
+                    is BasicActionModel -> {
+                        NotificationOpenedActionModel(
+                            triggeredActionModel.reporting,
+                            it.trackingInfo,
+                        )
+                    }
+
+                    null -> NotificationOpenedActionModel(
+                        it.reporting,
+                        it.trackingInfo,
+                    )
+
+                    else -> null
+                }
+
+                reportingAction?.let { add(actionFactory.create(reportingAction)) }
+            }
+        } catch (exception: Exception) {
+            currentCoroutineContext().ensureActive()
+            sdkLogger.error(
+                "Notification intent processor failed",
+                exception,
+            )
         }
     }
 }

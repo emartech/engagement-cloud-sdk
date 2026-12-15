@@ -14,7 +14,7 @@ internal object RemoteConfigInjection {
                 sdkContext = get(),
                 randomProvider = get(),
                 embeddedMessagingContext = get(),
-                sdkLogger = get { parametersOf(RemoteConfigResponseHandler::class.simpleName) }
+                sdkLogger = get { parametersOf(RemoteConfigResponseHandler::class.simpleName) },
             )
         }
     }

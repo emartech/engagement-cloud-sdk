@@ -107,20 +107,19 @@ class ConfigClientTests {
         resetAnswers()
     }
 
-    private fun createConfigClient(applicationScope: CoroutineScope) =
-        ConfigClient(
-            mockEcClient,
-            mockClientExceptionHandler,
-            mockUrlFactory,
-            mockSdkEventManager,
-            mockSdkContext,
-            mockContactTokenHandler,
-            mockFollowUpChangeAppCodeOrganizer,
-            mockEventsDao,
-            mockSdkLogger,
-            applicationScope,
-            JsonUtil.json,
-        )
+    private fun createConfigClient(applicationScope: CoroutineScope) = ConfigClient(
+        mockEcClient,
+        mockClientExceptionHandler,
+        mockUrlFactory,
+        mockSdkEventManager,
+        mockSdkContext,
+        mockContactTokenHandler,
+        mockFollowUpChangeAppCodeOrganizer,
+        mockEventsDao,
+        mockSdkLogger,
+        applicationScope,
+        JsonUtil.json,
+    )
 
     @Test
     fun testConsumer_should_call_client_with_change_appcode_request_and_ack_event() = runTest {
@@ -128,7 +127,7 @@ class ConfigClientTests {
         configClient.register()
 
         everySuspend { mockUrlFactory.create(ECUrlType.ChangeApplicationCode) }.returns(
-            TEST_BASE_URL
+            TEST_BASE_URL,
         )
         val testResponse = createTestResponse("{}")
         everySuspend { mockEcClient.send(any()) }.returns(Result.success(testResponse))
@@ -136,15 +135,17 @@ class ConfigClientTests {
         every { mockConfig.applicationCode } returns "testApplicationCode"
         val changeAppCode = SdkEvent.Internal.Sdk.ChangeAppCode(
             id = "changeApplicationCode",
-            applicationCode = "NewAppCode"
+            applicationCode = "NewAppCode",
         )
 
         val expectedRequest = UrlRequest(
             TEST_BASE_URL,
             HttpMethod.Post,
-            JsonUtil.json.encodeToString(buildJsonObject {
-                put("to", "NewAppCode")
-            })
+            JsonUtil.json.encodeToString(
+                buildJsonObject {
+                    put("to", "NewAppCode")
+                },
+            ),
         )
 
         val onlineSdkEvents = backgroundScope.async {
@@ -169,8 +170,8 @@ class ConfigClientTests {
             mockSdkEventManager.emitEvent(
                 SdkEvent.Internal.Sdk.Answer.Response(
                     originId = changeAppCode.id,
-                    Result.success(testResponse)
-                )
+                    Result.success(testResponse),
+                ),
             )
         }
         verifySuspend(VerifyMode.exactly(0)) { mockSdkLogger.error(any(), any<Throwable>()) }
@@ -187,7 +188,7 @@ class ConfigClientTests {
 
         val changeAppCode = SdkEvent.Internal.Sdk.ChangeAppCode(
             id = "changeAppcode",
-            applicationCode = "newAppCode"
+            applicationCode = "newAppCode",
         )
         everySuspend { mockSdkEventManager.emitEvent(changeAppCode) } returns Unit
 
@@ -203,18 +204,17 @@ class ConfigClientTests {
         verifySuspend { mockEcClient.send(any()) }
         verifySuspend {
             mockSdkEventManager.emitEvent(
-                changeAppCode
+                changeAppCode,
             )
         }
         verifySuspend {
             mockClientExceptionHandler.handleException(
                 testException,
                 any(),
-                changeAppCode
+                changeAppCode,
             )
         }
         verifySuspend(VerifyMode.exactly(0)) { mockEventsDao.removeEvent(changeAppCode) }
-
     }
 
     @Test
@@ -229,7 +229,7 @@ class ConfigClientTests {
         } throws testException
         val changeAppCode = SdkEvent.Internal.Sdk.ChangeAppCode(
             id = "changeAppCode",
-            applicationCode = "newAppCode"
+            applicationCode = "newAppCode",
         )
         everySuspend { mockSdkEventManager.emitEvent(any()) } returns Unit
 
@@ -247,7 +247,7 @@ class ConfigClientTests {
             mockClientExceptionHandler.handleException(
                 testException,
                 any(),
-                changeAppCode
+                changeAppCode,
             )
         }
     }
@@ -265,7 +265,7 @@ class ConfigClientTests {
 
         val changeAppCode = SdkEvent.Internal.Sdk.ChangeAppCode(
             id = "persistTestId",
-            applicationCode = "PersistTestAppCode"
+            applicationCode = "PersistTestAppCode",
         )
 
         val onlineSdkEvents = backgroundScope.async {
@@ -292,7 +292,7 @@ class ConfigClientTests {
 
         val changeAppCode = SdkEvent.Internal.Sdk.ChangeAppCode(
             id = "failedPersistTestId",
-            applicationCode = "FailedAppCode"
+            applicationCode = "FailedAppCode",
         )
 
         val onlineSdkEvents = backgroundScope.async {
@@ -324,7 +324,7 @@ class ConfigClientTests {
 
         val changeAppCode = SdkEvent.Internal.Sdk.ChangeAppCode(
             id = "backendErrorTestId",
-            applicationCode = "ErrorAppCode"
+            applicationCode = "ErrorAppCode",
         )
 
         val onlineSdkEvents = backgroundScope.async {
@@ -340,15 +340,15 @@ class ConfigClientTests {
             mockSdkEventManager.emitEvent(
                 SdkEvent.Internal.Sdk.Answer.Response(
                     originId = changeAppCode.id,
-                    Result.failure<Exception>(testException)
-                )
+                    Result.failure<Exception>(testException),
+                ),
             )
         }
         verifySuspend {
             mockClientExceptionHandler.handleException(
                 testException,
                 "ConfigClient - consumeConfigChanges",
-                changeAppCode
+                changeAppCode,
             )
         }
         verifySuspend(VerifyMode.exactly(0)) {
@@ -370,7 +370,7 @@ class ConfigClientTests {
 
         val changeAppCode = SdkEvent.Internal.Sdk.ChangeAppCode(
             id = "cancellationTestId",
-            applicationCode = "CancelAppCode"
+            applicationCode = "CancelAppCode",
         )
         onlineEvents.emit(changeAppCode)
         advanceUntilIdle()
@@ -379,18 +379,18 @@ class ConfigClientTests {
             mockClientExceptionHandler.handleException(
                 any(),
                 any<String>(),
-                any()
+                any(),
             )
         }
     }
 
-    private fun createTestResponse(
-        body: String = "{}",
-        statusCode: HttpStatusCode = HttpStatusCode.OK
-    ) = Response(
+    private fun createTestResponse(body: String = "{}", statusCode: HttpStatusCode = HttpStatusCode.OK) = Response(
         UrlRequest(
             TEST_BASE_URL,
-            HttpMethod.Post
-        ), statusCode, Headers.Empty, bodyAsText = body
+            HttpMethod.Post,
+        ),
+        statusCode,
+        Headers.Empty,
+        bodyAsText = body,
     )
 }

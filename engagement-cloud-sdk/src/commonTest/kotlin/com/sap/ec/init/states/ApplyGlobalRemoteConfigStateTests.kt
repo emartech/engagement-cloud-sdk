@@ -32,8 +32,8 @@ class ApplyGlobalRemoteConfigStateTests {
             SdkLogger(
                 "TestLoggerName",
                 mock(MockMode.autofill),
-                logConfigHolder = mock(MockMode.autofill)
-            )
+                logConfigHolder = mock(MockMode.autofill),
+            ),
         )
     }
 
@@ -45,7 +45,7 @@ class ApplyGlobalRemoteConfigStateTests {
     @Test
     fun testActive_should_handleGlobal_with_remoteConfigHandler() = runTest {
         everySuspend { mockOperationalEventDistributor.registerEvent(capture(eventSlot)) } returns mock(
-            MockMode.autofill
+            MockMode.autofill,
         )
 
         applyGlobalRemoteConfigState.active()

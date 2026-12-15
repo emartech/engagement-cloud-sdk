@@ -10,10 +10,8 @@ import kotlinx.coroutines.launch
 import kotlin.time.ExperimentalTime
 
 @OptIn(ExperimentalTime::class)
-internal class DeepLinkInternal(
-    private val sdkContext: SdkContextApi,
-    private val sdkEventDistributor: SdkEventDistributorApi
-) : DeepLinkApi {
+internal class DeepLinkInternal(private val sdkContext: SdkContextApi, private val sdkEventDistributor: SdkEventDistributorApi) :
+    DeepLinkApi {
     private companion object {
         const val TRACKING_ID_KEY = "ems_dl"
     }
@@ -22,7 +20,7 @@ internal class DeepLinkInternal(
         return@runCatching url.parameters[TRACKING_ID_KEY]?.let {
             CoroutineScope(sdkContext.sdkDispatcher).launch(start = CoroutineStart.UNDISPATCHED) {
                 sdkEventDistributor.registerEvent(
-                    SdkEvent.Internal.Sdk.TrackDeepLink(trackingId = it)
+                    SdkEvent.Internal.Sdk.TrackDeepLink(trackingId = it),
                 )
             }
             true

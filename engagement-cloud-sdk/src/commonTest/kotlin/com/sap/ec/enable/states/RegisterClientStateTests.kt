@@ -32,7 +32,7 @@ class RegisterClientStateTests {
         mockWaiter = mock()
         everySuspend { mockWaiter.await<Any>() } returns SdkEvent.Internal.Sdk.Answer.Response(
             "0",
-            Result.success(Unit)
+            Result.success(Unit),
         )
         mockEventDistributor = mock()
         eventSlot = slot()
@@ -59,7 +59,7 @@ class RegisterClientStateTests {
         val testException = Exception("test exception")
         everySuspend { mockWaiter.await<Any>() } returns SdkEvent.Internal.Sdk.Answer.Response(
             "0",
-            Result.failure(testException)
+            Result.failure(testException),
         )
 
         val result = registerClientState.active()

@@ -38,13 +38,9 @@ class IosConnectionWatchdogTests {
                 lambda(false)
             }
 
-            override fun isConnected(): Boolean {
-                return true
-            }
+            override fun isConnected(): Boolean = true
 
-            override fun getNetworkConnection(): NetworkConnection {
-                return NetworkConnection.Wifi
-            }
+            override fun getNetworkConnection(): NetworkConnection = NetworkConnection.Wifi
         }
 
         val watchdog = IosConnectionWatchdog(reachabilityWrapper)
@@ -62,13 +58,9 @@ class IosConnectionWatchdogTests {
                 lambda(true)
             }
 
-            override fun isConnected(): Boolean {
-                return false
-            }
+            override fun isConnected(): Boolean = false
 
-            override fun getNetworkConnection(): NetworkConnection {
-                return NetworkConnection.Wifi
-            }
+            override fun getNetworkConnection(): NetworkConnection = NetworkConnection.Wifi
         }
 
         val watchdog = IosConnectionWatchdog(reachabilityWrapper)

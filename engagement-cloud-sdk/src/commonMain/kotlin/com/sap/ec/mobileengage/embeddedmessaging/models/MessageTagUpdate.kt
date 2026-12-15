@@ -6,16 +6,14 @@ import kotlinx.serialization.Serializable
 
 @InternalSdkApi
 @Serializable
-data class MessageTagUpdate(
-    val messageId: String,
-    val operation: TagOperation,
-    val tag: String,
-    val trackingInfo: String
-)
+data class MessageTagUpdate(val messageId: String, val operation: TagOperation, val tag: String, val trackingInfo: String)
 
 @InternalSdkApi
 @Serializable
 enum class TagOperation {
-    @SerialName("add") Add,
-    @SerialName("remove") Remove
+    @SerialName("add")
+    Add,
+
+    @SerialName("remove")
+    Remove,
 }

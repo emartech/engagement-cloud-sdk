@@ -47,7 +47,7 @@ class SdkContextTests {
             onContactLinkingFailed = null,
             defaultUrls = mockDefaultUrls,
             features = features,
-            sdkConfigStore = mockSdkConfigStore
+            sdkConfigStore = mockSdkConfigStore,
         )
     }
 

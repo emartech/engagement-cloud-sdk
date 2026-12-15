@@ -9,5 +9,5 @@ import kotlinx.serialization.Serializable
 internal data class BasicRichContentDisplayActionModel(
     override val reporting: String = "{}",
     val url: String,
-    val animation: EmbeddedMessageAnimation
+    val animation: EmbeddedMessageAnimation,
 ) : BasicActionModel()

@@ -58,9 +58,9 @@ internal object MessagesResponseSerializer : KSerializer<MessagesResponse> {
                     receivedAt = message.receivedAt,
                     expiresAt = message.expiresAt,
                     properties = message.properties,
-                    trackingInfo = message.trackingInfo
+                    trackingInfo = message.trackingInfo,
                 )
-            }
+            },
         )
         encoder.encodeSerializableValue(MessagesResponseSurrogate.serializer(), surrogate)
     }
@@ -92,9 +92,9 @@ internal object MessagesResponseSerializer : KSerializer<MessagesResponse> {
                     receivedAt = messageSurrogate.receivedAt,
                     expiresAt = messageSurrogate.expiresAt,
                     properties = messageSurrogate.properties,
-                    trackingInfo = messageSurrogate.trackingInfo
+                    trackingInfo = messageSurrogate.trackingInfo,
                 )
-            }
+            },
         )
     }
 }

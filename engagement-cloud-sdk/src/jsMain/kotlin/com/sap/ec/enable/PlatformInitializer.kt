@@ -7,7 +7,7 @@ import org.w3c.dom.BroadcastChannel
 
 internal class PlatformInitializer(
     private val pushNotificationClickHandler: PushNotificationClickHandlerApi,
-    private val webBadgeCountHandler: WebBadgeCountHandlerApi
+    private val webBadgeCountHandler: WebBadgeCountHandlerApi,
 ) : PlatformInitializerApi {
 
     override suspend fun init() {
@@ -18,5 +18,4 @@ internal class PlatformInitializer(
         readyBroadcastChannel.postMessage("READY")
         readyBroadcastChannel.close()
     }
-
 }

@@ -35,8 +35,8 @@ class EventTrackerGathererTests {
                 id = UUID,
                 name = "testEvent",
                 attributes = buildJsonObject { put("testAttribute", JsonPrimitive("testValue")) },
-                timestamp = timestamp
-            )
+                timestamp = timestamp,
+            ),
         )
         val expected: MutableList<EventTrackerCall> = mutableListOf(trackEvent)
     }
@@ -55,7 +55,7 @@ class EventTrackerGathererTests {
         threadSafePersistentStore = ThreadSafePersistentStore(
             STORE_ID,
             mockStorage,
-            EventTrackerCall.serializer()
+            EventTrackerCall.serializer(),
         )
 
         every { mockTimestampProvider.provide() } returns timestamp
@@ -64,14 +64,14 @@ class EventTrackerGathererTests {
             "TestLoggerName",
             mock(MockMode.autofill),
             remoteLogger = null,
-            logConfigHolder = mock()
+            logConfigHolder = mock(),
         )
 
         gatherer = EventTrackerGatherer(
             threadSafePersistentStore,
             mockTimestampProvider,
             mockUuidProvider,
-            logger
+            logger,
         )
     }
 

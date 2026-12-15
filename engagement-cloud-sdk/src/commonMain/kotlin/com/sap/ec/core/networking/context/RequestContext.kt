@@ -11,38 +11,38 @@ import com.sap.ec.core.storage.Store
 import kotlinx.serialization.builtins.serializer
 
 @InternalSdkApi
-class RequestContext() : RequestContextApi {
+class RequestContext : RequestContextApi {
 
     override var contactToken: String? by Store(
         key = CONTACT_TOKEN_STORAGE_KEY,
-        serializer = String.serializer()
+        serializer = String.serializer(),
     )
 
     override var refreshToken: String? by Store(
         key = REFRESH_TOKEN_STORAGE_KEY,
-        serializer = String.serializer()
+        serializer = String.serializer(),
     )
 
     override var clientId: String? = null
 
     override var clientState: String? by Store(
         key = CLIENT_STATE_STORAGE_KEY,
-        serializer = String.serializer()
+        serializer = String.serializer(),
     )
 
     override var deviceEventState: String? by Store(
         key = DEVICE_EVENT_STATE_STORAGE_KEY,
-        serializer = String.serializer()
+        serializer = String.serializer(),
     )
 
     override var isContactLinked: Boolean? by Store(
         key = IS_CONTACT_LINKED_STORAGE_KEY,
-        serializer = Boolean.serializer()
+        serializer = Boolean.serializer(),
     )
 
     override var linkedContactHash: String? by Store(
         key = LINKED_CONTACT_HASH_STORAGE_KEY,
-        serializer = String.serializer()
+        serializer = String.serializer(),
     )
 
     override fun clearTokens() {

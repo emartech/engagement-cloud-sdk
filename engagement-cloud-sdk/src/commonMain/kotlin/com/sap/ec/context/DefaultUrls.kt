@@ -9,7 +9,7 @@ internal data class DefaultUrls(
     override val embeddedMessagingBaseUrl: String,
     override val jsBridgeUrl: String,
     override val jsBridgeSignatureUrl: String,
-    override val recommendationBaseUrl: String
+    override val recommendationBaseUrl: String,
 ) : DefaultUrlsApi
 
 internal fun DefaultUrlsApi.copyWith(
@@ -21,7 +21,7 @@ internal fun DefaultUrlsApi.copyWith(
     embeddedMessagingBaseUrl: String? = null,
     jsBridgeUrl: String? = null,
     jsBridgeSignatureUrl: String? = null,
-    recommendationBaseUrl: String? = null
+    recommendationBaseUrl: String? = null,
 ) = DefaultUrls(
     clientServiceBaseUrl = clientServiceBaseUrl ?: this.clientServiceBaseUrl,
     eventServiceBaseUrl = eventServiceBaseUrl ?: this.eventServiceBaseUrl,
@@ -31,5 +31,5 @@ internal fun DefaultUrlsApi.copyWith(
     embeddedMessagingBaseUrl = embeddedMessagingBaseUrl ?: this.embeddedMessagingBaseUrl,
     jsBridgeUrl = jsBridgeUrl ?: this.jsBridgeUrl,
     jsBridgeSignatureUrl = jsBridgeSignatureUrl ?: this.jsBridgeSignatureUrl,
-    recommendationBaseUrl = recommendationBaseUrl ?: this.recommendationBaseUrl
+    recommendationBaseUrl = recommendationBaseUrl ?: this.recommendationBaseUrl,
 )

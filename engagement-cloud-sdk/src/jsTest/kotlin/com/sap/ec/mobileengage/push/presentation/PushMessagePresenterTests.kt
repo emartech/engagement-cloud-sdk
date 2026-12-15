@@ -41,7 +41,7 @@ class PushMessagePresenterTests {
         mockWebPushNotificationPresenter = mock()
         everySuspend {
             mockWebPushNotificationPresenter.showNotification(
-                capture(slot)
+                capture(slot),
             )
         } returns Unit
 
@@ -49,18 +49,17 @@ class PushMessagePresenterTests {
     }
 
     @Test
-    fun present_shouldCallShowNotification_withOnlyTitleAndBody_whenNothingElseIsPresent() =
-        runTest {
-            val testPushMessage = getTestJsPushMessage()
-            val expectedNotificationOptions: NotificationOptions =
-                getTestNotificationOptions(testPushMessage, emptyArray())
+    fun present_shouldCallShowNotification_withOnlyTitleAndBody_whenNothingElseIsPresent() = runTest {
+        val testPushMessage = getTestJsPushMessage()
+        val expectedNotificationOptions: NotificationOptions =
+            getTestNotificationOptions(testPushMessage, emptyArray())
 
-            pushMessagePresenter.present(testPushMessage)
+        pushMessagePresenter.present(testPushMessage)
 
-            val slotCapture = slot.get()
-            slotCapture.title shouldBe testPushMessage.displayableData?.title
-            JSON.stringify(slotCapture.options) shouldBe JSON.stringify(expectedNotificationOptions)
-        }
+        val slotCapture = slot.get()
+        slotCapture.title shouldBe testPushMessage.displayableData?.title
+        JSON.stringify(slotCapture.options) shouldBe JSON.stringify(expectedNotificationOptions)
+    }
 
     @Test
     fun present_shouldCallShowNotification_withIcon_whenPresent() = runTest {
@@ -93,19 +92,20 @@ class PushMessagePresenterTests {
                 id = "actionId1",
                 reporting = REPORTING,
                 title = "actionTitle1",
-                url = "actionUrl1"
+                url = "actionUrl1",
             ),
             PresentableOpenExternalUrlActionModel(
                 id = "actionId2",
                 reporting = REPORTING2,
                 title = "actionTitle2",
-                url = "actionUrl2"
-            )
+                url = "actionUrl2",
+            ),
         )
         val testPushMessage = getTestJsPushMessage(actions = testActions)
         val expectedNotificationOptions: NotificationOptions =
             getTestNotificationOptions(
-                testPushMessage, arrayOf(
+                testPushMessage,
+                arrayOf(
                     js("{}").unsafeCast<NotificationAction>().apply {
                         action = "actionId1"
                         title = "actionTitle1"
@@ -113,8 +113,9 @@ class PushMessagePresenterTests {
                     js("{}").unsafeCast<NotificationAction>().apply {
                         action = "actionId2"
                         title = "actionTitle2"
-                    }
-                ))
+                    },
+                ),
+            )
 
         pushMessagePresenter.present(testPushMessage)
 
@@ -126,28 +127,26 @@ class PushMessagePresenterTests {
         icon: String? = null,
         image: String? = null,
         actions: List<PresentableActionModel> = emptyList(),
-    ): JsPushMessage {
-        return JsPushMessage(
-            trackingInfo = """{"trackingInfoKey":"trackingInfoValue"}""",
-            reporting = DEFAULT_REPORTING,
-            platformData = JsPlatformData,
-            badgeCount = null,
-            actionableData = ActionableData(
-                actions = actions,
-                defaultTapAction = null
-            ),
-            displayableData = DisplayableData(
-                title = "title",
-                body = "body",
-                iconUrlString = icon,
-                imageUrlString = image
-            )
-        )
-    }
+    ): JsPushMessage = JsPushMessage(
+        trackingInfo = """{"trackingInfoKey":"trackingInfoValue"}""",
+        reporting = DEFAULT_REPORTING,
+        platformData = JsPlatformData,
+        badgeCount = null,
+        actionableData = ActionableData(
+            actions = actions,
+            defaultTapAction = null,
+        ),
+        displayableData = DisplayableData(
+            title = "title",
+            body = "body",
+            iconUrlString = icon,
+            imageUrlString = image,
+        ),
+    )
 
     private fun getTestNotificationOptions(
         testPushMessage: JsPushMessage,
-        notificationActions: Array<NotificationAction>
+        notificationActions: Array<NotificationAction>,
     ): NotificationOptions {
         val notificationOptions: NotificationOptions =
             js("{}").unsafeCast<NotificationOptions>().apply {

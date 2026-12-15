@@ -51,7 +51,7 @@ class DeviceInfoCollectorTests {
             osVersion = "OS X 11.0.5",
             browserName = BROWSER_NAME,
             browserVersion = BROWSER_VERSION,
-            deviceCategory = DeviceCategory.DESKTOP
+            deviceCategory = DeviceCategory.DESKTOP,
         )
     }
 
@@ -87,7 +87,7 @@ class DeviceInfoCollectorTests {
         everySuspend {
             mockWrapperInfoStorage.get(
                 StorageConstants.WRAPPER_INFO_KEY,
-                WrapperInfo.serializer()
+                WrapperInfo.serializer(),
             )
         } returns null
         mockSdkContext = mock()
@@ -107,7 +107,7 @@ class DeviceInfoCollectorTests {
             json,
             mockStringStorage,
             mockSdkContext,
-            mockPlatformCategoryProvider
+            mockPlatformCategoryProvider,
         )
     }
 
@@ -125,7 +125,7 @@ class DeviceInfoCollectorTests {
             sdkVersion = BuildConfig.VERSION_NAME,
             language = LANGUAGE,
             timezone = TIMEZONE,
-            clientId = CLIENT_ID
+            clientId = CLIENT_ID,
         )
 
         val result = deviceInfoCollector.collect()
@@ -138,11 +138,11 @@ class DeviceInfoCollectorTests {
         everySuspend {
             mockWrapperInfoStorage.get(
                 StorageConstants.WRAPPER_INFO_KEY,
-                WrapperInfo.serializer()
+                WrapperInfo.serializer(),
             )
         } returns WrapperInfo(
             platformWrapper = WRAPPER_PLATFORM,
-            wrapperVersion = WRAPPER_VERSION
+            wrapperVersion = WRAPPER_VERSION,
         )
 
         val expectedDeviceInfo = DeviceInfo(
@@ -157,7 +157,7 @@ class DeviceInfoCollectorTests {
             sdkVersion = BuildConfig.VERSION_NAME,
             language = LANGUAGE,
             timezone = TIMEZONE,
-            clientId = CLIENT_ID
+            clientId = CLIENT_ID,
         )
 
         val result = deviceInfoCollector.collect()
@@ -181,7 +181,7 @@ class DeviceInfoCollectorTests {
             sdkVersion = BuildConfig.VERSION_NAME,
             language = "hu-HU",
             timezone = TIMEZONE,
-            clientId = CLIENT_ID
+            clientId = CLIENT_ID,
         )
 
         val result = deviceInfoCollector.collect()
@@ -205,7 +205,7 @@ class DeviceInfoCollectorTests {
             applicationCode = "testAppCode",
             language = LANGUAGE,
             timezone = TIMEZONE,
-            clientId = CLIENT_ID
+            clientId = CLIENT_ID,
         )
 
         val result = deviceInfoCollector.collectAsDeviceInfoForLogs()
@@ -214,30 +214,28 @@ class DeviceInfoCollectorTests {
     }
 
     @Test
-    fun getNotificationSettings_shouldReturn_areNotificationsEnabledTrue_whenPermissionStateIsGranted() =
-        runTest {
-            forAll(
-                row(PermissionState.Granted, true),
-                row(PermissionState.Denied, false),
-                row(PermissionState.Prompt, false),
-            ) { permissionState, expectedAreNotificationsEnabled ->
-                everySuspend {
-                    mockWebNotificationSettingsCollector.collect()
-                } returns WebNotificationSettings(
-                    permissionState = permissionState,
-                    isServiceWorkerRegistered = false,
-                    isSubscribed = false
-                )
+    fun getNotificationSettings_shouldReturn_areNotificationsEnabledTrue_whenPermissionStateIsGranted() = runTest {
+        forAll(
+            row(PermissionState.Granted, true),
+            row(PermissionState.Denied, false),
+            row(PermissionState.Prompt, false),
+        ) { permissionState, expectedAreNotificationsEnabled ->
+            everySuspend {
+                mockWebNotificationSettingsCollector.collect()
+            } returns WebNotificationSettings(
+                permissionState = permissionState,
+                isServiceWorkerRegistered = false,
+                isSubscribed = false,
+            )
 
-                val result = deviceInfoCollector.getNotificationSettings()
+            val result = deviceInfoCollector.getNotificationSettings()
 
-                result shouldBe NotificationSettings(expectedAreNotificationsEnabled)
-            }
+            result shouldBe NotificationSettings(expectedAreNotificationsEnabled)
         }
+    }
 
     @Test
     fun getPlatformCategory_shouldReturn_webPlatformCategory() {
         deviceInfoCollector.getPlatformCategory() shouldBe PLATFORM_CATEGORY
     }
-
 }

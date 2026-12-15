@@ -10,11 +10,8 @@ internal fun LazyPagingItems<MessageItemViewModelApi>.isIdleButEmpty(): Boolean 
     return itemCountWithoutLocallyExcluded == 0 && this.loadState.isIdle && !this.loadState.hasError
 }
 
-internal fun LazyPagingItems<MessageItemViewModelApi>.isInitiallyLoading(): Boolean =
-    this.loadState.source.refresh is LoadState.Loading
+internal fun LazyPagingItems<MessageItemViewModelApi>.isInitiallyLoading(): Boolean = this.loadState.source.refresh is LoadState.Loading
 
-internal fun LazyPagingItems<MessageItemViewModelApi>.hasRefreshError(): Boolean =
-    this.loadState.source.refresh is LoadState.Error
+internal fun LazyPagingItems<MessageItemViewModelApi>.hasRefreshError(): Boolean = this.loadState.source.refresh is LoadState.Error
 
-internal fun LazyPagingItems<MessageItemViewModelApi>.isLoadingMore(): Boolean =
-    this.loadState.source.append == LoadState.Loading
+internal fun LazyPagingItems<MessageItemViewModelApi>.isLoadingMore(): Boolean = this.loadState.source.append == LoadState.Loading

@@ -22,10 +22,7 @@ internal data class Shimmer(
     private val tilt: Float = 20f,
 ) : Effect {
 
-    override fun brush(
-        progress: Float,
-        size: Size,
-    ): Brush {
+    override fun brush(progress: Float, size: Size): Brush {
         val shimmerColorStops = arrayOf(
             max((1f - intensity - dropOff) / 2f, 0f) to Color.Transparent,
             max((1f - intensity - 0.001f) / 2f, 0f) to highlightColor,
@@ -45,11 +42,7 @@ internal data class Shimmer(
         )
     }
 
-    override fun alpha(
-        progress: Float,
-    ): Float = 1.0f
+    override fun alpha(progress: Float): Float = 1.0f
 
-    private fun offset(start: Float, end: Float, percent: Float): Float {
-        return start + (end - start) * percent
-    }
+    private fun offset(start: Float, end: Float, percent: Float): Float = start + (end - start) * percent
 }

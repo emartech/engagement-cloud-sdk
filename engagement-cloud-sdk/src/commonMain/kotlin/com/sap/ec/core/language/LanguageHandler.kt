@@ -16,7 +16,7 @@ internal class LanguageHandler(
     private val stringStorage: StringStorageApi,
     private val sdkEventManager: SdkEventManagerApi,
     private val logger: Logger,
-    private val sdkContext: SdkContextApi
+    private val sdkContext: SdkContextApi,
 ) : LanguageHandlerApi {
 
     override suspend fun handleLanguage(language: String?) {
@@ -46,10 +46,10 @@ internal class LanguageHandler(
             onSuccess = {
                 if (sdkContext.features.contains(EmbeddedMessaging)) {
                     sdkEventManager.registerEvent(
-                        SdkEvent.Internal.EmbeddedMessaging.FetchMeta()
+                        SdkEvent.Internal.EmbeddedMessaging.FetchMeta(),
                     ).await<Unit>()
                     sdkEventManager.emitEvent(
-                        SdkEvent.Internal.EmbeddedMessaging.TriggerRefresh()
+                        SdkEvent.Internal.EmbeddedMessaging.TriggerRefresh(),
                     )
                 } else {
                     logger.debug("Feature Embedded Messaging is disabled, skipping Fetch Meta data job")
@@ -57,7 +57,7 @@ internal class LanguageHandler(
             },
             onFailure = {
                 logger.error("Register device info failed", it)
-            }
+            },
         )
     }
 }

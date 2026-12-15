@@ -5,7 +5,7 @@ import com.sap.ec.api.tracking.model.JsRecommendationEvent
 @OptIn(ExperimentalJsExport::class)
 @JsExport
 @JsName("CategoryViewEvent")
-interface JSCategoryViewEvent: JsRecommendationEvent {
+interface JSCategoryViewEvent : JsRecommendationEvent {
 
     override val recommendationEventType: String
         get() = JsRecommendationEventType.CATEGORY_VIEW.name

@@ -71,7 +71,7 @@ class AndroidConfigTests {
     fun changeApplicationCode_shouldCall_sameMethod_onConfigApi_andReturnSuccessResult() = runTest {
         val testAppCode = "ABCDE-12345"
         everySuspend { mockConfigApi.changeApplicationCode(testAppCode) } returns Result.success(
-            Unit
+            Unit,
         )
 
         val result = androidConfig.changeApplicationCode(testAppCode)
@@ -81,17 +81,16 @@ class AndroidConfigTests {
     }
 
     @Test
-    fun changeApplicationCode_shouldCall_sameMethod_onConfigApi_andReturnFailure_Result() =
-        runTest {
-            val testAppCode = "ABCDE-12345"
-            val testFailure = Result.failure<Unit>(Exception("failure"))
-            everySuspend { mockConfigApi.changeApplicationCode(testAppCode) } returns testFailure
+    fun changeApplicationCode_shouldCall_sameMethod_onConfigApi_andReturnFailure_Result() = runTest {
+        val testAppCode = "ABCDE-12345"
+        val testFailure = Result.failure<Unit>(Exception("failure"))
+        everySuspend { mockConfigApi.changeApplicationCode(testAppCode) } returns testFailure
 
-            val result = androidConfig.changeApplicationCode(testAppCode)
+        val result = androidConfig.changeApplicationCode(testAppCode)
 
-            verifySuspend { mockConfigApi.changeApplicationCode(testAppCode) }
-            result shouldBe testFailure
-        }
+        verifySuspend { mockConfigApi.changeApplicationCode(testAppCode) }
+        result shouldBe testFailure
+    }
 
     @Test
     fun setLanguage_shouldCall_sameMethod_onConfigApi_andReturnSuccess_Result() = runTest {
@@ -136,26 +135,24 @@ class AndroidConfigTests {
     }
 
     @Test
-    fun getNotificationSettings_shouldCall_sameMethod_onAndroidNotificationSettingsCollector() =
-        runTest {
-            everySuspend { mockAndroidNotificationSettingsCollector.collect() } returns testAndroidNotificationSettings
+    fun getNotificationSettings_shouldCall_sameMethod_onAndroidNotificationSettingsCollector() = runTest {
+        everySuspend { mockAndroidNotificationSettingsCollector.collect() } returns testAndroidNotificationSettings
 
-            val settings = androidConfig.getNotificationSettings()
+        val settings = androidConfig.getNotificationSettings()
 
-            verifySuspend { mockAndroidNotificationSettingsCollector.collect() }
+        verifySuspend { mockAndroidNotificationSettingsCollector.collect() }
 
-            settings shouldBe testAndroidNotificationSettings
-        }
+        settings shouldBe testAndroidNotificationSettings
+    }
 
     @Test
-    fun getCurrentSdkState_shouldCall_sameMethod_onConfigApi() =
-        runTest {
-            everySuspend { mockConfigApi.getCurrentSdkState() } returns SdkState.Active
+    fun getCurrentSdkState_shouldCall_sameMethod_onConfigApi() = runTest {
+        everySuspend { mockConfigApi.getCurrentSdkState() } returns SdkState.Active
 
-            val sdkState = androidConfig.getCurrentSdkState()
+        val sdkState = androidConfig.getCurrentSdkState()
 
-            verifySuspend { mockConfigApi.getCurrentSdkState() }
+        verifySuspend { mockConfigApi.getCurrentSdkState() }
 
-            sdkState shouldBe SdkState.Active
-        }
+        sdkState shouldBe SdkState.Active
+    }
 }

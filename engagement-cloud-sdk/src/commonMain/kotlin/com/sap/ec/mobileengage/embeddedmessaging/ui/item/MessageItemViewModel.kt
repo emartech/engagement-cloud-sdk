@@ -4,10 +4,8 @@ import com.sap.ec.mobileengage.action.models.BasicRichContentDisplayActionModel
 import com.sap.ec.networking.clients.embedded.messaging.model.Category
 import io.ktor.http.Url
 
-internal class MessageItemViewModel(
-    private val model: MessageItemModelApi,
-    override val isExcludedLocally: Boolean = false
-) : MessageItemViewModelApi {
+internal class MessageItemViewModel(private val model: MessageItemModelApi, override val isExcludedLocally: Boolean = false) :
+    MessageItemViewModelApi {
 
     override val id: String
         get() = model.message.id
@@ -52,42 +50,32 @@ internal class MessageItemViewModel(
 
     override fun hasRichContent() = model.hasRichContent()
 
-    override suspend fun fetchImage(): ByteArray =
-        model.downloadImage()
+    override suspend fun fetchImage(): ByteArray = model.downloadImage()
 
     override suspend fun handleDefaultAction() {
         model.handleDefaultAction()
     }
 
-    override suspend fun tagMessageOpened(): Result<Unit> {
-        return model.tagMessageOpened()
-    }
+    override suspend fun tagMessageOpened(): Result<Unit> = model.tagMessageOpened()
 
-    override suspend fun deleteMessage(): Result<Unit> {
-        return model.deleteMessage()
-    }
+    override suspend fun deleteMessage(): Result<Unit> = model.deleteMessage()
 
-    override suspend fun tagMessageRead(): Result<Unit> {
-        return model.tagMessageRead()
-    }
+    override suspend fun tagMessageRead(): Result<Unit> = model.tagMessageRead()
 
-    override fun copyAsExcludedLocally(): MessageItemViewModelApi =
-        MessageItemViewModel(model, isExcludedLocally = true)
+    override fun copyAsExcludedLocally(): MessageItemViewModelApi = MessageItemViewModel(model, isExcludedLocally = true)
 
     override fun copyAsOpenedLocally(): MessageItemViewModelApi =
         MessageItemViewModel(model.copyAsOpenedLocally(), isExcludedLocally = isExcludedLocally)
 
 
-    private fun getDefaultActionUrl(): Url? {
-        return try {
-            val defaultAction = model.message.defaultAction
-            if (defaultAction is BasicRichContentDisplayActionModel) {
-                Url("${model.sdkContext.defaultUrls.embeddedMessagingBaseUrl}${defaultAction.url}")
-            } else {
-                null
-            }
-        } catch (_: Throwable) {
+    private fun getDefaultActionUrl(): Url? = try {
+        val defaultAction = model.message.defaultAction
+        if (defaultAction is BasicRichContentDisplayActionModel) {
+            Url("${model.sdkContext.defaultUrls.embeddedMessagingBaseUrl}${defaultAction.url}")
+        } else {
             null
         }
+    } catch (_: Throwable) {
+        null
     }
 }

@@ -74,6 +74,7 @@ class EngagementCloudIndexedDbTest {
             throwable
         }
 
-        throwable.unsafeCast<Error>().message shouldBe "Failed to execute 'transaction' on 'IDBDatabase': The database connection is closing."
+        throwable.unsafeCast<Error>().message shouldBe
+            "Failed to execute 'transaction' on 'IDBDatabase': The database connection is closing."
     }
 }

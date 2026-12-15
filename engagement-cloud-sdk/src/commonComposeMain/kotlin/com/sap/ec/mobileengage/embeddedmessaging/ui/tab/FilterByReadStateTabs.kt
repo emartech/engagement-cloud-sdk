@@ -36,7 +36,7 @@ internal fun FilterByReadStateTabs(
     unreadMessagesText: String,
     onAllMessagesClick: () -> Unit,
     onUnreadClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     EmbeddedMessagingTheme {
         val primaryColor = MaterialTheme.colorScheme.primary
@@ -49,7 +49,7 @@ internal fun FilterByReadStateTabs(
         val indicatorOffset by animateDpAsState(
             targetValue = if (selectedTabIndex == 0) 0.dp else allMessagesWidth,
             animationSpec = tween(durationMillis = 150, easing = FastOutSlowInEasing),
-            label = "indicatorOffset"
+            label = "indicatorOffset",
         )
 
         val indicatorWidth = if (selectedTabIndex == 0) allMessagesWidth else unreadMessagesWidth
@@ -60,7 +60,7 @@ internal fun FilterByReadStateTabs(
                     onClick = onAllMessagesClick,
                     modifier = Modifier.onSizeChanged { size ->
                         allMessagesWidth = with(density) { size.width.toDp() }
-                    }
+                    },
                 ) {
                     Text(
                         text = allMessagesText,
@@ -77,7 +77,7 @@ internal fun FilterByReadStateTabs(
                     onClick = onUnreadClick,
                     modifier = Modifier.onSizeChanged { size ->
                         unreadMessagesWidth = with(density) { size.width.toDp() }
-                    }
+                    },
                 ) {
                     Text(
                         text = unreadMessagesText,
@@ -86,7 +86,7 @@ internal fun FilterByReadStateTabs(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         fontWeight = BUTTON_LABEL_FONT_WEIGHT,
-                        letterSpacing = 0.11.sp
+                        letterSpacing = 0.11.sp,
                     )
                 }
             }
@@ -106,9 +106,9 @@ internal fun FilterByReadStateTabs(
                                 color = primaryColor,
                                 start = Offset(startX, y),
                                 end = Offset(startX + indicatorWidth, y),
-                                strokeWidth = strokeWidth
+                                strokeWidth = strokeWidth,
                             )
-                        }
+                        },
                 )
             }
         }

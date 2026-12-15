@@ -23,7 +23,7 @@ internal class WebInAppView(
     private val timestampProvider: InstantProvider,
     private val contentReplacer: ContentReplacerApi,
     private val iframeFactory: IframeFactoryApi,
-    private val messageChannelProvider: MessageChannelProviderApi
+    private val messageChannelProvider: MessageChannelProviderApi,
 ) : InAppViewApi {
     private companion object {
         const val TARGET_ORIGIN = "*"
@@ -36,12 +36,10 @@ internal class WebInAppView(
     override val inAppMessage: InAppMessage
         get() = mInAppMessage
 
-    private fun inAppLoadingMetric(): InAppLoadingMetric {
-        return InAppLoadingMetric(
-            loadingStarted = loadingStarted ?: 0,
-            loadingEnded = timestampProvider.provide().toEpochMilliseconds()
-        )
-    }
+    private fun inAppLoadingMetric(): InAppLoadingMetric = InAppLoadingMetric(
+        loadingStarted = loadingStarted ?: 0,
+        loadingEnded = timestampProvider.provide().toEpochMilliseconds(),
+    )
 
     override suspend fun load(message: InAppMessage): WebViewHolder {
         loadingStarted = timestampProvider.provide().toEpochMilliseconds()
@@ -60,16 +58,12 @@ internal class WebInAppView(
         return WebWebViewHolder(iframeContainer as HTMLElement, inAppLoadingMetric())
     }
 
-    private fun registerOnLoadListener(
-        iframeContainer: HTMLIFrameElement,
-        messageChannel: MessageChannel,
-        blobUrl: String
-    ) {
+    private fun registerOnLoadListener(iframeContainer: HTMLIFrameElement, messageChannel: MessageChannel, blobUrl: String) {
         iframeContainer.addEventListener(EventType("load"), {
             iframeContainer.contentWindow?.postMessage(
                 INIT_MESSAGE_CHANNEL,
                 TARGET_ORIGIN,
-                arrayOf(messageChannel.port2)
+                arrayOf(messageChannel.port2),
             )
 
             URL.revokeObjectURL(blobUrl)
@@ -82,7 +76,8 @@ internal class WebInAppView(
                 arrayOf(content),
                 js("{}").unsafeCast<BlobPropertyBag>().apply {
                     type = "text/html"
-                })
+                },
+            )
 
         return URL.createObjectURL(contentBlob)
     }

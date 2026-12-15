@@ -8,6 +8,5 @@ internal interface ContactInternalApi {
     suspend fun linkAuthenticated(openIdToken: String)
 
     suspend fun unlink()
-
 }
 

@@ -114,7 +114,7 @@ internal fun MessageItemsListPane(
             refreshOrInitialLoadError?.let {
                 snackbarHostState.showSnackbar(
                     message = refreshErrorMessage,
-                    duration = SnackbarDuration.Short
+                    duration = SnackbarDuration.Short,
                 )
             }
         }
@@ -123,7 +123,7 @@ internal fun MessageItemsListPane(
             appendError?.let { error ->
                 snackbarHostState.showSnackbar(
                     message = failedToLoadMoreMessagesErrorMessage,
-                    duration = SnackbarDuration.Short
+                    duration = SnackbarDuration.Short,
                 )
             }
         }
@@ -134,7 +134,7 @@ internal fun MessageItemsListPane(
                     selectedCategoryIds = selectedCategoryIds,
                     filterUnopenedOnly = filterUnOpenedOnly,
                     onFilterChange = onFilterChange,
-                    onCategorySelectorClicked = showCategorySelector
+                    onCategorySelectorClicked = showCategorySelector,
                 )
 
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -143,7 +143,7 @@ internal fun MessageItemsListPane(
             RefreshableMessageItemsList(
                 withPullToRefresh = withSwipeGestures,
                 isRefreshing = lazyPagingMessageItems.isInitiallyLoading(),
-                onRefresh = onRefresh
+                onRefresh = onRefresh,
             ) {
                 Column(modifier = Modifier.fillMaxSize()) {
                     if (!withSwipeGestures) {
@@ -155,7 +155,7 @@ internal fun MessageItemsListPane(
                         LazyColumn(
                             state = lazyListState,
                             modifier = Modifier.fillMaxSize(),
-                            verticalArrangement = Arrangement.spacedBy(LocalDesignValues.current.listItemSpacing)
+                            verticalArrangement = Arrangement.spacedBy(LocalDesignValues.current.listItemSpacing),
                         ) {
                             if (lazyPagingMessageItems.isInitiallyLoading()) {
                                 item {
@@ -180,7 +180,7 @@ internal fun MessageItemsListPane(
                             } else {
                                 items(
                                     count = lazyPagingMessageItems.itemCount,
-                                    key = lazyPagingMessageItems.itemKey { it.id }
+                                    key = lazyPagingMessageItems.itemKey { it.id },
                                 ) { index ->
                                     lazyPagingMessageItems[index]?.let { messageViewModel ->
                                         if (messageViewModel.isExcludedLocally) {
@@ -192,26 +192,26 @@ internal fun MessageItemsListPane(
                                                 onDelete = { messageIdToDelete = messageViewModel.id },
                                                 backgroundContent = {
                                                     DeleteMessageOnSwipeBox()
-                                                }
+                                                },
                                             ) {
                                                 MessageItemViewContainer(
                                                     messageViewModel,
                                                     selectedMessage,
                                                     onMessageClick,
-                                                    customMessageItem
+                                                    customMessageItem,
                                                 )
                                             }
                                         } else {
                                             BoxWithDeleteIcon(
                                                 onDelete = {
                                                     messageIdToDelete = messageViewModel.id
-                                                }
+                                                },
                                             ) {
                                                 MessageItemViewContainer(
                                                     messageViewModel,
                                                     selectedMessage,
                                                     onMessageClick,
-                                                    customMessageItem
+                                                    customMessageItem,
                                                 )
                                             }
                                         }
@@ -241,7 +241,7 @@ internal fun MessageItemsListPane(
                     messageIdToDelete = null
                     onMessageDelete(messageId)
                 }
-            }
+            },
         )
     }
 }
@@ -252,13 +252,13 @@ private fun RefreshableMessageItemsList(
     withPullToRefresh: Boolean,
     isRefreshing: Boolean,
     onRefresh: () -> Unit,
-    content: @Composable () -> Unit
+    content: @Composable () -> Unit,
 ) {
     if (withPullToRefresh) {
         PullToRefreshBox(
             isRefreshing = isRefreshing,
             onRefresh = onRefresh,
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize(),
         ) {
             content()
         }
@@ -268,10 +268,7 @@ private fun RefreshableMessageItemsList(
 }
 
 @Composable
-internal fun BoxWithDeleteIcon(
-    onDelete: () -> Unit,
-    content: @Composable () -> Unit
-) {
+internal fun BoxWithDeleteIcon(onDelete: () -> Unit, content: @Composable () -> Unit) {
     val interactionSource = remember { MutableInteractionSource() }
     var isRowHovered by remember { mutableStateOf(false) }
 
@@ -291,11 +288,11 @@ internal fun BoxWithDeleteIcon(
     Box(
         Modifier.fillMaxWidth()
             .background(MaterialTheme.colorScheme.surface)
-            .hoverable(interactionSource = interactionSource)
+            .hoverable(interactionSource = interactionSource),
     ) {
         Row(
             Modifier.fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surface)
+                .background(MaterialTheme.colorScheme.surface),
         ) {
             content()
         }
@@ -311,19 +308,19 @@ internal fun BoxWithDeleteIcon(
                             colorStops = arrayOf(
                                 0.0f to Color.Transparent,
                                 1f to MaterialTheme.colorScheme.surfaceVariant,
-                            )
-                        )
+                            ),
+                        ),
                     ),
-                contentAlignment = Alignment.Center
+                contentAlignment = Alignment.Center,
             ) {
                 IconButton(
                     modifier = Modifier.padding(ZERO_PADDING),
-                    onClick = { onDelete() }
+                    onClick = { onDelete() },
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Delete,
                         contentDescription = LocalStringResources.current.deleteIconButtonAltText,
-                        tint = MaterialTheme.colorScheme.onSurface
+                        tint = MaterialTheme.colorScheme.onSurface,
                     )
                 }
             }
@@ -336,25 +333,25 @@ private fun MessageItemViewContainer(
     messageViewModel: MessageItemViewModelApi,
     selectedMessage: MessageItemViewModelApi?,
     onMessageClick: (MessageItemViewModelApi) -> Unit,
-    customMessageItem: (@Composable (viewModel: CustomMessageItemViewModelApi, isSelected: Boolean) -> Unit)?
+    customMessageItem: (@Composable (viewModel: CustomMessageItemViewModelApi, isSelected: Boolean) -> Unit)?,
 ) {
     if (customMessageItem == null) {
         MessageItemView(
             viewModel = messageViewModel,
             isSelected = messageViewModel.id == selectedMessage?.id,
-            onClick = { onMessageClick(messageViewModel) }
+            onClick = { onMessageClick(messageViewModel) },
         )
     } else {
         Box(
             modifier = Modifier.clickable(onClick = {
                 onMessageClick(
-                    messageViewModel
+                    messageViewModel,
                 )
-            })
+            }),
         ) {
             customMessageItem.invoke(
                 messageViewModel,
-                messageViewModel.id == selectedMessage?.id
+                messageViewModel.id == selectedMessage?.id,
             )
         }
     }
@@ -366,18 +363,18 @@ private fun DeleteMessageOnSwipeBox() {
         modifier = Modifier
             .fillMaxSize()
             .padding(end = DEFAULT_PADDING),
-        contentAlignment = Alignment.CenterEnd
+        contentAlignment = Alignment.CenterEnd,
     ) {
         Box(
             modifier = Modifier
                 .size(73.dp)
                 .background(MaterialTheme.colorScheme.error),
-            contentAlignment = Alignment.Center
+            contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = Icons.Outlined.Delete,
                 contentDescription = LocalStringResources.current.deleteIconButtonAltText,
-                tint = MaterialTheme.colorScheme.onError
+                tint = MaterialTheme.colorScheme.onError,
             )
         }
     }
@@ -388,10 +385,10 @@ internal fun MessagesLoadingSpinner() {
     EmbeddedMessagingTheme {
         Box(
             modifier = Modifier.fillMaxWidth().padding(DEFAULT_PADDING),
-            contentAlignment = Alignment.Center
+            contentAlignment = Alignment.Center,
         ) {
             CircularProgressIndicator(
-                modifier = Modifier.size(MESSAGE_ITEM_IMAGE_SIZE)
+                modifier = Modifier.size(MESSAGE_ITEM_IMAGE_SIZE),
             )
         }
     }
@@ -400,7 +397,7 @@ internal fun MessagesLoadingSpinner() {
 @Composable
 internal fun LazyItemScope.MessageItemsListEmptyState() {
     Box(
-        modifier = Modifier.fillParentMaxSize()
+        modifier = Modifier.fillParentMaxSize(),
     ) {
         EmptyState()
     }
@@ -411,23 +408,23 @@ internal fun EmptyState() {
     EmbeddedMessagingTheme {
         Box(
             modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
+            contentAlignment = Alignment.Center,
         ) {
             Column(
-                horizontalAlignment = Alignment.CenterHorizontally
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
                     text = LocalStringResources.current.emptyStateTitle,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = LARGE_FONT_WEIGHT,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
                     text = LocalStringResources.current.emptyStateDescription,
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = BODY_SMALL_WEIGHT,
                     letterSpacing = 0.43.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -439,19 +436,19 @@ private fun LazyItemScope.FilteredMessageItemsListEmptyState(onClearFilters: () 
     EmbeddedMessagingTheme {
         Box(
             modifier = Modifier.fillParentMaxSize(),
-            contentAlignment = Alignment.Center
+            contentAlignment = Alignment.Center,
         ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier
                     .padding(LocalDesignValues.current.listContentPadding)
-                    .fillMaxWidth(0.75f)
+                    .fillMaxWidth(0.75f),
             ) {
                 Text(
                     text = LocalStringResources.current.emptyStateFilteredTitle,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = LARGE_FONT_WEIGHT,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
                 Spacer(modifier = Modifier.height(LocalDesignValues.current.listContentPadding))
                 Text(
@@ -460,7 +457,7 @@ private fun LazyItemScope.FilteredMessageItemsListEmptyState(onClearFilters: () 
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = BODY_SMALL_WEIGHT,
                     letterSpacing = 0.43.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(modifier = Modifier.height(LocalDesignValues.current.listContentPadding))
                 Button(
@@ -470,9 +467,9 @@ private fun LazyItemScope.FilteredMessageItemsListEmptyState(onClearFilters: () 
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary,
                         disabledContainerColor = ButtonDefaults.buttonColors().disabledContainerColor,
-                        disabledContentColor = ButtonDefaults.buttonColors().disabledContentColor
+                        disabledContentColor = ButtonDefaults.buttonColors().disabledContentColor,
                     ),
-                    shape = MaterialTheme.shapes.medium
+                    shape = MaterialTheme.shapes.medium,
                 ) {
                     Text(
                         text = LocalStringResources.current.emptyStateFilteredClearFiltersButtonLabel,
@@ -498,11 +495,11 @@ private fun RefreshButtonOnWeb(listPageViewModel: ListPageViewModelApi) {
                 listPageViewModel.refreshMessagesWithThrottling {
                     listPageViewModel.triggerRefreshFromJs()
                 }
-            }
+            },
         ) {
             Icon(
                 imageVector = Icons.Outlined.Refresh,
-                contentDescription = LocalStringResources.current.errorStateNoConnectionRefreshIconAltText
+                contentDescription = LocalStringResources.current.errorStateNoConnectionRefreshIconAltText,
             )
         }
     }
@@ -513,19 +510,19 @@ private fun ErrorStateNoConnection(onRefresh: () -> Unit) {
     EmbeddedMessagingTheme {
         Box(
             modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
+            contentAlignment = Alignment.Center,
         ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier
                     .padding(LocalDesignValues.current.listContentPadding)
-                    .fillMaxWidth(0.75f)
+                    .fillMaxWidth(0.75f),
             ) {
                 Text(
                     text = LocalStringResources.current.errorStateNoConnectionTitle,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = LARGE_FONT_WEIGHT,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
                 Spacer(modifier = Modifier.height(LocalDesignValues.current.listContentPadding))
                 Text(
@@ -534,7 +531,7 @@ private fun ErrorStateNoConnection(onRefresh: () -> Unit) {
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = BODY_SMALL_WEIGHT,
                     letterSpacing = 0.43.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(modifier = Modifier.height(LocalDesignValues.current.listContentPadding))
                 ExtendedFloatingActionButton(
@@ -555,7 +552,7 @@ private fun ErrorStateNoConnection(onRefresh: () -> Unit) {
                     },
                     containerColor = MaterialTheme.colorScheme.surfaceVariant,
                     contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    shape = MaterialTheme.shapes.small
+                    shape = MaterialTheme.shapes.small,
                 )
             }
         }
@@ -568,13 +565,13 @@ private fun FilterRow(
     selectedCategoryIds: Set<String>,
     filterUnopenedOnly: Boolean,
     onFilterChange: (Boolean) -> Unit,
-    onCategorySelectorClicked: () -> Unit
+    onCategorySelectorClicked: () -> Unit,
 ) {
     EmbeddedMessagingTheme {
         Row(
             modifier = Modifier.padding(DEFAULT_PADDING).background(color = MaterialTheme.colorScheme.surface),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(DEFAULT_PADDING)
+            horizontalArrangement = Arrangement.spacedBy(DEFAULT_PADDING),
         ) {
             FilterByReadStateTabs(
                 selectedTabIndex = if (filterUnopenedOnly) 1 else 0,
@@ -582,7 +579,7 @@ private fun FilterRow(
                 unreadMessagesText = LocalStringResources.current.unreadMessagesFilterButtonLabel,
                 onAllMessagesClick = { onFilterChange(false) },
                 onUnreadClick = { onFilterChange(true) },
-                modifier = Modifier.wrapContentWidth()
+                modifier = Modifier.wrapContentWidth(),
             )
 
             Spacer(modifier = Modifier.weight(0.5f))

@@ -8,5 +8,4 @@ internal class IosClipboardHandler(private val uiPasteboard: UIPasteboard) : Cli
     override suspend fun copyToClipboard(text: String) {
         uiPasteboard.setString(text)
     }
-
 }

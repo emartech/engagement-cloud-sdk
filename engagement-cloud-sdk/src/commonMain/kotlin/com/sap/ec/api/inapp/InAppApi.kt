@@ -35,5 +35,4 @@ interface InAppApi : AutoRegisterable {
      * @return A [Result] indicating success or failure of the operation.
      */
     suspend fun resume(): Result<Unit>
-
 }

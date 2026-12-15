@@ -65,7 +65,7 @@ class JsBridgeClientTests {
             crypto = mockCrypto,
             sdkContext = mockSdkContext,
             stringStorage = mockStringStorage,
-            sdkLogger = mockSdkLogger
+            sdkLogger = mockSdkLogger,
         )
     }
 
@@ -73,7 +73,7 @@ class JsBridgeClientTests {
         body: String,
         url: String = JS_BRIDGE_URL,
         googHashHeader: String? = null,
-        googHashHeaders: List<String>? = null
+        googHashHeaders: List<String>? = null,
     ): Response {
         val headers = when {
             googHashHeaders != null -> headersOf("x-goog-hash" to googHashHeaders)
@@ -83,11 +83,11 @@ class JsBridgeClientTests {
         return Response(
             originalRequest = UrlRequest(
                 url = Url(url),
-                method = HttpMethod.Get
+                method = HttpMethod.Get,
             ),
             status = HttpStatusCode.OK,
             headers = headers,
-            bodyAsText = body
+            bodyAsText = body,
         )
     }
 
@@ -306,7 +306,7 @@ class JsBridgeClientTests {
             originalRequest = UrlRequest(url = Url(JS_BRIDGE_URL), method = HttpMethod.Head),
             status = HttpStatusCode.OK,
             headers = headersOf("x-goog-hash" to listOf("crc32c=abc, md5=$SERVER_MD5")),
-            bodyAsText = ""
+            bodyAsText = "",
         )
         everySuspend { mockNetworkClient.send(any()) } returns Result.success(headResponse)
 
@@ -321,7 +321,7 @@ class JsBridgeClientTests {
             originalRequest = UrlRequest(url = Url(JS_BRIDGE_URL), method = HttpMethod.Head),
             status = HttpStatusCode.OK,
             headers = headersOf("x-goog-hash" to listOf("crc32c=abc", "md5=$SERVER_MD5")),
-            bodyAsText = ""
+            bodyAsText = "",
         )
         everySuspend { mockNetworkClient.send(any()) } returns Result.success(headResponse)
 
@@ -336,7 +336,7 @@ class JsBridgeClientTests {
             originalRequest = UrlRequest(url = Url(JS_BRIDGE_URL), method = HttpMethod.Head),
             status = HttpStatusCode.OK,
             headers = headersOf(),
-            bodyAsText = ""
+            bodyAsText = "",
         )
         everySuspend { mockNetworkClient.send(any()) } returns Result.success(headResponse)
 

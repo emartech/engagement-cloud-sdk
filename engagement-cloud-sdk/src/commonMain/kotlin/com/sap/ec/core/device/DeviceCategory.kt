@@ -19,5 +19,5 @@ enum class DeviceCategory {
     TV,
 
     @SerialName("unknown")
-    UNKNOWN
+    UNKNOWN,
 }

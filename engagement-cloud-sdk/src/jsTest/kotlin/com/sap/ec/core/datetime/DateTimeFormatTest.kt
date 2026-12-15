@@ -17,11 +17,13 @@ class DateTimeFormatTest {
     @BeforeTest
     fun setup() {
         Object.defineProperty(
-            navigator, "language",
+            navigator,
+            "language",
             js("{}").unsafeCast<TypedPropertyDescriptor<String>>().apply {
                 get = { "en-US" }
                 configurable = true
-            })
+            },
+        )
     }
 
     @Test

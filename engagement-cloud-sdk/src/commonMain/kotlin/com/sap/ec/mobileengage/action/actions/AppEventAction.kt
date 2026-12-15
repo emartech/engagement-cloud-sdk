@@ -7,17 +7,15 @@ import com.sap.ec.mobileengage.action.models.AppEventActionModel
 import kotlin.time.ExperimentalTime
 
 @OptIn(ExperimentalTime::class)
-internal class AppEventAction(
-    private val action: AppEventActionModel,
-    private val sdkEventDistributor: SdkEventDistributorApi
-) : Action<SdkEvent> {
+internal class AppEventAction(private val action: AppEventActionModel, private val sdkEventDistributor: SdkEventDistributorApi) :
+    Action<SdkEvent> {
     override suspend fun invoke(value: SdkEvent?) {
         sdkEventDistributor.registerPublicEvent(
             AppEvent(
                 name = action.name,
                 payload = action.payload,
-                source = action.source
-            )
+                source = action.source,
+            ),
         )
     }
 }

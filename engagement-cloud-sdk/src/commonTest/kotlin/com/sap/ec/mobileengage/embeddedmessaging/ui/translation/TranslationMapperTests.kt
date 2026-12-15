@@ -19,7 +19,7 @@ class TranslationMapperTests {
         val testMetaData = MetaData(
             "testVersion",
             createTestLabels(),
-            design = null
+            design = null,
         )
 
         val expectedStringResources = StringResources(
@@ -55,7 +55,7 @@ class TranslationMapperTests {
             emptyStateFilteredClearFiltersIconAltText = "test emptyStateFilteredClearFiltersIconAltText",
             refreshErrorMessageText = "testRefreshErrorMessageText",
             failedToLoadMoreMessagesText = "testFailedToLoadMoreMessagesText",
-            failedToDeleteMessageText = "testFailedToDeleteMessageText"
+            failedToDeleteMessageText = "testFailedToDeleteMessageText",
         )
 
         val resultStringResources = translationMapper.map(testMetaData)
@@ -105,6 +105,6 @@ class TranslationMapperTests {
         emptyStateFilteredClearFiltersIconAltText = "test emptyStateFilteredClearFiltersIconAltText",
         refreshErrorMessageText = "testRefreshErrorMessageText",
         failedToLoadMoreMessagesText = "testFailedToLoadMoreMessagesText",
-        failedToDeleteMessageText = "testFailedToDeleteMessageText"
+        failedToDeleteMessageText = "testFailedToDeleteMessageText",
     )
 }

@@ -7,19 +7,13 @@ class AndroidSetup(private val setup: SetupApi) : AndroidSetupApi {
 
     override suspend fun enable(
         config: AndroidEngagementCloudSDKConfig,
-        onContactLinkingFailed: suspend () -> LinkContactData?
-    ): Result<Unit> {
-        return setup.enable(config, onContactLinkingFailed)
-    }
+        onContactLinkingFailed: suspend () -> LinkContactData?,
+    ): Result<Unit> = setup.enable(config, onContactLinkingFailed)
 
-    override suspend fun disable(): Result<Unit> {
-        return setup.disable()
-    }
+    override suspend fun disable(): Result<Unit> = setup.disable()
 
 
-    override suspend fun isEnabled(): Boolean {
-        return setup.isEnabled()
-    }
+    override suspend fun isEnabled(): Boolean = setup.isEnabled()
 
     override fun setOnContactLinkingFailedCallback(onContactLinkingFailed: suspend () -> LinkContactData?) {
         setup.setOnContactLinkingFailedCallback(onContactLinkingFailed)

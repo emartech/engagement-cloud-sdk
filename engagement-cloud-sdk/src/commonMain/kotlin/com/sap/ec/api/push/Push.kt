@@ -6,13 +6,15 @@ import com.sap.ec.context.SdkContextApi
 import com.sap.ec.util.runCatchingWithoutCancellation
 import kotlinx.coroutines.withContext
 
-internal interface PushInstance : PushInternalApi, Activatable
+internal interface PushInstance :
+    PushInternalApi,
+    Activatable
 
 internal class Push<Logging : PushInstance, Gatherer : PushInstance, Internal : PushInstance>(
     loggingApi: Logging,
     gathererApi: Gatherer,
     internalApi: Internal,
-    sdkContext: SdkContextApi
+    sdkContext: SdkContextApi,
 ) : GenericApi<Logging, Gatherer, Internal>(loggingApi, gathererApi, internalApi, sdkContext),
     PushApi {
     override suspend fun registerToken(token: String): Result<Unit> = runCatchingWithoutCancellation {
@@ -27,7 +29,5 @@ internal class Push<Logging : PushInstance, Gatherer : PushInstance, Internal : 
         }
     }
 
-    override suspend fun getToken(): Result<String?> {
-        return runCatchingWithoutCancellation { activeInstance<PushInternalApi>().getPushToken() }
-    }
+    override suspend fun getToken(): Result<String?> = runCatchingWithoutCancellation { activeInstance<PushInternalApi>().getPushToken() }
 }

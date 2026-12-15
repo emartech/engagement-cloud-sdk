@@ -57,14 +57,14 @@ class GenericApiTests {
                 mockThreadSafePersistentStore,
                 mockRequestContext,
                 mock(MockMode.autofill),
-                mockSdkLogger
+                mockSdkLogger,
             )
         every { mockSdkContext.sdkDispatcher } returns mainDispatcher
         genericApi = GenericApi(
             loggingContact,
             contactGatherer,
             contactInternal,
-            mockSdkContext
+            mockSdkContext,
         )
     }
 

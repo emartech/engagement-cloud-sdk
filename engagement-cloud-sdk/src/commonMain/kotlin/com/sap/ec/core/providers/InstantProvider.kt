@@ -4,6 +4,6 @@ import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
 @OptIn(ExperimentalTime::class)
-internal interface InstantProvider: Provider<Instant> {
+internal interface InstantProvider : Provider<Instant> {
     override fun provide(): Instant
 }

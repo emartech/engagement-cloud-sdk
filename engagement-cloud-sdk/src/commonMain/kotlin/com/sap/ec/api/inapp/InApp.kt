@@ -6,16 +6,22 @@ import com.sap.ec.context.SdkContextApi
 import com.sap.ec.util.runCatchingWithoutCancellation
 import kotlinx.coroutines.withContext
 
-internal interface InAppInstance : InAppInternalApi, Activatable
+internal interface InAppInstance :
+    InAppInternalApi,
+    Activatable
 
 internal class InApp<Logging : InAppInstance, Gatherer : InAppInstance, Internal : InAppInstance>(
     loggingApi: Logging,
     gathererApi: Gatherer,
     internalApi: Internal,
-    sdkContext: SdkContextApi
+    sdkContext: SdkContextApi,
 ) : GenericApi<Logging, Gatherer, Internal>(
-    loggingApi, gathererApi, internalApi, sdkContext
-), InAppApi {
+        loggingApi,
+        gathererApi,
+        internalApi,
+        sdkContext,
+    ),
+    InAppApi {
     override suspend fun pause(): Result<Unit> = runCatchingWithoutCancellation {
         withContext(sdkContext.sdkDispatcher) {
             activeInstance<InAppInstance>().pause()
@@ -23,7 +29,7 @@ internal class InApp<Logging : InAppInstance, Gatherer : InAppInstance, Internal
     }
 
     override suspend fun resume(): Result<Unit> = runCatchingWithoutCancellation {
-         withContext(sdkContext.sdkDispatcher) {
+        withContext(sdkContext.sdkDispatcher) {
             activeInstance<InAppInstance>().resume()
         }
     }

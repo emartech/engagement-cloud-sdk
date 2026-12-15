@@ -11,7 +11,7 @@ class AndroidEngagementCloudSDKConfigTests {
     fun testSerialization() {
         val config = AndroidEngagementCloudSDKConfig(
             applicationCode = "appCode",
-            launchActivityClass = TestClass::class.java
+            launchActivityClass = TestClass::class.java,
         )
 
         val serialized = JsonUtil.json.encodeToString(config)

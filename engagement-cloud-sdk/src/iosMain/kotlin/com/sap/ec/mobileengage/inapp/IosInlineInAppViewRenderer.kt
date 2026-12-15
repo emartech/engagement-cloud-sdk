@@ -8,7 +8,7 @@ import com.sap.ec.mobileengage.inapp.presentation.InlineInAppViewRendererApi
 import com.sap.ec.mobileengage.inapp.webview.WebViewHolder
 import kotlinx.cinterop.ExperimentalForeignApi
 
-internal class IosInlineInAppViewRenderer: InlineInAppViewRendererApi {
+internal class IosInlineInAppViewRenderer : InlineInAppViewRendererApi {
 
     @OptIn(ExperimentalForeignApi::class)
     @Composable
@@ -17,7 +17,7 @@ internal class IosInlineInAppViewRenderer: InlineInAppViewRendererApi {
 
         UIKitView(
             factory = { iosHolder.webView },
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize(),
         )
     }
 }

@@ -50,7 +50,6 @@ class HuaweiPushV2MapperTest {
         const val TITLE = "testOfTest"
         const val ICON = "testIcon"
         const val IMAGE_URL = "testImageUrl"
-
     }
 
     private lateinit var mockUUIDProvider: UuidProviderApi
@@ -83,7 +82,6 @@ class HuaweiPushV2MapperTest {
 
     @Test
     fun map_shouldReturnNull_andLogError_whenEms_objectIsMissing() = runTest {
-
         val input = buildJsonObject {
             put("notification", JsonObject(mapOf("key" to JsonPrimitive("value"))))
         }
@@ -131,21 +129,21 @@ class HuaweiPushV2MapperTest {
             CHANNEL_ID,
             notificationMethod = NotificationMethod(
                 COLLAPSE_ID,
-                operation = NotificationOperation.INIT
+                operation = NotificationOperation.INIT,
             ),
-            NotificationStyle.MESSAGE
+            NotificationStyle.MESSAGE,
         )
 
         val badgeCount = BadgeCount(
             BadgeCountMethod.ADD,
-            3
+            3,
         )
 
         val displayableData = DisplayableData(
             TITLE,
             BODY,
             ICON,
-            IMAGE_URL
+            IMAGE_URL,
         )
 
         val actionableData: ActionableData<PresentableActionModel> = ActionableData(
@@ -158,16 +156,17 @@ class HuaweiPushV2MapperTest {
                     payload = buildMap {
                         put("key", "value")
                     },
-                    source = EventSource.Push
-                )
+                    source = EventSource.Push,
+                ),
             ),
             defaultTapAction = BasicCustomEventActionModel(
                 reporting = REPORTING,
                 name = "testName",
                 payload = buildMap {
                     put("key", "value")
-                }
-            ))
+                },
+            ),
+        )
 
 
         val expectedOutput = AndroidPushMessage(
@@ -176,7 +175,7 @@ class HuaweiPushV2MapperTest {
             platformData,
             badgeCount,
             displayableData,
-            actionableData
+            actionableData,
         )
 
         val result = mapper.map(input)
@@ -184,56 +183,73 @@ class HuaweiPushV2MapperTest {
         result shouldBe expectedOutput
     }
 
-    private fun createTestInput(title: String? = TITLE, body: String? = BODY): JsonObject {
-        return buildJsonObject {
-            putJsonObject("notification") {
-                put("silent", false)
-                put("title", title)
-                put("body", body)
-                put("icon", ICON)
-                put("imageUrl", IMAGE_URL)
-                put("style", "MESSAGE")
-                put("collapseId", COLLAPSE_ID)
-                put("channelId", CHANNEL_ID)
-                put("reporting", DEFAULT_REPORTING)
-                put("operation", "init")
-                put("defaultAction", buildJsonObject {
+    private fun createTestInput(title: String? = TITLE, body: String? = BODY): JsonObject = buildJsonObject {
+        putJsonObject("notification") {
+            put("silent", false)
+            put("title", title)
+            put("body", body)
+            put("icon", ICON)
+            put("imageUrl", IMAGE_URL)
+            put("style", "MESSAGE")
+            put("collapseId", COLLAPSE_ID)
+            put("channelId", CHANNEL_ID)
+            put("reporting", DEFAULT_REPORTING)
+            put("operation", "init")
+            put(
+                "defaultAction",
+                buildJsonObject {
                     put("type", "MECustomEvent")
                     put("reporting", REPORTING)
                     put("name", "testName")
-                    put("payload", buildJsonObject {
-                        put("key", "value")
-                    })
-                })
-                put("actions", buildJsonArray {
-                    add(buildJsonObject {
-                        put("type", "MEAppEvent")
-                        put("id", ID)
-                        put("title", "testTitle")
-                        put("reporting", REPORTING)
-                        put("name", "testEvent")
-                        put("payload", buildJsonObject {
+                    put(
+                        "payload",
+                        buildJsonObject {
                             put("key", "value")
-                        })
-                    })
-                })
-                putJsonObject("badgeCount") {
-                    put("method", "ADD")
-                    put("value", 3)
-                }
-            }
-            putJsonObject("ems") {
-                put("version", "HUAWEI_V2")
-                put("trackingInfo", TRACKING_INFO)
-                put("rootParams", buildJsonObject {
-                    put("anyKey", "anyValue")
-                })
-                put("customData", buildJsonObject {
-                    put("anyDataKey", "anyDataValue")
-                })
+                        },
+                    )
+                },
+            )
+            put(
+                "actions",
+                buildJsonArray {
+                    add(
+                        buildJsonObject {
+                            put("type", "MEAppEvent")
+                            put("id", ID)
+                            put("title", "testTitle")
+                            put("reporting", REPORTING)
+                            put("name", "testEvent")
+                            put(
+                                "payload",
+                                buildJsonObject {
+                                    put("key", "value")
+                                },
+                            )
+                        },
+                    )
+                },
+            )
+            putJsonObject("badgeCount") {
+                put("method", "ADD")
+                put("value", 3)
             }
         }
-
+        putJsonObject("ems") {
+            put("version", "HUAWEI_V2")
+            put("trackingInfo", TRACKING_INFO)
+            put(
+                "rootParams",
+                buildJsonObject {
+                    put("anyKey", "anyValue")
+                },
+            )
+            put(
+                "customData",
+                buildJsonObject {
+                    put("anyDataKey", "anyDataValue")
+                },
+            )
+        }
     }
 }
 

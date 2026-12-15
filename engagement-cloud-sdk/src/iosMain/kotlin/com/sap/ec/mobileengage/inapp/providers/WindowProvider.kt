@@ -14,7 +14,7 @@ import platform.UIKit.UIWindowScene
 internal class WindowProvider(
     private val sceneProvider: Provider<UIScene>,
     private val viewControllerProvider: Provider<UIViewController>,
-    private val mainDispatcher: CoroutineDispatcher
+    private val mainDispatcher: CoroutineDispatcher,
 ) : SuspendProvider<UIWindow> {
     @OptIn(ExperimentalForeignApi::class)
     override suspend fun provide(): UIWindow {
@@ -31,5 +31,4 @@ internal class WindowProvider(
         }
         return window
     }
-
 }

@@ -12,7 +12,7 @@ internal interface IosPushWrapperApi : PushApi {
 
     fun registerNotificationCenterDelegate(
         delegate: UNUserNotificationCenterDelegateProtocol,
-        options: NotificationCenterDelegateRegistrationOptions = NotificationCenterDelegateRegistrationOptions()
+        options: NotificationCenterDelegateRegistrationOptions = NotificationCenterDelegateRegistrationOptions(),
     )
 
     fun unregisterNotificationCenterDelegate(delegate: UNUserNotificationCenterDelegateProtocol)

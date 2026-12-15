@@ -10,6 +10,6 @@ internal interface PagerFactoryApi {
     fun create(
         filterUnopenedOnly: Boolean,
         selectedCategoryIds: List<String>,
-        categories: MutableStateFlow<List<Category>>
+        categories: MutableStateFlow<List<Category>>,
     ): Flow<PagingData<MessageItemViewModelApi>>
 }

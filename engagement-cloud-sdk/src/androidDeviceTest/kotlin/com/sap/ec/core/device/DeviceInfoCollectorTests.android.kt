@@ -91,7 +91,7 @@ class DeviceInfoCollectorTests {
             json,
             mockStringStorage,
             mockSdkContext,
-            mockPlatformCategoryProvider
+            mockPlatformCategoryProvider,
         )
     }
 
@@ -114,7 +114,7 @@ class DeviceInfoCollectorTests {
             sdkVersion = BuildConfig.VERSION_NAME,
             language = LANGUAGE,
             timezone = TIMEZONE,
-            clientId = CLIENT_ID
+            clientId = CLIENT_ID,
         )
 
         val result = deviceInfoCollector.collect()
@@ -129,7 +129,7 @@ class DeviceInfoCollectorTests {
         coEvery {
             mockStorage.get(
                 StorageConstants.WRAPPER_INFO_KEY,
-                WrapperInfo.serializer()
+                WrapperInfo.serializer(),
             )
         } returns expectedWrapperInfo
 
@@ -145,7 +145,7 @@ class DeviceInfoCollectorTests {
             sdkVersion = BuildConfig.VERSION_NAME,
             language = LANGUAGE,
             timezone = TIMEZONE,
-            clientId = CLIENT_ID
+            clientId = CLIENT_ID,
         )
 
         val result = deviceInfoCollector.collect()
@@ -168,7 +168,7 @@ class DeviceInfoCollectorTests {
             json,
             mockStringStorage,
             mockSdkContext,
-            mockPlatformCategoryProvider
+            mockPlatformCategoryProvider,
         )
 
         val result = deviceInfoCollector.collect()
@@ -179,34 +179,36 @@ class DeviceInfoCollectorTests {
     }
 
     @Test
-    fun getPushSettings_shouldCall_androidNotificationSettingsCollector_andReturn_enabledTrue() =
-        runTest {
-            val testSettings = AndroidNotificationSettings(
-                true, -1000, listOf(ChannelSettings("testChannelId"))
-            )
-            val expectedNotificationSettings = NotificationSettings(true)
+    fun getPushSettings_shouldCall_androidNotificationSettingsCollector_andReturn_enabledTrue() = runTest {
+        val testSettings = AndroidNotificationSettings(
+            true,
+            -1000,
+            listOf(ChannelSettings("testChannelId")),
+        )
+        val expectedNotificationSettings = NotificationSettings(true)
 
-            every { mockAndroidNotificationSettingsCollector.collect() } returns testSettings
+        every { mockAndroidNotificationSettingsCollector.collect() } returns testSettings
 
-            val result = deviceInfoCollector.getNotificationSettings()
+        val result = deviceInfoCollector.getNotificationSettings()
 
-            result shouldBe expectedNotificationSettings
-        }
+        result shouldBe expectedNotificationSettings
+    }
 
     @Test
-    fun getPushSettings_shouldCall_androidNotificationSettingsCollector_andReturn_enabledFalse() =
-        runTest {
-            val testSettings = AndroidNotificationSettings(
-                false, -1000, listOf(ChannelSettings("testChannelId"))
-            )
-            val expectedNotificationSettings = NotificationSettings(false)
+    fun getPushSettings_shouldCall_androidNotificationSettingsCollector_andReturn_enabledFalse() = runTest {
+        val testSettings = AndroidNotificationSettings(
+            false,
+            -1000,
+            listOf(ChannelSettings("testChannelId")),
+        )
+        val expectedNotificationSettings = NotificationSettings(false)
 
-            every { mockAndroidNotificationSettingsCollector.collect() } returns testSettings
+        every { mockAndroidNotificationSettingsCollector.collect() } returns testSettings
 
-            val result = deviceInfoCollector.getNotificationSettings()
+        val result = deviceInfoCollector.getNotificationSettings()
 
-            result shouldBe expectedNotificationSettings
-        }
+        result shouldBe expectedNotificationSettings
+    }
 
     @Test
     fun collect_shouldReturn_overWritten_language() = runTest {
@@ -227,7 +229,7 @@ class DeviceInfoCollectorTests {
             sdkVersion = BuildConfig.VERSION_NAME,
             language = "hu-HU",
             timezone = TIMEZONE,
-            clientId = CLIENT_ID
+            clientId = CLIENT_ID,
         )
 
         val result = deviceInfoCollector.collect()
@@ -251,7 +253,7 @@ class DeviceInfoCollectorTests {
             applicationCode = "testAppCode",
             language = LANGUAGE,
             timezone = TIMEZONE,
-            clientId = CLIENT_ID
+            clientId = CLIENT_ID,
         )
 
         val result = deviceInfoCollector.collectAsDeviceInfoForLogs()

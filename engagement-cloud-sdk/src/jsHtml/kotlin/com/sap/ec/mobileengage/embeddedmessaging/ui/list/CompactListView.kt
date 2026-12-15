@@ -15,10 +15,7 @@ import org.jetbrains.compose.web.css.width
 import org.jetbrains.compose.web.dom.Div
 
 @Composable
-internal fun CompactListView(
-    customMessageItemElementName: String? = null,
-    navigateToDetailedView: () -> Unit = {}
-) {
+internal fun CompactListView(customMessageItemElementName: String? = null, navigateToDetailedView: () -> Unit = {}) {
     val viewModel: ListPageViewModelApi = koin.get()
     val scope = rememberCoroutineScope()
 
@@ -48,7 +45,7 @@ internal fun CompactListView(
                         }
                     },
                     withDeleteIcon = false,
-                    paginationId = "CompactListPageView"
+                    paginationId = "CompactListPageView",
                 )
             }
         }

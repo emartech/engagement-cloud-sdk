@@ -4,7 +4,5 @@ import com.sap.ec.core.providers.LanguageProviderApi
 import java.util.Locale
 
 internal class AndroidLanguageProvider(private val locale: Locale) : LanguageProviderApi {
-    override fun provide(): String {
-        return locale.toLanguageTag()
-    }
+    override fun provide(): String = locale.toLanguageTag()
 }

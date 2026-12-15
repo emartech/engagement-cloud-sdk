@@ -37,7 +37,7 @@ class PlatformInitializerTest {
         platformInitializer = PlatformInitializer(
             sdkEventDistributor,
             mockNotificationManager,
-            StandardTestDispatcher()
+            StandardTestDispatcher(),
         )
     }
 
@@ -71,5 +71,4 @@ class PlatformInitializerTest {
             mockNotificationManager wasNot Called
         }
     }
-
 }

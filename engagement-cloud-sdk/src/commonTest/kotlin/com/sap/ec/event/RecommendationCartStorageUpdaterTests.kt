@@ -2,9 +2,9 @@ package com.sap.ec.event
 
 import com.sap.ec.core.collections.ThreadSafePersistentStoreApi
 import com.sap.ec.recommendation.models.CartItem
-import com.sap.ec.recommendation.store.RecommendationCartStorageUpdater
 import com.sap.ec.recommendation.models.requestRecommendation.RecommendationLogic
 import com.sap.ec.recommendation.models.requestRecommendation.RecommendationOptions
+import com.sap.ec.recommendation.store.RecommendationCartStorageUpdater
 import dev.mokkery.MockMode
 import dev.mokkery.matcher.any
 import dev.mokkery.mock
@@ -19,7 +19,7 @@ class RecommendationCartStorageUpdaterTests {
     lateinit var mockCartItemStorage: ThreadSafePersistentStoreApi<CartItem>
 
     @BeforeTest
-    fun setup(){
+    fun setup() {
         mockCartItemStorage = mock(MockMode.autofill)
     }
 
@@ -27,7 +27,7 @@ class RecommendationCartStorageUpdaterTests {
     fun updateFromEvent_shouldSetAllCartItem_toCartStorage_whenEventIsCartEvent() = runTest {
         val cartItems = listOf(
             CartItem("testId", 10.0, 1.0),
-            CartItem("testId2", 20.0, 3.0)
+            CartItem("testId2", 20.0, 3.0),
         )
         val cartEvent = SdkEvent.External.RecommendationTrackEvent.Cart(cartItems)
 
@@ -40,7 +40,7 @@ class RecommendationCartStorageUpdaterTests {
     fun updateFromEvent_shouldClearCartStorage_whenEventIsPurchase() = runTest {
         val cartItems = listOf(
             CartItem("testId", 10.0, 1.0),
-            CartItem("testId2", 20.0, 3.0)
+            CartItem("testId2", 20.0, 3.0),
         )
         val purchaseEvent = SdkEvent.External.RecommendationTrackEvent.Purchase("testOrderId", cartItems)
 
@@ -65,14 +65,14 @@ class RecommendationCartStorageUpdaterTests {
     fun updateFromEvent_shouldSetAllCartItem_toCartStorage_whenEventIsRequestRecommendation_andHasContextEvent_CartEvent() = runTest {
         val cartItems = listOf(
             CartItem("testId", 10.0, 1.0),
-            CartItem("testId2", 20.0, 3.0)
+            CartItem("testId2", 20.0, 3.0),
         )
         val cartEvent = SdkEvent.External.RecommendationTrackEvent.Cart(cartItems)
         val requestRecommendationEvent = SdkEvent.Internal.Sdk.RequestRecommendation(
             options = RecommendationOptions(
-                logic = RecommendationLogic.Cart
+                logic = RecommendationLogic.Cart,
             ),
-            contextEvent = cartEvent
+            contextEvent = cartEvent,
         )
 
         RecommendationCartStorageUpdater(mockCartItemStorage).updateFromEvent(requestRecommendationEvent)
@@ -84,14 +84,14 @@ class RecommendationCartStorageUpdaterTests {
     fun updateFromEvent_shouldClearCartStorage_whenEventIsRequestRecommendation_andHasContextEvent_Purchase() = runTest {
         val cartItems = listOf(
             CartItem("testId", 10.0, 1.0),
-            CartItem("testId2", 20.0, 3.0)
+            CartItem("testId2", 20.0, 3.0),
         )
         val purchaseEvent = SdkEvent.External.RecommendationTrackEvent.Purchase("testOrderId", cartItems)
         val requestRecommendationEvent = SdkEvent.Internal.Sdk.RequestRecommendation(
             options = RecommendationOptions(
-                logic = RecommendationLogic.Home
+                logic = RecommendationLogic.Home,
             ),
-            contextEvent = purchaseEvent
+            contextEvent = purchaseEvent,
         )
 
         RecommendationCartStorageUpdater(mockCartItemStorage).updateFromEvent(requestRecommendationEvent)
@@ -103,9 +103,9 @@ class RecommendationCartStorageUpdaterTests {
     fun updateFromEvent_shouldNotDoAnything_whenEventIsRequestRecommendation_andHasNoContextEvent() = runTest {
         val requestRecommendationEvent = SdkEvent.Internal.Sdk.RequestRecommendation(
             options = RecommendationOptions(
-                logic = RecommendationLogic.Home
+                logic = RecommendationLogic.Home,
             ),
-            contextEvent = null
+            contextEvent = null,
         )
 
         RecommendationCartStorageUpdater(mockCartItemStorage).updateFromEvent(requestRecommendationEvent)

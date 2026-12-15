@@ -24,10 +24,7 @@ interface AndroidSetupApi {
      * @param onContactLinkingFailed The callback to be invoked when contact linking fails, allowing the app to provide contact data that the SDK can use to link.
      * @throws SdkAlreadyEnabledException if tracking is already enabled.
      */
-    suspend fun enable(
-        config: AndroidEngagementCloudSDKConfig,
-        onContactLinkingFailed: suspend () -> LinkContactData?
-    ): Result<Unit>
+    suspend fun enable(config: AndroidEngagementCloudSDKConfig, onContactLinkingFailed: suspend () -> LinkContactData?): Result<Unit>
 
     /**
      * Disables the SDK and it will no longer send or track any events.

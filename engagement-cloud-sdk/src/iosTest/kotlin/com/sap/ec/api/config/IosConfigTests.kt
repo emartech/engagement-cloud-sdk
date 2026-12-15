@@ -34,7 +34,7 @@ class IosConfigTests {
             IosNotificationSetting.Enabled,
             false,
             IosNotificationSetting.Enabled,
-            IosNotificationSetting.Enabled
+            IosNotificationSetting.Enabled,
         )
         val successResult = Result.success(Unit)
         val testException = Exception("failure")
@@ -111,29 +111,27 @@ class IosConfigTests {
     }
 
     @Test
-    fun changeApplicationCode_shouldCall_sameMethod_onConfigApi_andThrowInvalidApplicationCodeException() =
-        runTest {
-            val testAppCode = "ABCDE-00000"
-            val testException = InvalidApplicationCodeException("Change app code failed - Invalid app code")
-            everySuspend { mockConfigApi.changeApplicationCode(testAppCode) } returns Result.failure(testException)
+    fun changeApplicationCode_shouldCall_sameMethod_onConfigApi_andThrowInvalidApplicationCodeException() = runTest {
+        val testAppCode = "ABCDE-00000"
+        val testException = InvalidApplicationCodeException("Change app code failed - Invalid app code")
+        everySuspend { mockConfigApi.changeApplicationCode(testAppCode) } returns Result.failure(testException)
 
-            val exception = shouldThrow<InvalidApplicationCodeException> { iosConfig.changeApplicationCode(testAppCode) }
+        val exception = shouldThrow<InvalidApplicationCodeException> { iosConfig.changeApplicationCode(testAppCode) }
 
-            verifySuspend { mockConfigApi.changeApplicationCode(testAppCode) }
-            exception shouldBe testException
-        }
+        verifySuspend { mockConfigApi.changeApplicationCode(testAppCode) }
+        exception shouldBe testException
+    }
 
     @Test
-    fun changeApplicationCode_shouldCall_sameMethod_onConfigApi_andThrowException() =
-        runTest {
-            val testAppCode = "ABCDE-12345"
-            everySuspend { mockConfigApi.changeApplicationCode(testAppCode) } returns failureResult
+    fun changeApplicationCode_shouldCall_sameMethod_onConfigApi_andThrowException() = runTest {
+        val testAppCode = "ABCDE-12345"
+        everySuspend { mockConfigApi.changeApplicationCode(testAppCode) } returns failureResult
 
-            val exception = shouldThrow<Exception> { iosConfig.changeApplicationCode(testAppCode) }
+        val exception = shouldThrow<Exception> { iosConfig.changeApplicationCode(testAppCode) }
 
-            verifySuspend { mockConfigApi.changeApplicationCode(testAppCode) }
-            exception shouldBe testException
-        }
+        verifySuspend { mockConfigApi.changeApplicationCode(testAppCode) }
+        exception shouldBe testException
+    }
 
     @Test
     fun setLanguage_shouldCall_sameMethod_onConfigApi_andReturnSuccess_unit() = runTest {
@@ -178,15 +176,13 @@ class IosConfigTests {
     }
 
     @Test
-    fun getNotificationSettings_shouldCall_sameMethod_onAndroidNotificationSettingsCollector() =
-        runTest {
-            everySuspend { mockIosNotificationSettingsCollector.collect() } returns iosNotificationSettings
+    fun getNotificationSettings_shouldCall_sameMethod_onAndroidNotificationSettingsCollector() = runTest {
+        everySuspend { mockIosNotificationSettingsCollector.collect() } returns iosNotificationSettings
 
-            val settings = iosConfig.getNotificationSettings()
+        val settings = iosConfig.getNotificationSettings()
 
-            verifySuspend { mockIosNotificationSettingsCollector.collect() }
+        verifySuspend { mockIosNotificationSettingsCollector.collect() }
 
-            settings shouldBe iosNotificationSettings
-        }
-
+        settings shouldBe iosNotificationSettings
+    }
 }

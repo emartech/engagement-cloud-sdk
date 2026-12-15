@@ -55,7 +55,7 @@ class ConfigTest {
             "testSdkVersion",
             "testLanguageCode",
             "testTimeZone",
-            "testClientId"
+            "testClientId",
         )
         val TEST_CONFIG = TestEngagementCloudSDKConfig(APPLICATION_CODE)
     }
@@ -99,7 +99,7 @@ class ConfigTest {
             mockGathererConfig,
             mockInternalConfig,
             mockSdkContext,
-            mockDeviceInfoCollector
+            mockDeviceInfoCollector,
         )
     }
 
@@ -119,42 +119,40 @@ class ConfigTest {
     }
 
     @Test
-    fun testApplicationCode_whenOnHoldState_awaitsAndReturnsApplicationCodeWhenSdkBecomesActive() =
-        runTest {
-            everySuspend { mockSdkContext.getSdkConfig() } returns TEST_CONFIG
-            every { mockSdkContext.currentSdkState } sequentially {
-                returns(MutableStateFlow(SdkState.OnHold))
-                returns(MutableStateFlow(SdkState.Active))
-            }
-
-            config.registerOnContext()
-
-            val result = async { config.getApplicationCode() }
-
-            advanceUntilIdle()
-
-            result.await() shouldBe APPLICATION_CODE
+    fun testApplicationCode_whenOnHoldState_awaitsAndReturnsApplicationCodeWhenSdkBecomesActive() = runTest {
+        everySuspend { mockSdkContext.getSdkConfig() } returns TEST_CONFIG
+        every { mockSdkContext.currentSdkState } sequentially {
+            returns(MutableStateFlow(SdkState.OnHold))
+            returns(MutableStateFlow(SdkState.Active))
         }
+
+        config.registerOnContext()
+
+        val result = async { config.getApplicationCode() }
+
+        advanceUntilIdle()
+
+        result.await() shouldBe APPLICATION_CODE
+    }
 
     @Test
-    fun testApplicationCode_whenOnHoldState_awaitsAndReturnsApplicationCodeWhenSdkBecomesInitialized() =
-        runTest {
-            every { mockSdkContext.currentSdkState } sequentially {
-                returns(MutableStateFlow(SdkState.OnHold))
-                returns(MutableStateFlow(SdkState.Initialized))
-            }
-            everySuspend { mockSdkContext.getSdkConfig() } returns null
-
-            config.registerOnContext()
-
-            val result = async {
-                config.getApplicationCode()
-            }
-
-            advanceUntilIdle()
-
-            result.await() shouldBe null
+    fun testApplicationCode_whenOnHoldState_awaitsAndReturnsApplicationCodeWhenSdkBecomesInitialized() = runTest {
+        every { mockSdkContext.currentSdkState } sequentially {
+            returns(MutableStateFlow(SdkState.OnHold))
+            returns(MutableStateFlow(SdkState.Initialized))
         }
+        everySuspend { mockSdkContext.getSdkConfig() } returns null
+
+        config.registerOnContext()
+
+        val result = async {
+            config.getApplicationCode()
+        }
+
+        advanceUntilIdle()
+
+        result.await() shouldBe null
+    }
 
     @Test
     fun testApplicationCode_whenUnInitializedState_returnsNull() = runTest {

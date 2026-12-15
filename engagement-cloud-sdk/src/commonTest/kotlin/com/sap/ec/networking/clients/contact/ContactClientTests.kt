@@ -120,7 +120,7 @@ class ContactClientTests {
             mockEventsDao,
             json,
             mockLogger,
-            sdkDispatcher
+            sdkDispatcher,
         )
     }
 
@@ -136,7 +136,7 @@ class ContactClientTests {
 
         val linkContactEvent = SdkEvent.Internal.Sdk.LinkContact(
             "linkContact",
-            contactFieldValue = CONTACT_FIELD_VALUE
+            contactFieldValue = CONTACT_FIELD_VALUE,
         )
 
         onlineEvents.emit(linkContactEvent)
@@ -154,14 +154,13 @@ class ContactClientTests {
             mockSdkEventManager.emitEvent(
                 SdkEvent.Internal.Sdk.Answer.Response(
                     originId = linkContactEvent.id,
-                    Result.success(testResponse)
-                )
+                    Result.success(testResponse),
+                ),
             )
         }
         verifySuspend {
             mockSdkEventManager.emitEvent(any<SdkEvent.Internal.EmbeddedMessaging.TriggerRefresh>())
         }
-
     }
 
     @Test
@@ -170,16 +169,16 @@ class ContactClientTests {
 
         val test204Response = createTestResponse(
             "{}",
-            HttpStatusCode.NoContent
+            HttpStatusCode.NoContent,
         )
         everySuspend { mockEcClient.send(any()) }.returns(
             Result.success(
-                test204Response
-            )
+                test204Response,
+            ),
         )
         val linkContactEvent = SdkEvent.Internal.Sdk.LinkContact(
             "linkContact",
-            contactFieldValue = CONTACT_FIELD_VALUE
+            contactFieldValue = CONTACT_FIELD_VALUE,
         )
 
         onlineEvents.emit(linkContactEvent)
@@ -196,8 +195,8 @@ class ContactClientTests {
             mockSdkEventManager.emitEvent(
                 SdkEvent.Internal.Sdk.Answer.Response(
                     originId = linkContactEvent.id,
-                    Result.success(test204Response)
-                )
+                    Result.success(test204Response),
+                ),
             )
         }
         verifySuspend {
@@ -211,7 +210,7 @@ class ContactClientTests {
 
         val linkAuthenticatedContactEvent = SdkEvent.Internal.Sdk.LinkAuthenticatedContact(
             "linkAuthenticatedContact",
-            openIdToken = OPEN_ID_TOKEN
+            openIdToken = OPEN_ID_TOKEN,
         )
 
         onlineEvents.emit(linkAuthenticatedContactEvent)
@@ -229,8 +228,8 @@ class ContactClientTests {
             mockSdkEventManager.emitEvent(
                 SdkEvent.Internal.Sdk.Answer.Response(
                     originId = linkAuthenticatedContactEvent.id,
-                    Result.success(testResponse)
-                )
+                    Result.success(testResponse),
+                ),
             )
         }
         verifySuspend {
@@ -246,7 +245,7 @@ class ContactClientTests {
             SdkEvent.Internal.Sdk.UnlinkContact(
                 "unlinkContact",
                 applicationCode = APPLICATION_CODE,
-                targetUrl = TEST_BASE_URL
+                targetUrl = TEST_BASE_URL,
             )
 
         onlineEvents.emit(unlinkContactEvent)
@@ -264,8 +263,8 @@ class ContactClientTests {
             mockSdkEventManager.emitEvent(
                 SdkEvent.Internal.Sdk.Answer.Response(
                     originId = unlinkContactEvent.id,
-                    Result.success(testResponse)
-                )
+                    Result.success(testResponse),
+                ),
             )
         }
         verifySuspend {
@@ -281,7 +280,7 @@ class ContactClientTests {
             SdkEvent.Internal.Sdk.UnlinkContact(
                 "unlinkContact",
                 applicationCode = APPLICATION_CODE,
-                targetUrl = TEST_BASE_URL
+                targetUrl = TEST_BASE_URL,
             )
         val testException = NetworkIOException("No Internet")
         everySuspend { mockEcClient.send(any()) } returns Result.failure(testException)
@@ -299,20 +298,20 @@ class ContactClientTests {
             mockClientExceptionHandler.handleException(
                 testException,
                 any(),
-                unlinkContactEvent
+                unlinkContactEvent,
             )
         }
         verifySuspend {
             mockSdkEventManager.emitEvent(
-                unlinkContactEvent
+                unlinkContactEvent,
             )
         }
         verifySuspend(VerifyMode.exactly(0)) {
             mockSdkEventManager.emitEvent(
                 SdkEvent.Internal.Sdk.Answer.Response(
                     originId = unlinkContactEvent.id,
-                    Result.success(Unit)
-                )
+                    Result.success(Unit),
+                ),
             )
         }
         verifySuspend(VerifyMode.exactly(0)) {
@@ -321,57 +320,55 @@ class ContactClientTests {
     }
 
     @Test
-    fun testConsumer_not_should_call_handleTokens_and_use_clientExceptionHandler_on_exception() =
-        runTest {
-            contactClient.register()
-            val testException = Exception("Test exception")
+    fun testConsumer_not_should_call_handleTokens_and_use_clientExceptionHandler_on_exception() = runTest {
+        contactClient.register()
+        val testException = Exception("Test exception")
 
-            everySuspend { mockEcClient.send(any()) } throws testException
-            everySuspend { mockSdkEventManager.emitEvent(any()) } returns Unit
+        everySuspend { mockEcClient.send(any()) } throws testException
+        everySuspend { mockSdkEventManager.emitEvent(any()) } returns Unit
 
-            val unlinkContactEvent = SdkEvent.Internal.Sdk.UnlinkContact(
-                "unlinkContact",
-                applicationCode = APPLICATION_CODE,
-                targetUrl = TEST_BASE_URL
+        val unlinkContactEvent = SdkEvent.Internal.Sdk.UnlinkContact(
+            "unlinkContact",
+            applicationCode = APPLICATION_CODE,
+            targetUrl = TEST_BASE_URL,
+        )
+
+        onlineEvents.emit(unlinkContactEvent)
+
+        advanceUntilIdle()
+
+        everySuspend { mockUrlFactory.create(any()) }
+        verifySuspend { mockEcClient.send(any()) }
+        verifySuspend {
+            mockClientExceptionHandler.handleException(
+                testException,
+                any(),
+                unlinkContactEvent,
             )
-
-            onlineEvents.emit(unlinkContactEvent)
-
-            advanceUntilIdle()
-
-            everySuspend { mockUrlFactory.create(any()) }
-            verifySuspend { mockEcClient.send(any()) }
-            verifySuspend {
-                mockClientExceptionHandler.handleException(
-                    testException,
-                    any(),
-                    unlinkContactEvent
-                )
-            }
-            verifySuspend(VerifyMode.exactly(0)) {
-                mockContactTokenHandler.handleContactTokens(any())
-            }
-            verifySuspend {
-                mockSdkEventManager.emitEvent(
-                    SdkEvent.Internal.Sdk.Answer.Response(
-                        originId = unlinkContactEvent.id,
-                        Result.failure<Exception>(testException)
-                    )
-                )
-            }
-            verifySuspend(VerifyMode.exactly(0)) {
-                mockSdkEventManager.emitEvent(
-                    SdkEvent.Internal.Sdk.Answer.Response(
-                        originId = unlinkContactEvent.id,
-                        Result.success(Unit)
-                    )
-                )
-            }
-            verifySuspend(VerifyMode.exactly(0)) {
-                mockSdkEventManager.emitEvent(any<SdkEvent.Internal.EmbeddedMessaging.TriggerRefresh>())
-            }
-
         }
+        verifySuspend(VerifyMode.exactly(0)) {
+            mockContactTokenHandler.handleContactTokens(any())
+        }
+        verifySuspend {
+            mockSdkEventManager.emitEvent(
+                SdkEvent.Internal.Sdk.Answer.Response(
+                    originId = unlinkContactEvent.id,
+                    Result.failure<Exception>(testException),
+                ),
+            )
+        }
+        verifySuspend(VerifyMode.exactly(0)) {
+            mockSdkEventManager.emitEvent(
+                SdkEvent.Internal.Sdk.Answer.Response(
+                    originId = unlinkContactEvent.id,
+                    Result.success(Unit),
+                ),
+            )
+        }
+        verifySuspend(VerifyMode.exactly(0)) {
+            mockSdkEventManager.emitEvent(any<SdkEvent.Internal.EmbeddedMessaging.TriggerRefresh>())
+        }
+    }
 
     @Test
     fun testConsumer_should_emit_failure_response_when_non_network_exception_occurs() = runTest {
@@ -382,7 +379,7 @@ class ContactClientTests {
         val unlinkContactEvent = SdkEvent.Internal.Sdk.UnlinkContact(
             "unlinkContact",
             applicationCode = APPLICATION_CODE,
-            targetUrl = TEST_BASE_URL
+            targetUrl = TEST_BASE_URL,
         )
 
         onlineEvents.emit(unlinkContactEvent)
@@ -393,15 +390,15 @@ class ContactClientTests {
             mockSdkEventManager.emitEvent(
                 SdkEvent.Internal.Sdk.Answer.Response(
                     originId = unlinkContactEvent.id,
-                    Result.failure<Exception>(testException)
-                )
+                    Result.failure<Exception>(testException),
+                ),
             )
         }
         verifySuspend {
             mockClientExceptionHandler.handleException(
                 testException,
                 "ContactClient - consumeContactChanges",
-                unlinkContactEvent
+                unlinkContactEvent,
             )
         }
         verifySuspend(VerifyMode.exactly(0)) {
@@ -415,7 +412,7 @@ class ContactClientTests {
 
         val unlinkContactEvent = SdkEvent.Internal.Sdk.UnlinkContact(
             "unlinkContact",
-            applicationCode = APPLICATION_CODE
+            applicationCode = APPLICATION_CODE,
         )
 
         onlineEvents.emit(unlinkContactEvent)
@@ -426,7 +423,7 @@ class ContactClientTests {
             mockClientExceptionHandler.handleException(
                 any<MissingEventUrlException>(),
                 "ContactClient - consumeContactChanges",
-                unlinkContactEvent
+                unlinkContactEvent,
             )
         }
         verifySuspend(VerifyMode.exactly(0)) {
@@ -435,13 +432,13 @@ class ContactClientTests {
     }
 
 
-    private fun createTestResponse(
-        body: String = "{}",
-        statusCode: HttpStatusCode = HttpStatusCode.OK
-    ) = Response(
+    private fun createTestResponse(body: String = "{}", statusCode: HttpStatusCode = HttpStatusCode.OK) = Response(
         UrlRequest(
             TEST_BASE_URL,
-            HttpMethod.Post
-        ), statusCode, Headers.Empty, bodyAsText = body
+            HttpMethod.Post,
+        ),
+        statusCode,
+        Headers.Empty,
+        bodyAsText = body,
     )
 }

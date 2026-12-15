@@ -41,25 +41,25 @@ class PushMessageHandlerTest {
         val testOpenExternalUrlBasicAction =
             BasicOpenExternalUrlActionModel(
                 REPORTING,
-                "https://example.com"
+                "https://example.com",
             )
         val testCustomEventBasicAction =
             BasicCustomEventActionModel(
                 REPORTING,
                 "customAction",
-                mapOf("key" to "value")
+                mapOf("key" to "value"),
             )
         val testAppEventBasicAction =
             BasicAppEventActionModel(
                 REPORTING,
                 "appAction",
-                mapOf("key2" to "value2")
+                mapOf("key2" to "value2"),
             )
 
         val testBasicActions = listOf(
             testOpenExternalUrlBasicAction,
             testCustomEventBasicAction,
-            testAppEventBasicAction
+            testAppEventBasicAction,
         )
     }
 
@@ -82,7 +82,7 @@ class PushMessageHandlerTest {
 
         silentPushMessageHandler = SilentPushMessageHandler(
             mockPushActionFactory,
-            mockSdkEventDistributor
+            mockSdkEventDistributor,
         )
     }
 
@@ -107,7 +107,7 @@ class PushMessageHandlerTest {
 
         verifySuspend {
             mockSdkEventDistributor.registerPublicEvent(
-                AppEvent(name = SILENT_PUSH_RECEIVED_EVENT_NAME, source = EventSource.Push)
+                AppEvent(name = SILENT_PUSH_RECEIVED_EVENT_NAME, source = EventSource.Push),
             )
         }
     }
@@ -121,12 +121,13 @@ class PushMessageHandlerTest {
             TRACKING_INFO,
             DEFAULT_REPORTING,
             AndroidPlatformData(
-                CHANNEL_ID, tesMethod
+                CHANNEL_ID,
+                tesMethod,
             ),
             badgeCount,
             ActionableData(
-                actions = actions
-            )
+                actions = actions,
+            ),
         )
     }
 }

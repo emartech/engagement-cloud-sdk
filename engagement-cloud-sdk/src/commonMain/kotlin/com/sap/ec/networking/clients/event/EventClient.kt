@@ -59,7 +59,7 @@ internal class EventClient(
     private val applicationScope: CoroutineScope,
     private val uuidProvider: UuidProviderApi,
     private val deviceInfoCollector: DeviceInfoCollectorApi,
-    private val pageLocationProvider: PageLocationProviderApi
+    private val pageLocationProvider: PageLocationProviderApi,
 ) : EventBasedClientApi {
 
     override suspend fun register() {
@@ -81,18 +81,18 @@ internal class EventClient(
                             sdkEvents.map {
                                 (it as SdkEvent.DeviceEvent).toDeviceEvent(
                                     platformCategory = deviceInfoCollector.getPlatformCategory(),
-                                    pageLocation = pageLocationProvider.provide()
+                                    pageLocation = pageLocationProvider.provide(),
                                 )
                             },
-                            requestContext.deviceEventState
+                            requestContext.deviceEventState,
                         )
                     val body = json.encodeToString(requestBody)
                     val networkResponse = ecNetworkClient.send(
                         UrlRequest(
                             url,
                             HttpMethod.Post,
-                            body
-                        )
+                            body,
+                        ),
                     )
                     networkResponse.onSuccess { response ->
                         if (response.status == HttpStatusCode.NoContent) {
@@ -120,22 +120,19 @@ internal class EventClient(
             }.collect()
     }
 
-    private suspend fun handleException(
-        exception: Throwable,
-        sdkEvents: List<OnlineSdkEvent>
-    ) {
+    private suspend fun handleException(exception: Throwable, sdkEvents: List<OnlineSdkEvent>) {
         currentCoroutineContext().ensureActive()
         clientExceptionHandler.handleException(
             exception,
             "EventClient: Error during event consumption",
-            *sdkEvents.toTypedArray()
+            *sdkEvents.toTypedArray(),
         )
         sdkEvents.forEach {
             sdkEventManager.emitEvent(
                 SdkEvent.Internal.Sdk.Answer.Response(
                     originId = it.id,
-                    Result.failure<Throwable>(exception)
-                )
+                    Result.failure<Throwable>(exception),
+                ),
             )
         }
     }
@@ -149,8 +146,8 @@ internal class EventClient(
             sdkEventManager.emitEvent(
                 SdkEvent.Internal.Sdk.Answer.Response(
                     originId = event.id,
-                    Result.success(response)
-                )
+                    Result.success(response),
+                ),
             )
         }
     }
@@ -173,16 +170,13 @@ internal class EventClient(
         }
     }
 
-    private suspend fun reportOnEventActionCampaignAction(
-        trackingInfo: String,
-        action: BasicActionModel
-    ) {
+    private suspend fun reportOnEventActionCampaignAction(trackingInfo: String, action: BasicActionModel) {
         sdkLogger.debug("EventClient - reportOnEventActionCampaignAction")
         sdkEventManager.registerEvent(
             SdkEvent.Internal.OnEventActionExecuted(
                 trackingInfo = trackingInfo,
                 reporting = action.reporting,
-            )
+            ),
         )
     }
 
@@ -196,7 +190,8 @@ internal class EventClient(
         if (message != null && message.content.isNotEmpty()) {
             sdkLogger.debug(
                 "EventClient - handleInApp",
-                buildJsonObject { put("campaignId", JsonPrimitive(message.trackingInfo)) })
+                buildJsonObject { put("campaignId", JsonPrimitive(message.trackingInfo)) },
+            )
 
             sdkEventManager.emitEvent(
                 SdkEvent.Internal.InApp.Present(
@@ -204,9 +199,9 @@ internal class EventClient(
                         dismissId = uuidProvider.provide(),
                         type = InAppType.OVERLAY,
                         trackingInfo = message.trackingInfo,
-                        content = message.content
-                    )
-                )
+                        content = message.content,
+                    ),
+                ),
             )
         }
     }

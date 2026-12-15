@@ -26,7 +26,7 @@ internal class PushService(
     private val serviceWorkerManager: ServiceWorkerManagerApi,
     private val webPermissionHandler: PermissionHandlerApi,
     private val storage: StringStorageApi,
-    private val sdkLogger: Logger
+    private val sdkLogger: Logger,
 ) : PushServiceApi {
 
     private var pushSubscription: PushSubscription? = null
@@ -42,15 +42,15 @@ internal class PushService(
         return try {
             val serviceWorkerOptions =
                 serviceWorkerManager.getServiceWorkerOptions() ?: return Result.failure(
-                    IllegalStateException("Service worker options are not set.")
+                    IllegalStateException("Service worker options are not set."),
                 )
             println("Registering service worker with options: ${JSON.stringify(serviceWorkerOptions)}")
             serviceWorkerManager.register().onFailure {
                 return Result.failure(
                     IllegalStateException(
                         "Service worker registration failed: ${it.message}",
-                        it
-                    )
+                        it,
+                    ),
                 )
             }
             webPermissionHandler.requestPushPermission()
@@ -89,26 +89,24 @@ internal class PushService(
         return Result.success(Unit)
     }
 
-    override suspend fun getServiceWorkerRegistration(): ServiceWorkerRegistration? =
-        serviceWorkerManager.getServiceWorkerRegistration()
+    override suspend fun getServiceWorkerRegistration(): ServiceWorkerRegistration? = serviceWorkerManager.getServiceWorkerRegistration()
 
 
-    override suspend fun getPermissionState(): PermissionState {
-        return try {
-            serviceWorkerManager.getServiceWorkerOptions()?.let { serviceWorkerOptions ->
-                val pushSubscriptionOptions = createPushSubscriptionOptions(serviceWorkerOptions)
-                getServiceWorkerRegistration()?.pushManager?.permissionState(pushSubscriptionOptions)
-                    ?.let { permissionState ->
-                        enumValueOf<PermissionState>(
-                            permissionState.toString()
-                                .replaceFirstChar { it.titlecase() })
-                    }
-            } ?: PermissionState.Denied
-        } catch (e: Throwable) {
-            currentCoroutineContext().ensureActive()
-            sdkLogger.error("Failed to get push permission state", e)
-            PermissionState.Denied
-        }
+    override suspend fun getPermissionState(): PermissionState = try {
+        serviceWorkerManager.getServiceWorkerOptions()?.let { serviceWorkerOptions ->
+            val pushSubscriptionOptions = createPushSubscriptionOptions(serviceWorkerOptions)
+            getServiceWorkerRegistration()?.pushManager?.permissionState(pushSubscriptionOptions)
+                ?.let { permissionState ->
+                    enumValueOf<PermissionState>(
+                        permissionState.toString()
+                            .replaceFirstChar { it.titlecase() },
+                    )
+                }
+        } ?: PermissionState.Denied
+    } catch (e: Throwable) {
+        currentCoroutineContext().ensureActive()
+        sdkLogger.error("Failed to get push permission state", e)
+        PermissionState.Denied
     }
 
     override suspend fun unsubscribe(): Result<Unit> = runCatchingWithoutCancellation {
@@ -118,15 +116,14 @@ internal class PushService(
     }
 
 
-    private suspend fun getPushSubscription(): PushSubscription? {
-        return pushSubscription ?: getServiceWorkerRegistration()?.pushManager?.getSubscription()
+    private suspend fun getPushSubscription(): PushSubscription? =
+        pushSubscription ?: getServiceWorkerRegistration()?.pushManager?.getSubscription()
             ?.also { pushSubscription = it }
-    }
 
     private fun createPushSubscriptionOptions(serviceWorkerOptions: ServiceWorkerOptions): PushSubscriptionOptionsInit {
         val options = PushSubscriptionOptionsInit(
             applicationServerKey = urlBase64ToUint8Array(serviceWorkerOptions.applicationServerKey),
-            userVisibleOnly = true
+            userVisibleOnly = true,
         )
         return options
     }

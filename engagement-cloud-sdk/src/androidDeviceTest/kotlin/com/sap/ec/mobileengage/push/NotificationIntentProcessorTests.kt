@@ -86,7 +86,7 @@ class NotificationIntentProcessorTests {
                 mockActionFactory,
                 mockActionHandler,
                 testScope,
-                mockLogger
+                mockLogger,
             )
     }
 
@@ -102,7 +102,7 @@ class NotificationIntentProcessorTests {
             reporting = REPORTING,
             title = TITLE,
             name = NAME,
-            payload = PAYLOAD
+            payload = PAYLOAD,
         )
         val intent = createTestIntent(actionModel)
         val mockAction: Action<Unit> = mockk(relaxed = true)
@@ -117,36 +117,35 @@ class NotificationIntentProcessorTests {
     }
 
     @Test
-    fun testProcessIntent_shouldHandleMandatoryActions_withActionHandler_whenThereWasNoTriggeredAction() =
-        runTest {
-            val intent = Intent()
-            intent.putExtra(INTENT_EXTRA_PAYLOAD_KEY, createTestMessage())
-            val mockLaunchApplicationAction = mockk<LaunchApplicationAction>(relaxed = true)
-            val mockBasicDismissAction = mockk<DismissAction>(relaxed = true)
-            val mockReportingAction = mockk<DismissAction>(relaxed = true)
-            coEvery { mockActionFactory.create(BasicLaunchApplicationActionModel) } returns mockLaunchApplicationAction
-            coEvery { mockActionFactory.create(BasicDismissActionModel(COLLAPSE_ID, COLLAPSE_ID)) } returns mockBasicDismissAction
-            coEvery {
-                mockActionFactory.create(
-                    NotificationOpenedActionModel(
-                        DEFAULT_REPORTING,
-                        TRACKING_INFO
-                    )
-                )
-            } returns mockReportingAction
-            val expectedMandatoryActions =
-                listOf(
-                    mockLaunchApplicationAction,
-                    mockBasicDismissAction,
-                    mockReportingAction
-                )
+    fun testProcessIntent_shouldHandleMandatoryActions_withActionHandler_whenThereWasNoTriggeredAction() = runTest {
+        val intent = Intent()
+        intent.putExtra(INTENT_EXTRA_PAYLOAD_KEY, createTestMessage())
+        val mockLaunchApplicationAction = mockk<LaunchApplicationAction>(relaxed = true)
+        val mockBasicDismissAction = mockk<DismissAction>(relaxed = true)
+        val mockReportingAction = mockk<DismissAction>(relaxed = true)
+        coEvery { mockActionFactory.create(BasicLaunchApplicationActionModel) } returns mockLaunchApplicationAction
+        coEvery { mockActionFactory.create(BasicDismissActionModel(COLLAPSE_ID, COLLAPSE_ID)) } returns mockBasicDismissAction
+        coEvery {
+            mockActionFactory.create(
+                NotificationOpenedActionModel(
+                    DEFAULT_REPORTING,
+                    TRACKING_INFO,
+                ),
+            )
+        } returns mockReportingAction
+        val expectedMandatoryActions =
+            listOf(
+                mockLaunchApplicationAction,
+                mockBasicDismissAction,
+                mockReportingAction,
+            )
 
-            notificationIntentProcessor.processIntent(intent)
+        notificationIntentProcessor.processIntent(intent)
 
-            advanceUntilIdle()
+        advanceUntilIdle()
 
-            coVerify { mockActionHandler.handleActions(expectedMandatoryActions, null) }
-        }
+        coVerify { mockActionHandler.handleActions(expectedMandatoryActions, null) }
+    }
 
     @Test
     fun testProcessIntent_shouldHandleAction_withActionHandler_withMandatoryActions() = runTest {
@@ -155,7 +154,7 @@ class NotificationIntentProcessorTests {
             reporting = REPORTING,
             title = TITLE,
             name = NAME,
-            payload = PAYLOAD
+            payload = PAYLOAD,
         )
         val buttonClickedActionModel = BasicPushButtonClickedActionModel(REPORTING, TRACKING_INFO)
         val basicDismissActionModel = BasicDismissActionModel(COLLAPSE_ID, COLLAPSE_ID)
@@ -185,201 +184,197 @@ class NotificationIntentProcessorTests {
                     mockLaunchApplicationAction,
                     dismissAction,
                     reportingAction,
-                ), mockAction
+                ),
+                mockAction,
             )
         }
     }
 
     @Test
-    fun testProcessIntent_shouldNotCrash_whenIntentContains_invalidJsonString_forThePushMessage() =
-        runTest {
-            val actionModel = PresentableAppEventActionModel(
-                id = ID,
-                reporting = REPORTING,
-                title = TITLE,
-                name = NAME,
-                payload = PAYLOAD
-            )
+    fun testProcessIntent_shouldNotCrash_whenIntentContains_invalidJsonString_forThePushMessage() = runTest {
+        val actionModel = PresentableAppEventActionModel(
+            id = ID,
+            reporting = REPORTING,
+            title = TITLE,
+            name = NAME,
+            payload = PAYLOAD,
+        )
 
-            val intent = createTestIntent(actionModel)
+        val intent = createTestIntent(actionModel)
 
-            intent.putExtra(INTENT_EXTRA_PAYLOAD_KEY, """{"missing":"keys"}""")
+        intent.putExtra(INTENT_EXTRA_PAYLOAD_KEY, """{"missing":"keys"}""")
 
-            notificationIntentProcessor.processIntent(intent)
+        notificationIntentProcessor.processIntent(intent)
 
-            advanceUntilIdle()
-        }
-
-    @Test
-    fun testProcessIntent_shouldNotCrash_whenIntentContains_invalidJsonString_forTriggeredAction() =
-        runTest {
-            val actionModel = PresentableAppEventActionModel(
-                id = ID,
-                reporting = REPORTING,
-                title = TITLE,
-                name = NAME,
-                payload = PAYLOAD
-            )
-
-            val intent = createTestIntent(actionModel)
-
-            intent.putExtra(INTENT_EXTRA_ACTION_KEY, """{"missing":"keys"}""")
-
-            notificationIntentProcessor.processIntent(intent)
-
-            advanceUntilIdle()
-        }
+        advanceUntilIdle()
+    }
 
     @Test
-    fun testProcessIntent_shouldNotCrash_whenIntentContains_invalidJsonString_forDefaultAction() =
-        runTest {
-            val intent = Intent(context, NotificationOpenedActivity::class.java)
+    fun testProcessIntent_shouldNotCrash_whenIntentContains_invalidJsonString_forTriggeredAction() = runTest {
+        val actionModel = PresentableAppEventActionModel(
+            id = ID,
+            reporting = REPORTING,
+            title = TITLE,
+            name = NAME,
+            payload = PAYLOAD,
+        )
 
-            intent.putExtra(INTENT_EXTRA_DEFAULT_TAP_ACTION_KEY, """{"missing":"keys"}""")
+        val intent = createTestIntent(actionModel)
 
-            notificationIntentProcessor.processIntent(intent)
+        intent.putExtra(INTENT_EXTRA_ACTION_KEY, """{"missing":"keys"}""")
 
-            advanceUntilIdle()
-        }
+        notificationIntentProcessor.processIntent(intent)
+
+        advanceUntilIdle()
+    }
 
     @Test
-    fun testProcessIntent_shouldNotIncludeLaunchApplication_andBasicDismissAction_InMandatoryActions_whenActionIsDismiss() =
-        runTest {
-            val dismissId = "collapseId"
-            val dismissActionModel = PresentableDismissActionModel(ID, REPORTING, TITLE, dismissId)
-            val dismissActionModelJson = """{
+    fun testProcessIntent_shouldNotCrash_whenIntentContains_invalidJsonString_forDefaultAction() = runTest {
+        val intent = Intent(context, NotificationOpenedActivity::class.java)
+
+        intent.putExtra(INTENT_EXTRA_DEFAULT_TAP_ACTION_KEY, """{"missing":"keys"}""")
+
+        notificationIntentProcessor.processIntent(intent)
+
+        advanceUntilIdle()
+    }
+
+    @Test
+    fun testProcessIntent_shouldNotIncludeLaunchApplication_andBasicDismissAction_InMandatoryActions_whenActionIsDismiss() = runTest {
+        val dismissId = "collapseId"
+        val dismissActionModel = PresentableDismissActionModel(ID, REPORTING, TITLE, dismissId)
+        val dismissActionModelJson = """{
                     "type":"Dismiss",
                     "id":$ID,
                     "reporting":"{\"someKey\":\"someValue\"}",
                     "title":"$TITLE",
                     "dismissId":"$dismissId"
-                }""".trimIndent()
-            val buttonClickedActionModel =
-                BasicPushButtonClickedActionModel(REPORTING, TRACKING_INFO)
-            val reportingAction = ReportingAction(buttonClickedActionModel, mockSdkEventDistributor)
+                }
+        """.trimIndent()
+        val buttonClickedActionModel =
+            BasicPushButtonClickedActionModel(REPORTING, TRACKING_INFO)
+        val reportingAction = ReportingAction(buttonClickedActionModel, mockSdkEventDistributor)
 
-            coEvery { mockActionFactory.create(buttonClickedActionModel) } returns reportingAction
+        coEvery { mockActionFactory.create(buttonClickedActionModel) } returns reportingAction
 
-            val intent = createTestIntent(dismissActionModel, dismissActionModelJson)
+        val intent = createTestIntent(dismissActionModel, dismissActionModelJson)
 
-            intent.putExtra(INTENT_EXTRA_PAYLOAD_KEY, createTestMessage(dismissActionModelJson))
+        intent.putExtra(INTENT_EXTRA_PAYLOAD_KEY, createTestMessage(dismissActionModelJson))
 
-            val mockAction: Action<Unit> = mockk(relaxed = true)
-            coEvery { mockActionFactory.create(dismissActionModel) } returns mockAction
+        val mockAction: Action<Unit> = mockk(relaxed = true)
+        coEvery { mockActionFactory.create(dismissActionModel) } returns mockAction
 
-            notificationIntentProcessor.processIntent(intent)
+        notificationIntentProcessor.processIntent(intent)
 
-            advanceUntilIdle()
+        advanceUntilIdle()
 
-            coVerify { mockActionFactory.create(dismissActionModel) }
-            coVerify {
-                mockActionHandler.handleActions(
-                    listOf(
-                        reportingAction
-                    ), mockAction
-                )
-            }
+        coVerify { mockActionFactory.create(dismissActionModel) }
+        coVerify {
+            mockActionHandler.handleActions(
+                listOf(
+                    reportingAction,
+                ),
+                mockAction,
+            )
         }
+    }
 
     @Test
-    fun testProcessIntent_shouldHandleAction_withActionHandler_withMandatoryActions_whenTriggeredWithDefaultAction() =
-        runTest {
-            val actionModel = BasicAppEventActionModel(REPORTING, NAME, PAYLOAD)
-            val actionJsonString =
-                """{"type": "MEAppEvent","reporting":"{\"someKey\":\"someValue\"}","name":"$NAME","payload":{"testKey":"testValue"}}"""
-            val notificationOpenedActionModel =
-                NotificationOpenedActionModel(REPORTING, TRACKING_INFO)
-            val basicDismissActionModel = BasicDismissActionModel(COLLAPSE_ID, COLLAPSE_ID)
-            val reportingAction =
-                ReportingAction(notificationOpenedActionModel, mockSdkEventDistributor)
-            val basicDismissAction = DismissAction(basicDismissActionModel, mockSdkEventDistributor)
-            val mockLaunchApplicationAction: LaunchApplicationAction = mockk(relaxed = true)
+    fun testProcessIntent_shouldHandleAction_withActionHandler_withMandatoryActions_whenTriggeredWithDefaultAction() = runTest {
+        val actionModel = BasicAppEventActionModel(REPORTING, NAME, PAYLOAD)
+        val actionJsonString =
+            """{"type": "MEAppEvent","reporting":"{\"someKey\":\"someValue\"}","name":"$NAME","payload":{"testKey":"testValue"}}"""
+        val notificationOpenedActionModel =
+            NotificationOpenedActionModel(REPORTING, TRACKING_INFO)
+        val basicDismissActionModel = BasicDismissActionModel(COLLAPSE_ID, COLLAPSE_ID)
+        val reportingAction =
+            ReportingAction(notificationOpenedActionModel, mockSdkEventDistributor)
+        val basicDismissAction = DismissAction(basicDismissActionModel, mockSdkEventDistributor)
+        val mockLaunchApplicationAction: LaunchApplicationAction = mockk(relaxed = true)
 
-            coEvery { mockActionFactory.create(BasicLaunchApplicationActionModel) } returns mockLaunchApplicationAction
-            coEvery { mockActionFactory.create(notificationOpenedActionModel) } returns reportingAction
-            coEvery { mockActionFactory.create(basicDismissActionModel) } returns basicDismissAction
+        coEvery { mockActionFactory.create(BasicLaunchApplicationActionModel) } returns mockLaunchApplicationAction
+        coEvery { mockActionFactory.create(notificationOpenedActionModel) } returns reportingAction
+        coEvery { mockActionFactory.create(basicDismissActionModel) } returns basicDismissAction
 
-            val intent = Intent(context, NotificationOpenedActivity::class.java)
-            intent.action = DEFAULT_TAP_ACTION_ID
-            intent.putExtra(
-                INTENT_EXTRA_DEFAULT_TAP_ACTION_KEY,
-                actionJsonString
+        val intent = Intent(context, NotificationOpenedActivity::class.java)
+        intent.action = DEFAULT_TAP_ACTION_ID
+        intent.putExtra(
+            INTENT_EXTRA_DEFAULT_TAP_ACTION_KEY,
+            actionJsonString,
+        )
+        intent.putExtra(INTENT_EXTRA_PAYLOAD_KEY, createTestMessage())
+
+        val mockAction: Action<Unit> = mockk(relaxed = true)
+        coEvery { mockActionFactory.create(actionModel) } returns mockAction
+
+        notificationIntentProcessor.processIntent(intent)
+
+        advanceUntilIdle()
+
+        coVerify { mockActionFactory.create(actionModel) }
+        coVerify {
+            mockActionHandler.handleActions(
+                listOf(
+                    mockLaunchApplicationAction,
+                    basicDismissAction,
+                    reportingAction,
+                ),
+                mockAction,
             )
-            intent.putExtra(INTENT_EXTRA_PAYLOAD_KEY, createTestMessage())
-
-            val mockAction: Action<Unit> = mockk(relaxed = true)
-            coEvery { mockActionFactory.create(actionModel) } returns mockAction
-
-            notificationIntentProcessor.processIntent(intent)
-
-            advanceUntilIdle()
-
-            coVerify { mockActionFactory.create(actionModel) }
-            coVerify {
-                mockActionHandler.handleActions(
-                    listOf(
-                        mockLaunchApplicationAction,
-                        basicDismissAction,
-                        reportingAction,
-                    ), mockAction
-                )
-            }
         }
+    }
 
     @Test
-    fun testProcessIntent_shouldHandleAction_withActionHandler_withMandatoryActions_whenActionIsPushToInApp() =
-        runTest {
-            val actionModelSlot = slot<BasicPushToInAppActionModel>()
-            val actionJsonString =
-                """{"type": "InApp","reporting":"{\"someKey\":\"someValue\"}","payload":{"url":"https://www.sap.com"}}"""
-            val notificationOpenedActionModel =
-                NotificationOpenedActionModel(REPORTING, TRACKING_INFO)
-            val basicDismissActionModel = BasicDismissActionModel(COLLAPSE_ID, COLLAPSE_ID)
-            val reportingAction =
-                ReportingAction(notificationOpenedActionModel, mockSdkEventDistributor)
-            val basicDismissAction = DismissAction(basicDismissActionModel, mockSdkEventDistributor)
-            val mockLaunchApplicationAction: LaunchApplicationAction = mockk(relaxed = true)
+    fun testProcessIntent_shouldHandleAction_withActionHandler_withMandatoryActions_whenActionIsPushToInApp() = runTest {
+        val actionModelSlot = slot<BasicPushToInAppActionModel>()
+        val actionJsonString =
+            """{"type": "InApp","reporting":"{\"someKey\":\"someValue\"}","payload":{"url":"https://www.sap.com"}}"""
+        val notificationOpenedActionModel =
+            NotificationOpenedActionModel(REPORTING, TRACKING_INFO)
+        val basicDismissActionModel = BasicDismissActionModel(COLLAPSE_ID, COLLAPSE_ID)
+        val reportingAction =
+            ReportingAction(notificationOpenedActionModel, mockSdkEventDistributor)
+        val basicDismissAction = DismissAction(basicDismissActionModel, mockSdkEventDistributor)
+        val mockLaunchApplicationAction: LaunchApplicationAction = mockk(relaxed = true)
 
-            coEvery { mockActionFactory.create(BasicLaunchApplicationActionModel) } returns mockLaunchApplicationAction
-            coEvery { mockActionFactory.create(notificationOpenedActionModel) } returns reportingAction
-            coEvery { mockActionFactory.create(basicDismissActionModel) } returns basicDismissAction
+        coEvery { mockActionFactory.create(BasicLaunchApplicationActionModel) } returns mockLaunchApplicationAction
+        coEvery { mockActionFactory.create(notificationOpenedActionModel) } returns reportingAction
+        coEvery { mockActionFactory.create(basicDismissActionModel) } returns basicDismissAction
 
-            val intent = Intent(context, NotificationOpenedActivity::class.java)
-            intent.action = DEFAULT_TAP_ACTION_ID
-            intent.putExtra(
-                INTENT_EXTRA_DEFAULT_TAP_ACTION_KEY,
-                actionJsonString
+        val intent = Intent(context, NotificationOpenedActivity::class.java)
+        intent.action = DEFAULT_TAP_ACTION_ID
+        intent.putExtra(
+            INTENT_EXTRA_DEFAULT_TAP_ACTION_KEY,
+            actionJsonString,
+        )
+        intent.putExtra(INTENT_EXTRA_PAYLOAD_KEY, createTestMessage())
+
+        val mockAction: Action<Unit> = mockk(relaxed = true)
+        coEvery { mockActionFactory.create(capture(actionModelSlot)) } returns mockAction
+
+        notificationIntentProcessor.processIntent(intent)
+
+        advanceUntilIdle()
+
+        actionModelSlot.captured.payload shouldBe PushToInAppPayload(url = "https://www.sap.com")
+        coVerify {
+            mockActionHandler.handleActions(
+                listOf(
+                    mockLaunchApplicationAction,
+                    basicDismissAction,
+                    reportingAction,
+                ),
+                mockAction,
             )
-            intent.putExtra(INTENT_EXTRA_PAYLOAD_KEY, createTestMessage())
-
-            val mockAction: Action<Unit> = mockk(relaxed = true)
-            coEvery { mockActionFactory.create(capture(actionModelSlot)) } returns mockAction
-
-            notificationIntentProcessor.processIntent(intent)
-
-            advanceUntilIdle()
-
-            actionModelSlot.captured.payload shouldBe PushToInAppPayload(url = "https://www.sap.com")
-            coVerify {
-                mockActionHandler.handleActions(
-                    listOf(
-                        mockLaunchApplicationAction,
-                        basicDismissAction,
-                        reportingAction,
-                    ), mockAction
-                )
-            }
         }
+    }
 
-    private fun createTestIntent(
-        actionModel: PresentableActionModel,
-        actionModelJson: String = APP_EVENT_ACTION_MODEL_JSON
-    ): Intent {
+    private fun createTestIntent(actionModel: PresentableActionModel, actionModelJson: String = APP_EVENT_ACTION_MODEL_JSON): Intent {
         val intent = Intent(context, NotificationOpenedActivity::class.java)
         intent.action = actionModel.reporting
         intent.putExtra(
             INTENT_EXTRA_ACTION_KEY,
-            actionModelJson
+            actionModelJson,
         )
         return intent
     }
@@ -391,34 +386,48 @@ class NotificationIntentProcessorTests {
                     "title":"$TITLE",
                     "name":"$NAME",
                     "payload":{"testKey":"testValue"}
-                }""".trimIndent()
+                }
+        """.trimIndent(),
     ): String {
         val jsonMessage = buildJsonObject {
             put("trackingInfo", """{"trackingInfoKey":"trackingInfoValue"}""")
             put("reporting", """{"defaultReportingKey":"defaultReportingValue"}""")
-            put("platformData", buildJsonObject {
-                put("channelId", "testChannelId")
-                put("notificationMethod", buildJsonObject {
-                    put("collapseId", COLLAPSE_ID)
-                    put("operation", NotificationOperation.INIT.name)
-                })
-            })
-            put("displayableData", buildJsonObject {
-                put("title", TITLE)
-                put("body", "testBody")
-            })
-            put("actionableData", buildJsonObject {
-                put(
-                    "actions",
-                    buildJsonArray {
+            put(
+                "platformData",
+                buildJsonObject {
+                    put("channelId", "testChannelId")
+                    put(
+                        "notificationMethod",
                         buildJsonObject {
-                            put(
-                                "actionModelString",
-                                actionModelString
-                            )
-                        }
-                    })
-            })
+                            put("collapseId", COLLAPSE_ID)
+                            put("operation", NotificationOperation.INIT.name)
+                        },
+                    )
+                },
+            )
+            put(
+                "displayableData",
+                buildJsonObject {
+                    put("title", TITLE)
+                    put("body", "testBody")
+                },
+            )
+            put(
+                "actionableData",
+                buildJsonObject {
+                    put(
+                        "actions",
+                        buildJsonArray {
+                            buildJsonObject {
+                                put(
+                                    "actionModelString",
+                                    actionModelString,
+                                )
+                            }
+                        },
+                    )
+                },
+            )
         }
         return json.encodeToString(jsonMessage)
     }

@@ -11,9 +11,7 @@ internal class InAppViewProvider(
     private val mainDispatcher: CoroutineDispatcher,
     private val webViewProvider: IosWebViewFactoryApi,
     private val timestampProvider: InstantProvider,
-    private val contentReplacer: ContentReplacerApi
+    private val contentReplacer: ContentReplacerApi,
 ) : InAppViewProviderApi {
-    override suspend fun provide(): InAppViewApi {
-        return InAppView(mainDispatcher, webViewProvider, timestampProvider, contentReplacer)
-    }
+    override suspend fun provide(): InAppViewApi = InAppView(mainDispatcher, webViewProvider, timestampProvider, contentReplacer)
 }

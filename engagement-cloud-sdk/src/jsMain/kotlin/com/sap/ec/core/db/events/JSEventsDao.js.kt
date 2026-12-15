@@ -7,16 +7,14 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-internal class JSEventsDao(
-    private val ecIndexedDbObjectStore: ECIndexedDbObjectStoreApi<SdkEvent>,
-    private val logger: Logger
-) : EventsDaoApi {
+internal class JSEventsDao(private val ecIndexedDbObjectStore: ECIndexedDbObjectStoreApi<SdkEvent>, private val logger: Logger) :
+    EventsDaoApi {
 
     override suspend fun insertEvent(event: SdkEvent) {
         logger.debug(
             "insertEvent",
             buildJsonObject { put("event", event.toString()) },
-            isRemoteLog = event !is SdkEvent.Internal.LogEvent
+            isRemoteLog = event !is SdkEvent.Internal.LogEvent,
         )
         ecIndexedDbObjectStore.put(event.id, event)
     }
@@ -25,7 +23,7 @@ internal class JSEventsDao(
         logger.debug(
             "upsertEvent",
             buildJsonObject { put("event", event.toString()) },
-            isRemoteLog = event !is SdkEvent.Internal.LogEvent
+            isRemoteLog = event !is SdkEvent.Internal.LogEvent,
         )
         ecIndexedDbObjectStore.put(event.id, event)
     }
@@ -40,7 +38,7 @@ internal class JSEventsDao(
             logger.debug(
                 "removeEvent",
                 buildJsonObject { put("event", event.toString()) },
-                isRemoteLog = event !is SdkEvent.Internal.LogEvent
+                isRemoteLog = event !is SdkEvent.Internal.LogEvent,
             )
         }
         ecIndexedDbObjectStore.delete(event.id)
@@ -50,6 +48,4 @@ internal class JSEventsDao(
         logger.debug("removeAll")
         ecIndexedDbObjectStore.removeAll()
     }
-
-
 }

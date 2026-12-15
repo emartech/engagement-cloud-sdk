@@ -40,7 +40,7 @@ class RecommendationResponseMapperTests {
             msrp = 75.0,
             brand = null,
             feature = "HOME_1",
-            cohort = "AAAA"
+            cohort = "AAAA",
         )
 
         val PRODUCT_1_WITH_CUSTOM_FIELDS = PRODUCT_1.copy(
@@ -51,8 +51,8 @@ class RecommendationResponseMapperTests {
                 "msrp_de_DE" to "75",
                 "price_de_DE" to "75",
                 "c_onsale" to null,
-                "c_onsale_de_DE" to "onsale"
-            )
+                "c_onsale_de_DE" to "onsale",
+            ),
         )
         val PRODUCT_2 = Product(
             productId = "2345",
@@ -68,7 +68,7 @@ class RecommendationResponseMapperTests {
             msrp = 650.0,
             brand = null,
             feature = "HOME_1",
-            cohort = "AAAA"
+            cohort = "AAAA",
         )
         val PRODUCT_2_WITH_CUSTOM_FIELDS = PRODUCT_2.copy(
             customFields = mapOf(
@@ -78,8 +78,8 @@ class RecommendationResponseMapperTests {
                 "msrp_de_DE" to "650",
                 "price_de_DE" to "650",
                 "c_onsale" to null,
-                "c_onsale_de_DE" to "onsale"
-            )
+                "c_onsale_de_DE" to "onsale",
+            ),
         )
     }
 
@@ -89,18 +89,17 @@ class RecommendationResponseMapperTests {
         recommendationResponseMapper =
             RecommendationResponseMapper(
                 JsonUtil.json,
-                mockLogger
+                mockLogger,
             )
     }
 
     @Test
-    fun map_should_map_recommendationResponse_withoutCustomFields_into_RecommendationResult() =
-        runTest {
-            val recommendationResponse = Response(
-                originalRequest = UrlRequest(Url("test.com"), HttpMethod.Get),
-                status = HttpStatusCode.OK,
-                headers = Headers.Empty,
-                bodyAsText = """
+    fun map_should_map_recommendationResponse_withoutCustomFields_into_RecommendationResult() = runTest {
+        val recommendationResponse = Response(
+            originalRequest = UrlRequest(Url("test.com"), HttpMethod.Get),
+            status = HttpStatusCode.OK,
+            headers = Headers.Empty,
+            bodyAsText = """
             {
                 "cohort": "AAAA",
                 "visitor": "44416F78595EAE75",
@@ -145,31 +144,30 @@ class RecommendationResponseMapperTests {
                     }
                 }
             }
-        """.trimIndent()
-            )
-            val expectedResult = mapOf(
-                "HOME_1" to FeatureRecommendation(
-                    featureName = "HOME_1",
-                    topicLabel = "WOMEN",
-                    hasMore = false,
-                    merchants = listOf("1DF86BF95CBE8F19"),
-                    products = listOf(PRODUCT_1, PRODUCT_2)
-                )
-            )
+            """.trimIndent(),
+        )
+        val expectedResult = mapOf(
+            "HOME_1" to FeatureRecommendation(
+                featureName = "HOME_1",
+                topicLabel = "WOMEN",
+                hasMore = false,
+                merchants = listOf("1DF86BF95CBE8F19"),
+                products = listOf(PRODUCT_1, PRODUCT_2),
+            ),
+        )
 
-            val result = recommendationResponseMapper.map(recommendationResponse)
+        val result = recommendationResponseMapper.map(recommendationResponse)
 
-            result shouldBe RecommendationResult(expectedResult)
-        }
+        result shouldBe RecommendationResult(expectedResult)
+    }
 
     @Test
-    fun map_should_map_recommendationResponse_into_RecommendationResult_withCustomFieldsIncluded() =
-        runTest {
-            val recommendationResponse = Response(
-                originalRequest = UrlRequest(Url("test.com"), HttpMethod.Get),
-                status = HttpStatusCode.OK,
-                headers = Headers.Empty,
-                bodyAsText = """
+    fun map_should_map_recommendationResponse_into_RecommendationResult_withCustomFieldsIncluded() = runTest {
+        val recommendationResponse = Response(
+            originalRequest = UrlRequest(Url("test.com"), HttpMethod.Get),
+            status = HttpStatusCode.OK,
+            headers = Headers.Empty,
+            bodyAsText = """
                 {
                     "cohort": "AAAA",
                     "visitor": "44416F78595EAE75",
@@ -228,31 +226,30 @@ class RecommendationResponseMapperTests {
                         }
                     }
                 }
-            """.trimIndent()
-            )
-            val expectedResult = mapOf(
-                "HOME_1" to FeatureRecommendation(
-                    featureName = "HOME_1",
-                    topicLabel = "WOMEN",
-                    hasMore = false,
-                    merchants = listOf("1DF86BF95CBE8F19"),
-                    products = listOf(PRODUCT_1_WITH_CUSTOM_FIELDS, PRODUCT_2_WITH_CUSTOM_FIELDS)
-                )
-            )
+            """.trimIndent(),
+        )
+        val expectedResult = mapOf(
+            "HOME_1" to FeatureRecommendation(
+                featureName = "HOME_1",
+                topicLabel = "WOMEN",
+                hasMore = false,
+                merchants = listOf("1DF86BF95CBE8F19"),
+                products = listOf(PRODUCT_1_WITH_CUSTOM_FIELDS, PRODUCT_2_WITH_CUSTOM_FIELDS),
+            ),
+        )
 
-            val result = recommendationResponseMapper.map(recommendationResponse)
+        val result = recommendationResponseMapper.map(recommendationResponse)
 
-            result shouldBe RecommendationResult(expectedResult)
-        }
+        result shouldBe RecommendationResult(expectedResult)
+    }
 
     @Test
-    fun map_should_map_recommendationResponse_into_RecommendationResult_withCustomFieldsIncluded_when_multipleFeaturesReceived() =
-        runTest {
-            val recommendationResponse = Response(
-                originalRequest = UrlRequest(Url("test.com"), HttpMethod.Get),
-                status = HttpStatusCode.OK,
-                headers = Headers.Empty,
-                bodyAsText = """
+    fun map_should_map_recommendationResponse_into_RecommendationResult_withCustomFieldsIncluded_when_multipleFeaturesReceived() = runTest {
+        val recommendationResponse = Response(
+            originalRequest = UrlRequest(Url("test.com"), HttpMethod.Get),
+            status = HttpStatusCode.OK,
+            headers = Headers.Empty,
+            bodyAsText = """
             {
                 "cohort": "AAAA",
                 "visitor": "44416F78595EAE75",
@@ -332,54 +329,53 @@ class RecommendationResponseMapperTests {
                     }
                 }
             }
-        """.trimIndent()
-            )
-            val expectedResult = mapOf(
-                "HOME_1" to FeatureRecommendation(
-                    featureName = "HOME_1",
-                    topicLabel = "WOMEN",
-                    hasMore = false,
-                    merchants = listOf("1DF86BF95CBE8F19"),
-                    products = listOf(PRODUCT_1_WITH_CUSTOM_FIELDS, PRODUCT_2_WITH_CUSTOM_FIELDS)
+            """.trimIndent(),
+        )
+        val expectedResult = mapOf(
+            "HOME_1" to FeatureRecommendation(
+                featureName = "HOME_1",
+                topicLabel = "WOMEN",
+                hasMore = false,
+                merchants = listOf("1DF86BF95CBE8F19"),
+                products = listOf(PRODUCT_1_WITH_CUSTOM_FIELDS, PRODUCT_2_WITH_CUSTOM_FIELDS),
+            ),
+            "HOME_2" to FeatureRecommendation(
+                featureName = "HOME_2",
+                topicLabel = null,
+                hasMore = true,
+                merchants = listOf("1DF86BF95CBE8F19"),
+                products = listOf(
+                    Product(
+                        productId = "2359",
+                        title = "LSL Women Sandals Classic - Black",
+                        linkUrl = "https://lifestylelabels.com/lsl-women-sandals-classic-black.html",
+                        customFields = emptyMap(),
+                        imageUrl = "https://lifestylelabels.com/pub/media/catalog/product/w/s/wsa001.jpg",
+                        zoomImageUrl = "https://lifestylelabels.com/pub/media/catalog/product/w/s/wsa001.jpg",
+                        categoryPath = "WOMEN>Shoes",
+                        available = true,
+                        description = "LSL Women Sandals Classic - Black",
+                        price = 350.0,
+                        msrp = 350.0,
+                        feature = "HOME_2",
+                        cohort = "AAAA",
+                    ),
                 ),
-                "HOME_2" to FeatureRecommendation(
-                    featureName = "HOME_2",
-                    topicLabel = null,
-                    hasMore = true,
-                    merchants = listOf("1DF86BF95CBE8F19"),
-                    products = listOf(
-                        Product(
-                            productId = "2359",
-                            title = "LSL Women Sandals Classic - Black",
-                            linkUrl = "https://lifestylelabels.com/lsl-women-sandals-classic-black.html",
-                            customFields = emptyMap(),
-                            imageUrl = "https://lifestylelabels.com/pub/media/catalog/product/w/s/wsa001.jpg",
-                            zoomImageUrl = "https://lifestylelabels.com/pub/media/catalog/product/w/s/wsa001.jpg",
-                            categoryPath = "WOMEN>Shoes",
-                            available = true,
-                            description = "LSL Women Sandals Classic - Black",
-                            price = 350.0,
-                            msrp = 350.0,
-                            feature = "HOME_2",
-                            cohort = "AAAA"
-                        )
-                    )
-                )
-            )
+            ),
+        )
 
-            val result = recommendationResponseMapper.map(recommendationResponse)
+        val result = recommendationResponseMapper.map(recommendationResponse)
 
-            result shouldBe RecommendationResult(expectedResult)
-        }
+        result shouldBe RecommendationResult(expectedResult)
+    }
 
     @Test
-    fun map_shouldLeaveOutProduct_andLog_when_castingExceptionIsThrown_duringProductMapping_MSRP() =
-        runTest {
-            val recommendationResponse = Response(
-                originalRequest = UrlRequest(Url("test.com"), HttpMethod.Get),
-                status = HttpStatusCode.OK,
-                headers = Headers.Empty,
-                bodyAsText = """
+    fun map_shouldLeaveOutProduct_andLog_when_castingExceptionIsThrown_duringProductMapping_MSRP() = runTest {
+        val recommendationResponse = Response(
+            originalRequest = UrlRequest(Url("test.com"), HttpMethod.Get),
+            status = HttpStatusCode.OK,
+            headers = Headers.Empty,
+            bodyAsText = """
             {
                 "cohort": "AAAA",
                 "visitor": "44416F78595EAE75",
@@ -431,24 +427,24 @@ class RecommendationResponseMapperTests {
                     }
                 }
             }
-        """.trimIndent()
-            )
+            """.trimIndent(),
+        )
 
-            val expectedResult = mapOf(
-                "HOME_1" to FeatureRecommendation(
-                    featureName = "HOME_1",
-                    topicLabel = "WOMEN",
-                    hasMore = false,
-                    merchants = listOf("1DF86BF95CBE8F19"),
-                    products = listOf(PRODUCT_2_WITH_CUSTOM_FIELDS)
-                )
-            )
+        val expectedResult = mapOf(
+            "HOME_1" to FeatureRecommendation(
+                featureName = "HOME_1",
+                topicLabel = "WOMEN",
+                hasMore = false,
+                merchants = listOf("1DF86BF95CBE8F19"),
+                products = listOf(PRODUCT_2_WITH_CUSTOM_FIELDS),
+            ),
+        )
 
-            val result = recommendationResponseMapper.map(recommendationResponse)
+        val result = recommendationResponseMapper.map(recommendationResponse)
 
-            result shouldBe RecommendationResult(expectedResult)
-            verifySuspend { mockLogger.info(any<String>()) }
-        }
+        result shouldBe RecommendationResult(expectedResult)
+        verifySuspend { mockLogger.info(any<String>()) }
+    }
 
     @Test
     fun map_shouldReturnEmptyRecommendationResult_andLog_when_featuresAreEmpty() = runTest {
@@ -477,7 +473,7 @@ class RecommendationResponseMapperTests {
                     }
                 }
             }
-        """.trimIndent()
+            """.trimIndent(),
         )
 
         val result = recommendationResponseMapper.map(recommendationResponse)
@@ -512,7 +508,7 @@ class RecommendationResponseMapperTests {
                     }
                 }
             }
-        """.trimIndent()
+            """.trimIndent(),
         )
 
         val result = recommendationResponseMapper.map(recommendationResponse)
@@ -522,13 +518,12 @@ class RecommendationResponseMapperTests {
     }
 
     @Test
-    fun map_shouldReturnFeatureRecommendationWithEmptyProducts_when_noProductsReturnedForTheSearchCriteria() =
-        runTest {
-            val recommendationResponse = Response(
-                originalRequest = UrlRequest(Url("test.com"), HttpMethod.Get),
-                status = HttpStatusCode.OK,
-                headers = Headers.Empty,
-                bodyAsText = """
+    fun map_shouldReturnFeatureRecommendationWithEmptyProducts_when_noProductsReturnedForTheSearchCriteria() = runTest {
+        val recommendationResponse = Response(
+            originalRequest = UrlRequest(Url("test.com"), HttpMethod.Get),
+            status = HttpStatusCode.OK,
+            headers = Headers.Empty,
+            bodyAsText = """
             {
                 "cohort": "AAAA",
                 "visitor": "44416F78595EAE75",
@@ -541,23 +536,23 @@ class RecommendationResponseMapperTests {
                     }
                 }
             }
-        """.trimIndent()
-            )
+            """.trimIndent(),
+        )
 
-            val expectedResult = mapOf(
-                "HOME_1" to FeatureRecommendation(
-                    featureName = "HOME_1",
-                    topicLabel = null,
-                    hasMore = false,
-                    merchants = emptyList(),
-                    products = emptyList()
-                )
-            )
+        val expectedResult = mapOf(
+            "HOME_1" to FeatureRecommendation(
+                featureName = "HOME_1",
+                topicLabel = null,
+                hasMore = false,
+                merchants = emptyList(),
+                products = emptyList(),
+            ),
+        )
 
-            val result = recommendationResponseMapper.map(recommendationResponse)
+        val result = recommendationResponseMapper.map(recommendationResponse)
 
-            result shouldBe RecommendationResult(expectedResult)
-        }
+        result shouldBe RecommendationResult(expectedResult)
+    }
 
     @Test
     fun map_shouldOmitProduct_when_itIsNotAssignedToAFeature() = runTest {
@@ -616,7 +611,7 @@ class RecommendationResponseMapperTests {
                     }
                 }
             }
-        """.trimIndent()
+            """.trimIndent(),
         )
 
         val expectedResult = mapOf(
@@ -625,8 +620,8 @@ class RecommendationResponseMapperTests {
                 topicLabel = "WOMEN",
                 hasMore = false,
                 merchants = listOf("1DF86BF95CBE8F19"),
-                products = listOf(PRODUCT_1)
-            )
+                products = listOf(PRODUCT_1),
+            ),
         )
 
         val result = recommendationResponseMapper.map(recommendationResponse)
@@ -671,7 +666,7 @@ class RecommendationResponseMapperTests {
                     }
                 }
             }
-        """.trimIndent()
+            """.trimIndent(),
         )
         val expectedResult = mapOf(
             "HOME_1" to FeatureRecommendation(
@@ -679,8 +674,8 @@ class RecommendationResponseMapperTests {
                 topicLabel = "WOMEN",
                 hasMore = false,
                 merchants = listOf("1DF86BF95CBE8F19"),
-                products = listOf(PRODUCT_1.copy(cohort = null))
-            )
+                products = listOf(PRODUCT_1.copy(cohort = null)),
+            ),
         )
 
         val result = recommendationResponseMapper.map(recommendationResponse)
@@ -736,7 +731,7 @@ class RecommendationResponseMapperTests {
                     }
                 }
             }
-        """.trimIndent()
+                """.trimIndent(),
             )
 
             val result = recommendationResponseMapper.map(recommendationResponse)
@@ -744,5 +739,4 @@ class RecommendationResponseMapperTests {
             result shouldBe RecommendationResult(emptyMap())
             verifySuspend { mockLogger.info(any<String>()) }
         }
-
 }

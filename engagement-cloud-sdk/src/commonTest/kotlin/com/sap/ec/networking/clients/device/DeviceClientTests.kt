@@ -92,7 +92,7 @@ class DeviceClientTests {
         fakeStringStorage = FakeStringStorage()
         fakeStringStorage.put(
             DEVICE_INFO_STORAGE_KEY,
-            STORED_DEVICE_INFO_STRING
+            STORED_DEVICE_INFO_STRING,
         )
 
         deviceInfoStorage = DeviceInfoStorage(fakeStringStorage)
@@ -111,20 +111,18 @@ class DeviceClientTests {
         resetAnswers()
     }
 
-    private fun createDeviceClient(applicationScope: CoroutineScope): DeviceClient {
-        return DeviceClient(
-            mockEcClient,
-            mockClientExceptionHandler,
-            mockUrlFactory,
-            mockDeviceInfoCollector,
-            deviceInfoStorage,
-            mockContactTokenHandler,
-            mockSdkEventManager,
-            mockEventsDao,
-            applicationScope,
-            mockSdkLogger
-        )
-    }
+    private fun createDeviceClient(applicationScope: CoroutineScope): DeviceClient = DeviceClient(
+        mockEcClient,
+        mockClientExceptionHandler,
+        mockUrlFactory,
+        mockDeviceInfoCollector,
+        deviceInfoStorage,
+        mockContactTokenHandler,
+        mockSdkEventManager,
+        mockEventsDao,
+        applicationScope,
+        mockSdkLogger,
+    )
 
     @Test
     fun testConsumer_should_send_deviceInfo_to_client_service_when_DeviceInfo_changed() = runTest {
@@ -135,7 +133,7 @@ class DeviceClientTests {
         val request = UrlRequest(
             URL,
             HttpMethod.Post,
-            NEW_DEVICE_INFO
+            NEW_DEVICE_INFO,
         )
         val expectedResponse = Response(
             request,
@@ -144,7 +142,7 @@ class DeviceClientTests {
                 append("Content-Type", "application/json")
                 append("X-Client-State", "testClientState")
             },
-            """{"refreshToken":"$testRefreshToken", "contactToken":"$testContactToken"}"""
+            """{"refreshToken":"$testRefreshToken", "contactToken":"$testContactToken"}""",
         )
         everySuspend { mockEcClient.send(any()) } returns Result.success(expectedResponse)
         everySuspend { mockContactTokenHandler.handleContactTokens(expectedResponse) } returns Unit
@@ -168,8 +166,8 @@ class DeviceClientTests {
             mockSdkEventManager.emitEvent(
                 SdkEvent.Internal.Sdk.Answer.Response(
                     originId = registerDeviceInfoEvent.id,
-                    Result.success(Unit)
-                )
+                    Result.success(Unit),
+                ),
             )
         }
     }
@@ -182,7 +180,7 @@ class DeviceClientTests {
         val request = UrlRequest(
             testUrl,
             HttpMethod.Post,
-            NEW_DEVICE_INFO
+            NEW_DEVICE_INFO,
         )
         val expectedResponse = Response(
             request,
@@ -191,7 +189,7 @@ class DeviceClientTests {
                 append("Content-Type", "application/json")
                 append("X-Client-State", "testClientState")
             },
-            ""
+            "",
         )
         everySuspend { mockUrlFactory.create(ECUrlType.RegisterDeviceInfo) } returns testUrl
         everySuspend { mockEcClient.send(any()) } returns Result.success(expectedResponse)
@@ -214,7 +212,7 @@ class DeviceClientTests {
         }
         verifySuspend(VerifyMode.exactly(0)) {
             mockContactTokenHandler.handleContactTokens(
-                expectedResponse
+                expectedResponse,
             )
         }
     }
@@ -246,7 +244,7 @@ class DeviceClientTests {
             mockClientExceptionHandler.handleException(
                 testException,
                 any(),
-                registerDeviceInfoEvent
+                registerDeviceInfoEvent,
             )
         }
         verifySuspend {
@@ -280,7 +278,7 @@ class DeviceClientTests {
             mockClientExceptionHandler.handleException(
                 testException,
                 "DeviceClient - consume RegisterDeviceInfo",
-                registerDeviceInfoEvent
+                registerDeviceInfoEvent,
             )
         }
     }
@@ -311,8 +309,8 @@ class DeviceClientTests {
             mockSdkEventManager.emitEvent(
                 SdkEvent.Internal.Sdk.Answer.Response(
                     originId = registerDeviceInfoEvent.id,
-                    Result.success(Unit)
-                )
+                    Result.success(Unit),
+                ),
             )
         }
     }
@@ -324,7 +322,7 @@ class DeviceClientTests {
         val request = UrlRequest(
             URL,
             HttpMethod.Post,
-            NEW_DEVICE_INFO
+            NEW_DEVICE_INFO,
         )
         val expectedResponse = Response(
             request,
@@ -333,7 +331,7 @@ class DeviceClientTests {
                 append("Content-Type", "application/json")
                 append("X-Client-State", "testClientState")
             },
-            """{"refreshToken":"testRefreshToken", "contactToken":"testContactToken"}"""
+            """{"refreshToken":"testRefreshToken", "contactToken":"testContactToken"}""",
         )
         everySuspend { mockEcClient.send(any()) } returns Result.success(expectedResponse)
         everySuspend { mockContactTokenHandler.handleContactTokens(expectedResponse) } returns Unit
@@ -357,8 +355,8 @@ class DeviceClientTests {
             mockSdkEventManager.emitEvent(
                 SdkEvent.Internal.Sdk.Answer.Response(
                     originId = changeLanguageEvent.id,
-                    Result.success(Unit)
-                )
+                    Result.success(Unit),
+                ),
             )
         }
     }
@@ -385,15 +383,15 @@ class DeviceClientTests {
             mockSdkEventManager.emitEvent(
                 SdkEvent.Internal.Sdk.Answer.Response(
                     originId = registerDeviceInfoEvent.id,
-                    Result.failure<Exception>(testException)
-                )
+                    Result.failure<Exception>(testException),
+                ),
             )
         }
         verifySuspend {
             mockClientExceptionHandler.handleException(
                 testException,
                 "DeviceClient - consume RegisterDeviceInfo",
-                registerDeviceInfoEvent
+                registerDeviceInfoEvent,
             )
         }
         verifySuspend(VerifyMode.exactly(0)) {
@@ -421,9 +419,8 @@ class DeviceClientTests {
             mockClientExceptionHandler.handleException(
                 any(),
                 any<String>(),
-                any()
+                any(),
             )
         }
     }
-
 }

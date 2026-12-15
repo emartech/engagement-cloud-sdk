@@ -36,7 +36,13 @@ class ReportingActionTests {
         val EXPECTED_PUSH_CLICK_NAME =
             if (currentPlatform == KotlinPlatform.JS) WEBPUSH_CLICKED_EVENT_NAME else PUSH_CLICKED_EVENT_NAME
         val EXPECTED_IN_APP_CLICK_NAME =
-            if (currentPlatform == KotlinPlatform.JS) SdkConstants.WEB_BUTTON_CLICKED_EVENT_NAME else SdkConstants.IN_APP_BUTTON_CLICKED_EVENT_NAME
+            if (currentPlatform ==
+                KotlinPlatform.JS
+            ) {
+                SdkConstants.WEB_BUTTON_CLICKED_EVENT_NAME
+            } else {
+                SdkConstants.IN_APP_BUTTON_CLICKED_EVENT_NAME
+            }
     }
 
     private lateinit var mockSdkEventDistributor: SdkEventDistributorApi
@@ -55,13 +61,13 @@ class ReportingActionTests {
             ID,
             reporting = REPORTING,
             trackingInfo = TRACKING_INFO,
-            origin = BUTTON_CLICK_ORIGIN
+            origin = BUTTON_CLICK_ORIGIN,
         )
 
         val eventSlot = slot<SdkEvent.Internal.Reporting>()
 
         everySuspend { mockSdkEventDistributor.registerEvent(capture(eventSlot)) } returns mock(
-            MockMode.autofill
+            MockMode.autofill,
         )
 
         action.invoke()
@@ -74,7 +80,7 @@ class ReportingActionTests {
         val inAppButtonClickedActionModel = BasicInAppButtonClickedActionModel(
             REPORTING,
             TRACKING_INFO,
-            InAppType.INLINE
+            InAppType.INLINE,
         )
         val action = ReportingAction(inAppButtonClickedActionModel, mockSdkEventDistributor)
         val expectedEvent = SdkEvent.Internal.InApp.ButtonClicked(
@@ -82,13 +88,13 @@ class ReportingActionTests {
             reporting = REPORTING,
             trackingInfo = TRACKING_INFO,
             origin = BUTTON_CLICK_ORIGIN,
-            reportingName = EXPECTED_IN_APP_CLICK_NAME
+            reportingName = EXPECTED_IN_APP_CLICK_NAME,
         )
 
         val eventSlot = slot<SdkEvent.Internal.Reporting>()
 
         everySuspend { mockSdkEventDistributor.registerEvent(capture(eventSlot)) } returns mock(
-            MockMode.autofill
+            MockMode.autofill,
         )
 
         action.invoke()
@@ -97,59 +103,57 @@ class ReportingActionTests {
     }
 
     @Test
-    fun testInvoke_shouldSendEventWithProperPayload_whenActionModel_EmbeddedMessagingButtonClicked() =
-        runTest {
-            val inAppButtonClickedActionModel = BasicInAppButtonClickedActionModel(
-                REPORTING,
-                TRACKING_INFO,
-                InAppType.EMBEDDED_MESSAGING
-            )
-            val action = ReportingAction(inAppButtonClickedActionModel, mockSdkEventDistributor)
-            val expectedEvent = SdkEvent.Internal.InApp.ButtonClicked(
-                id = ID,
-                reporting = REPORTING,
-                trackingInfo = TRACKING_INFO,
-                origin = BUTTON_CLICK_ORIGIN,
-                reportingName = "em:click"
-            )
+    fun testInvoke_shouldSendEventWithProperPayload_whenActionModel_EmbeddedMessagingButtonClicked() = runTest {
+        val inAppButtonClickedActionModel = BasicInAppButtonClickedActionModel(
+            REPORTING,
+            TRACKING_INFO,
+            InAppType.EMBEDDED_MESSAGING,
+        )
+        val action = ReportingAction(inAppButtonClickedActionModel, mockSdkEventDistributor)
+        val expectedEvent = SdkEvent.Internal.InApp.ButtonClicked(
+            id = ID,
+            reporting = REPORTING,
+            trackingInfo = TRACKING_INFO,
+            origin = BUTTON_CLICK_ORIGIN,
+            reportingName = "em:click",
+        )
 
-            val eventSlot = slot<SdkEvent.Internal.Reporting>()
+        val eventSlot = slot<SdkEvent.Internal.Reporting>()
 
-            everySuspend { mockSdkEventDistributor.registerEvent(capture(eventSlot)) } returns mock(
-                MockMode.autofill
-            )
+        everySuspend { mockSdkEventDistributor.registerEvent(capture(eventSlot)) } returns mock(
+            MockMode.autofill,
+        )
 
-            action.invoke()
+        action.invoke()
 
-            verifyArguments(eventSlot, expectedEvent, "em:click")
-        }
+        verifyArguments(eventSlot, expectedEvent, "em:click")
+    }
 
     @Test
-    fun testInvoke_shouldSendEventWithProperPayload_whenActionModel_isNotificationOpenedActionModel() =
-        runTest {
-            val notificationOpenedActionModel =
-                NotificationOpenedActionModel(REPORTING, TRACKING_INFO)
-            val action = ReportingAction(notificationOpenedActionModel, mockSdkEventDistributor)
-            val expectedEvent = SdkEvent.Internal.Push.Clicked(
-                reporting = REPORTING,
-                trackingInfo = TRACKING_INFO,
-                origin = "main"
-            )
+    fun testInvoke_shouldSendEventWithProperPayload_whenActionModel_isNotificationOpenedActionModel() = runTest {
+        val notificationOpenedActionModel =
+            NotificationOpenedActionModel(REPORTING, TRACKING_INFO)
+        val action = ReportingAction(notificationOpenedActionModel, mockSdkEventDistributor)
+        val expectedEvent = SdkEvent.Internal.Push.Clicked(
+            reporting = REPORTING,
+            trackingInfo = TRACKING_INFO,
+            origin = "main",
+        )
 
-            val eventSlot = slot<SdkEvent.Internal.Reporting>()
+        val eventSlot = slot<SdkEvent.Internal.Reporting>()
 
-            everySuspend { mockSdkEventDistributor.registerEvent(capture(eventSlot)) } returns
-                    mock(MockMode.autofill)
+        everySuspend { mockSdkEventDistributor.registerEvent(capture(eventSlot)) } returns
+            mock(MockMode.autofill)
 
-            action.invoke()
+        action.invoke()
 
-            verifyArguments(eventSlot, expectedEvent, EXPECTED_PUSH_CLICK_NAME)
-        }
+        verifyArguments(eventSlot, expectedEvent, EXPECTED_PUSH_CLICK_NAME)
+    }
 
     private fun verifyArguments(
         eventSlot: SlotCapture<SdkEvent.Internal.Reporting>,
         expectedEvent: SdkEvent.Internal.Reporting,
-        expectedEventName: String
+        expectedEventName: String,
     ) {
         eventSlot.get().type shouldBe expectedEvent.type
         eventSlot.get().reporting shouldBe expectedEvent.reporting

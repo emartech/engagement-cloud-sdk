@@ -7,14 +7,12 @@ import com.sap.ec.networking.clients.embedded.messaging.model.Category
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
-internal class LoggingEmbeddedMessaging(
-    private val sdkContext: SdkContextApi,
-    private val logger: Logger
-) : EmbeddedMessagingInstance {
+internal class LoggingEmbeddedMessaging(private val sdkContext: SdkContextApi, private val logger: Logger) : EmbeddedMessagingInstance {
     override val categories: List<Category>
         get() {
             val entry = LogEntry.createMethodNotAllowed<LoggingEmbeddedMessaging>(
-                this, this::categories.name
+                this,
+                this::categories.name,
             )
             CoroutineScope(sdkContext.sdkDispatcher).launch {
                 logger.debug(entry)
@@ -24,7 +22,8 @@ internal class LoggingEmbeddedMessaging(
     override val isUnreadFilterActive: Boolean
         get() {
             val entry = LogEntry.createMethodNotAllowed<LoggingEmbeddedMessaging>(
-                this, this::isUnreadFilterActive.name
+                this,
+                this::isUnreadFilterActive.name,
             )
             CoroutineScope(sdkContext.sdkDispatcher).launch {
                 logger.debug(entry)
@@ -34,7 +33,8 @@ internal class LoggingEmbeddedMessaging(
     override val activeCategoryFilters: Set<Category>
         get() {
             val entry = LogEntry.createMethodNotAllowed<LoggingEmbeddedMessaging>(
-                this, this::activeCategoryFilters.name
+                this,
+                this::activeCategoryFilters.name,
             )
             CoroutineScope(sdkContext.sdkDispatcher).launch {
                 logger.debug(entry)
@@ -44,7 +44,8 @@ internal class LoggingEmbeddedMessaging(
 
     override fun filterUnreadOnly(filterUnreadOnly: Boolean) {
         val entry = LogEntry.createMethodNotAllowed<LoggingEmbeddedMessaging>(
-            this, this::filterUnreadOnly.name
+            this,
+            this::filterUnreadOnly.name,
         )
         CoroutineScope(sdkContext.sdkDispatcher).launch {
             logger.debug(entry)
@@ -53,7 +54,8 @@ internal class LoggingEmbeddedMessaging(
 
     override fun filterByCategories(categories: Set<Category>) {
         val entry = LogEntry.createMethodNotAllowed<LoggingEmbeddedMessaging>(
-            this, this::filterByCategories.name
+            this,
+            this::filterByCategories.name,
         )
         CoroutineScope(sdkContext.sdkDispatcher).launch {
             logger.debug(entry)

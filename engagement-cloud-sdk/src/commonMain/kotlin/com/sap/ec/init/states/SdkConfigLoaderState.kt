@@ -14,7 +14,7 @@ internal class SdkConfigLoaderState(
     private val sdkContext: SdkContextApi,
     private val setupOrganizer: EnableOrganizerApi,
     private val applicationScope: CoroutineScope,
-    private val sdkLogger: Logger
+    private val sdkLogger: Logger,
 ) : State {
     override val name = "sdkConfigLoader"
 
@@ -23,7 +23,7 @@ internal class SdkConfigLoaderState(
 
     override suspend fun active(): Result<Unit> {
         sdkLogger.debug(
-            "Load SdkConfig from storage and try to setup the SDK"
+            "Load SdkConfig from storage and try to setup the SDK",
         )
         sdkContext.getSdkConfig()?.let {
             applicationScope.launch(start = CoroutineStart.UNDISPATCHED) {

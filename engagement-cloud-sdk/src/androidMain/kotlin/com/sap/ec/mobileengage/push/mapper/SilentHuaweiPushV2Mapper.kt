@@ -26,11 +26,8 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
-internal class SilentHuaweiPushV2Mapper(
-    private val uuidProvider: UuidProviderApi,
-    private val logger: Logger,
-    private val json: Json
-) : Mapper<JsonObject, SilentAndroidPushMessage> {
+internal class SilentHuaweiPushV2Mapper(private val uuidProvider: UuidProviderApi, private val logger: Logger, private val json: Json) :
+    Mapper<JsonObject, SilentAndroidPushMessage> {
 
     private companion object {
         const val DEFAULT_CHANNEL_ID = "Missing Channel Id"
@@ -48,54 +45,52 @@ internal class SilentHuaweiPushV2Mapper(
         const val VALUE = "value"
     }
 
-    override suspend fun map(from: JsonObject): SilentAndroidPushMessage? {
-        return try {
-            val emsObject = from[EMS]?.jsonObject
-                ?: throw Exception("ems object missing from push payload: $from")
-            val notificationObject = from[NOTIFICATION]?.jsonObject
-                ?: throw Exception("notification object missing from push payload: $from")
+    override suspend fun map(from: JsonObject): SilentAndroidPushMessage? = try {
+        val emsObject = from[EMS]?.jsonObject
+            ?: throw Exception("ems object missing from push payload: $from")
+        val notificationObject = from[NOTIFICATION]?.jsonObject
+            ?: throw Exception("notification object missing from push payload: $from")
 
-            val actions: List<BasicActionModel>? =
-                notificationObject[ACTIONS]?.jsonArray?.let {
-                    json.decodeFromJsonElement<List<BasicActionModel>>(
-                        it
-                    )
-                }
-                    ?.addAppEventSource(EventSource.Push)
-            val actionableData = ActionableData(actions)
+        val actions: List<BasicActionModel>? =
+            notificationObject[ACTIONS]?.jsonArray?.let {
+                json.decodeFromJsonElement<List<BasicActionModel>>(
+                    it,
+                )
+            }
+                ?.addAppEventSource(EventSource.Push)
+        val actionableData = ActionableData(actions)
 
-            val trackingInfo = emsObject[TRACKING_INFO]?.jsonPrimitive?.contentOrNull ?: "{}"
-            val reporting = notificationObject[REPORTING].getStringOrDefault(PushConstants.PUSH_DEFAULT_REPORTING)
+        val trackingInfo = emsObject[TRACKING_INFO]?.jsonPrimitive?.contentOrNull ?: "{}"
+        val reporting = notificationObject[REPORTING].getStringOrDefault(PushConstants.PUSH_DEFAULT_REPORTING)
 
-            SilentAndroidPushMessage(
-                trackingInfo = trackingInfo,
-                reporting = reporting,
-                platformData = AndroidPlatformData(
-                    channelId = notificationObject[CHANNEL_ID].getStringOrDefault(DEFAULT_CHANNEL_ID),
-                    notificationMethod = NotificationMethod(
-                        collapseId = notificationObject[COLLAPSE_ID].getStringOrDefault(uuidProvider.provide()),
-                        operation = NotificationOperation.valueOf(
-                            notificationObject[OPERATION].getStringOrDefault("INIT").uppercase()
-                        )
+        SilentAndroidPushMessage(
+            trackingInfo = trackingInfo,
+            reporting = reporting,
+            platformData = AndroidPlatformData(
+                channelId = notificationObject[CHANNEL_ID].getStringOrDefault(DEFAULT_CHANNEL_ID),
+                notificationMethod = NotificationMethod(
+                    collapseId = notificationObject[COLLAPSE_ID].getStringOrDefault(uuidProvider.provide()),
+                    operation = NotificationOperation.valueOf(
+                        notificationObject[OPERATION].getStringOrDefault("INIT").uppercase(),
                     ),
-                    style = notificationObject[STYLE]?.jsonPrimitive?.contentOrNull?.let {
-                        NotificationStyle.valueOf(it.uppercase())
-                    }
                 ),
-                badgeCount = notificationObject[BADGE_COUNT]?.jsonObject?.let { badgeCount ->
-                    BadgeCount(
-                        method = badgeCount.getValue(METHOD).jsonPrimitive.content.let {
-                            BadgeCountMethod.valueOf(it.uppercase())
-                        },
-                        value = badgeCount.getValue(VALUE).jsonPrimitive.int
-                    )
+                style = notificationObject[STYLE]?.jsonPrimitive?.contentOrNull?.let {
+                    NotificationStyle.valueOf(it.uppercase())
                 },
-                actionableData = actionableData
-            )
-        } catch (exception: Exception) {
-            currentCoroutineContext().ensureActive()
-            logger.error("push mapping failed", exception)
-            null
-        }
+            ),
+            badgeCount = notificationObject[BADGE_COUNT]?.jsonObject?.let { badgeCount ->
+                BadgeCount(
+                    method = badgeCount.getValue(METHOD).jsonPrimitive.content.let {
+                        BadgeCountMethod.valueOf(it.uppercase())
+                    },
+                    value = badgeCount.getValue(VALUE).jsonPrimitive.int,
+                )
+            },
+            actionableData = actionableData,
+        )
+    } catch (exception: Exception) {
+        currentCoroutineContext().ensureActive()
+        logger.error("push mapping failed", exception)
+        null
     }
 }

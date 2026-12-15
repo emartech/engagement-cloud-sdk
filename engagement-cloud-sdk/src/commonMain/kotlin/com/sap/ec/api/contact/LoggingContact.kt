@@ -23,5 +23,4 @@ internal class LoggingContact(private val logger: Logger) : ContactInstance {
     override suspend fun activate() {
         logger.debug("${this::class.simpleName} activated")
     }
-
 }

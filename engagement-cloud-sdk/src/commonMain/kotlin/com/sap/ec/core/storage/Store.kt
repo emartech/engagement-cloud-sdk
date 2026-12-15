@@ -10,7 +10,8 @@ internal class Store<Value>(
     private val stringStorage: StringStorageApi = koin.get<StringStorageApi>(),
     private val json: Json = koin.get<Json>(),
     private val key: String,
-    private val serializer: KSerializer<Value>): ReadWriteProperty<Any?, Value?> {
+    private val serializer: KSerializer<Value>,
+) : ReadWriteProperty<Any?, Value?> {
 
     private var value: Value? = try {
         stringStorage.get(key)?.let {
@@ -20,9 +21,7 @@ internal class Store<Value>(
         null
     }
 
-    override fun getValue(thisRef: Any?, property: KProperty<*>): Value? {
-        return value
-    }
+    override fun getValue(thisRef: Any?, property: KProperty<*>): Value? = value
 
     override fun setValue(thisRef: Any?, property: KProperty<*>, value: Value?) {
         if (value == null) {
@@ -32,5 +31,4 @@ internal class Store<Value>(
         }
         this.value = value
     }
-
 }

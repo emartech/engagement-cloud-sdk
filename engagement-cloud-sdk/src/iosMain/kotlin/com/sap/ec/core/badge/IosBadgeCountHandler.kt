@@ -13,11 +13,11 @@ import platform.UserNotifications.UNUserNotificationCenter
 internal class IosBadgeCountHandler(
     private val notificationCenter: UNUserNotificationCenter,
     private val uiDevice: UIDeviceApi,
-    private val mainCoroutineDispatcher: CoroutineDispatcher
+    private val mainCoroutineDispatcher: CoroutineDispatcher,
 ) : BadgeCountHandlerApi {
 
     override suspend fun handle(badgeCount: BadgeCount) {
-        when(badgeCount.method) {
+        when (badgeCount.method) {
             ADD -> add(badgeCount.value)
             SET -> set(badgeCount.value)
         }
@@ -38,5 +38,4 @@ internal class IosBadgeCountHandler(
             }
         }
     }
-
 }

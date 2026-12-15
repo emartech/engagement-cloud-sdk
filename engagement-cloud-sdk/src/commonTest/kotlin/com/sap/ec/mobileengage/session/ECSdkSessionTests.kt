@@ -60,12 +60,12 @@ class ECSdkSessionTests {
         const val SESSION_START_EVENT_ID_2 = "sessionStartEventId2"
         val sessionStartEvent = SdkEvent.Internal.Sdk.SessionStart(
             id = SESSION_START_EVENT_ID_1,
-            timestamp = SESSION_START_1_UTC
+            timestamp = SESSION_START_1_UTC,
         )
         val sessionEndEvent = SdkEvent.Internal.Sdk.SessionEnd(
             id = SESSION_END_EVENT_ID,
             duration = SESSION_DURATION,
-            timestamp = SESSION_END_UTC
+            timestamp = SESSION_END_UTC,
         )
     }
 
@@ -81,7 +81,7 @@ class ECSdkSessionTests {
 
     init {
         Dispatchers.setMain(
-            StandardTestDispatcher()
+            StandardTestDispatcher(),
         )
     }
 
@@ -97,7 +97,7 @@ class ECSdkSessionTests {
         every { mockRequestContext.contactToken } returns CONTACT_TOKEN
         sessionContext = SessionContext()
         everySuspend { mockSdkContext.getSdkConfig() } returns TestEngagementCloudSDKConfig(
-            applicationCode = APPLICATION_CODE
+            applicationCode = APPLICATION_CODE,
         )
 
         every { mockUuidProvider.provide() } sequentiallyReturns listOf(
@@ -105,7 +105,7 @@ class ECSdkSessionTests {
             SESSION_ID_1.value,
             SESSION_END_EVENT_ID,
             SESSION_START_EVENT_ID_2,
-            SESSION_ID_2.value
+            SESSION_ID_2.value,
         )
         everySuspend { mockSdkEventDistributor.registerEvent(any()) } returns mock()
         everySuspend { mockSdkLogger.debug(any<LogEntry>()) } returns Unit
@@ -119,14 +119,14 @@ class ECSdkSessionTests {
             mockSdkContext,
             mockSdkEventDistributor,
             sdkDispatcher,
-            mockSdkLogger
+            mockSdkLogger,
         )
     }
 
     @Test
     fun testSubscribe_shouldCallStartSession() = runTest {
         every { mockTimestampProvider.provide() } returns Instant.fromEpochMilliseconds(
-            SESSION_START_1
+            SESSION_START_1,
         )
         val sharedFlow = MutableSharedFlow<LifecycleEvent>()
         ecSdkSession.subscribe(object : LifecycleWatchDog {
@@ -145,7 +145,7 @@ class ECSdkSessionTests {
     @Test
     fun testSubscribe_shouldCallEndSession() = runTest {
         every { mockTimestampProvider.provide() } returns Instant.fromEpochMilliseconds(
-            SESSION_START_1
+            SESSION_START_1,
         )
         val sharedFlow = MutableSharedFlow<LifecycleEvent>()
         ecSdkSession.subscribe(object : LifecycleWatchDog {
@@ -173,7 +173,7 @@ class ECSdkSessionTests {
     @Test
     fun testStartSession_shouldTrackSessionStartEvent() = runTest {
         every { mockTimestampProvider.provide() } returns Instant.fromEpochMilliseconds(
-            SESSION_START_1
+            SESSION_START_1,
         )
 
         ecSdkSession.startSession()
@@ -196,10 +196,10 @@ class ECSdkSessionTests {
     @Test
     fun testStartSession_shouldSetSession_evenWhenRegisteringEventFails() = runTest {
         everySuspend { mockSdkEventDistributor.registerEvent(sessionStartEvent) } throws RuntimeException(
-            "uuid provider failed"
+            "uuid provider failed",
         )
         every { mockTimestampProvider.provide() } returns Instant.fromEpochMilliseconds(
-            SESSION_START_1
+            SESSION_START_1,
         )
 
         ecSdkSession.startSession()
@@ -259,7 +259,7 @@ class ECSdkSessionTests {
         every { mockUuidProvider.provide() } returns SESSION_END_EVENT_ID
         every { mockTimestampProvider.provide() } returns Instant.fromEpochMilliseconds(SESSION_END)
         everySuspend { mockSdkEventDistributor.registerEvent(sessionEndEvent) } throws RuntimeException(
-            "request failed"
+            "request failed",
         )
 
         ecSdkSession.endSession()
@@ -317,12 +317,13 @@ class ECSdkSessionTests {
         )
         val restartedSessionStartEvent = SdkEvent.Internal.Sdk.SessionStart(
             id = SESSION_START_EVENT_ID_2,
-            timestamp = SESSION_START_2_UTC
+            timestamp = SESSION_START_2_UTC,
         )
         every { mockTimestampProvider.provide() } sequentiallyReturns listOf(
             Instant.fromEpochMilliseconds(
-                SESSION_END
-            ), Instant.fromEpochMilliseconds(SESSION_START_2)
+                SESSION_END,
+            ),
+            Instant.fromEpochMilliseconds(SESSION_START_2),
         )
 
         ecSdkSession.restartSession()
@@ -340,7 +341,7 @@ class ECSdkSessionTests {
         sessionContext.sessionId = null
         sessionContext.sessionStart = null
         every { mockTimestampProvider.provide() } returns Instant.fromEpochMilliseconds(
-            SESSION_START_1
+            SESSION_START_1,
         )
 
         ecSdkSession.restartSession()

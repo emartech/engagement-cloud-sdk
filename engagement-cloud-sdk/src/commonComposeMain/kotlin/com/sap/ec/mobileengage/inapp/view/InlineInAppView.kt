@@ -21,11 +21,7 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 
 @Composable
-internal actual fun InlineInAppView(
-    message: InAppMessage,
-    onClose: () -> Unit,
-    onLoaded: ((String) -> Unit)?
-) {
+internal actual fun InlineInAppView(message: InAppMessage, onClose: () -> Unit, onLoaded: ((String) -> Unit)?) {
     val sdkContext: SdkContextApi? = koin.getOrNull()
     if (!SdkKoinIsolationContext.isInitialized()) {
         return
@@ -63,12 +59,7 @@ internal actual fun InlineInAppView(
 }
 
 @Composable
-internal fun InlineInAppView(
-    url: Url,
-    trackingInfo: String,
-    onClose: () -> Unit,
-    onLoaded: ((String) -> Unit)? = null
-) {
+internal fun InlineInAppView(url: Url, trackingInfo: String, onClose: () -> Unit, onLoaded: ((String) -> Unit)? = null) {
     if (!SdkKoinIsolationContext.isInitialized()) {
         return
     }
@@ -86,11 +77,7 @@ internal fun InlineInAppView(
 }
 
 @Composable
-fun InlineInAppView(
-    viewId: String,
-    onLoaded: (() -> Unit)? = null,
-    onClose: (() -> Unit)? = null
-) {
+fun InlineInAppView(viewId: String, onLoaded: (() -> Unit)? = null, onClose: (() -> Unit)? = null) {
     if (!SdkKoinIsolationContext.isInitialized()) {
         return
     }
@@ -107,7 +94,7 @@ fun InlineInAppView(
         InlineInAppView(
             message = it,
             onClose = { onClose?.invoke() },
-            onLoaded = { onLoaded?.invoke() }
+            onLoaded = { onLoaded?.invoke() },
         )
     }
 }
@@ -118,5 +105,5 @@ private val InAppMessageSaver = Saver<InAppMessage?, String>(
     },
     restore = { jsonString ->
         if (jsonString.isNotEmpty()) Json.decodeFromString(jsonString) else null
-    }
+    },
 )

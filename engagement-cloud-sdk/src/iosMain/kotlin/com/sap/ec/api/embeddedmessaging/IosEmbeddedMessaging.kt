@@ -19,8 +19,7 @@ import platform.UIKit.UIApplication
 import platform.UIKit.UIApplicationState
 import platform.UIKit.UIViewController
 
-class IosEmbeddedMessaging(private val embeddedMessaging: EmbeddedMessagingApi) :
-    IosEmbeddedMessagingApi {
+class IosEmbeddedMessaging(private val embeddedMessaging: EmbeddedMessagingApi) : IosEmbeddedMessagingApi {
     override val categories: List<Category>
         get() = embeddedMessaging.categories
 
@@ -40,40 +39,35 @@ class IosEmbeddedMessaging(private val embeddedMessaging: EmbeddedMessagingApi) 
 
     override fun ViewController(
         showFilters: Boolean,
-        customMessageItem: ((viewModel: CustomMessageItemViewModelApi, isSelected: Boolean) -> UIViewController)?
-    ): UIViewController {
-        return ComposeUIViewController {
-            ClearFiltersOnNavigateAway()
-            EmbeddedMessagingView(
-                showFilters,
-                customMessageItem = customMessageItem?.let { customItem ->
-                    @Composable { viewModel: CustomMessageItemViewModelApi, isSelected: Boolean ->
-                        mapUIViewControllerToCompose(customItem(viewModel, isSelected))
-                    }
-                })
-        }
+        customMessageItem: ((viewModel: CustomMessageItemViewModelApi, isSelected: Boolean) -> UIViewController)?,
+    ): UIViewController = ComposeUIViewController {
+        ClearFiltersOnNavigateAway()
+        EmbeddedMessagingView(
+            showFilters,
+            customMessageItem = customMessageItem?.let { customItem ->
+                @Composable { viewModel: CustomMessageItemViewModelApi, isSelected: Boolean ->
+                    mapUIViewControllerToCompose(customItem(viewModel, isSelected))
+                }
+            },
+        )
     }
 
     override fun CompactViewController(
         onNavigate: () -> Unit,
-        customMessageItem: ((viewModel: CustomMessageItemViewModelApi, isSelected: Boolean) -> UIViewController)?
-    ): UIViewController {
-        return ComposeUIViewController {
-            EmbeddedMessagingCompactView(
-                onNavigate = onNavigate,
-                customMessageItem = customMessageItem?.let { customItem ->
-                    @Composable { viewModel: CustomMessageItemViewModelApi, isSelected: Boolean ->
-                        mapUIViewControllerToCompose(customItem(viewModel, isSelected))
-                    }
+        customMessageItem: ((viewModel: CustomMessageItemViewModelApi, isSelected: Boolean) -> UIViewController)?,
+    ): UIViewController = ComposeUIViewController {
+        EmbeddedMessagingCompactView(
+            onNavigate = onNavigate,
+            customMessageItem = customMessageItem?.let { customItem ->
+                @Composable { viewModel: CustomMessageItemViewModelApi, isSelected: Boolean ->
+                    mapUIViewControllerToCompose(customItem(viewModel, isSelected))
                 }
-            )
-        }
+            },
+        )
     }
 
     @Composable
-    private fun ClearFiltersOnNavigateAway(
-        viewModel: ListPageViewModelApi = koin.get<ListPageViewModelApi>()
-    ) {
+    private fun ClearFiltersOnNavigateAway(viewModel: ListPageViewModelApi = koin.get<ListPageViewModelApi>()) {
         val lifecycleOwner = LocalLifecycleOwner.current
         DisposableEffect(lifecycleOwner) {
             val observer = LifecycleEventObserver { _, event ->
@@ -93,7 +87,7 @@ class IosEmbeddedMessaging(private val embeddedMessaging: EmbeddedMessagingApi) 
     private fun mapUIViewControllerToCompose(uiViewController: UIViewController) {
         UIKitView(
             factory = { uiViewController.view },
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize(),
         )
     }
 }

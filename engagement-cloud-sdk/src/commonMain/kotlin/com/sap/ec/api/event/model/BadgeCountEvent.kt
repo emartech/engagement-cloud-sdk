@@ -29,5 +29,5 @@ data class BadgeCountEvent(
     override val id: String = UUIDProvider().provide(),
     val badgeCount: Int,
     val method: String,
-    override val type: EventType = EventType.BADGE_COUNT
+    override val type: EventType = EventType.BADGE_COUNT,
 ) : EngagementCloudEvent()

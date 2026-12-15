@@ -90,17 +90,15 @@ class InAppPresenterTests {
         coEvery { mockView.load(any()) } returns mockWebViewHolder
     }
 
-    private fun createPresenterWithScope(scope: CoroutineScope): InAppPresenter {
-        return InAppPresenter(
-            mockInAppDialogProvider,
-            mockCurrentActivityWatchdog,
-            mainDispatcher,
-            mockSdkEventDistributor,
-            timestampProvider = mockTimestampProvider,
-            logger = mockLogger,
-            applicationScope = scope,
-        )
-    }
+    private fun createPresenterWithScope(scope: CoroutineScope): InAppPresenter = InAppPresenter(
+        mockInAppDialogProvider,
+        mockCurrentActivityWatchdog,
+        mainDispatcher,
+        mockSdkEventDistributor,
+        timestampProvider = mockTimestampProvider,
+        logger = mockLogger,
+        applicationScope = scope,
+    )
 
     @AfterTest
     fun tearDown() {
@@ -109,74 +107,71 @@ class InAppPresenterTests {
     }
 
     @Test
-    fun present_shouldAddInAppDialog_inFragmentTransaction_whenFragmentManagerIsAvailable() =
-        runTest {
-            val testId = "testId"
-            coEvery { mockCurrentActivityWatchdog.waitForActivity() } returns mockActivity
-            every { mockView.inAppMessage } returns mockk(relaxed = true) {
-                every { trackingInfo } returns testId
-            }
-
-            val inAppPresenter = createPresenterWithScope(backgroundScope)
-            inAppPresenter.present(mockView, mockWebViewHolder, InAppPresentationMode.Overlay)
-            advanceUntilIdle()
-
-            verify { mockInAppDialog.setInAppView(mockView) }
-            verify { mockFragmentManager.beginTransaction() }
-            verify { mockFragmentTransaction.setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN) }
-            verify {
-                mockFragmentTransaction.add(
-                    android.R.id.content,
-                    any<InAppDialog>(),
-                    InAppDialog.TAG
-                )
-            }
-            verify { mockFragmentTransaction.addToBackStack(null) }
-            verify { mockFragmentTransaction.commit() }
+    fun present_shouldAddInAppDialog_inFragmentTransaction_whenFragmentManagerIsAvailable() = runTest {
+        val testId = "testId"
+        coEvery { mockCurrentActivityWatchdog.waitForActivity() } returns mockActivity
+        every { mockView.inAppMessage } returns mockk(relaxed = true) {
+            every { trackingInfo } returns testId
         }
+
+        val inAppPresenter = createPresenterWithScope(backgroundScope)
+        inAppPresenter.present(mockView, mockWebViewHolder, InAppPresentationMode.Overlay)
+        advanceUntilIdle()
+
+        verify { mockInAppDialog.setInAppView(mockView) }
+        verify { mockFragmentManager.beginTransaction() }
+        verify { mockFragmentTransaction.setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN) }
+        verify {
+            mockFragmentTransaction.add(
+                android.R.id.content,
+                any<InAppDialog>(),
+                InAppDialog.TAG,
+            )
+        }
+        verify { mockFragmentTransaction.addToBackStack(null) }
+        verify { mockFragmentTransaction.commit() }
+    }
 
     @Test
-    fun present_shouldRegisterViewedEvent_afterFragmentCommit() =
-        runTest {
-            val testTrackingInfo = """{"campaignId":"test123"}"""
-            coEvery { mockCurrentActivityWatchdog.waitForActivity() } returns mockActivity
-            every { mockView.inAppMessage } returns InAppMessage(
-                dismissId = "testDismissId",
-                trackingInfo = testTrackingInfo,
-                content = "testContent"
-            )
+    fun present_shouldRegisterViewedEvent_afterFragmentCommit() = runTest {
+        val testTrackingInfo = """{"campaignId":"test123"}"""
+        coEvery { mockCurrentActivityWatchdog.waitForActivity() } returns mockActivity
+        every { mockView.inAppMessage } returns InAppMessage(
+            dismissId = "testDismissId",
+            trackingInfo = testTrackingInfo,
+            content = "testContent",
+        )
 
-            val eventSlot = slot<SdkEvent>()
-            coEvery { mockSdkEventDistributor.registerEvent(capture(eventSlot)) } returns mockk(relaxed = true)
+        val eventSlot = slot<SdkEvent>()
+        coEvery { mockSdkEventDistributor.registerEvent(capture(eventSlot)) } returns mockk(relaxed = true)
 
-            val inAppPresenter = createPresenterWithScope(backgroundScope)
-            inAppPresenter.present(mockView, mockWebViewHolder, InAppPresentationMode.Overlay)
-            advanceUntilIdle()
+        val inAppPresenter = createPresenterWithScope(backgroundScope)
+        inAppPresenter.present(mockView, mockWebViewHolder, InAppPresentationMode.Overlay)
+        advanceUntilIdle()
 
-            val viewed = eventSlot.captured.shouldBeInstanceOf<SdkEvent.Internal.InApp.Viewed>()
-            viewed.trackingInfo shouldBe testTrackingInfo
-            viewed.name shouldBe SdkConstants.INAPP_VIEWED_EVENT_NAME
-        }
+        val viewed = eventSlot.captured.shouldBeInstanceOf<SdkEvent.Internal.InApp.Viewed>()
+        viewed.trackingInfo shouldBe testTrackingInfo
+        viewed.name shouldBe SdkConstants.INAPP_VIEWED_EVENT_NAME
+    }
 
     @Test
-    fun present_shouldNotAddInAppDialog_whenActivityIsNotFragmentActivity() =
-        runTest {
-            mockkStatic("com.sap.ec.mobileengage.inapp.InAppPresenterKt")
-            val nonFragmentActivity = mockk<Activity>()
-            coEvery { mockCurrentActivityWatchdog.waitForActivity() } returns nonFragmentActivity
-            every { mockView.inAppMessage } returns InAppMessage(
-                dismissId = "testDismissId",
-                trackingInfo = "testTracking",
-                content = "testContent"
-            )
+    fun present_shouldNotAddInAppDialog_whenActivityIsNotFragmentActivity() = runTest {
+        mockkStatic("com.sap.ec.mobileengage.inapp.InAppPresenterKt")
+        val nonFragmentActivity = mockk<Activity>()
+        coEvery { mockCurrentActivityWatchdog.waitForActivity() } returns nonFragmentActivity
+        every { mockView.inAppMessage } returns InAppMessage(
+            dismissId = "testDismissId",
+            trackingInfo = "testTracking",
+            content = "testContent",
+        )
 
-            val inAppPresenter = createPresenterWithScope(backgroundScope)
-            inAppPresenter.present(mockView, mockWebViewHolder, InAppPresentationMode.Overlay)
+        val inAppPresenter = createPresenterWithScope(backgroundScope)
+        inAppPresenter.present(mockView, mockWebViewHolder, InAppPresentationMode.Overlay)
 
-            verify { nonFragmentActivity.fragmentManager() }
-            verify { nonFragmentActivity wasNot Called }
-            unmockkAll()
-        }
+        verify { nonFragmentActivity.fragmentManager() }
+        verify { nonFragmentActivity wasNot Called }
+        unmockkAll()
+    }
 
     @Test
     fun present_shouldLogMetrics() = runTest {
@@ -202,15 +197,18 @@ class InAppPresenterTests {
         advanceUntilIdle()
 
         coVerify {
-            mockLogger.metric("InAppMetric", buildJsonObject {
-                put("trackingInfo", testTrackingInfo)
-                put("loadingTimeStart", 10)
-                put("loadingTimeEnd", (20))
-                put("loadingTimeDuration", (10))
-                put("onScreenTimeStart", (10))
-                put("onScreenTimeEnd", (20))
-                put("onScreenTimeDuration", (10))
-            })
+            mockLogger.metric(
+                "InAppMetric",
+                buildJsonObject {
+                    put("trackingInfo", testTrackingInfo)
+                    put("loadingTimeStart", 10)
+                    put("loadingTimeEnd", (20))
+                    put("loadingTimeDuration", (10))
+                    put("onScreenTimeStart", (10))
+                    put("onScreenTimeEnd", (20))
+                    put("onScreenTimeDuration", (10))
+                },
+            )
         }
     }
 

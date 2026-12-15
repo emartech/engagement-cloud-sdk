@@ -5,20 +5,15 @@ import com.sap.ec.core.state.State
 import com.sap.ec.enable.PlatformInitializerApi
 import com.sap.ec.util.runCatchingWithoutCancellation
 
-internal class InitializerState(
-    private val platformInitializer: PlatformInitializerApi,
-    private val sdkLogger: Logger
-) : State {
+internal class InitializerState(private val platformInitializer: PlatformInitializerApi, private val sdkLogger: Logger) : State {
     override val name: String = "InitializerState"
 
     override fun prepare() {
     }
 
-    override suspend fun active(): Result<Unit> {
-        return runCatchingWithoutCancellation {
-            sdkLogger.debug("Initializing platforms")
-            platformInitializer.init()
-        }
+    override suspend fun active(): Result<Unit> = runCatchingWithoutCancellation {
+        sdkLogger.debug("Initializing platforms")
+        platformInitializer.init()
     }
 
     override fun relax() {

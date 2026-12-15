@@ -11,7 +11,7 @@ internal class DisableOrganizer(
     override val mobileEngageDisableStateMachine: StateMachineApi,
     override val sdkContext: SdkContextApi,
     private val ecSdkSession: SessionApi,
-    private val sdkLogger: Logger
+    private val sdkLogger: Logger,
 ) : DisableOrganizerApi {
 
     override suspend fun disable() {

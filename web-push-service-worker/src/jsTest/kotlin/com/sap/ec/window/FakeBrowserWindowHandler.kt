@@ -8,17 +8,14 @@ class FakeBrowserWindowHandler : BrowserWindowHandlerApi {
 
     internal var openWindowWasCalled = false
 
-    override suspend fun findOpenWindow(): WindowClient? {
-        return if (shouldReturnWindowClient) getFakeWindowClient() else null
-    }
+    override suspend fun findOpenWindow(): WindowClient? = if (shouldReturnWindowClient) getFakeWindowClient() else null
 
     override suspend fun openWindow(url: String): WindowClient {
         openWindowWasCalled = true
         return getFakeWindowClient()
     }
 
-    private fun getFakeWindowClient() =
-        js(
-            "{ focus: function(){ return Promise.resolve(null) } }"
-        ).unsafeCast<WindowClient>()
+    private fun getFakeWindowClient() = js(
+        "{ focus: function(){ return Promise.resolve(null) } }",
+    ).unsafeCast<WindowClient>()
 }

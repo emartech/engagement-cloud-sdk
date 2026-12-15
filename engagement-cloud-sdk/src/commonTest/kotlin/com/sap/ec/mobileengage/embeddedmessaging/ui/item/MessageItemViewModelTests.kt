@@ -74,7 +74,7 @@ class MessageItemViewModelTests {
         val expectedAltText = "Example Image"
         val testMessage = createTestMessage(
             imageUrl = "https://example.com/image.jpg",
-            imageAltText = expectedAltText
+            imageAltText = expectedAltText,
         )
         every { mockMessageItemModel.message } returns testMessage
 
@@ -227,23 +227,21 @@ class MessageItemViewModelTests {
         imageUrl: String? = null,
         imageAltText: String? = null,
         receivedAt: Long = 100000L,
-        trackingInfo: String = TRACKING_INFO
-    ): EmbeddedMessage {
-        return EmbeddedMessage(
-            id = id,
-            title = title,
-            lead = lead,
-            listThumbnailImage = imageUrl?.let {
-                ListThumbnailImage(imageUrl, imageAltText)
-            },
-            defaultAction = null,
-            actions = emptyList<PresentableActionModel>(),
-            tags = emptyList(),
-            categories = emptyList(),
-            receivedAt = receivedAt,
-            expiresAt = 110000L,
-            properties = emptyMap(),
-            trackingInfo = trackingInfo
-        )
-    }
+        trackingInfo: String = TRACKING_INFO,
+    ): EmbeddedMessage = EmbeddedMessage(
+        id = id,
+        title = title,
+        lead = lead,
+        listThumbnailImage = imageUrl?.let {
+            ListThumbnailImage(imageUrl, imageAltText)
+        },
+        defaultAction = null,
+        actions = emptyList<PresentableActionModel>(),
+        tags = emptyList(),
+        categories = emptyList(),
+        receivedAt = receivedAt,
+        expiresAt = 110000L,
+        properties = emptyMap(),
+        trackingInfo = trackingInfo,
+    )
 }

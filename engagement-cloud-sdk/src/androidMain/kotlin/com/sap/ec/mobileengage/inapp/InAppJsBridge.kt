@@ -26,7 +26,7 @@ internal class InAppJsBridge(
     private val actionFactory: EventActionFactoryApi,
     private val applicationScope: CoroutineScope,
     private val json: Json,
-    private val logger: Logger
+    private val logger: Logger,
 ) {
     private val actionChannel = Channel<suspend () -> Unit>(Channel.UNLIMITED)
 
@@ -71,7 +71,7 @@ internal class InAppJsBridge(
                 BasicInAppButtonClickedActionModel(
                     reporting,
                     inAppJsBridgeData.trackingInfo,
-                    inAppJsBridgeData.inAppType
+                    inAppJsBridgeData.inAppType,
                 )
             actionFactory.create(actionModel)()
         }

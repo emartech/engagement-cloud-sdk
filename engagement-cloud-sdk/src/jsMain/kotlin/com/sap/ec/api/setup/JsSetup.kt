@@ -6,37 +6,30 @@ import com.sap.ec.api.config.toServiceWorkerOptions
 import kotlinx.coroutines.await
 import kotlin.js.Promise
 
-internal class JsSetup(
-    private val setup: SetupApi
-) : JsSetupApi {
+internal class JsSetup(private val setup: SetupApi) : JsSetupApi {
 
     @OptIn(ExperimentalWasmJsInterop::class)
-    override suspend fun enable(
-        config: EngagementCloudConfig,
-        onContactLinkingFailed: () -> Promise<JsLinkContactData?>
-    ) {
+    override suspend fun enable(config: EngagementCloudConfig, onContactLinkingFailed: () -> Promise<JsLinkContactData?>) {
         setup.enable(
             JsEngagementCloudSDKConfig(
                 applicationCode = config.applicationCode,
-                config.serviceWorkerOptions?.toServiceWorkerOptions()
+                config.serviceWorkerOptions?.toServiceWorkerOptions(),
             ),
             onContactLinkingFailed = {
                 onContactLinkingFailed().await()?.toLinkContactData()
-            }).getOrThrow()
+            },
+        ).getOrThrow()
     }
 
     override suspend fun disable() {
         setup.disable().getOrThrow()
     }
 
-    override suspend fun isEnabled(): Boolean {
-        return setup.isEnabled()
-    }
+    override suspend fun isEnabled(): Boolean = setup.isEnabled()
 
     override fun setOnContactLinkingFailedCallback(onContactLinkingFailed: () -> Promise<JsLinkContactData?>) {
         setup.setOnContactLinkingFailedCallback {
             onContactLinkingFailed().await()?.toLinkContactData()
         }
     }
-
 }

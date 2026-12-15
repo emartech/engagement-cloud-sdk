@@ -10,7 +10,7 @@ import com.sap.ec.mobileengage.push.DisplayablePush
 import com.sap.ec.mobileengage.push.PushMessage
 import kotlinx.serialization.Serializable
 
-//needs to be exposed for ServiceWorker
+// needs to be exposed for ServiceWorker
 @InternalSdkApi
 @Serializable
 data class JsPushMessage(
@@ -19,5 +19,7 @@ data class JsPushMessage(
     override val platformData: JsPlatformData,
     override val badgeCount: BadgeCount?,
     override val actionableData: ActionableData<PresentableActionModel>?,
-    override val displayableData: DisplayableData?
-) : PushMessage<JsPlatformData>, ActionablePush<PresentableActionModel>, DisplayablePush
+    override val displayableData: DisplayableData?,
+) : PushMessage<JsPlatformData>,
+    ActionablePush<PresentableActionModel>,
+    DisplayablePush

@@ -4,10 +4,8 @@ import com.sap.ec.core.log.Logger
 import com.sap.ec.mobileengage.embeddedmessaging.ui.list.ListPageViewModelApi
 import com.sap.ec.networking.clients.embedded.messaging.model.Category
 
-internal class EmbeddedMessagingInternal(
-    private val listPageViewModel: ListPageViewModelApi,
-    private val sdkLogger: Logger,
-) : EmbeddedMessagingInstance {
+internal class EmbeddedMessagingInternal(private val listPageViewModel: ListPageViewModelApi, private val sdkLogger: Logger) :
+    EmbeddedMessagingInstance {
     override val categories: List<Category>
         get() = listPageViewModel.categories.value
     override val isUnreadFilterActive: Boolean

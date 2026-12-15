@@ -7,5 +7,4 @@ interface BrowserWindowHandlerApi {
     suspend fun findOpenWindow(): WindowClient?
 
     suspend fun openWindow(url: String): WindowClient?
-
 }

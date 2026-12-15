@@ -47,10 +47,10 @@ import com.sap.ec.core.providers.AndroidApplicationVersionProvider
 import com.sap.ec.core.providers.ApplicationVersionProviderApi
 import com.sap.ec.core.providers.ClientIdProvider
 import com.sap.ec.core.providers.LanguageProviderApi
-import com.sap.ec.core.providers.pagelocation.PageLocationProvider
-import com.sap.ec.core.providers.pagelocation.PageLocationProviderApi
 import com.sap.ec.core.providers.inputmode.InputModeProvider
 import com.sap.ec.core.providers.inputmode.InputModeProviderApi
+import com.sap.ec.core.providers.pagelocation.PageLocationProvider
+import com.sap.ec.core.providers.pagelocation.PageLocationProviderApi
 import com.sap.ec.core.providers.platform.PlatformCategoryProvider
 import com.sap.ec.core.providers.platform.PlatformCategoryProviderApi
 import com.sap.ec.core.resource.MetadataReader
@@ -119,31 +119,31 @@ internal object AndroidInjection {
             val driver = AndroidSqliteDriver(SapEngagementCloudDB.Schema, applicationContext, DB_NAME)
             AndroidSqlDelightEventsDao(
                 db = SapEngagementCloudDB(driver),
-                json = get()
+                json = get(),
             )
         }
         single<SharedPreferences> {
             applicationContext.getSharedPreferences(
                 StorageConstants.SUITE_NAME,
-                Context.MODE_PRIVATE
+                Context.MODE_PRIVATE,
             )
         }
         single<PermissionHandlerApi> {
             AndroidPermissionHandler(
                 applicationContext,
-                get<TransitionSafeCurrentActivityWatchdog>()
+                get<TransitionSafeCurrentActivityWatchdog>(),
             )
         }
         single<StringStorageApi> { StringStorage(sharedPreferences = get()) }
         single<AndroidNotificationSettingsCollectorApi> {
             AndroidNotificationSettingsCollector(
-                applicationContext
+                applicationContext,
             )
         }
         single<AndroidConfigApi> {
             AndroidConfig(
                 configApi = get(),
-                androidNotificationSettingsCollector = get()
+                androidNotificationSettingsCollector = get(),
             )
         }
         single<AndroidSetupApi> { AndroidSetup(setup = get()) }
@@ -169,20 +169,20 @@ internal object AndroidInjection {
                 json = get(),
                 stringStorage = get(),
                 sdkContext = get(),
-                platformCategoryProvider = get()
+                platformCategoryProvider = get(),
             )
         }
         single<State>(named(InitStateTypes.LegacySDKMigration)) {
             val sharedPreferences: SharedPreferences =
                 applicationContext.getSharedPreferences(
                     EMARSYS_SECURE_SHARED_PREFERENCES_V3_NAME,
-                    Context.MODE_PRIVATE
+                    Context.MODE_PRIVATE,
                 )
             val legacySharedPreferencesWrapper = LegacySharedPreferencesWrapper(
                 sharedPreferences,
                 SharedPreferenceCrypto(
-                    sdkLogger = get { parametersOf(SharedPreferenceCrypto::class.simpleName) }
-                )
+                    sdkLogger = get { parametersOf(SharedPreferenceCrypto::class.simpleName) },
+                ),
             )
             val legacyMigrationDBOpenHelper = LegacyDBOpenHelper(applicationContext)
             LegacySDKMigrationState(
@@ -191,14 +191,14 @@ internal object AndroidInjection {
                 requestContext = get(),
                 stringStorage = get(),
                 ioDispatcher = Dispatchers.IO,
-                sdkLogger = get { parametersOf(LegacySDKMigrationState::class.simpleName) }
+                sdkLogger = get { parametersOf(LegacySDKMigrationState::class.simpleName) },
             )
         }
         single<PlatformInitializerApi> {
             PlatformInitializer(
                 sdkEventDistributor = get(),
                 notificationManager = get(),
-                sdkDispatcher = get(named(DispatcherTypes.Sdk))
+                sdkDispatcher = get(named(DispatcherTypes.Sdk)),
             )
         }
         single<NotificationManager> { (applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager) }
@@ -208,18 +208,18 @@ internal object AndroidInjection {
                 actionFactory = get(),
                 actionHandler = get(),
                 applicationScope = get(named(CoroutineScopeTypes.Application)),
-                sdkLogger = get { parametersOf(NotificationIntentProcessor::class.simpleName) }
+                sdkLogger = get { parametersOf(NotificationIntentProcessor::class.simpleName) },
             )
         }
         single<SilentPushMessageHandler> {
             SilentPushMessageHandler(
                 pushActionFactory = get(),
-                sdkEventDistributor = get()
+                sdkEventDistributor = get(),
             )
         }
         single<NotificationCompatStyler> {
             NotificationCompatStyler(
-                downloader = get()
+                downloader = get(),
             )
         }
         single<PushMessagePresenter> {
@@ -238,27 +238,27 @@ internal object AndroidInjection {
             AndroidPushV2Mapper(
                 json = get(),
                 logger = get { parametersOf(AndroidPushV2Mapper::class.simpleName) },
-                uuidProvider = get()
+                uuidProvider = get(),
             )
         }
         single<SilentAndroidPushV2Mapper> {
             SilentAndroidPushV2Mapper(
                 json = get(),
-                logger = get { parametersOf(SilentAndroidPushV2Mapper::class.simpleName) }
+                logger = get { parametersOf(SilentAndroidPushV2Mapper::class.simpleName) },
             )
         }
         single<HuaweiPushV2Mapper> {
             HuaweiPushV2Mapper(
                 uuidProvider = get(),
                 logger = get { parametersOf(HuaweiPushV2Mapper::class.simpleName) },
-                json = get()
+                json = get(),
             )
         }
         single<SilentHuaweiPushV2Mapper> {
             SilentHuaweiPushV2Mapper(
                 uuidProvider = get(),
                 logger = get { parametersOf(SilentHuaweiPushV2Mapper::class.simpleName) },
-                json = get()
+                json = get(),
             )
         }
         single<AndroidPushMessageFactory> {
@@ -266,18 +266,18 @@ internal object AndroidInjection {
                 androidPushV2Mapper = get(),
                 silentAndroidPushV2Mapper = get(),
                 huaweiPushV2Mapper = get(),
-                silentHuaweiPushV2Mapper = get()
+                silentHuaweiPushV2Mapper = get(),
             )
         }
         single<SdkConfigStoreApi<AndroidEngagementCloudSDKConfig>> {
             AndroidSdkConfigStore(
-                typedStorage = get()
+                typedStorage = get(),
             )
         }
         single<ExternalUrlOpenerApi> {
             AndroidExternalUrlOpener(
                 applicationContext = applicationContext,
-                sdkLogger = get { parametersOf(AndroidExternalUrlOpener::class.simpleName) }
+                sdkLogger = get { parametersOf(AndroidExternalUrlOpener::class.simpleName) },
             )
         }
         single<ConnectionWatchDog> {
@@ -285,14 +285,14 @@ internal object AndroidInjection {
                 applicationContext.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
             AndroidConnectionWatchDog(
                 connectivityManager = connectivityManager,
-                logger = get { parametersOf(ConnectionWatchDog::class.simpleName) }
+                logger = get { parametersOf(ConnectionWatchDog::class.simpleName) },
             )
         }
         single<LifecycleWatchDog> {
             AndroidLifecycleWatchDog(
                 ProcessLifecycleOwner.get().lifecycle,
                 ProcessLifecycleOwner.get().lifecycleScope,
-                lifecycleWatchDogScope = CoroutineScope(Dispatchers.Default)
+                lifecycleWatchDogScope = CoroutineScope(Dispatchers.Default),
             )
         }
         single<FileCacheApi> { AndroidFileCache(applicationContext, FileSystem.SYSTEM) }
@@ -301,7 +301,7 @@ internal object AndroidInjection {
                 actionFactory = get<EventActionFactoryApi>(),
                 json = get(),
                 applicationScope = get(named(CoroutineScopeTypes.Application)),
-                logger = get { parametersOf(InAppJsBridgeFactory::class.simpleName) }
+                logger = get { parametersOf(InAppJsBridgeFactory::class.simpleName) },
             )
             InAppViewProvider(
                 applicationContext,
@@ -321,7 +321,7 @@ internal object AndroidInjection {
                 sdkEventDistributor = get(),
                 timestampProvider = get(),
                 logger = get { parametersOf(InAppPresenter::class.simpleName) },
-                applicationScope = get(named(CoroutineScopeTypes.Application))
+                applicationScope = get(named(CoroutineScopeTypes.Application)),
             )
         }
         single<InlineInAppViewRendererApi> { AndroidInlineInAppViewRenderer() }
@@ -335,7 +335,7 @@ internal object AndroidInjection {
                 applicationContext,
                 activityFinder = get<TransitionSafeCurrentActivityWatchdog>(),
                 sdkContext = get(),
-                sdkLogger = get { parametersOf(LaunchApplicationHandler::class.simpleName) }
+                sdkLogger = get { parametersOf(LaunchApplicationHandler::class.simpleName) },
             )
         }
         single<LanguageTagValidatorApi> { AndroidLanguageTagValidator() }
@@ -345,14 +345,14 @@ internal object AndroidInjection {
         single<PushInstance>(named(InstanceType.Logging)) {
             LoggingPush(
                 storage = get(),
-                logger = get { parametersOf(LoggingPush::class.simpleName) }
+                logger = get { parametersOf(LoggingPush::class.simpleName) },
             )
         }
         single<PushInstance>(named(InstanceType.Gatherer)) {
             PushGatherer(
                 threadSafePersistentStore = get(named(ThreadSafePersistentStoreTypes.PushCall)),
                 storage = get(),
-                sdkContext = get()
+                sdkContext = get(),
             )
         }
         single<PushInstance>(named(InstanceType.Internal)) {
@@ -362,7 +362,7 @@ internal object AndroidInjection {
                 sdkEventDistributor = get(),
                 operationalEventDistributor = get(),
                 sdkContext = get(),
-                sdkLogger = get { parametersOf(PushInternal::class.simpleName) }
+                sdkLogger = get { parametersOf(PushInternal::class.simpleName) },
             )
         }
         single<PushApi> {
@@ -370,7 +370,7 @@ internal object AndroidInjection {
                 loggingApi = get(named(InstanceType.Logging)),
                 gathererApi = get(named(InstanceType.Gatherer)),
                 internalApi = get(named(InstanceType.Internal)),
-                sdkContext = get()
+                sdkContext = get(),
             )
         }
         single<AndroidDeepLinkApi> {
@@ -379,7 +379,7 @@ internal object AndroidInjection {
                 deepLink = get<DeepLinkApi>(),
                 sdkLogger = get {
                     parametersOf(AndroidDeepLink::class.simpleName)
-                }
+                },
             )
         }
         single<Boolean>(named(AvailableServices.Google)) {
@@ -392,7 +392,7 @@ internal object AndroidInjection {
                     Class.forName(
                         "com.sap.ec.HuaweiServiceChecker",
                         true,
-                        applicationContext.classLoader
+                        applicationContext.classLoader,
                     )
                 val huaweiServiceChecker =
                     huaweiServiceCheckerClass.getDeclaredConstructor().newInstance()
@@ -410,10 +410,9 @@ internal object AndroidInjection {
 }
 
 internal enum class AvailableServices {
-    Google, Huawei
+    Google,
+    Huawei,
 }
 
 
-internal actual fun SdkKoinIsolationContext.loadPlatformModules(): List<Module> {
-    return listOf(AndroidInjection.androidModules)
-}
+internal actual fun SdkKoinIsolationContext.loadPlatformModules(): List<Module> = listOf(AndroidInjection.androidModules)

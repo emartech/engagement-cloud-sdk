@@ -30,70 +30,53 @@ internal actual class DeviceInfoCollector(
     private val json: Json,
     private val stringStorage: StringStorageApi,
     private val sdkContext: SdkContextApi,
-    private val platformCategoryProvider: PlatformCategoryProviderApi
+    private val platformCategoryProvider: PlatformCategoryProviderApi,
 ) : DeviceInfoCollectorApi {
 
-    actual override suspend fun collect(): String {
-        return json.encodeToString(collectAsDeviceInfo())
-    }
+    actual override suspend fun collect(): String = json.encodeToString(collectAsDeviceInfo())
 
-    actual override suspend fun collectAsDeviceInfo(): DeviceInfo {
-        return DeviceInfo(
-            platform = getPlatform(),
-            platformCategory = platformCategoryProvider.provide(),
-            platformWrapper = getWrapperInfo()?.platformWrapper,
-            platformWrapperVersion = getWrapperInfo()?.wrapperVersion,
-            applicationVersion = applicationVersionProvider.provide(),
-            deviceModel = Build.MODEL,
-            deviceCategory = DeviceCategory.MOBILE,
-            osVersion = SdkBuildConfig.getOsVersion(),
-            sdkVersion = BuildConfig.VERSION_NAME,
-            language = language(),
-            timezone = timezoneProvider.provide(),
-            clientId = clientIdProvider.provide()
-        )
-    }
+    actual override suspend fun collectAsDeviceInfo(): DeviceInfo = DeviceInfo(
+        platform = getPlatform(),
+        platformCategory = platformCategoryProvider.provide(),
+        platformWrapper = getWrapperInfo()?.platformWrapper,
+        platformWrapperVersion = getWrapperInfo()?.wrapperVersion,
+        applicationVersion = applicationVersionProvider.provide(),
+        deviceModel = Build.MODEL,
+        deviceCategory = DeviceCategory.MOBILE,
+        osVersion = SdkBuildConfig.getOsVersion(),
+        sdkVersion = BuildConfig.VERSION_NAME,
+        language = language(),
+        timezone = timezoneProvider.provide(),
+        clientId = clientIdProvider.provide(),
+    )
 
-    actual override suspend fun collectAsDeviceInfoForLogs(): DeviceInfoForLogs {
-        return DeviceInfoForLogs(
-            platform = getPlatform(),
-            platformCategory = platformCategoryProvider.provide(),
-            platformWrapper = getWrapperInfo()?.platformWrapper,
-            platformWrapperVersion = getWrapperInfo()?.wrapperVersion,
-            applicationVersion = applicationVersionProvider.provide(),
-            deviceModel = Build.MODEL,
-            deviceCategory = DeviceCategory.MOBILE,
-            osVersion = SdkBuildConfig.getOsVersion(),
-            sdkVersion = BuildConfig.VERSION_NAME,
-            isDebugMode = (0 != applicationContext.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE),
-            applicationCode = sdkContext.getSdkConfig()?.applicationCode,
-            language = language(),
-            timezone = timezoneProvider.provide(),
-            clientId = clientIdProvider.provide()
-        )
-    }
+    actual override suspend fun collectAsDeviceInfoForLogs(): DeviceInfoForLogs = DeviceInfoForLogs(
+        platform = getPlatform(),
+        platformCategory = platformCategoryProvider.provide(),
+        platformWrapper = getWrapperInfo()?.platformWrapper,
+        platformWrapperVersion = getWrapperInfo()?.wrapperVersion,
+        applicationVersion = applicationVersionProvider.provide(),
+        deviceModel = Build.MODEL,
+        deviceCategory = DeviceCategory.MOBILE,
+        osVersion = SdkBuildConfig.getOsVersion(),
+        sdkVersion = BuildConfig.VERSION_NAME,
+        isDebugMode = (0 != applicationContext.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE),
+        applicationCode = sdkContext.getSdkConfig()?.applicationCode,
+        language = language(),
+        timezone = timezoneProvider.provide(),
+        clientId = clientIdProvider.provide(),
+    )
 
-    private fun language(): String {
-        return stringStorage.get(SdkConstants.LANGUAGE_STORAGE_KEY) ?: languageProvider.provide()
-    }
+    private fun language(): String = stringStorage.get(SdkConstants.LANGUAGE_STORAGE_KEY) ?: languageProvider.provide()
 
-    private suspend fun getWrapperInfo(): WrapperInfo? {
-        return wrapperInfoStorage.get(StorageConstants.WRAPPER_INFO_KEY, WrapperInfo.serializer())
-    }
+    private suspend fun getWrapperInfo(): WrapperInfo? = wrapperInfoStorage.get(StorageConstants.WRAPPER_INFO_KEY, WrapperInfo.serializer())
 
-    actual override suspend fun getClientId(): String {
-        return clientIdProvider.provide()
-    }
+    actual override suspend fun getClientId(): String = clientIdProvider.provide()
 
-    private fun getPlatform(): String {
-        return if (isGooglePlayServicesAvailable) "android" else "android-huawei"
-    }
+    private fun getPlatform(): String = if (isGooglePlayServicesAvailable) "android" else "android-huawei"
 
-    actual override suspend fun getNotificationSettings(): NotificationSettings {
-        return NotificationSettings(androidNotificationSettingsCollector.collect().areNotificationsEnabled)
-    }
+    actual override suspend fun getNotificationSettings(): NotificationSettings =
+        NotificationSettings(androidNotificationSettingsCollector.collect().areNotificationsEnabled)
 
-    actual override fun getPlatformCategory(): String {
-        return platformCategoryProvider.provide()
-    }
+    actual override fun getPlatformCategory(): String = platformCategoryProvider.provide()
 }

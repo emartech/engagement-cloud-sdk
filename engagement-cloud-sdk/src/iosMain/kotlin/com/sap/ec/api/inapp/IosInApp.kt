@@ -5,7 +5,7 @@ import com.sap.ec.di.SdkKoinIsolationContext.koin
 import platform.UIKit.UIViewController
 import com.sap.ec.mobileengage.inapp.view.InlineInAppView as ComposeInlineInAppView
 
-class IosInApp: IosInAppApi {
+class IosInApp : IosInAppApi {
     override val isPaused: Boolean
         get() {
             return koin.get<InAppApi>().isPaused
@@ -19,13 +19,8 @@ class IosInApp: IosInAppApi {
         koin.get<InAppApi>().resume()
     }
 
-    override fun InlineInAppViewController(
-        viewId: String,
-        onLoaded: (() -> Unit)?,
-        onClose: (() -> Unit)?
-    ): UIViewController {
-        return ComposeUIViewController {
+    override fun InlineInAppViewController(viewId: String, onLoaded: (() -> Unit)?, onClose: (() -> Unit)?): UIViewController =
+        ComposeUIViewController {
             ComposeInlineInAppView(viewId, onLoaded, onClose)
         }
-    }
 }

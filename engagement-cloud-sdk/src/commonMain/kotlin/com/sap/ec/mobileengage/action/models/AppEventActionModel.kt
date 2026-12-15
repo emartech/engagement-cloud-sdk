@@ -20,7 +20,8 @@ internal data class PresentableAppEventActionModel(
     override val name: String,
     override val payload: Map<String, String>?,
     override val source: EventSource? = null,
-) : PresentableActionModel(), AppEventActionModel
+) : PresentableActionModel(),
+    AppEventActionModel
 
 @Serializable
 @SerialName("MEAppEvent")
@@ -29,4 +30,5 @@ internal data class BasicAppEventActionModel(
     override val name: String,
     override val payload: Map<String, String>?,
     override val source: EventSource? = null,
-) : BasicActionModel(), AppEventActionModel
+) : BasicActionModel(),
+    AppEventActionModel

@@ -30,7 +30,7 @@ internal class EmbeddedMessagingPagingSource(
     private val sdkEventDistributor: SdkEventDistributorApi,
     private val sdkContext: SdkContextApi,
     private val logger: Logger,
-    private val hasContactToken: () -> Boolean
+    private val hasContactToken: () -> Boolean,
 ) : PagingSource<Int, MessageItemViewModelApi>() {
 
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, MessageItemViewModelApi> {
@@ -66,12 +66,12 @@ internal class EmbeddedMessagingPagingSource(
                                     downloader,
                                     sdkEventDistributor,
                                     actionFactory,
-                                    logger
-                                )
+                                    logger,
+                                ),
                             )
                         },
                         prevKey,
-                        nextKey
+                        nextKey,
                     )
                 },
                 onFailure = {
@@ -80,12 +80,13 @@ internal class EmbeddedMessagingPagingSource(
                         LoadResult.Page(
                             emptyList(),
                             prevKey = if (pageNumber > 0) pageNumber - 1 else null,
-                            nextKey = null
+                            nextKey = null,
                         )
                     } else {
                         LoadResult.Error(it)
                     }
-                })
+                },
+            )
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -95,7 +96,5 @@ internal class EmbeddedMessagingPagingSource(
         }
     }
 
-    override fun getRefreshKey(state: PagingState<Int, MessageItemViewModelApi>): Int {
-        return 0
-    }
+    override fun getRefreshKey(state: PagingState<Int, MessageItemViewModelApi>): Int = 0
 }

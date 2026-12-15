@@ -28,7 +28,7 @@ class FollowUpChangeAppCodeOrganizerTests {
         followUpChangeAppCodeOrganizer = FollowUpChangeAppCodeOrganizer(
             changeAppCodeStateMachine,
             sdkContext,
-            logger
+            logger,
         )
     }
 
@@ -63,6 +63,4 @@ class FollowUpChangeAppCodeOrganizerTests {
             sdkContext.setSdkState(SdkState.Active)
         }
     }
-
-
 }

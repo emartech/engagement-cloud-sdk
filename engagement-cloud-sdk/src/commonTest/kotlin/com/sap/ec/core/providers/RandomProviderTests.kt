@@ -21,12 +21,11 @@ class RandomProviderTests {
         val randoms = mutableListOf<Double>()
         for (i in 1..1000) {
             val random = provider.provide()
-            random shouldBeGreaterThanOrEqual  0.0
+            random shouldBeGreaterThanOrEqual 0.0
             random shouldBeLessThanOrEqual 1.0
             randoms.add(random)
         }
 
         randoms.size shouldBe randoms.distinct().size
     }
-
 }

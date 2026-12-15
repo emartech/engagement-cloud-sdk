@@ -33,5 +33,4 @@ class UUIDProviderTests {
 
         result shouldBe true
     }
-
 }

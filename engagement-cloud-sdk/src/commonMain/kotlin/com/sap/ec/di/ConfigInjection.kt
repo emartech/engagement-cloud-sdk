@@ -21,7 +21,7 @@ internal object ConfigInjection {
             ThreadSafePersistentStore(
                 id = PersistentStoreIds.CONFIG_CONTEXT_PERSISTENT_ID,
                 storage = get(),
-                itemSerializer = ConfigCall.serializer()
+                itemSerializer = ConfigCall.serializer(),
             )
         }
         single<ConfigInstance>(named(InstanceType.Logging)) {
@@ -43,7 +43,7 @@ internal object ConfigInjection {
                 timestampProvider = get(),
                 sdkLogger = get { parametersOf(ConfigInternal::class.simpleName) },
                 languageHandler = get(),
-                sdkContext = get()
+                sdkContext = get(),
             )
         }
         single<LanguageHandlerApi> {
@@ -52,7 +52,7 @@ internal object ConfigInjection {
                 languageTagValidator = get(),
                 sdkEventManager = get(),
                 logger = get { parametersOf(LanguageHandler::class.simpleName) },
-                sdkContext = get()
+                sdkContext = get(),
             )
         }
         single<ConfigApi> {
@@ -61,7 +61,7 @@ internal object ConfigInjection {
                 gathererApi = get(named(InstanceType.Gatherer)),
                 internalApi = get(named(InstanceType.Internal)),
                 deviceInfoCollector = get(),
-                sdkContext = get()
+                sdkContext = get(),
             )
         }
     }

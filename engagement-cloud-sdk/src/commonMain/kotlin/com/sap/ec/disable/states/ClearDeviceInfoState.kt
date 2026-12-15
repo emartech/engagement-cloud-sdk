@@ -10,13 +10,11 @@ internal class ClearDeviceInfoState(private val deviceInfoStorage: DeviceInfoSto
     override fun prepare() {
     }
 
-    override suspend fun active(): Result<Unit> {
-        return try {
-            deviceInfoStorage.clear()
-            Result.success(Unit)
-        } catch (error: Throwable) {
-            Result.failure(error)
-        }
+    override suspend fun active(): Result<Unit> = try {
+        deviceInfoStorage.clear()
+        Result.success(Unit)
+    } catch (error: Throwable) {
+        Result.failure(error)
     }
 
     override fun relax() {

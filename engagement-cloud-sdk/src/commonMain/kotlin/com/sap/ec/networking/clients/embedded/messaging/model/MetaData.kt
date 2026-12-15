@@ -33,11 +33,7 @@ import com.sap.ec.mobileengage.embeddedmessaging.ui.EmbeddedMessagingConstants.T
 import kotlinx.serialization.Serializable
 
 @Serializable
-internal data class MetaData(
-    val version: String,
-    val labels: Labels,
-    val design: DesignMetaData?
-)
+internal data class MetaData(val version: String, val labels: Labels, val design: DesignMetaData?)
 
 @Serializable
 internal data class Labels(
@@ -73,16 +69,11 @@ internal data class Labels(
     val errorStateNoConnectionRefreshIconAltText: String = ERROR_STATE_NO_CONNECTION_REFRESH_ICON_ALT_TEXT,
     val refreshErrorMessageText: String = REFRESH_ERROR_MESSAGE_TEXT,
     val failedToLoadMoreMessagesText: String = FAILED_TO_LOAD_MORE_MESSAGES_TEXT,
-    val failedToDeleteMessageText: String = FAILED_TO_DELETE_MESSAGE_TEXT
+    val failedToDeleteMessageText: String = FAILED_TO_DELETE_MESSAGE_TEXT,
 )
 
 @Serializable
-internal data class DesignMetaData(
-    val fillColor: FillColors?,
-    val text: TextMetaData?,
-    val shapes: ShapesData? = null,
-    val misc: Misc?,
-)
+internal data class DesignMetaData(val fillColor: FillColors?, val text: TextMetaData?, val shapes: ShapesData? = null, val misc: Misc?)
 
 @Serializable
 internal data class FillColors(
@@ -161,7 +152,7 @@ internal data class ShapesData(
     val small: ShapeCornerRadius,
     val medium: ShapeCornerRadius,
     val large: ShapeCornerRadius,
-    val extraLarge: ShapeCornerRadius
+    val extraLarge: ShapeCornerRadius,
 )
 
 @Serializable
@@ -181,13 +172,8 @@ internal data class Misc(
     val messageItemImageHeight: Double,
     val messageItemImageClipShape: String, // e.g., "Rectangle", "Circle", "Rounded", "Custom"
     val messageItemImageCornerRadius: Double,
-    val messageItemCustomShape: ShapeCornerRadius? = null
+    val messageItemCustomShape: ShapeCornerRadius? = null,
 )
 
 @Serializable
-internal data class ShapeCornerRadius(
-    val topStart: Double,
-    val topEnd: Double,
-    val bottomStart: Double,
-    val bottomEnd: Double
-)
+internal data class ShapeCornerRadius(val topStart: Double, val topEnd: Double, val bottomStart: Double, val bottomEnd: Double)

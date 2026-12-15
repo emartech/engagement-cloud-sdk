@@ -15,19 +15,17 @@ internal class InAppView(
     private val mainDispatcher: CoroutineDispatcher,
     private val webViewFactory: IosWebViewFactoryApi,
     private val timestampProvider: InstantProvider,
-    private val contentReplacer: ContentReplacerApi
+    private val contentReplacer: ContentReplacerApi,
 ) : InAppViewApi {
     private lateinit var mInAppMessage: InAppMessage
     private var loadingStarted: Long? = null
     override val inAppMessage: InAppMessage
         get() = mInAppMessage
 
-    private fun inAppLoadingMetric(): InAppLoadingMetric {
-        return InAppLoadingMetric(
-            loadingStarted = loadingStarted ?: 0,
-            loadingEnded = timestampProvider.provide().toEpochMilliseconds()
-        )
-    }
+    private fun inAppLoadingMetric(): InAppLoadingMetric = InAppLoadingMetric(
+        loadingStarted = loadingStarted ?: 0,
+        loadingEnded = timestampProvider.provide().toEpochMilliseconds(),
+    )
 
     override suspend fun load(message: InAppMessage): WebViewHolder {
         loadingStarted = timestampProvider.provide().toEpochMilliseconds()

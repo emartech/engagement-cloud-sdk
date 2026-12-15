@@ -4,5 +4,5 @@ enum class SdkState {
     Active,
     OnHold,
     UnInitialized,
-    Initialized
+    Initialized,
 }

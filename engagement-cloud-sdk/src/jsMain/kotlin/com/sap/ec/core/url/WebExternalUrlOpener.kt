@@ -11,10 +11,7 @@ import org.w3c.dom.Window
 import org.w3c.dom.url.URL
 
 
-internal class WebExternalUrlOpener(
-    private val window: Window,
-    private val sdkLogger: Logger
-) : ExternalUrlOpenerApi {
+internal class WebExternalUrlOpener(private val window: Window, private val sdkLogger: Logger) : ExternalUrlOpenerApi {
 
     override suspend fun open(actionModel: OpenExternalUrlActionModel) {
         val target = actionModel.target ?: HtmlTarget.BLANK
@@ -29,7 +26,8 @@ internal class WebExternalUrlOpener(
                 buildJsonObject {
                     put("url", actionModel.url)
                     put("target", target.raw)
-                })
+                },
+            )
         }
     }
 }

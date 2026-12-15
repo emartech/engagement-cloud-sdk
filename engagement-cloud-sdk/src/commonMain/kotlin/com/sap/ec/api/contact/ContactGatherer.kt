@@ -10,7 +10,7 @@ import com.sap.ec.core.log.Logger
 internal class ContactGatherer(
     private val sdkContext: SdkContextApi,
     private val threadSafePersistentStore: ThreadSafePersistentStoreApi<ContactCall>,
-    private val sdkLogger: Logger
+    private val sdkLogger: Logger,
 ) : ContactInstance {
     override suspend fun link(contactFieldValue: String) {
         sdkLogger.debug("ContactGatherer - linkContact")
@@ -30,5 +30,4 @@ internal class ContactGatherer(
     override suspend fun activate() {
         sdkLogger.debug("ContactGatherer - activate")
     }
-
 }

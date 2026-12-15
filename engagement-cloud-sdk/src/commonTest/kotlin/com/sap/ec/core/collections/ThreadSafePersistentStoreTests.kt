@@ -150,5 +150,4 @@ class ThreadSafePersistentStoreTests {
     private fun teachStorageGet(elements: List<String>?) {
         every { mockStorage.get(TEST_ID, any<KSerializer<Any>>()) } returns elements
     }
-
 }

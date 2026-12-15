@@ -27,11 +27,7 @@ import web.dom.document
 import web.html.HTMLElement
 
 @Composable
-internal actual fun InlineInAppView(
-    message: InAppMessage,
-    onClose: () -> Unit,
-    onLoaded: ((String) -> Unit)?
-) {
+internal actual fun InlineInAppView(message: InAppMessage, onClose: () -> Unit, onLoaded: ((String) -> Unit)?) {
     val iframeHolder = remember { mutableStateOf<HTMLDivElement?>(null) }
 
     Div(attrs = {
@@ -81,12 +77,7 @@ internal actual fun InlineInAppView(
 }
 
 @Composable
-internal fun InlineInAppView(
-    url: Url,
-    trackingInfo: String,
-    onClose: () -> Unit,
-    onLoaded: ((String) -> Unit)? = null
-) {
+internal fun InlineInAppView(url: Url, trackingInfo: String, onClose: () -> Unit, onLoaded: ((String) -> Unit)? = null) {
     val fetcher: InlineInAppMessageFetcherApi = koin.get()
     val message = remember { mutableStateOf<InAppMessage?>(null) }
 
@@ -101,17 +92,13 @@ internal fun InlineInAppView(
                 onClose()
                 removeInlineInApp(it.dismissId)
             },
-            onLoaded = onLoaded
+            onLoaded = onLoaded,
         )
     }
 }
 
 @Composable
-internal fun InlineInAppView(
-    viewId: String,
-    onLoaded: (() -> Unit)? = null,
-    onClose: (() -> Unit)? = null
-) {
+internal fun InlineInAppView(viewId: String, onLoaded: (() -> Unit)? = null, onClose: (() -> Unit)? = null) {
     val message = remember { mutableStateOf<InAppMessage?>(null) }
 
     LaunchedEffect(viewId) {
@@ -125,7 +112,7 @@ internal fun InlineInAppView(
             onClose = { onClose?.invoke() },
             onLoaded = {
                 onLoaded?.invoke()
-            }
+            },
         )
     }
 }

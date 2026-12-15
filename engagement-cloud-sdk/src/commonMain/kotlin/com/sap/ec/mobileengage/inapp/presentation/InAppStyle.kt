@@ -24,12 +24,12 @@ enum class InAppType {
     EMBEDDED_MESSAGING,
 
     @SerialName("ribbon")
-    RIBBON
+    RIBBON,
 }
 
 internal enum class SheetDirection {
     TOP,
     BOTTOM,
     LEFT,
-    RIGHT
+    RIGHT,
 }

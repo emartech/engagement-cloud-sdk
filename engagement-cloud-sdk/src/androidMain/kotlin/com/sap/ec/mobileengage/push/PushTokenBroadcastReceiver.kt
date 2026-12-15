@@ -16,7 +16,9 @@ import org.koin.core.component.get
 import org.koin.core.parameter.parametersOf
 import org.koin.core.qualifier.named
 
-internal class PushTokenBroadcastReceiver : BroadcastReceiver(), SdkComponent {
+internal class PushTokenBroadcastReceiver :
+    BroadcastReceiver(),
+    SdkComponent {
     private val sdkDispatcher: CoroutineDispatcher = get(named(DispatcherTypes.Sdk))
     private val stringStorage: StringStorageApi = get()
     private val pushApi: PushApi = get()

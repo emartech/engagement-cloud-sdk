@@ -80,17 +80,17 @@ class ConfigInternalTests {
         val expectedEvent = SdkEvent.Internal.Sdk.ChangeAppCode(
             id = UUID,
             applicationCode = NEW_APPCODE.uppercase(),
-            timestamp = TIMESTAMP
+            timestamp = TIMESTAMP,
         )
         val mockWaiter = mock<SdkEventWaiterApi>()
         val successResponse = SdkEvent.Internal.Sdk.Answer.Response<Any>(
             originId = UUID,
-            Result.success(Unit)
+            Result.success(Unit),
         )
         everySuspend { mockWaiter.await<Any>() } returns successResponse
         everySuspend { mockSdkEventDistributor.registerEvent(expectedEvent) } returns mockWaiter
         everySuspend { mockSdkContext.getSdkConfig() } returns TestEngagementCloudSDKConfig(
-            OLD_APPCODE
+            OLD_APPCODE,
         )
 
         configInternal.changeApplicationCode(NEW_APPCODE)
@@ -99,95 +99,91 @@ class ConfigInternalTests {
     }
 
     @Test
-    fun testChangeApplicationCode_shouldEmitChangeApplicationCodeEvent_toSdkEventFlow_whenMultiRegionAppCode_isUsed() =
-        runTest {
-            val expectedEvent = SdkEvent.Internal.Sdk.ChangeAppCode(
-                id = UUID,
-                applicationCode = MULTI_REGION_APPCODE.uppercase(),
-                timestamp = TIMESTAMP
-            )
-            val mockWaiter = mock<SdkEventWaiterApi>()
-            val successResponse = SdkEvent.Internal.Sdk.Answer.Response<Any>(
-                originId = UUID,
-                Result.success(Unit)
-            )
-            everySuspend { mockWaiter.await<Any>() } returns successResponse
-            everySuspend { mockSdkEventDistributor.registerEvent(expectedEvent) } returns mockWaiter
-            everySuspend { mockSdkContext.getSdkConfig() } returns TestEngagementCloudSDKConfig(
-                OLD_APPCODE
-            )
-            every { mockSdkContext.globalRemoteConfigApplicationCodeValidationRegex } returns null
+    fun testChangeApplicationCode_shouldEmitChangeApplicationCodeEvent_toSdkEventFlow_whenMultiRegionAppCode_isUsed() = runTest {
+        val expectedEvent = SdkEvent.Internal.Sdk.ChangeAppCode(
+            id = UUID,
+            applicationCode = MULTI_REGION_APPCODE.uppercase(),
+            timestamp = TIMESTAMP,
+        )
+        val mockWaiter = mock<SdkEventWaiterApi>()
+        val successResponse = SdkEvent.Internal.Sdk.Answer.Response<Any>(
+            originId = UUID,
+            Result.success(Unit),
+        )
+        everySuspend { mockWaiter.await<Any>() } returns successResponse
+        everySuspend { mockSdkEventDistributor.registerEvent(expectedEvent) } returns mockWaiter
+        everySuspend { mockSdkContext.getSdkConfig() } returns TestEngagementCloudSDKConfig(
+            OLD_APPCODE,
+        )
+        every { mockSdkContext.globalRemoteConfigApplicationCodeValidationRegex } returns null
 
-            configInternal.changeApplicationCode(MULTI_REGION_APPCODE)
+        configInternal.changeApplicationCode(MULTI_REGION_APPCODE)
 
-            verifySuspend { mockSdkEventDistributor.registerEvent(expectedEvent) }
-        }
-
-    @Test
-    fun testChangeApplicationCode_shouldUseRemoteConfigRegex_whenProvided() =
-        runTest {
-            val customRegex = "^CUSTOM\\.[A-Z0-9]+$".toRegex()
-            val customAppCode = "CUSTOM.ABC123"
-            val expectedEvent = SdkEvent.Internal.Sdk.ChangeAppCode(
-                id = UUID,
-                applicationCode = customAppCode.uppercase(),
-                timestamp = TIMESTAMP
-            )
-            val mockWaiter = mock<SdkEventWaiterApi>()
-            val successResponse = SdkEvent.Internal.Sdk.Answer.Response<Any>(
-                originId = UUID,
-                Result.success(Unit)
-            )
-            everySuspend { mockWaiter.await<Any>() } returns successResponse
-            everySuspend { mockSdkEventDistributor.registerEvent(expectedEvent) } returns mockWaiter
-            everySuspend { mockSdkContext.getSdkConfig() } returns TestEngagementCloudSDKConfig(
-                OLD_APPCODE
-            )
-            every { mockSdkContext.globalRemoteConfigApplicationCodeValidationRegex } returns customRegex
-
-            configInternal.changeApplicationCode(customAppCode)
-
-            verifySuspend { mockSdkEventDistributor.registerEvent(expectedEvent) }
-        }
+        verifySuspend { mockSdkEventDistributor.registerEvent(expectedEvent) }
+    }
 
     @Test
-    fun testChangeApplicationCode_shouldRejectCode_notMatchingRemoteConfigRegex_whenProvided() =
-        runTest {
-            val customRegex = "^CUSTOM\\.[A-Z0-9]+$".toRegex()
-            everySuspend { mockLogger.error(any(), any<Throwable>(), true) } returns Unit
-            every { mockSdkContext.globalRemoteConfigApplicationCodeValidationRegex } returns customRegex
+    fun testChangeApplicationCode_shouldUseRemoteConfigRegex_whenProvided() = runTest {
+        val customRegex = "^CUSTOM\\.[A-Z0-9]+$".toRegex()
+        val customAppCode = "CUSTOM.ABC123"
+        val expectedEvent = SdkEvent.Internal.Sdk.ChangeAppCode(
+            id = UUID,
+            applicationCode = customAppCode.uppercase(),
+            timestamp = TIMESTAMP,
+        )
+        val mockWaiter = mock<SdkEventWaiterApi>()
+        val successResponse = SdkEvent.Internal.Sdk.Answer.Response<Any>(
+            originId = UUID,
+            Result.success(Unit),
+        )
+        everySuspend { mockWaiter.await<Any>() } returns successResponse
+        everySuspend { mockSdkEventDistributor.registerEvent(expectedEvent) } returns mockWaiter
+        everySuspend { mockSdkContext.getSdkConfig() } returns TestEngagementCloudSDKConfig(
+            OLD_APPCODE,
+        )
+        every { mockSdkContext.globalRemoteConfigApplicationCodeValidationRegex } returns customRegex
 
-            shouldThrow<SdkException.InvalidApplicationCodeException> {
-                configInternal.changeApplicationCode("INVALID")
-            }
+        configInternal.changeApplicationCode(customAppCode)
 
-            verifySuspend(mode = VerifyMode.exactly(0)) { mockSdkEventDistributor.registerEvent(any()) }
-        }
+        verifySuspend { mockSdkEventDistributor.registerEvent(expectedEvent) }
+    }
 
     @Test
-    fun testChangeApplicationCode_shouldUseFallbackMultiRegionRegex_whenRemoteConfigRegexIsNull() =
-        runTest {
-            val expectedEvent = SdkEvent.Internal.Sdk.ChangeAppCode(
-                id = UUID,
-                applicationCode = MULTI_REGION_APPCODE.uppercase(),
-                timestamp = TIMESTAMP
-            )
-            val mockWaiter = mock<SdkEventWaiterApi>()
-            val successResponse = SdkEvent.Internal.Sdk.Answer.Response<Any>(
-                originId = UUID,
-                Result.success(Unit)
-            )
-            everySuspend { mockWaiter.await<Any>() } returns successResponse
-            everySuspend { mockSdkEventDistributor.registerEvent(expectedEvent) } returns mockWaiter
-            everySuspend { mockSdkContext.getSdkConfig() } returns TestEngagementCloudSDKConfig(
-                OLD_APPCODE
-            )
-            every { mockSdkContext.globalRemoteConfigApplicationCodeValidationRegex } returns null
+    fun testChangeApplicationCode_shouldRejectCode_notMatchingRemoteConfigRegex_whenProvided() = runTest {
+        val customRegex = "^CUSTOM\\.[A-Z0-9]+$".toRegex()
+        everySuspend { mockLogger.error(any(), any<Throwable>(), true) } returns Unit
+        every { mockSdkContext.globalRemoteConfigApplicationCodeValidationRegex } returns customRegex
 
-            configInternal.changeApplicationCode(MULTI_REGION_APPCODE)
-
-            verifySuspend { mockSdkEventDistributor.registerEvent(expectedEvent) }
+        shouldThrow<SdkException.InvalidApplicationCodeException> {
+            configInternal.changeApplicationCode("INVALID")
         }
+
+        verifySuspend(mode = VerifyMode.exactly(0)) { mockSdkEventDistributor.registerEvent(any()) }
+    }
+
+    @Test
+    fun testChangeApplicationCode_shouldUseFallbackMultiRegionRegex_whenRemoteConfigRegexIsNull() = runTest {
+        val expectedEvent = SdkEvent.Internal.Sdk.ChangeAppCode(
+            id = UUID,
+            applicationCode = MULTI_REGION_APPCODE.uppercase(),
+            timestamp = TIMESTAMP,
+        )
+        val mockWaiter = mock<SdkEventWaiterApi>()
+        val successResponse = SdkEvent.Internal.Sdk.Answer.Response<Any>(
+            originId = UUID,
+            Result.success(Unit),
+        )
+        everySuspend { mockWaiter.await<Any>() } returns successResponse
+        everySuspend { mockSdkEventDistributor.registerEvent(expectedEvent) } returns mockWaiter
+        everySuspend { mockSdkContext.getSdkConfig() } returns TestEngagementCloudSDKConfig(
+            OLD_APPCODE,
+        )
+        every { mockSdkContext.globalRemoteConfigApplicationCodeValidationRegex } returns null
+
+        configInternal.changeApplicationCode(MULTI_REGION_APPCODE)
+
+        verifySuspend { mockSdkEventDistributor.registerEvent(expectedEvent) }
+    }
 
     @Test
     fun testChangeApplicationCode_shouldAcceptMultiRegionV2AppCode() = runTest {
@@ -195,17 +191,17 @@ class ConfigInternalTests {
         val expectedEvent = SdkEvent.Internal.Sdk.ChangeAppCode(
             id = UUID,
             applicationCode = v2AppCode.uppercase(),
-            timestamp = TIMESTAMP
+            timestamp = TIMESTAMP,
         )
         val mockWaiter = mock<SdkEventWaiterApi>()
         val successResponse = SdkEvent.Internal.Sdk.Answer.Response<Any>(
             originId = UUID,
-            Result.success(Unit)
+            Result.success(Unit),
         )
         everySuspend { mockWaiter.await<Any>() } returns successResponse
         everySuspend { mockSdkEventDistributor.registerEvent(expectedEvent) } returns mockWaiter
         everySuspend { mockSdkContext.getSdkConfig() } returns TestEngagementCloudSDKConfig(
-            OLD_APPCODE
+            OLD_APPCODE,
         )
         every { mockSdkContext.globalRemoteConfigApplicationCodeValidationRegex } returns null
 
@@ -215,28 +211,26 @@ class ConfigInternalTests {
     }
 
     @Test
-    fun testChangeApplicationCode_shouldNotRegisterChangeAppCodeEvent_whenAppCode_isEmpty() =
-        runTest {
-            everySuspend { mockLogger.error(message = any()) } returns Unit
-            shouldThrow<SdkException.InvalidApplicationCodeException> {
-                configInternal.changeApplicationCode(" ")
-            }
-
-            verifySuspend(mode = VerifyMode.exactly(0)) { mockSdkEventDistributor.registerEvent(any()) }
+    fun testChangeApplicationCode_shouldNotRegisterChangeAppCodeEvent_whenAppCode_isEmpty() = runTest {
+        everySuspend { mockLogger.error(message = any()) } returns Unit
+        shouldThrow<SdkException.InvalidApplicationCodeException> {
+            configInternal.changeApplicationCode(" ")
         }
+
+        verifySuspend(mode = VerifyMode.exactly(0)) { mockSdkEventDistributor.registerEvent(any()) }
+    }
 
     @Test
-    fun testChangeApplicationCode_shouldNotRegisterChangeAppCodeEvent_whenAppCode_hasNotChanged() =
-        runTest {
-            everySuspend { mockSdkContext.getSdkConfig() } returns TestEngagementCloudSDKConfig(
-                OLD_APPCODE
-            )
-            everySuspend { mockLogger.info(any<String>()) } returns Unit
+    fun testChangeApplicationCode_shouldNotRegisterChangeAppCodeEvent_whenAppCode_hasNotChanged() = runTest {
+        everySuspend { mockSdkContext.getSdkConfig() } returns TestEngagementCloudSDKConfig(
+            OLD_APPCODE,
+        )
+        everySuspend { mockLogger.info(any<String>()) } returns Unit
 
-            configInternal.changeApplicationCode(OLD_APPCODE)
+        configInternal.changeApplicationCode(OLD_APPCODE)
 
-            verifySuspend(mode = VerifyMode.exactly(0)) { mockSdkEventDistributor.registerEvent(any()) }
-        }
+        verifySuspend(mode = VerifyMode.exactly(0)) { mockSdkEventDistributor.registerEvent(any()) }
+    }
 
     @Test
     fun testChangeApplicationCode_shouldThrow_whenAppCode_isInvalid() = runTest {
@@ -286,7 +280,7 @@ class ConfigInternalTests {
         val testCalls = mutableListOf(
             ConfigCall.ChangeApplicationCode(NEW_APPCODE),
             ConfigCall.SetLanguage(HUNGARIAN_LANGUAGE),
-            ConfigCall.ResetLanguage
+            ConfigCall.ResetLanguage,
         )
         every { mockStorage.get(STORE_ID, any<KSerializer<List<Any>>>()) } returns testCalls
         every { mockStorage.put(STORE_ID, ConfigCall.serializer(), null) } returns Unit
@@ -295,12 +289,12 @@ class ConfigInternalTests {
         val mockWaiter = mock<SdkEventWaiterApi>()
         val successResponse = SdkEvent.Internal.Sdk.Answer.Response<Any>(
             originId = UUID,
-            Result.success(Unit)
+            Result.success(Unit),
         )
         everySuspend { mockWaiter.await<Any>() } returns successResponse
         everySuspend { mockSdkEventDistributor.registerEvent(capture(slot)) } returns mockWaiter
         everySuspend { mockSdkContext.getSdkConfig() } returns TestEngagementCloudSDKConfig(
-            OLD_APPCODE
+            OLD_APPCODE,
         )
 
         testInternal.activate()
@@ -311,7 +305,7 @@ class ConfigInternalTests {
             testEvent shouldBe SdkEvent.Internal.Sdk.ChangeAppCode(
                 id = UUID,
                 applicationCode = NEW_APPCODE.uppercase(),
-                timestamp = TIMESTAMP
+                timestamp = TIMESTAMP,
             )
             mockLanguageHandler.handleLanguage(HUNGARIAN_LANGUAGE)
             mockLanguageHandler.handleLanguage(null)
@@ -324,12 +318,12 @@ class ConfigInternalTests {
         val mockWaiter = mock<SdkEventWaiterApi>()
         val failureResponse = SdkEvent.Internal.Sdk.Answer.Response<Any>(
             originId = UUID,
-            Result.failure(testException)
+            Result.failure(testException),
         )
         everySuspend { mockWaiter.await<Any>() } returns failureResponse
         everySuspend { mockSdkEventDistributor.registerEvent(any()) } returns mockWaiter
         everySuspend { mockSdkContext.getSdkConfig() } returns TestEngagementCloudSDKConfig(
-            OLD_APPCODE
+            OLD_APPCODE,
         )
 
         val exception = shouldThrow<Exception> {
@@ -345,12 +339,12 @@ class ConfigInternalTests {
         val mockWaiter = mock<SdkEventWaiterApi>()
         val successResponse = SdkEvent.Internal.Sdk.Answer.Response<Any>(
             originId = UUID,
-            Result.success(Unit)
+            Result.success(Unit),
         )
         everySuspend { mockWaiter.await<Any>() } returns successResponse
         everySuspend { mockSdkEventDistributor.registerEvent(any()) } returns mockWaiter
         everySuspend { mockSdkContext.getSdkConfig() } returns TestEngagementCloudSDKConfig(
-            OLD_APPCODE
+            OLD_APPCODE,
         )
 
         configInternal.changeApplicationCode(NEW_APPCODE)
@@ -358,23 +352,22 @@ class ConfigInternalTests {
         verifySuspend { mockSdkEventDistributor.registerEvent(any()) }
     }
 
-    private fun createConfigInternal(persistentStore: ThreadSafePersistentStoreApi<ConfigCall> = threadSafePersistentStore): ConfigInternal {
-        return ConfigInternal(
-            mockSdkEventDistributor,
-            persistentStore,
-            mockUuidProvider,
-            mockTimestampProvider,
-            mockLogger,
-            mockLanguageHandler,
-            mockSdkContext
-        )
-    }
+    private fun createConfigInternal(
+        persistentStore: ThreadSafePersistentStoreApi<ConfigCall> = threadSafePersistentStore,
+    ): ConfigInternal = ConfigInternal(
+        mockSdkEventDistributor,
+        persistentStore,
+        mockUuidProvider,
+        mockTimestampProvider,
+        mockLogger,
+        mockLanguageHandler,
+        mockSdkContext,
+    )
 
-    private fun createThreadSafeStore(storage: StorageApi = mockStorage): ThreadSafePersistentStoreApi<ConfigCall> {
-        return ThreadSafePersistentStore(
+    private fun createThreadSafeStore(storage: StorageApi = mockStorage): ThreadSafePersistentStoreApi<ConfigCall> =
+        ThreadSafePersistentStore(
             STORE_ID,
             storage,
-            ConfigCall.serializer()
+            ConfigCall.serializer(),
         )
-    }
 }

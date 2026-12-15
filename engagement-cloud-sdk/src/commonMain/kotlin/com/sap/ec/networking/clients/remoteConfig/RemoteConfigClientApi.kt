@@ -4,6 +4,5 @@ import com.sap.ec.remoteConfig.RemoteConfigResponse
 
 internal interface RemoteConfigClientApi {
 
-    suspend fun fetchRemoteConfig(global:Boolean=false): RemoteConfigResponse?
-
+    suspend fun fetchRemoteConfig(global: Boolean = false): RemoteConfigResponse?
 }

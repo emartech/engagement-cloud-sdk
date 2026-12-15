@@ -18,7 +18,8 @@ class DeviceEventTests {
     @Test
     fun toDeviceEvent_should_setAttributes_fromSdkEvent() {
         val testEvent = SdkEvent.Internal.Sdk.AppStart(
-            attributes = buildJsonObject { put("key", "value") })
+            attributes = buildJsonObject { put("key", "value") },
+        )
 
         val expectedEvent =
             DeviceEvent(
@@ -27,7 +28,7 @@ class DeviceEventTests {
                 testEvent.timestamp,
                 mapOf("key" to "value"),
                 null,
-                null
+                null,
             )
 
         testEvent.toDeviceEvent(pageLocation = PAGE_LOCATION) shouldBe expectedEvent
@@ -58,7 +59,7 @@ class DeviceEventTests {
                 testEvent.timestamp,
                 mapOf("url" to PAGE_LOCATION),
                 null,
-                null
+                null,
             )
 
         testEvent.toDeviceEvent(SdkConstants.WEB_PLATFORM_CATEGORY, PAGE_LOCATION) shouldBe expectedEvent
@@ -67,7 +68,7 @@ class DeviceEventTests {
     @Test
     fun toDeviceEvent_should_setUrl_inAttributes_ifPlatformCategory_isWeb_andAttributesAreEmpty() {
         val testEvent = SdkEvent.Internal.Sdk.AppStart(
-            attributes = buildJsonObject { }
+            attributes = buildJsonObject { },
         )
 
         val expectedEvent =
@@ -77,7 +78,7 @@ class DeviceEventTests {
                 testEvent.timestamp,
                 mapOf("url" to PAGE_LOCATION),
                 null,
-                null
+                null,
             )
 
         testEvent.toDeviceEvent(SdkConstants.WEB_PLATFORM_CATEGORY, PAGE_LOCATION) shouldBe expectedEvent
@@ -96,10 +97,9 @@ class DeviceEventTests {
                 testEvent.timestamp,
                 mapOf("key" to "value", "url" to PAGE_LOCATION),
                 null,
-                null
+                null,
             )
 
         testEvent.toDeviceEvent(SdkConstants.WEB_PLATFORM_CATEGORY, PAGE_LOCATION) shouldBe expectedEvent
     }
-
 }

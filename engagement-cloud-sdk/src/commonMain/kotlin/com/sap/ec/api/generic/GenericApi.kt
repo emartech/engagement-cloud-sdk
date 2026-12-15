@@ -15,8 +15,9 @@ internal open class GenericApi<Logging : Activatable, Gatherer : Activatable, In
     private val loggingApi: Logging,
     private val gathererApi: Gatherer,
     private val internalApi: Internal,
-    final override val sdkContext: SdkContextApi
-) : Api, AutoRegisterable {
+    final override val sdkContext: SdkContextApi,
+) : Api,
+    AutoRegisterable {
     var activeInstance: Activatable = loggingApi
 
     private suspend fun activate(instance: Activatable) {
@@ -32,12 +33,10 @@ internal open class GenericApi<Logging : Activatable, Gatherer : Activatable, In
         }
     }
 
-    inline fun <reified ApiType> activeInstance(): ApiType {
-        return if (activeInstance is ApiType) {
-            (activeInstance as ApiType)
-        } else {
-            throw PreconditionFailedException("Active instance must be ${typeOf<ApiType>()}")
-        }
+    inline fun <reified ApiType> activeInstance(): ApiType = if (activeInstance is ApiType) {
+        (activeInstance as ApiType)
+    } else {
+        throw PreconditionFailedException("Active instance must be ${typeOf<ApiType>()}")
     }
 
     private suspend fun setActiveInstance(state: SdkState) {
@@ -47,8 +46,7 @@ internal open class GenericApi<Logging : Activatable, Gatherer : Activatable, In
                 SdkState.OnHold -> gathererApi
                 SdkState.UnInitialized -> loggingApi
                 SdkState.Initialized -> loggingApi
-            }
+            },
         )
     }
-
 }

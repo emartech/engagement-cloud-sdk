@@ -92,18 +92,16 @@ class PushClientTests {
         resetAnswers()
     }
 
-    private fun createPushClient(applicationScope: CoroutineScope): PushClient {
-        return PushClient(
-            ecClient = mockEmarsysClient,
-            clientExceptionHandler = mockClientExceptionHandler,
-            urlFactory = mockUrlFactory,
-            sdkEventManager = mockSdkEventManager,
-            applicationScope = applicationScope,
-            eventsDao = mockEventsDao,
-            json = Json { ignoreUnknownKeys = true },
-            sdkLogger = mockSdkLogger
-        )
-    }
+    private fun createPushClient(applicationScope: CoroutineScope): PushClient = PushClient(
+        ecClient = mockEmarsysClient,
+        clientExceptionHandler = mockClientExceptionHandler,
+        urlFactory = mockUrlFactory,
+        sdkEventManager = mockSdkEventManager,
+        applicationScope = applicationScope,
+        eventsDao = mockEventsDao,
+        json = Json { ignoreUnknownKeys = true },
+        sdkLogger = mockSdkLogger,
+    )
 
     @Test
     fun testRegisterPushToken() = runTest {
@@ -112,20 +110,20 @@ class PushClientTests {
         val expectedUrlRequest = UrlRequest(
             URL,
             HttpMethod.Put,
-            """{"pushToken":"testPushToken"}"""
+            """{"pushToken":"testPushToken"}""",
         )
         everySuspend { mockEmarsysClient.send(expectedUrlRequest) } returns Result.success(
             Response(
                 expectedUrlRequest,
                 HttpStatusCode.OK,
                 Headers.Empty,
-                ""
-            )
+                "",
+            ),
         )
         val registerPushTokenEvent = SdkEvent.Internal.Sdk.RegisterPushToken(
             id = ID,
             pushToken = TEST_PUSH_TOKEN,
-            timestamp = TIMESTAMP
+            timestamp = TIMESTAMP,
         )
 
         val onlineSdkEvents = backgroundScope.async {
@@ -147,13 +145,13 @@ class PushClientTests {
 
         val expectedUrlRequest = UrlRequest(
             URL,
-            HttpMethod.Delete
+            HttpMethod.Delete,
         )
         val response = Response(
             expectedUrlRequest,
             HttpStatusCode.OK,
             Headers.Empty,
-            ""
+            "",
         )
         val result = Result.success(response)
 
@@ -162,7 +160,7 @@ class PushClientTests {
             ID,
             TIMESTAMP,
             applicationCode = TEST_APPLICATION_CODE,
-            targetUrl = URL
+            targetUrl = URL,
         )
 
         val onlineSdkEvents = backgroundScope.async {
@@ -179,8 +177,8 @@ class PushClientTests {
             mockSdkEventManager.emitEvent(
                 SdkEvent.Internal.Sdk.Answer.Response(
                     originId = ID,
-                    result
-                )
+                    result,
+                ),
             )
         }
         verifySuspend { mockEventsDao.removeEvent(clearPushTokenEvent) }
@@ -195,7 +193,7 @@ class PushClientTests {
         val clearPushTokenEvent = SdkEvent.Internal.Sdk.RegisterPushToken(
             ID,
             TIMESTAMP,
-            pushToken = TEST_PUSH_TOKEN
+            pushToken = TEST_PUSH_TOKEN,
         )
         everySuspend { mockSdkEventManager.emitEvent(clearPushTokenEvent) } returns Unit
 
@@ -214,15 +212,15 @@ class PushClientTests {
             mockSdkEventManager.emitEvent(
                 SdkEvent.Internal.Sdk.Answer.Response(
                     originId = clearPushTokenEvent.id,
-                    Result.failure<Exception>(testException)
-                )
+                    Result.failure<Exception>(testException),
+                ),
             )
         }
         verifySuspend {
             mockClientExceptionHandler.handleException(
                 testException,
                 "PushClient - consumePushEvents",
-                clearPushTokenEvent
+                clearPushTokenEvent,
             )
         }
     }
@@ -236,7 +234,7 @@ class PushClientTests {
             SdkEvent.Internal.Sdk.RegisterPushToken(
                 ID,
                 TIMESTAMP,
-                pushToken = TEST_PUSH_TOKEN
+                pushToken = TEST_PUSH_TOKEN,
             )
         everySuspend {
             mockUrlFactory.create(any<ECUrlType.ClearPushToken>())
@@ -256,7 +254,7 @@ class PushClientTests {
             mockClientExceptionHandler.handleException(
                 testException,
                 "PushClient - consumePushEvents",
-                clearPushTokenEvent
+                clearPushTokenEvent,
             )
         }
     }
@@ -269,7 +267,7 @@ class PushClientTests {
             SdkEvent.Internal.Sdk.ClearPushToken(
                 ID,
                 TIMESTAMP,
-                applicationCode = TEST_APPLICATION_CODE
+                applicationCode = TEST_APPLICATION_CODE,
             )
 
         val onlineSdkEvents = backgroundScope.async {
@@ -285,7 +283,7 @@ class PushClientTests {
             mockClientExceptionHandler.handleException(
                 any<MissingEventUrlException>(),
                 "PushClient - consumePushEvents",
-                clearPushTokenEvent
+                clearPushTokenEvent,
             )
         }
     }

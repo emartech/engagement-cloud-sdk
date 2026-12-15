@@ -13,25 +13,19 @@ import platform.Foundation.downloadTaskWithURL
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
-class Downloader(
-    private val urlSession: NSURLSession,
-    private val fileSmith: FileSmith
-) {
+class Downloader(private val urlSession: NSURLSession, private val fileSmith: FileSmith) {
 
     suspend fun downloadFile(url: NSURL): NSURL? {
-       val result = urlSession.downloadTask(url)
-       return result.second.MIMEType?.let { mimeType ->
-           return fileSmith.tmpFileUrl(mimeType)?.let { tmpFileUrl ->
-               fileSmith.move(result.first, tmpFileUrl)
-               return tmpFileUrl
-           }
+        val result = urlSession.downloadTask(url)
+        return result.second.MIMEType?.let { mimeType ->
+            return fileSmith.tmpFileUrl(mimeType)?.let { tmpFileUrl ->
+                fileSmith.move(result.first, tmpFileUrl)
+                return tmpFileUrl
+            }
         }
     }
 
-    suspend fun downloadData(url: NSURL): NSData? {
-        return urlSession.dataTask(url)
-    }
-
+    suspend fun downloadData(url: NSURL): NSData? = urlSession.dataTask(url)
 }
 
 suspend fun NSURLSession.downloadTask(url: NSURL): Pair<NSURL, NSURLResponse> = withContext(Dispatchers.Default) {

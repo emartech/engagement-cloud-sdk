@@ -7,10 +7,7 @@ import com.sap.ec.core.networking.model.body
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 
-internal class ContactTokenHandler(
-    private val requestContext: RequestContextApi,
-    private val sdkLogger: Logger
-) : ContactTokenHandlerApi {
+internal class ContactTokenHandler(private val requestContext: RequestContextApi, private val sdkLogger: Logger) : ContactTokenHandlerApi {
 
     override suspend fun handleContactTokens(response: Response) {
         try {

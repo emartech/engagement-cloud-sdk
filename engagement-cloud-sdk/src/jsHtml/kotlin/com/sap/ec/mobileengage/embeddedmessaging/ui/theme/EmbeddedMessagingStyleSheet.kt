@@ -168,7 +168,7 @@ internal object EmbeddedMessagingStyleSheet : StyleSheet() {
         minWidth(LIST_PANE_MIN_WIDTH)
         property(
             "border-right",
-            "$DEFAULT_BORDER_WIDTH solid ${CssColorVars.colorSurfaceVariant.value()}"
+            "$DEFAULT_BORDER_WIDTH solid ${CssColorVars.colorSurfaceVariant.value()}",
         )
         display(DisplayStyle.Flex)
         flexDirection(FlexDirection.Column)
@@ -408,7 +408,6 @@ internal object EmbeddedMessagingStyleSheet : StyleSheet() {
     }
 
     val dialogHeaderContainer by style {
-
     }
 
     val dialogHeaderRow by style {
@@ -664,7 +663,7 @@ internal object EmbeddedMessagingStyleSheet : StyleSheet() {
         self + hover style {
             child(
                 className("EmbeddedMessagingStyleSheet-messageItemMisc"),
-                className("EmbeddedMessagingStyleSheet-deleteMessageIcon")
+                className("EmbeddedMessagingStyleSheet-deleteMessageIcon"),
             ) style {
                 property("opacity", 1)
                 property("pointer-events", "auto")
@@ -837,14 +836,14 @@ internal object EmbeddedMessagingStyleSheet : StyleSheet() {
         animation(shimmer) {
             duration(1200.ms)
             timingFunction(AnimationTimingFunction.EaseInOut)
-            iterationCount(null)  // infinite
+            iterationCount(null) // infinite
         }
         background(
             """linear-gradient(
                 -45deg, #0000001A 25%, 
                 ${CssColorVars.colorSurfaceTint.value()} 50%,
                 #0000001A 75%)"""
-                .trimIndent()
+                .trimIndent(),
         )
         backgroundSize("400% 400%")
     }

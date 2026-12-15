@@ -14,9 +14,7 @@ class WebPlatformInfoCollectorTests {
         const val EXTRA = "some extra text, so the header-gets-bigger"
     }
 
-    private fun deviceCategoryProvider(
-        deviceCategory: DeviceCategory = DeviceCategory.DESKTOP
-    ): DeviceCategoryProviderApi = mock {
+    private fun deviceCategoryProvider(deviceCategory: DeviceCategory = DeviceCategory.DESKTOP): DeviceCategoryProviderApi = mock {
         everySuspend { getDeviceCategory() } returns deviceCategory
     }
 
@@ -34,7 +32,7 @@ class WebPlatformInfoCollectorTests {
                 "1.2.3",
                 "chrome",
                 "3.4.5",
-                DeviceCategory.DESKTOP
+                DeviceCategory.DESKTOP,
             )
 
             val result = webPlatformInfoCollector.collect()
@@ -57,7 +55,7 @@ class WebPlatformInfoCollectorTests {
                 "1.2.3",
                 it.name.lowercase(),
                 "5.6.7",
-                DeviceCategory.DESKTOP
+                DeviceCategory.DESKTOP,
             )
 
             val result = webPlatformInfoCollector.collect()
@@ -79,7 +77,7 @@ class WebPlatformInfoCollectorTests {
             "6.5.4",
             "unknown",
             "0",
-            DeviceCategory.DESKTOP
+            DeviceCategory.DESKTOP,
         )
 
         val result = webPlatformInfoCollector.collect()
@@ -100,7 +98,7 @@ class WebPlatformInfoCollectorTests {
             "0",
             "chrome",
             "9.8.7",
-            DeviceCategory.DESKTOP
+            DeviceCategory.DESKTOP,
         )
 
         val result = webPlatformInfoCollector.collect()
@@ -113,7 +111,7 @@ class WebPlatformInfoCollectorTests {
         val webPlatformInfoCollector =
             WebPlatformInfoCollector(
                 "testNavigatorData",
-                deviceCategoryProvider(DeviceCategory.MOBILE)
+                deviceCategoryProvider(DeviceCategory.MOBILE),
             )
 
         val result = webPlatformInfoCollector.collect()

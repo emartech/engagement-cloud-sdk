@@ -11,7 +11,7 @@ internal class PushTokenRegisterOnBootCompletedReceiver : BroadcastReceiver() {
         if (intent.action.equals(Intent.ACTION_BOOT_COMPLETED, true)) {
             Log.i(
                 "PushTokenRegisterOnBootCompletedReceiver",
-                "Boot completed, Engagement Cloud SDK has been started!"
+                "Boot completed, Engagement Cloud SDK has been started!",
             )
         }
     }

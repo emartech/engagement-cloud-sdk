@@ -15,82 +15,68 @@ import com.sap.ec.recommendation.models.requestRecommendation.RecommendationFilt
 import com.sap.ec.recommendation.models.requestRecommendation.RecommendationLogic
 import com.sap.ec.recommendation.models.requestRecommendation.RecommendationOptions
 
-internal class JsRecommendation(
-    private val recommendationApi: RecommendationApi
-) : JsRecommendationApi {
+internal class JsRecommendation(private val recommendationApi: RecommendationApi) : JsRecommendationApi {
     override suspend fun requestRecommendation(
         recommendationOptions: JsRecommendationOptions,
-        contextEvent: JsRecommendationEvent?
-    ): JsRecommendationResult {
-        return recommendationApi.requestRecommendation(
-            recommendationOptions = recommendationOptions.toRecommendationOptions(),
-            contextEvent = contextEvent?.let { parseRecommendationEvent(it) }
-        ).getOrThrow().toJsRecommendationResult()
+        contextEvent: JsRecommendationEvent?,
+    ): JsRecommendationResult = recommendationApi.requestRecommendation(
+        recommendationOptions = recommendationOptions.toRecommendationOptions(),
+        contextEvent = contextEvent?.let { parseRecommendationEvent(it) },
+    ).getOrThrow().toJsRecommendationResult()
+
+    private fun JsRecommendationOptions.toRecommendationOptions(): RecommendationOptions = RecommendationOptions(
+        logic = parseJsLogic(this.logic),
+        variants = this.variants?.toList(),
+        limit = this.limit ?: 5,
+        offset = this.offset ?: 0,
+        filters = parseJsFilters(this.filters),
+        availabilityZone = this.availabilityZone,
+        language = this.language,
+        displayCurrency = this.displayCurrency,
+    )
+
+    private fun parseJsLogic(jsLogic: String): RecommendationLogic = try {
+        when (JsRecommendationLogic.valueOf(jsLogic.uppercase())) {
+            JsRecommendationLogic.RELATED -> RecommendationLogic.Related
+            JsRecommendationLogic.ALSOBOUGHT -> RecommendationLogic.AlsoBought
+            JsRecommendationLogic.CART -> RecommendationLogic.Cart
+            JsRecommendationLogic.CATEGORY -> RecommendationLogic.Category
+            JsRecommendationLogic.POPULAR -> RecommendationLogic.Popular
+            JsRecommendationLogic.SEARCH -> RecommendationLogic.Search
+            JsRecommendationLogic.PERSONAL -> RecommendationLogic.Personal
+            JsRecommendationLogic.HOME -> RecommendationLogic.Home
+        }
+    } catch (_: Throwable) {
+        RecommendationLogic.Custom(jsLogic)
     }
 
-    private fun JsRecommendationOptions.toRecommendationOptions(): RecommendationOptions {
-        return RecommendationOptions(
-            logic = parseJsLogic(this.logic),
-            variants = this.variants?.toList(),
-            limit = this.limit ?: 5,
-            offset = this.offset ?: 0,
-            filters = parseJsFilters(this.filters),
-            availabilityZone = this.availabilityZone,
-            language = this.language,
-            displayCurrency = this.displayCurrency
+    private fun parseJsFilters(jsFilters: Array<JsRecommendationFilter>?): List<RecommendationFilter>? = jsFilters?.map { jsFilter ->
+        RecommendationFilter(
+            mapJsFilterType(jsFilter.type),
+            field = jsFilter.field,
+            comparison = mapJsComparisonType(jsFilter.comparison),
+            expectations = jsFilter.expectations.toList(),
         )
     }
 
-    private fun parseJsLogic(jsLogic: String): RecommendationLogic {
-        return try {
-            when (JsRecommendationLogic.valueOf(jsLogic.uppercase())) {
-                JsRecommendationLogic.RELATED -> RecommendationLogic.Related
-                JsRecommendationLogic.ALSOBOUGHT -> RecommendationLogic.AlsoBought
-                JsRecommendationLogic.CART -> RecommendationLogic.Cart
-                JsRecommendationLogic.CATEGORY -> RecommendationLogic.Category
-                JsRecommendationLogic.POPULAR -> RecommendationLogic.Popular
-                JsRecommendationLogic.SEARCH -> RecommendationLogic.Search
-                JsRecommendationLogic.PERSONAL -> RecommendationLogic.Personal
-                JsRecommendationLogic.HOME -> RecommendationLogic.Home
-            }
-        } catch (_: Throwable) {
-            RecommendationLogic.Custom(jsLogic)
+    private fun mapJsFilterType(jsFilterType: String): FilterType = try {
+        when (JsFilterType.valueOf(jsFilterType.uppercase())) {
+            JsFilterType.INCLUDE -> FilterType.INCLUDE
+            JsFilterType.EXCLUDE -> FilterType.EXCLUDE
         }
+    } catch (_: Throwable) {
+        throw IllegalArgumentException("Filter type cannot be mapped: $jsFilterType!")
     }
 
-    private fun parseJsFilters(jsFilters: Array<JsRecommendationFilter>?): List<RecommendationFilter>? {
-        return jsFilters?.map { jsFilter ->
-            RecommendationFilter(
-                mapJsFilterType(jsFilter.type),
-                field = jsFilter.field,
-                comparison = mapJsComparisonType(jsFilter.comparison),
-                expectations = jsFilter.expectations.toList()
-            )
+    private fun mapJsComparisonType(jsComparison: String): ComparisonType = try {
+        when (JsComparisonType.valueOf(jsComparison.uppercase())) {
+            JsComparisonType.IS -> ComparisonType.IS
+            JsComparisonType.IN -> ComparisonType.IN
+            JsComparisonType.HAS -> ComparisonType.HAS
+            JsComparisonType.OVERLAPS -> ComparisonType.OVERLAPS
         }
-    }
-
-    private fun mapJsFilterType(jsFilterType: String): FilterType {
-        return try {
-            when (JsFilterType.valueOf(jsFilterType.uppercase())) {
-                JsFilterType.INCLUDE -> FilterType.INCLUDE
-                JsFilterType.EXCLUDE -> FilterType.EXCLUDE
-            }
-        } catch (_: Throwable) {
-            throw IllegalArgumentException("Filter type cannot be mapped: $jsFilterType!")
-        }
-    }
-
-    private fun mapJsComparisonType(jsComparison: String): ComparisonType {
-        return try {
-            when (JsComparisonType.valueOf(jsComparison.uppercase())) {
-                JsComparisonType.IS -> ComparisonType.IS
-                JsComparisonType.IN -> ComparisonType.IN
-                JsComparisonType.HAS -> ComparisonType.HAS
-                JsComparisonType.OVERLAPS -> ComparisonType.OVERLAPS
-            }
-        } catch (_: Throwable) {
-            throw IllegalArgumentException("Comparison type cannot be mapped: $jsComparison!")
-        }
+    } catch (_: Throwable) {
+        throw IllegalArgumentException("Comparison type cannot be mapped: $jsComparison!")
     }
 }
 

@@ -16,15 +16,16 @@ internal class IosLoggingPush(
     private val logger: Logger,
     private val dispatcher: CoroutineDispatcher,
     storage: StringStorageApi,
-    private val iosPushInternal: IosPushInstance
-) : LoggingPush(storage, logger), IosPushInstance {
+    private val iosPushInternal: IosPushInstance,
+) : LoggingPush(storage, logger),
+    IosPushInstance {
 
     override val registeredNotificationCenterDelegates: List<NotificationCenterDelegateRegistration>
         get() = iosPushInternal.registeredNotificationCenterDelegates
 
     override fun registerNotificationCenterDelegate(
         delegate: UNUserNotificationCenterDelegateProtocol,
-        options: NotificationCenterDelegateRegistrationOptions
+        options: NotificationCenterDelegateRegistrationOptions,
     ) {
         CoroutineScope(dispatcher).launch {
             logger.trace("registerNotificationCenterDelegate was called")

@@ -52,7 +52,7 @@ mavenPublishing {
             javadocJar = JavadocJar.None(),
             sourcesJar = SourcesJar.Sources(),
             variant = "release",
-        )
+        ),
     )
     if (project.findProperty("PROMOTE_TO_MAVEN_CENTRAL") == "true") {
         publishToMavenCentral()

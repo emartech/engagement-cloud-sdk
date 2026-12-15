@@ -20,5 +20,4 @@ interface RequestContextApi {
     var linkedContactHash: String?
 
     fun clearTokens()
-
 }

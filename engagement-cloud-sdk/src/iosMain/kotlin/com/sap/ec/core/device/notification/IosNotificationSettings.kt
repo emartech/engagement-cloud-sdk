@@ -21,5 +21,5 @@ data class IosNotificationSettings(
     val providesAppNotificationSettings: Boolean = false,
     // Last 2 property is only available from iOS 15.0
     val scheduledDeliverySetting: IosNotificationSetting,
-    val timeSensitiveSetting: IosNotificationSetting
+    val timeSensitiveSetting: IosNotificationSetting,
 )

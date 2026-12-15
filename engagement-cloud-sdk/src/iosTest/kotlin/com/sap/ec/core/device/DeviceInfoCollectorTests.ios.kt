@@ -65,7 +65,7 @@ class DeviceInfoCollectorTests {
         everySuspend {
             mockWrapperStorage.get(
                 StorageConstants.WRAPPER_INFO_KEY,
-                WrapperInfo.serializer()
+                WrapperInfo.serializer(),
             )
         } returns null
         mockTimezoneProvider = mock()
@@ -94,7 +94,7 @@ class DeviceInfoCollectorTests {
             json,
             mockStringStorage,
             mockSdkContext,
-            mockPlatformCategoryProvider
+            mockPlatformCategoryProvider,
         )
     }
 
@@ -112,7 +112,7 @@ class DeviceInfoCollectorTests {
             BuildConfig.VERSION_NAME,
             LANGUAGE,
             TIMEZONE,
-            CLIENT_ID
+            CLIENT_ID,
         )
         val expected = json.encodeToString(deviceInfo)
 
@@ -140,7 +140,7 @@ class DeviceInfoCollectorTests {
             BuildConfig.VERSION_NAME,
             "hu-HU",
             TIMEZONE,
-            CLIENT_ID
+            CLIENT_ID,
         )
         val expected = json.encodeToString(deviceInfo)
 
@@ -163,7 +163,7 @@ class DeviceInfoCollectorTests {
             applicationCode = "testAppCode",
             language = LANGUAGE,
             timezone = TIMEZONE,
-            clientId = CLIENT_ID
+            clientId = CLIENT_ID,
         )
 
         val result = deviceInfoCollector.collectAsDeviceInfoForLogs()
@@ -172,26 +172,25 @@ class DeviceInfoCollectorTests {
     }
 
     @Test
-    fun getNotificationSettings_shouldReturn_enabledTrue_whenAuthorizationStatusIsAuthorized() =
-        runTest {
-            forAll(
-                row(IosAuthorizationStatus.Authorized, true),
-                row(IosAuthorizationStatus.NotDetermined, false),
-                row(IosAuthorizationStatus.Ephemeral, false),
-                row(IosAuthorizationStatus.Provisional, false),
-                row(IosAuthorizationStatus.Denied, false),
-            ) { authorizationStatus, expectedAreNotificationsEnabled ->
-                val testIosNotificationSettings =
-                    getTestIosNotificationSettings().copy(authorizationStatus = authorizationStatus)
-                everySuspend {
-                    mockIosNotificationSettingsCollector.collect()
-                } returns testIosNotificationSettings
+    fun getNotificationSettings_shouldReturn_enabledTrue_whenAuthorizationStatusIsAuthorized() = runTest {
+        forAll(
+            row(IosAuthorizationStatus.Authorized, true),
+            row(IosAuthorizationStatus.NotDetermined, false),
+            row(IosAuthorizationStatus.Ephemeral, false),
+            row(IosAuthorizationStatus.Provisional, false),
+            row(IosAuthorizationStatus.Denied, false),
+        ) { authorizationStatus, expectedAreNotificationsEnabled ->
+            val testIosNotificationSettings =
+                getTestIosNotificationSettings().copy(authorizationStatus = authorizationStatus)
+            everySuspend {
+                mockIosNotificationSettingsCollector.collect()
+            } returns testIosNotificationSettings
 
-                val result = deviceInfoCollector.getNotificationSettings()
+            val result = deviceInfoCollector.getNotificationSettings()
 
-                result shouldBe NotificationSettings(expectedAreNotificationsEnabled)
-            }
+            result shouldBe NotificationSettings(expectedAreNotificationsEnabled)
         }
+    }
 
     @Test
     fun getPlatformCategory_shouldReturn_mobilePlatformCategory() {
@@ -211,6 +210,6 @@ class DeviceInfoCollectorTests {
         criticalAlertSetting = IosNotificationSetting.Disabled,
         providesAppNotificationSettings = false,
         scheduledDeliverySetting = IosNotificationSetting.Disabled,
-        timeSensitiveSetting = IosNotificationSetting.Disabled
+        timeSensitiveSetting = IosNotificationSetting.Disabled,
     )
 }

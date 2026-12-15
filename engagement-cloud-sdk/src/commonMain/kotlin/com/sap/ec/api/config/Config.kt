@@ -14,30 +14,33 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 
-internal interface ConfigInstance : ConfigInternalApi, Activatable
+internal interface ConfigInstance :
+    ConfigInternalApi,
+    Activatable
 
 internal class Config<Logging : ConfigInstance, Gatherer : ConfigInstance, Internal : ConfigInstance>(
     loggingApi: Logging,
     gathererApi: Gatherer,
     internalApi: Internal,
     sdkContext: SdkContextApi,
-    private val deviceInfoCollector: DeviceInfoCollectorApi
+    private val deviceInfoCollector: DeviceInfoCollectorApi,
 ) : GenericApi<Logging, Gatherer, Internal>(
-    loggingApi,
-    gathererApi,
-    internalApi,
-    sdkContext
-), ConfigApi {
+        loggingApi,
+        gathererApi,
+        internalApi,
+        sdkContext,
+    ),
+    ConfigApi {
 
-    override suspend fun getApplicationCode(): String? {
-        return when (sdkContext.currentSdkState.value) {
-            SdkState.OnHold -> {
-                sdkContext.currentSdkState.first { it == SdkState.Active || it == SdkState.Initialized }
-                sdkContext.getSdkConfig()?.applicationCode
-            }
-            SdkState.UnInitialized, SdkState.Initialized -> null
-            SdkState.Active -> sdkContext.getSdkConfig()?.applicationCode
+    override suspend fun getApplicationCode(): String? = when (sdkContext.currentSdkState.value) {
+        SdkState.OnHold -> {
+            sdkContext.currentSdkState.first { it == SdkState.Active || it == SdkState.Initialized }
+            sdkContext.getSdkConfig()?.applicationCode
         }
+
+        SdkState.UnInitialized, SdkState.Initialized -> null
+
+        SdkState.Active -> sdkContext.getSdkConfig()?.applicationCode
     }
 
     override suspend fun getClientId(): String = deviceInfoCollector.getClientId()
@@ -50,25 +53,28 @@ internal class Config<Logging : ConfigInstance, Gatherer : ConfigInstance, Inter
 
     override suspend fun getCurrentSdkState(): SdkState = sdkContext.currentSdkState.value
 
-    override suspend fun changeApplicationCode(applicationCode: String): Result<Unit> =
-        runCatchingWithoutCancellation {
-            withContext(sdkContext.sdkDispatcher) {
-                withLogContext(buildJsonObject {
+    override suspend fun changeApplicationCode(applicationCode: String): Result<Unit> = runCatchingWithoutCancellation {
+        withContext(sdkContext.sdkDispatcher) {
+            withLogContext(
+                buildJsonObject {
                     put(
                         "applicationCode",
-                        JsonPrimitive(applicationCode)
+                        JsonPrimitive(applicationCode),
                     )
-                }) {
-                    activeInstance<ConfigInternalApi>().changeApplicationCode(applicationCode)
-                }
+                },
+            ) {
+                activeInstance<ConfigInternalApi>().changeApplicationCode(applicationCode)
             }
         }
+    }
 
     override suspend fun setLanguage(language: String): Result<Unit> = runCatchingWithoutCancellation {
         withContext(sdkContext.sdkDispatcher) {
-            withLogContext(buildJsonObject {
-                put("language", JsonPrimitive(language))
-            }) {
+            withLogContext(
+                buildJsonObject {
+                    put("language", JsonPrimitive(language))
+                },
+            ) {
                 activeInstance<ConfigInternalApi>().setLanguage(language)
             }
         }
@@ -82,11 +88,7 @@ internal class Config<Logging : ConfigInstance, Gatherer : ConfigInstance, Inter
         }
     }
 
-    override suspend fun getNotificationSettings(): NotificationSettings {
-        return deviceInfoCollector.getNotificationSettings()
-    }
+    override suspend fun getNotificationSettings(): NotificationSettings = deviceInfoCollector.getNotificationSettings()
 
-    private suspend fun getDeviceInfo(): DeviceInfo {
-        return deviceInfoCollector.collectAsDeviceInfo()
-    }
+    private suspend fun getDeviceInfo(): DeviceInfo = deviceInfoCollector.collectAsDeviceInfo()
 }

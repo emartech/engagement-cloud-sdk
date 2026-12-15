@@ -54,8 +54,8 @@ class MessagesResponseSerializerTests {
             meta = Meta(
                 categories = listOf(
                     MessageCategory("1", "Category 1"),
-                    MessageCategory("2", "Category 2")
-                )
+                    MessageCategory("2", "Category 2"),
+                ),
             ),
             messages = listOf(
                 EmbeddedMessage(
@@ -70,9 +70,9 @@ class MessagesResponseSerializerTests {
                     receivedAt = 1678886400000L,
                     expiresAt = null,
                     properties = emptyMap(),
-                    trackingInfo = "tracking-info"
-                )
-            )
+                    trackingInfo = "tracking-info",
+                ),
+            ),
         )
 
         val actualResponse = json.decodeFromString<MessagesResponse>(rawJson)
@@ -88,8 +88,8 @@ class MessagesResponseSerializerTests {
             meta = Meta(
                 categories = listOf(
                     MessageCategory("1", "Category 1"),
-                    MessageCategory("2", "Category 2")
-                )
+                    MessageCategory("2", "Category 2"),
+                ),
             ),
             messages = listOf(
                 EmbeddedMessage(
@@ -104,9 +104,9 @@ class MessagesResponseSerializerTests {
                     receivedAt = 1678886400000L,
                     expiresAt = null,
                     properties = emptyMap(),
-                    trackingInfo = "tracking-info"
-                )
-            )
+                    trackingInfo = "tracking-info",
+                ),
+            ),
         )
 
         val rawJson = json.encodeToString(MessagesResponse.serializer(), messagesResponse)

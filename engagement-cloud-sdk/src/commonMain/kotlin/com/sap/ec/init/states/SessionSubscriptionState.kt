@@ -8,7 +8,7 @@ import com.sap.ec.watchdog.lifecycle.LifecycleWatchDog
 internal class SessionSubscriptionState(
     private val ecSdkSession: SessionApi,
     private val lifecycleWatchDog: LifecycleWatchDog,
-    private val sdkLogger: Logger
+    private val sdkLogger: Logger,
 
 ) : State {
     override val name: String = "sessionSubscriptionState"

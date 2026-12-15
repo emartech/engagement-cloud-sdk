@@ -3,8 +3,8 @@ package com.sap.ec
 import com.sap.ec.core.log.ConsoleLogger
 import com.sap.ec.core.log.LogLevel
 import com.sap.ec.core.mapper.Mapper
-import com.sap.ec.mobileengage.push.presentation.PushMessagePresenter
 import com.sap.ec.mobileengage.push.model.JsPushMessage
+import com.sap.ec.mobileengage.push.presentation.PushMessagePresenter
 import kotlinx.serialization.StringFormat
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.JsonObject
@@ -21,7 +21,7 @@ class EngagementCloudServiceWorker(
     private val pushMessageWebV2Mapper: Mapper<String, JsPushMessage>,
     private val onBadgeCountUpdateReceivedBroadcastChannel: BroadcastChannel,
     private val json: StringFormat,
-    private val logger: ConsoleLogger
+    private val logger: ConsoleLogger,
 ) {
 
     suspend fun onPush(event: String): JsPushMessage? {
@@ -42,7 +42,7 @@ class EngagementCloudServiceWorker(
                 LogLevel.Error,
                 "Error processing push message",
                 exception,
-                JsonObject(emptyMap())
+                JsonObject(emptyMap()),
             )
             throw exception
         }

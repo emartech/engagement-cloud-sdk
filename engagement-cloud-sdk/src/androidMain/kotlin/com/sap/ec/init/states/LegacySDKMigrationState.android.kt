@@ -103,6 +103,5 @@ internal actual class LegacySDKMigrationState(
             currentCoroutineContext().ensureActive()
             sdkLogger.error("Migrating legacy $key failed.", exception)
         }
-
     }
 }

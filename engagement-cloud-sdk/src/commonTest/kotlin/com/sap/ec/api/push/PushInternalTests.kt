@@ -53,7 +53,7 @@ class PushInternalTests {
         val clearPushToken = PushCall.ClearPushToken(APPLICATION_CODE)
         val expectedCalls = mutableListOf(
             registerPushToken,
-            clearPushToken
+            clearPushToken,
         )
     }
 
@@ -75,7 +75,7 @@ class PushInternalTests {
         mockStorage = mock(MockMode.autofill)
         mockSdkContext = mock()
         everySuspend { mockSdkContext.getSdkConfig() } returns TestEngagementCloudSDKConfig(
-            APPLICATION_CODE
+            APPLICATION_CODE,
         )
         eventSlot = slot()
         mockSdkEventDistributor = mock(MockMode.autofill)
@@ -100,7 +100,7 @@ class PushInternalTests {
         everySuspend {
             mockStringStorage.put(
                 LAST_SENT_PUSH_TOKEN_STORAGE_KEY,
-                PUSH_TOKEN
+                PUSH_TOKEN,
             )
         } returns Unit
 
@@ -110,116 +110,113 @@ class PushInternalTests {
     }
 
     @Test
-    fun testRegisterPushToken_shouldRegisterPushToken_whenStoredPushTokenIsDifferent_andStoreToken_onNetworkSuccess() =
-        runTest {
-            val successResponse: SdkEvent.Internal.Sdk.Answer.Response<Response> =
-                SdkEvent.Internal.Sdk.Answer.Response(
-                    "any",
-                    Result.success(
-                        value = Response(
-                            originalRequest = UrlRequest(
-                                url = Url("sap.com"),
-                                method = HttpMethod.Get
-                            ),
-                            status = HttpStatusCode.OK,
-                            headers = Headers.Empty,
-                            bodyAsText = ""
-                        )
-                    )
-                )
-            val mockSdkEventWaiter: SdkEventWaiterApi = mock()
-            everySuspend { mockSdkEventWaiter.await<Response>() } returns successResponse
-            everySuspend { mockSdkEventDistributor.registerEvent(capture(eventSlot)) } returns mockSdkEventWaiter
-            everySuspend { mockStringStorage.get(LAST_SENT_PUSH_TOKEN_STORAGE_KEY) } returns "Different Push Token"
-            everySuspend { mockStringStorage.put(PUSH_TOKEN_STORAGE_KEY, PUSH_TOKEN) } returns Unit
-            everySuspend {
-                mockStringStorage.put(
-                    LAST_SENT_PUSH_TOKEN_STORAGE_KEY,
-                    PUSH_TOKEN
-                )
-            } returns Unit
+    fun testRegisterPushToken_shouldRegisterPushToken_whenStoredPushTokenIsDifferent_andStoreToken_onNetworkSuccess() = runTest {
+        val successResponse: SdkEvent.Internal.Sdk.Answer.Response<Response> =
+            SdkEvent.Internal.Sdk.Answer.Response(
+                "any",
+                Result.success(
+                    value = Response(
+                        originalRequest = UrlRequest(
+                            url = Url("sap.com"),
+                            method = HttpMethod.Get,
+                        ),
+                        status = HttpStatusCode.OK,
+                        headers = Headers.Empty,
+                        bodyAsText = "",
+                    ),
+                ),
+            )
+        val mockSdkEventWaiter: SdkEventWaiterApi = mock()
+        everySuspend { mockSdkEventWaiter.await<Response>() } returns successResponse
+        everySuspend { mockSdkEventDistributor.registerEvent(capture(eventSlot)) } returns mockSdkEventWaiter
+        everySuspend { mockStringStorage.get(LAST_SENT_PUSH_TOKEN_STORAGE_KEY) } returns "Different Push Token"
+        everySuspend { mockStringStorage.put(PUSH_TOKEN_STORAGE_KEY, PUSH_TOKEN) } returns Unit
+        everySuspend {
+            mockStringStorage.put(
+                LAST_SENT_PUSH_TOKEN_STORAGE_KEY,
+                PUSH_TOKEN,
+            )
+        } returns Unit
 
-            pushInternal.registerPushToken(PUSH_TOKEN)
+        pushInternal.registerPushToken(PUSH_TOKEN)
 
-            verifySuspend(VerifyMode.order) {
-                mockStringStorage.put(PUSH_TOKEN_STORAGE_KEY, PUSH_TOKEN)
-                mockStringStorage.put(LAST_SENT_PUSH_TOKEN_STORAGE_KEY, PUSH_TOKEN)
-            }
-            val emitted = eventSlot.get()
-            (emitted is SdkEvent.Internal.Sdk.RegisterPushToken) shouldBe true
-            (emitted as SdkEvent.Internal.Sdk.RegisterPushToken).pushToken shouldBe PUSH_TOKEN
+        verifySuspend(VerifyMode.order) {
+            mockStringStorage.put(PUSH_TOKEN_STORAGE_KEY, PUSH_TOKEN)
+            mockStringStorage.put(LAST_SENT_PUSH_TOKEN_STORAGE_KEY, PUSH_TOKEN)
         }
+        val emitted = eventSlot.get()
+        (emitted is SdkEvent.Internal.Sdk.RegisterPushToken) shouldBe true
+        (emitted as SdkEvent.Internal.Sdk.RegisterPushToken).pushToken shouldBe PUSH_TOKEN
+    }
 
     @Test
-    fun testRegisterPushToken_shouldRegisterPushToken_whenPushTokenWasNotStoredPreviously_andStoreToken_onNetworkSuccess() =
-        runTest {
-            val successResponse: SdkEvent.Internal.Sdk.Answer.Response<Response> =
-                SdkEvent.Internal.Sdk.Answer.Response(
-                    "any",
-                    Result.success(
-                        value = Response(
-                            originalRequest = UrlRequest(
-                                url = Url("sap.com"),
-                                method = HttpMethod.Get
-                            ),
-                            status = HttpStatusCode.OK,
-                            headers = Headers.Empty,
-                            bodyAsText = ""
-                        )
-                    )
-                )
-            val mockSdkEventWaiter: SdkEventWaiterApi = mock()
-            everySuspend { mockSdkEventWaiter.await<Response>() } returns successResponse
-            everySuspend { mockSdkEventDistributor.registerEvent(capture(eventSlot)) } returns mockSdkEventWaiter
-            everySuspend { mockStringStorage.get(LAST_SENT_PUSH_TOKEN_STORAGE_KEY) } returns null
-            everySuspend { mockStringStorage.put(PUSH_TOKEN_STORAGE_KEY, PUSH_TOKEN) } returns Unit
-            everySuspend {
-                mockStringStorage.put(
-                    LAST_SENT_PUSH_TOKEN_STORAGE_KEY,
-                    PUSH_TOKEN
-                )
-            } returns Unit
+    fun testRegisterPushToken_shouldRegisterPushToken_whenPushTokenWasNotStoredPreviously_andStoreToken_onNetworkSuccess() = runTest {
+        val successResponse: SdkEvent.Internal.Sdk.Answer.Response<Response> =
+            SdkEvent.Internal.Sdk.Answer.Response(
+                "any",
+                Result.success(
+                    value = Response(
+                        originalRequest = UrlRequest(
+                            url = Url("sap.com"),
+                            method = HttpMethod.Get,
+                        ),
+                        status = HttpStatusCode.OK,
+                        headers = Headers.Empty,
+                        bodyAsText = "",
+                    ),
+                ),
+            )
+        val mockSdkEventWaiter: SdkEventWaiterApi = mock()
+        everySuspend { mockSdkEventWaiter.await<Response>() } returns successResponse
+        everySuspend { mockSdkEventDistributor.registerEvent(capture(eventSlot)) } returns mockSdkEventWaiter
+        everySuspend { mockStringStorage.get(LAST_SENT_PUSH_TOKEN_STORAGE_KEY) } returns null
+        everySuspend { mockStringStorage.put(PUSH_TOKEN_STORAGE_KEY, PUSH_TOKEN) } returns Unit
+        everySuspend {
+            mockStringStorage.put(
+                LAST_SENT_PUSH_TOKEN_STORAGE_KEY,
+                PUSH_TOKEN,
+            )
+        } returns Unit
 
-            pushInternal.registerPushToken(PUSH_TOKEN)
+        pushInternal.registerPushToken(PUSH_TOKEN)
 
-            verifySuspend(VerifyMode.order) {
-                mockStringStorage.put(PUSH_TOKEN_STORAGE_KEY, PUSH_TOKEN)
-                mockStringStorage.put(LAST_SENT_PUSH_TOKEN_STORAGE_KEY, PUSH_TOKEN)
-            }
-            val emitted = eventSlot.get()
-            (emitted is SdkEvent.Internal.Sdk.RegisterPushToken) shouldBe true
-            (emitted as SdkEvent.Internal.Sdk.RegisterPushToken).pushToken shouldBe PUSH_TOKEN
+        verifySuspend(VerifyMode.order) {
+            mockStringStorage.put(PUSH_TOKEN_STORAGE_KEY, PUSH_TOKEN)
+            mockStringStorage.put(LAST_SENT_PUSH_TOKEN_STORAGE_KEY, PUSH_TOKEN)
         }
+        val emitted = eventSlot.get()
+        (emitted is SdkEvent.Internal.Sdk.RegisterPushToken) shouldBe true
+        (emitted as SdkEvent.Internal.Sdk.RegisterPushToken).pushToken shouldBe PUSH_TOKEN
+    }
 
     @Test
-    fun testRegisterPushToken_shouldRegisterPushToken_whenStoredPushTokenIsDifferent_andShouldNotStoreToken_onNetworkFailure() =
-        runTest {
-            val failureResponse: SdkEvent.Internal.Sdk.Answer.Response<Response> =
-                SdkEvent.Internal.Sdk.Answer.Response(
-                    "any",
-                    Result.failure(
-                        exception = RuntimeException("Any push token registration error")
-                    )
-                )
-            val mockSdkEventWaiter: SdkEventWaiterApi = mock()
-            everySuspend { mockSdkEventWaiter.await<Response>() } returns failureResponse
-            everySuspend { mockSdkEventDistributor.registerEvent(capture(eventSlot)) } returns mockSdkEventWaiter
-            everySuspend { mockStringStorage.get(LAST_SENT_PUSH_TOKEN_STORAGE_KEY) } returns null
-            everySuspend { mockStringStorage.put(PUSH_TOKEN_STORAGE_KEY, PUSH_TOKEN) } returns Unit
+    fun testRegisterPushToken_shouldRegisterPushToken_whenStoredPushTokenIsDifferent_andShouldNotStoreToken_onNetworkFailure() = runTest {
+        val failureResponse: SdkEvent.Internal.Sdk.Answer.Response<Response> =
+            SdkEvent.Internal.Sdk.Answer.Response(
+                "any",
+                Result.failure(
+                    exception = RuntimeException("Any push token registration error"),
+                ),
+            )
+        val mockSdkEventWaiter: SdkEventWaiterApi = mock()
+        everySuspend { mockSdkEventWaiter.await<Response>() } returns failureResponse
+        everySuspend { mockSdkEventDistributor.registerEvent(capture(eventSlot)) } returns mockSdkEventWaiter
+        everySuspend { mockStringStorage.get(LAST_SENT_PUSH_TOKEN_STORAGE_KEY) } returns null
+        everySuspend { mockStringStorage.put(PUSH_TOKEN_STORAGE_KEY, PUSH_TOKEN) } returns Unit
 
-            pushInternal.registerPushToken(PUSH_TOKEN)
+        pushInternal.registerPushToken(PUSH_TOKEN)
 
-            verifySuspend { mockStringStorage.put(PUSH_TOKEN_STORAGE_KEY, PUSH_TOKEN) }
-            verifySuspend(VerifyMode.exactly(0)) {
-                mockStringStorage.put(
-                    LAST_SENT_PUSH_TOKEN_STORAGE_KEY,
-                    PUSH_TOKEN
-                )
-            }
-            val emitted = eventSlot.get()
-            (emitted is SdkEvent.Internal.Sdk.RegisterPushToken) shouldBe true
-            (emitted as SdkEvent.Internal.Sdk.RegisterPushToken).pushToken shouldBe PUSH_TOKEN
+        verifySuspend { mockStringStorage.put(PUSH_TOKEN_STORAGE_KEY, PUSH_TOKEN) }
+        verifySuspend(VerifyMode.exactly(0)) {
+            mockStringStorage.put(
+                LAST_SENT_PUSH_TOKEN_STORAGE_KEY,
+                PUSH_TOKEN,
+            )
         }
+        val emitted = eventSlot.get()
+        (emitted is SdkEvent.Internal.Sdk.RegisterPushToken) shouldBe true
+        (emitted as SdkEvent.Internal.Sdk.RegisterPushToken).pushToken shouldBe PUSH_TOKEN
+    }
 
     @Test
     fun testRegisterPushToken_shouldNotRegisterPushToken_whenStoredTokenIsTheSame() = runTest {
@@ -235,28 +232,27 @@ class PushInternalTests {
         verifySuspend(VerifyMode.exactly(0)) {
             mockStringStorage.put(
                 LAST_SENT_PUSH_TOKEN_STORAGE_KEY,
-                PUSH_TOKEN
+                PUSH_TOKEN,
             )
         }
     }
 
     @Test
-    fun testClearPushToken_shouldRegisterEventOnSdkDistributor_andClear_lastSentPushToken_fromStorage() =
-        runTest {
-            everySuspend {
-                mockOperationalEventDistributor.registerEvent(capture(eventSlot))
-            } returns mockEventWaiter
-            everySuspend {
-                mockStringStorage.put(LAST_SENT_PUSH_TOKEN_STORAGE_KEY, null)
-            } returns Unit
+    fun testClearPushToken_shouldRegisterEventOnSdkDistributor_andClear_lastSentPushToken_fromStorage() = runTest {
+        everySuspend {
+            mockOperationalEventDistributor.registerEvent(capture(eventSlot))
+        } returns mockEventWaiter
+        everySuspend {
+            mockStringStorage.put(LAST_SENT_PUSH_TOKEN_STORAGE_KEY, null)
+        } returns Unit
 
-            pushInternal.clearPushToken()
+        pushInternal.clearPushToken()
 
-            verifySuspend { mockStringStorage.put(LAST_SENT_PUSH_TOKEN_STORAGE_KEY, null) }
-            val emitted = eventSlot.get()
-            (emitted is SdkEvent.Internal.Sdk.ClearPushToken) shouldBe true
-            (emitted as SdkEvent.Internal.Sdk.ClearPushToken).applicationCode shouldBe APPLICATION_CODE
-        }
+        verifySuspend { mockStringStorage.put(LAST_SENT_PUSH_TOKEN_STORAGE_KEY, null) }
+        val emitted = eventSlot.get()
+        (emitted is SdkEvent.Internal.Sdk.ClearPushToken) shouldBe true
+        (emitted as SdkEvent.Internal.Sdk.ClearPushToken).applicationCode shouldBe APPLICATION_CODE
+    }
 
     @Test
     fun testActivate_should_sendCalls_toPushClient() = runTest {
@@ -290,14 +286,12 @@ class PushInternalTests {
             mockSdkEventDistributor,
             mockOperationalEventDistributor,
             mockSdkContext,
-            mockLogger
+            mockLogger,
         )
 
-    private fun createSafeStore(storage: StorageApi = mockStorage): ThreadSafePersistentStoreApi<PushCall> {
-        return ThreadSafePersistentStore(
-            STORE_ID,
-            storage,
-            PushCall.serializer()
-        )
-    }
+    private fun createSafeStore(storage: StorageApi = mockStorage): ThreadSafePersistentStoreApi<PushCall> = ThreadSafePersistentStore(
+        STORE_ID,
+        storage,
+        PushCall.serializer(),
+    )
 }

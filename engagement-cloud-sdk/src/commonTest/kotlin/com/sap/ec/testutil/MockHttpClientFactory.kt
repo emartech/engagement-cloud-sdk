@@ -10,16 +10,12 @@ import io.ktor.utils.io.ByteReadChannel
 
 class MockHttpClientFactory {
     companion object {
-        fun create(
-            responseStatus: HttpStatusCode = HttpStatusCode.OK,
-            headers: Headers = Headers.Empty,
-            body: String,
-        ): HttpClient {
+        fun create(responseStatus: HttpStatusCode = HttpStatusCode.OK, headers: Headers = Headers.Empty, body: String): HttpClient {
             val mockHttpEngine = MockEngine {
                 respond(
                     ByteReadChannel(body),
                     status = responseStatus,
-                    headers = headers
+                    headers = headers,
                 )
             }
 

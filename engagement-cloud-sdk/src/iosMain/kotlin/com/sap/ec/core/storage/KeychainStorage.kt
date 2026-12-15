@@ -38,19 +38,19 @@ internal class KeychainStorage : KeychainStorageApi {
     override fun readData(key: String): NSData? {
         return memScoped {
             val keyCFString = CFStringCreateWithCString(null, key, kCFStringEncodingUTF8)
-            
+
             val keys = allocArrayOf(
                 kSecClass,
                 kSecAttrAccount,
                 kSecReturnData,
-                kSecMatchLimit
+                kSecMatchLimit,
             )
 
             val values = allocArrayOf(
                 kSecClassGenericPassword,
                 keyCFString,
                 kCFBooleanTrue,
-                kSecMatchLimitOne
+                kSecMatchLimitOne,
             )
 
             val query = CFDictionaryCreate(
@@ -58,13 +58,13 @@ internal class KeychainStorage : KeychainStorageApi {
                 keys.reinterpret(),
                 values.reinterpret(),
                 4,
-                null, 
-                null
+                null,
+                null,
             )
 
             val resultPtr = alloc<CFTypeRefVar>()
             val status = SecItemCopyMatching(query, resultPtr.ptr)
-            
+
             CFRelease(query)
             CFRelease(keyCFString)
 
@@ -77,5 +77,4 @@ internal class KeychainStorage : KeychainStorageApi {
             null
         }
     }
-
 }

@@ -6,12 +6,11 @@ import kotlin.time.Instant
 
 data class ItemViewEvent(val itemId: String) : TrackedRecommendationEvent {
     @OptIn(ExperimentalTime::class)
-    override fun toSdkEvent(uuid: String, timestamp: Instant): Result<SdkEvent.External.RecommendationTrackEvent> =
-        Result.success(
-            SdkEvent.External.RecommendationTrackEvent.ItemView(
-                itemId = itemId,
-                id = uuid,
-                timestamp = timestamp
-            )
-        )
+    override fun toSdkEvent(uuid: String, timestamp: Instant): Result<SdkEvent.External.RecommendationTrackEvent> = Result.success(
+        SdkEvent.External.RecommendationTrackEvent.ItemView(
+            itemId = itemId,
+            id = uuid,
+            timestamp = timestamp,
+        ),
+    )
 }

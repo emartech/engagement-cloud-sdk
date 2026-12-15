@@ -10,7 +10,9 @@ import com.sap.ec.api.recommendation.model.JsRecommendationOptionsConfigApi
 class JsRecommendationOptionsBuilder {
 
     fun withLogicRelated(): JsRecommendationOptionsConfigApi = JsRecommendationOptionsConfigBuilder(JsRecommendationLogic.RELATED.name)
-    fun withLogicAlsoBought(): JsRecommendationOptionsConfigApi = JsRecommendationOptionsConfigBuilder(JsRecommendationLogic.ALSOBOUGHT.name)
+    fun withLogicAlsoBought(): JsRecommendationOptionsConfigApi = JsRecommendationOptionsConfigBuilder(
+        JsRecommendationLogic.ALSOBOUGHT.name,
+    )
     fun withLogicCart(): JsRecommendationOptionsConfigApi = JsRecommendationOptionsConfigBuilder(JsRecommendationLogic.CART.name)
     fun withLogicCategory(): JsRecommendationOptionsConfigApi = JsRecommendationOptionsConfigBuilder(JsRecommendationLogic.CATEGORY.name)
     fun withLogicPopular(): JsRecommendationOptionsConfigApi = JsRecommendationOptionsConfigBuilder(JsRecommendationLogic.POPULAR.name)

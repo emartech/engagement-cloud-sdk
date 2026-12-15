@@ -39,41 +39,39 @@ class FetchEmbeddedMessagingMetaStateTests {
         state = FetchEmbeddedMessagingMetaState(
             sdkEventDistributor = mockSdkEventDistributor,
             sdkContext = mockSdkContext,
-            sdkLogger = mockSdkLogger
+            sdkLogger = mockSdkLogger,
         )
     }
 
     @Test
-    fun testActive_shouldRegisterFetchMetaEvent_andReturnSuccess_whenEmbeddedMessagingIsEnabled() =
-        runTest {
-            every { mockSdkContext.features } returns mutableSetOf(Features.EmbeddedMessaging)
-            everySuspend {
-                mockSdkEventDistributor.registerEvent(any<SdkEvent.Internal.EmbeddedMessaging.FetchMeta>())
-            } returns mockSdkEventWaiter
-            everySuspend { mockSdkEventWaiter.await<Response>(10.seconds) } returns
-                SdkEvent.Internal.Sdk.Answer.Response("0", Result.failure(Exception()))
+    fun testActive_shouldRegisterFetchMetaEvent_andReturnSuccess_whenEmbeddedMessagingIsEnabled() = runTest {
+        every { mockSdkContext.features } returns mutableSetOf(Features.EmbeddedMessaging)
+        everySuspend {
+            mockSdkEventDistributor.registerEvent(any<SdkEvent.Internal.EmbeddedMessaging.FetchMeta>())
+        } returns mockSdkEventWaiter
+        everySuspend { mockSdkEventWaiter.await<Response>(10.seconds) } returns
+            SdkEvent.Internal.Sdk.Answer.Response("0", Result.failure(Exception()))
 
-            val result = state.active()
+        val result = state.active()
 
-            result shouldBe Result.success(Unit)
-            verifySuspend {
-                mockSdkEventDistributor.registerEvent(any<SdkEvent.Internal.EmbeddedMessaging.FetchMeta>())
-            }
-            verifySuspend {
-                mockSdkEventWaiter.await<Response>(10.seconds)
-            }
+        result shouldBe Result.success(Unit)
+        verifySuspend {
+            mockSdkEventDistributor.registerEvent(any<SdkEvent.Internal.EmbeddedMessaging.FetchMeta>())
         }
+        verifySuspend {
+            mockSdkEventWaiter.await<Response>(10.seconds)
+        }
+    }
 
     @Test
-    fun testActive_shouldNotRegisterFetchMetaEvent_andReturnSuccess_whenEmbeddedMessagingIsDisabled() =
-        runTest {
-            every { mockSdkContext.features } returns mutableSetOf()
+    fun testActive_shouldNotRegisterFetchMetaEvent_andReturnSuccess_whenEmbeddedMessagingIsDisabled() = runTest {
+        every { mockSdkContext.features } returns mutableSetOf()
 
-            val result = state.active()
+        val result = state.active()
 
-            result shouldBe Result.success(Unit)
-            verifySuspend(VerifyMode.exactly(0)) {
-                mockSdkEventDistributor.registerEvent(any<SdkEvent.Internal.EmbeddedMessaging.FetchMeta>())
-            }
+        result shouldBe Result.success(Unit)
+        verifySuspend(VerifyMode.exactly(0)) {
+            mockSdkEventDistributor.registerEvent(any<SdkEvent.Internal.EmbeddedMessaging.FetchMeta>())
         }
+    }
 }

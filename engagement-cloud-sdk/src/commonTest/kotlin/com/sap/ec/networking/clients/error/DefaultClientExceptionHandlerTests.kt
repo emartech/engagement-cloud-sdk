@@ -41,9 +41,11 @@ class DefaultClientExceptionHandlerTests {
         val RESPONSE = Response(
             UrlRequest(
                 Url("testUrl"),
-                HttpMethod.Post
+                HttpMethod.Post,
             ),
-            HttpStatusCode.Unauthorized, Headers.Empty, bodyAsText = "testBody"
+            HttpStatusCode.Unauthorized,
+            Headers.Empty,
+            bodyAsText = "testBody",
         )
     }
 
@@ -56,72 +58,88 @@ class DefaultClientExceptionHandlerTests {
     }
 
     @Test
-    fun transformException_shouldTransformException_forPredefinedErrorCodes() =
-        forAll(
-            table(
-                headers("errorCode", "errorDetailsMessage"),
-                listOf(
-                    row("1002", "invalid app-code")
-                )
-            )
-        ) { errorCode, errorDetailsMessage ->
-            runTest {
-                val testException = FailedRequestException(
-                    Response(
-                        UrlRequest(Url("testUrl"), HttpMethod.Get),
-                        HttpStatusCode.NotFound, Headers.Empty,
-                        bodyAsText = buildJsonObject {
-                            put("error", buildJsonObject {
-                                put("code", errorCode)
-                                put("message", "invalid app-code")
-                                put("target", "/ABC-123")
-                                put("details", buildJsonArray {
-                                    add(buildJsonObject {
-                                        put("code", "ERROR")
-                                        put("message", errorDetailsMessage)
-                                    })
-                                })
-                            })
-                        }.toString()
-                    )
-                )
-                val expectedException = InvalidApplicationCodeException("Invalid application code")
-
-                val resultException = exceptionHandler.transformException(
-                    throwable = testException
-                )
-
-                resultException shouldBe expectedException
-            }
-        }
-
-    @Test
-    fun transformException_shouldNotTransformException_forErrorCode_1000_UnknowError() =
+    fun transformException_shouldTransformException_forPredefinedErrorCodes() = forAll(
+        table(
+            headers("errorCode", "errorDetailsMessage"),
+            listOf(
+                row("1002", "invalid app-code"),
+            ),
+        ),
+    ) { errorCode, errorDetailsMessage ->
         runTest {
             val testException = FailedRequestException(
                 Response(
                     UrlRequest(Url("testUrl"), HttpMethod.Get),
-                    HttpStatusCode.NotFound, Headers.Empty,
+                    HttpStatusCode.NotFound,
+                    Headers.Empty,
                     bodyAsText = buildJsonObject {
-                        put("error", buildJsonObject {
+                        put(
+                            "error",
+                            buildJsonObject {
+                                put("code", errorCode)
+                                put("message", "invalid app-code")
+                                put("target", "/ABC-123")
+                                put(
+                                    "details",
+                                    buildJsonArray {
+                                        add(
+                                            buildJsonObject {
+                                                put("code", "ERROR")
+                                                put("message", errorDetailsMessage)
+                                            },
+                                        )
+                                    },
+                                )
+                            },
+                        )
+                    }.toString(),
+                ),
+            )
+            val expectedException = InvalidApplicationCodeException("Invalid application code")
+
+            val resultException = exceptionHandler.transformException(
+                throwable = testException,
+            )
+
+            resultException shouldBe expectedException
+        }
+    }
+
+    @Test
+    fun transformException_shouldNotTransformException_forErrorCode_1000_UnknowError() = runTest {
+        val testException = FailedRequestException(
+            Response(
+                UrlRequest(Url("testUrl"), HttpMethod.Get),
+                HttpStatusCode.NotFound,
+                Headers.Empty,
+                bodyAsText = buildJsonObject {
+                    put(
+                        "error",
+                        buildJsonObject {
                             put("code", 1000)
                             put("message", "Target app not found")
                             put("target", "/ABC-123")
-                            put("details", buildJsonArray {
-                                add(buildJsonObject {
-                                    put("code", "ERROR")
-                                    put("message", "Target app not found")
-                                })
-                            })
-                        })
-                    }.toString()
-                )
-            )
+                            put(
+                                "details",
+                                buildJsonArray {
+                                    add(
+                                        buildJsonObject {
+                                            put("code", "ERROR")
+                                            put("message", "Target app not found")
+                                        },
+                                    )
+                                },
+                            )
+                        },
+                    )
+                }.toString(),
+            ),
+        )
 
-            val resultException = exceptionHandler.transformException(testException)
+        val resultException = exceptionHandler.transformException(testException)
 
-            resultException shouldBe testException
-        }
+        resultException shouldBe testException
+    }
 
     @Test
     fun transformException_shouldNotTransformException_forUnknownError() = forAll(
@@ -130,12 +148,12 @@ class DefaultClientExceptionHandlerTests {
             listOf(
                 row(FailedRequestException(RESPONSE)),
                 row(Exception("Unknown error")),
-            )
-        )
+            ),
+        ),
     ) { testException ->
         runTest {
             val resultException = exceptionHandler.transformException(
-                throwable = testException
+                throwable = testException,
             )
 
             resultException shouldBe testException
@@ -151,24 +169,24 @@ class DefaultClientExceptionHandlerTests {
                 row(
                     RetryLimitReachedException(
                         "Retry limit reached",
-                        RESPONSE
-                    )
+                        RESPONSE,
+                    ),
                 ),
                 row(MissingApplicationCodeException("Missing app code")),
-            )
-        )
+            ),
+        ),
     ) { testException ->
         runTest {
             val trackDeepLinkEvent = SdkEvent.Internal.Sdk.TrackDeepLink(
                 id = "testId",
                 trackingId = "testTrackingId",
-                nackCount = 0
+                nackCount = 0,
             )
 
             exceptionHandler.handleException(
                 throwable = testException,
                 errorMessage = "Test error message",
-                trackDeepLinkEvent
+                trackDeepLinkEvent,
             )
             advanceUntilIdle()
 
@@ -181,7 +199,7 @@ class DefaultClientExceptionHandlerTests {
         val trackDeepLinkEvent = SdkEvent.Internal.Sdk.TrackDeepLink(
             id = "testId",
             trackingId = "testTrackingId",
-            nackCount = 1
+            nackCount = 1,
         )
         val expectedErrorMessage = "Test error message"
 
@@ -190,7 +208,7 @@ class DefaultClientExceptionHandlerTests {
         exceptionHandler.handleException(
             throwable = testException,
             errorMessage = expectedErrorMessage,
-            trackDeepLinkEvent
+            trackDeepLinkEvent,
         )
         advanceUntilIdle()
 
@@ -199,33 +217,32 @@ class DefaultClientExceptionHandlerTests {
     }
 
     @Test
-    fun handleException_shouldNackEvent_onUnknownException_whenCalledWithMultipleEvents() =
-        runTest {
-            val trackDeepLinkEvent = SdkEvent.Internal.Sdk.TrackDeepLink(
-                id = "testId",
-                trackingId = "testTrackingId",
-                nackCount = 1
-            )
-            val trackDeepLinkEvent2 = SdkEvent.Internal.Sdk.TrackDeepLink(
-                id = "testId2",
-                trackingId = "testTrackingId2",
-                nackCount = 1
-            )
-            val expectedErrorMessage = "Test error message"
+    fun handleException_shouldNackEvent_onUnknownException_whenCalledWithMultipleEvents() = runTest {
+        val trackDeepLinkEvent = SdkEvent.Internal.Sdk.TrackDeepLink(
+            id = "testId",
+            trackingId = "testTrackingId",
+            nackCount = 1,
+        )
+        val trackDeepLinkEvent2 = SdkEvent.Internal.Sdk.TrackDeepLink(
+            id = "testId2",
+            trackingId = "testTrackingId2",
+            nackCount = 1,
+        )
+        val expectedErrorMessage = "Test error message"
 
-            val testException = Exception("Unknown error")
+        val testException = Exception("Unknown error")
 
-            exceptionHandler.handleException(
-                throwable = testException,
-                errorMessage = expectedErrorMessage,
-                *arrayOf(trackDeepLinkEvent, trackDeepLinkEvent2)
-            )
-            advanceUntilIdle()
+        exceptionHandler.handleException(
+            throwable = testException,
+            errorMessage = expectedErrorMessage,
+            *arrayOf(trackDeepLinkEvent, trackDeepLinkEvent2),
+        )
+        advanceUntilIdle()
 
-            verifySuspend { mockEventsDao.upsertEvent(trackDeepLinkEvent) }
-            verifySuspend { mockEventsDao.upsertEvent(trackDeepLinkEvent2) }
-            verifySuspend { mockSdkLogger.error(expectedErrorMessage, testException) }
-        }
+        verifySuspend { mockEventsDao.upsertEvent(trackDeepLinkEvent) }
+        verifySuspend { mockEventsDao.upsertEvent(trackDeepLinkEvent2) }
+        verifySuspend { mockSdkLogger.error(expectedErrorMessage, testException) }
+    }
 
     @Test
     fun handleException_shouldLogLocally_whenThrowableIsKnownError_andNoEventPassed() = runTest {
@@ -235,7 +252,7 @@ class DefaultClientExceptionHandlerTests {
 
         exceptionHandler.handleException(
             throwable = testException,
-            errorMessage = expectedErrorMessage
+            errorMessage = expectedErrorMessage,
         )
         advanceUntilIdle()
 
@@ -250,7 +267,7 @@ class DefaultClientExceptionHandlerTests {
 
         exceptionHandler.handleException(
             throwable = testException,
-            errorMessage = expectedErrorMessage
+            errorMessage = expectedErrorMessage,
         )
         advanceUntilIdle()
 

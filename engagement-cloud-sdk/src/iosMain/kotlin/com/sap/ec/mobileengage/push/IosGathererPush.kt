@@ -14,15 +14,16 @@ internal class IosGathererPush(
     storage: StringStorageApi,
     private val iosPushInternal: IosPushInstance,
     sdkContext: SdkContextApi,
-    private val safePersistentStore: ThreadSafePersistentStoreApi<PushCall>
-) : PushGatherer(safePersistentStore, storage, sdkContext), IosPushInstance {
+    private val safePersistentStore: ThreadSafePersistentStoreApi<PushCall>,
+) : PushGatherer(safePersistentStore, storage, sdkContext),
+    IosPushInstance {
 
     override val registeredNotificationCenterDelegates: List<NotificationCenterDelegateRegistration>
         get() = iosPushInternal.registeredNotificationCenterDelegates
 
     override fun registerNotificationCenterDelegate(
         delegate: UNUserNotificationCenterDelegateProtocol,
-        options: NotificationCenterDelegateRegistrationOptions
+        options: NotificationCenterDelegateRegistrationOptions,
     ) {
         iosPushInternal.registerNotificationCenterDelegate(delegate, options)
     }

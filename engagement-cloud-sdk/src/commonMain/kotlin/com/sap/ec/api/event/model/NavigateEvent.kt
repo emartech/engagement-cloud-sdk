@@ -4,20 +4,13 @@ import com.sap.ec.event.SdkEvent
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
-data class NavigateEvent(
-    val location: String
-) : TrackedEvent {
+data class NavigateEvent(val location: String) : TrackedEvent {
     @OptIn(ExperimentalTime::class)
-    override fun toSdkEvent(
-        uuid: String,
-        timestamp: Instant
-    ): Result<SdkEvent> {
-        return Result.success(
-            SdkEvent.External.NavigateEvent(
-                id = uuid,
-                timestamp = timestamp,
-                location = location
-            )
-        )
-    }
+    override fun toSdkEvent(uuid: String, timestamp: Instant): Result<SdkEvent> = Result.success(
+        SdkEvent.External.NavigateEvent(
+            id = uuid,
+            timestamp = timestamp,
+            location = location,
+        ),
+    )
 }

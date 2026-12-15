@@ -28,11 +28,11 @@ internal data class EmbeddedMessagingDesignValues(
 
     val emptyStateImageUrl: String? = null,
     val messageItemCardCornerRadius: Dp = ZERO_CORNER_RADIUS,
-    val messageItemCardElevation: Dp= ZERO_ELEVATION,
+    val messageItemCardElevation: Dp = ZERO_ELEVATION,
     val messageItemImageHeight: Dp = DEFAULT_PADDING, // e.g., "Rectangle", "Circle", "Rounded", "Custom"
     val messageItemImageClipShape: String = DEFAULT_IMAGE_CLIP_SHAPE,
     val messageItemImageCornerRadius: Dp = DEFAULT_PADDING,
-    val messageItemCustomShape: ShapeCornerRadius? = null
+    val messageItemCustomShape: ShapeCornerRadius? = null,
 )
 
 internal val LocalDesignValues = compositionLocalOf {

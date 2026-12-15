@@ -9,18 +9,13 @@ import com.sap.ec.mobileengage.inapp.view.InlineInAppView
 import io.ktor.http.Url
 
 @Composable
-internal fun MessageDetailView(
-    richContentUrl: Url,
-    trackingInfo: String,
-    modifier: Modifier,
-    onBack: () -> Unit
-) {
+internal fun MessageDetailView(richContentUrl: Url, trackingInfo: String, modifier: Modifier, onBack: () -> Unit) {
     EmbeddedMessagingTheme {
         Column(modifier = modifier.fillMaxSize()) {
             InlineInAppView(
                 url = richContentUrl,
                 trackingInfo,
-                onBack
+                onBack,
             )
         }
     }

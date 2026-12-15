@@ -13,14 +13,15 @@ import com.sap.ec.mobileengage.action.models.PresentablePushToInAppActionModel
 internal class PushActionFactory(
     private val pushToInAppHandler: PushToInAppHandlerApi,
     private val eventActionFactory: EventActionFactoryApi,
-    private val launchApplicationHandler: LaunchApplicationHandlerApi
+    private val launchApplicationHandler: LaunchApplicationHandlerApi,
 ) : PushActionFactoryApi {
-    override suspend fun create(actionModel: ActionModel): Action<*> {
-        return when (actionModel) {
-            is BasicPushToInAppActionModel,
-            is PresentablePushToInAppActionModel -> PushToInappAction(actionModel, pushToInAppHandler)
-            is BasicLaunchApplicationActionModel -> LaunchApplicationAction(launchApplicationHandler)
-            else -> eventActionFactory.create(actionModel)
-        }
+    override suspend fun create(actionModel: ActionModel): Action<*> = when (actionModel) {
+        is BasicPushToInAppActionModel,
+        is PresentablePushToInAppActionModel,
+        -> PushToInappAction(actionModel, pushToInAppHandler)
+
+        is BasicLaunchApplicationActionModel -> LaunchApplicationAction(launchApplicationHandler)
+
+        else -> eventActionFactory.create(actionModel)
     }
 }
