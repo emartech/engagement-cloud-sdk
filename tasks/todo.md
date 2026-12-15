@@ -182,7 +182,7 @@ The design is in `tasks/plan.md`. The Definition of Done applies to every task. 
     - The section is at most 15 lines.
     - Every command in it exists and works.
     - Nothing in it duplicates `detekt.yml` or the Makefile help.
-  - **Verify:** run each listed command. A fresh agent session, asked to add a log call to commonMain, uses `Logger` and runs `make detekt-files`.
+  - **Verify:** run each listed command. A fresh agent session, asked to add a log call to commonMain, runs `make detekt-files` and fixes what it reports. (Narrowed at Checkpoint 5: "uses `Logger`" moves to Checkpoint 6, because P1 is enforced only by the Phase 5 rule.)
   - **Dependencies:** 9. **Files:** `AGENTS.md`, `CLAUDE.md`. **Size:** XS
 
 - [x] **Task 14: Opt-in pre-commit hook**
@@ -242,6 +242,7 @@ The design is in `tasks/plan.md`. The Definition of Done applies to every task. 
 
 ### Checkpoint 6
 - [ ] P1–P10 are enforced (by config or custom rules), and `detektAll` and CI are green. Human review.
+- [ ] A fresh agent session, asked to add a log call to commonMain, uses `Logger`/`SdkLogger` (moved here from Task 13).
 
 ## Phase 6: Burn-down visibility (PR 1, metrics postponed)
 
