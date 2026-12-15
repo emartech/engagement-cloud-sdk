@@ -35,9 +35,30 @@ make api-dump    # = ./gradlew updateKotlinAbi -Pjs.variant=canvas, after an int
   Without the flag (for example in a plain `./gradlew check`, which also runs `checkKotlinAbi`), the JS part fails.
 - Use macOS: other hosts can't compile the iOS targets.
 
-**Every change to an `api/**/*.api` file is an API change and must be reviewed as such.** Additions also require
-source, binary, and behavioural compatibility review: for example, new abstract members can break implementations and
-new overloads can make source calls ambiguous. Breaking changes are only acceptable in a major release.
+### npm (TypeScript) API
+
+The public TypeScript API of `@sap/engagement-cloud-sdk` (the assembled `dist/npm/*.d.mts`, built with the `html` JS
+variant) is validated with [API Extractor](https://api-extractor.com/) (`@microsoft/api-extractor`, API report). The
+report is committed, the config is `engagement-cloud-sdk/api-extractor.json`:
+
+| Package | Reference report |
+|---------|------------------|
+| `@sap/engagement-cloud-sdk` (npm) | `engagement-cloud-sdk/api/js/engagement-cloud-sdk.api.md` |
+
+```shell
+npm install          # once, installs API Extractor
+make api-check-npm   # builds the html JS variant, assembles dist/npm and compares the API, CI runs it on the web (Linux) job
+make api-dump-npm    # same build + `api-extractor run --local`, after an intentional API change
+```
+
+- Doesn't need macOS. The check fails with a diff when the report changes.
+- The root `package.json` has a `name` (and `"private": true`) only because API Extractor needs a named `package.json`
+  next to its config. Keep it equal to the published package name.
+
+**Every change to an `api/**/*.api` or `api/js/*.api.md` file is an API change and must be reviewed as such.**
+Additions also require source, binary, and behavioural compatibility review: for example, new abstract members can break
+implementations and new overloads can make source calls ambiguous. Breaking changes are only acceptable in a major
+release.
 
 ## Explicit API mode
 
@@ -67,7 +88,9 @@ Kotlin is 2.5). Most JetBrains and AndroidX KMP libraries follow the same approa
 
 - **`engagement-cloud-sdk-android-fcm` / `-hms`**: with AGP built-in Kotlin the Android compilations expose no class
   files to KGP (Kotlin 2.4.21, AGP 9.1), so these modules don't have ABI validation yet.
-- **npm TypeScript declarations and the Swift/Obj-C header**, for example `@JsExport` / `@ObjCName` renames.
+- **The Swift/Obj-C header**, for example `@ObjCName` renames.
+- **The script-tag facade** `engagement-cloud-sdk-loader.js`: it is hand-written JavaScript, not part of the npm
+  declarations that API Extractor analyses.
 - Raising `minSdk` or the iOS deployment target; major upgrades of `api(...)` dependencies; changes to consumer ProGuard
   rules; changed defaults or semantics.
 
