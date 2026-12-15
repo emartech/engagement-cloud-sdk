@@ -3,7 +3,7 @@
 - **Worktree:** `../engagement-cloud-sdk-detekt`
 - **Branch:** `chore/SDK-660-detekt-integration`, created from `dev` @ `b200124b`
 - **Task list:** `tasks/todo.md`
-- **Status:** Phases 0–4 are on PR #294 (draft); the Task 13 live-agent check and the required status checks are open. Task 15 (Claude Code hook) was dropped. Next: Task 20; Phase 5 follows in a second PR.
+- **Status:** Phases 0–4 are on PR #294 (draft); the Task 13 live-agent check and the required status checks are open. Task 15 (Claude Code hook) was dropped. Next: the Task 13 live-agent check; Phase 5 follows in a second PR.
 
 ## Overview
 
@@ -124,7 +124,7 @@ All phases except Phase 5 ship in one PR (#294), decided at Checkpoint 2. Phase 
 | 3. Formatting | 12 | PR 1 | One whitespace-only commit, ignored in blame |
 | 4. Agent and developer feedback loop | 13–14 (15 dropped) | PR 1 | Findings on commit through the opt-in hook |
 | 5. Custom rules and typed analysis | 16–19 | PR 2 | P1–P10 enforced |
-| 6. Burn-down visibility | 20 | PR 1 | Nightly baseline metrics |
+| 6. Burn-down visibility | 20 | PR 1 | `CODEOWNERS` on the Detekt config; nightly metrics postponed |
 
 ## Risks and Mitigations
 

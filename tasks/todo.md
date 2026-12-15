@@ -243,12 +243,13 @@ The design is in `tasks/plan.md`. The Definition of Done applies to every task. 
 ### Checkpoint 6
 - [ ] P1–P10 are enforced (by config or custom rules), and `detektAll` and CI are green. Human review.
 
-## Phase 6: Burn-down visibility (PR 1)
+## Phase 6: Burn-down visibility (PR 1, metrics postponed)
 
-- [ ] **Task 20: Baseline metrics and ownership**
+- [x] **Task 20: Baseline metrics and ownership** (Ownership done; the nightly metrics are postponed until the team decides to burn the baselines down.)
   - **Description:** The nightly `detekt` job writes `<ID>` counts per module and rule to `$GITHUB_STEP_SUMMARY`. A `CODEOWNERS` entry covers `config/detekt/**` and `build-logic/**`.
   - **Acceptance:**
     - The nightly summary shows the table.
     - A PR touching `config/detekt/**` requests review from the owners.
   - **Verify:** a manual `workflow_dispatch` run of the nightly workflow, and a test PR.
   - **Dependencies:** 11. **Files:** `.github/workflows/nightly_workflow.yml`, `.github/CODEOWNERS`. **Size:** XS
+  - **Result:** `.github/CODEOWNERS` assigns `config/detekt/` and `build-logic/` to `@emartech/sdk-team` (the team has write access). Enforcing owner review needs branch protection's "Require review from Code Owners", part of the postponed required-checks step.

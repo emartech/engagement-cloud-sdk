@@ -1,0 +1,4 @@
+# Detekt rules, baselines and the build logic that runs them: changes need a deliberate review,
+# because weakening them turns CI green without fixing code.
+/config/detekt/ @emartech/sdk-team
+/build-logic/ @emartech/sdk-team
