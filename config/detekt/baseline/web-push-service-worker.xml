@@ -2,28 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>FinalNewline:BrowserWindowHandler.kt:BrowserWindowHandler$}</ID>
-    <ID>FinalNewline:EngagementCloudSDKServiceWorkerJs.kt:}</ID>
-    <ID>FinalNewline:FakeBrowserWindowHandler.kt:FakeBrowserWindowHandler$}</ID>
-    <ID>FinalNewline:NotificationClickHandler.kt:NotificationClickHandler$}</ID>
-    <ID>FinalNewline:NotificationClickHandlerTests.kt:NotificationClickHandlerTests$}</ID>
-    <ID>FunctionExpressionBody:BrowserWindowHandler.kt:BrowserWindowHandler${</ID>
-    <ID>FunctionExpressionBody:FakeBrowserWindowHandler.kt:FakeBrowserWindowHandler${</ID>
-    <ID>FunctionSignature:FakeBrowserWindowHandler.kt:FakeBrowserWindowHandler$ </ID>
-    <ID>FunctionSignature:NotificationClickHandler.kt:NotificationClickHandler$ </ID>
-    <ID>FunctionSignature:NotificationClickHandler.kt:NotificationClickHandler$jsNotificationClickedData</ID>
-    <ID>FunctionSignature:NotificationClickHandler.kt:NotificationClickHandler$openWindow</ID>
-    <ID>Indentation:NotificationClickHandler.kt: </ID>
     <ID>LongMethod:EngagementCloudSDKServiceWorkerJs.kt:@OptIn(ExperimentalWasmJsInterop::class) fun main</ID>
-    <ID>NoBlankLineBeforeRbrace:BrowserWindowHandler.kt:BrowserWindowHandler$ </ID>
-    <ID>NoBlankLineBeforeRbrace:BrowserWindowHandlerApi.kt:BrowserWindowHandlerApi$ </ID>
-    <ID>NoBlankLineBeforeRbrace:NotificationClickHandlerTests.kt:NotificationClickHandlerTests$ </ID>
-    <ID>NoBlankLineBeforeRbrace:build.gradle.kts: </ID>
-    <ID>TrailingCommaOnCallSite:BrowserWindowHandler.kt:BrowserWindowHandler$ </ID>
-    <ID>TrailingCommaOnCallSite:EngagementCloudSDKServiceWorkerJs.kt: </ID>
-    <ID>TrailingCommaOnCallSite:FakeBrowserWindowHandler.kt:FakeBrowserWindowHandler$ </ID>
-    <ID>TrailingCommaOnCallSite:NotificationClickHandler.kt:NotificationClickHandler$ </ID>
-    <ID>TrailingCommaOnCallSite:build.gradle.kts: </ID>
-    <ID>TrailingCommaOnDeclarationSite:NotificationClickHandler.kt:NotificationClickHandler$ </ID>
   </CurrentIssues>
 </SmellBaseline>

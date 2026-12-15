@@ -1,25 +1,5 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <SmellBaseline>
   <ManuallySuppressedIssues/>
-  <CurrentIssues>
-    <ID>ArgumentListWrapping:EmarsysFirebaseMessagingServiceTest.kt:EmarsysFirebaseMessagingServiceTest$4</ID>
-    <ID>ArgumentListWrapping:EmarsysFirebaseMessagingServiceTest.kt:EmarsysFirebaseMessagingServiceTest$IntentFilter</ID>
-    <ID>BlankLineBetweenWhenConditions:EmarsysFirebaseMessagingServiceTest.kt:EmarsysFirebaseMessagingServiceTest$ </ID>
-    <ID>ClassSignature:FirebaseMessagingServiceRegistrationOptions.kt:FirebaseMessagingServiceRegistrationOptions$ </ID>
-    <ID>ClassSignature:FirebaseMessagingServiceRegistrationOptions.kt:FirebaseMessagingServiceRegistrationOptions$val</ID>
-    <ID>FinalNewline:EmarsysFirebaseMessagingServiceTest.kt:EmarsysFirebaseMessagingServiceTest$}</ID>
-    <ID>FinalNewline:UuidStringProvider.kt:UuidStringProvider$}</ID>
-    <ID>FinalNewline:build.gradle.kts:}</ID>
-    <ID>FunctionExpressionBody:SAPEngagementCloudFirebaseMessagingService.kt:SAPEngagementCloudFirebaseMessagingService${</ID>
-    <ID>FunctionExpressionBody:UuidStringProvider.kt:UuidStringProvider${</ID>
-    <ID>FunctionSignature:SAPEngagementCloudFirebaseMessagingService.kt:SAPEngagementCloudFirebaseMessagingService.Companion$ </ID>
-    <ID>FunctionSignature:SAPEngagementCloudFirebaseMessagingService.kt:SAPEngagementCloudFirebaseMessagingService.Companion$messagingService</ID>
-    <ID>NoBlankLineBeforeRbrace:SAPEngagementCloudFirebaseMessagingService.kt:SAPEngagementCloudFirebaseMessagingService$ </ID>
-    <ID>TrailingCommaOnCallSite:EmarsysFirebaseMessagingServiceTest.kt:EmarsysFirebaseMessagingServiceTest$ </ID>
-    <ID>TrailingCommaOnCallSite:SAPEngagementCloudFirebaseMessagingService.kt:SAPEngagementCloudFirebaseMessagingService$ </ID>
-    <ID>TrailingCommaOnCallSite:SAPEngagementCloudFirebaseMessagingService.kt:SAPEngagementCloudFirebaseMessagingService.Companion$ </ID>
-    <ID>TrailingCommaOnCallSite:build.gradle.kts: </ID>
-    <ID>TrailingCommaOnDeclarationSite:FirebaseMessagingServiceRegistrationOptions.kt:FirebaseMessagingServiceRegistrationOptions$ </ID>
-    <ID>TrailingCommaOnDeclarationSite:SAPEngagementCloudFirebaseMessagingService.kt:SAPEngagementCloudFirebaseMessagingService.Companion$ </ID>
-  </CurrentIssues>
+  <CurrentIssues/>
 </SmellBaseline>

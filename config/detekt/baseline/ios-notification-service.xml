@@ -2,26 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>ArgumentListWrapping:DownloaderTests.kt:DownloaderTests$)</ID>
-    <ID>ArgumentListWrapping:DownloaderTests.kt:DownloaderTests$string</ID>
-    <ID>ArgumentListWrapping:FileSmith.kt:FileSmith$)</ID>
-    <ID>ArgumentListWrapping:FileSmith.kt:FileSmith$uuidProvider</ID>
-    <ID>ClassSignature:Downloader.kt:Downloader$ </ID>
-    <ID>ClassSignature:Downloader.kt:Downloader$private</ID>
-    <ID>ClassSignature:EngagementCloudNotificationService.kt:EngagementCloudNotificationService$ </ID>
-    <ID>ClassSignature:EngagementCloudNotificationService.kt:EngagementCloudNotificationService$private</ID>
-    <ID>FinalNewline:CustomEventActionModel.kt:CustomEventActionModel$ActionModel</ID>
-    <ID>FinalNewline:EmarsysNotificationServiceTests.kt:}</ID>
-    <ID>FinalNewline:NotificationCenter.kt:}</ID>
-    <ID>FinalNewline:build.gradle.kts:}</ID>
-    <ID>FunctionExpressionBody:Downloader.kt:Downloader${</ID>
-    <ID>FunctionExpressionBody:EngagementCloudNotificationService.kt:EngagementCloudNotificationService${</ID>
-    <ID>FunctionExpressionBody:SessionProvider.kt:SessionProvider${</ID>
-    <ID>FunctionExpressionBody:UUIDProvider.kt:UUIDProvider${</ID>
-    <ID>FunctionSignature:EngagementCloudNotificationService.kt:EngagementCloudNotificationService$ </ID>
-    <ID>FunctionSignature:EngagementCloudNotificationService.kt:EngagementCloudNotificationService$request</ID>
-    <ID>FunctionSignature:EngagementCloudNotificationService.kt:EngagementCloudNotificationService$withContentHandler</ID>
-    <ID>Indentation:Downloader.kt:Downloader$ </ID>
     <ID>InvalidPackageDeclaration:ActionModel.kt:package com.sap.ec.iosNotificationService.models</ID>
     <ID>InvalidPackageDeclaration:AppEventActionModel.kt:package com.sap.ec.iosNotificationService.models</ID>
     <ID>InvalidPackageDeclaration:CustomEventActionModel.kt:package com.sap.ec.iosNotificationService.models</ID>
@@ -38,37 +18,8 @@
     <ID>InvalidPackageDeclaration:UUIDProviderTests.kt:package com.sap.ec.iosNotificationService.provider</ID>
     <ID>MatchingDeclarationName:EmarsysNotificationServiceTests.kt:EngagementCloudNotificationServiceTests</ID>
     <ID>MaximumLineLength:DownloaderTests.kt:DownloaderTests$https://gist.githubusercontent.com/LasOri/9a2c4eda66ca6a31f7b5afb5e20ba4c1/raw/7d0935addb36e01861a534ef0adc79d9c8a32e53/test.txt</ID>
-    <ID>MaximumLineLength:FileSmith.kt:FileSmith$UUIDString</ID>
-    <ID>MultiLineIfElse:EngagementCloudNotificationService.kt:EngagementCloudNotificationService$null</ID>
-    <ID>NoBlankLineBeforeRbrace:Downloader.kt:Downloader$ </ID>
-    <ID>NoBlankLineBeforeRbrace:DownloaderTests.kt:DownloaderTests$ </ID>
-    <ID>NoBlankLineBeforeRbrace:FileSmith.kt:FileSmith$ </ID>
-    <ID>NoBlankLineBeforeRbrace:FileSmithTests.kt:FileSmithTests$ </ID>
-    <ID>NoBlankLineBeforeRbrace:NotificationCenter.kt:NotificationCenter$ </ID>
-    <ID>NoBlankLineBeforeRbrace:Provider.kt:Provider$ </ID>
-    <ID>NoBlankLineBeforeRbrace:SessionProvider.kt:SessionProvider$ </ID>
-    <ID>NoBlankLineBeforeRbrace:SessionProviderTests.kt:SessionProviderTests$ </ID>
-    <ID>NoBlankLineBeforeRbrace:UUIDProviderTests.kt:UUIDProviderTests$ </ID>
-    <ID>PropertyWrapping:DownloaderTests.kt:DownloaderTests$ </ID>
     <ID>ReturnCount:Downloader.kt:Downloader$suspend fun downloadFile: NSURL?</ID>
     <ID>ReturnCount:FileSmith.kt:FileSmith$@OptIn(ExperimentalForeignApi::class) suspend fun tmpFileUrl: NSURL?</ID>
-    <ID>SpacingAroundColon:AppEventActionModel.kt:AppEventActionModel$:</ID>
-    <ID>SpacingAroundColon:CustomEventActionModel.kt:CustomEventActionModel$:</ID>
-    <ID>SpacingAroundColon:DismissActionModel.kt:DismissActionModel$:</ID>
-    <ID>SpacingAroundColon:FakeNotificationCenter.kt:FakeNotificationCenter$:</ID>
-    <ID>SpacingAroundColon:OpenUrlActionModel.kt:OpenUrlActionModel$:</ID>
-    <ID>SpacingAroundColon:SessionProvider.kt:SessionProvider$:</ID>
-    <ID>SpacingAroundColon:UUIDProvider.kt:UUIDProvider$:</ID>
     <ID>StringTemplate:FileSmith.kt:FileSmith$${</ID>
-    <ID>TrailingCommaOnCallSite:EmarsysNotificationServiceTests.kt:EngagementCloudNotificationServiceTests$ </ID>
-    <ID>TrailingCommaOnCallSite:EngagementCloudNotificationService.kt:EngagementCloudNotificationService$ </ID>
-    <ID>TrailingCommaOnCallSite:build.gradle.kts: </ID>
-    <ID>TrailingCommaOnDeclarationSite:AppEventActionModel.kt:AppEventActionModel$ </ID>
-    <ID>TrailingCommaOnDeclarationSite:CustomEventActionModel.kt:CustomEventActionModel$ </ID>
-    <ID>TrailingCommaOnDeclarationSite:DismissActionModel.kt:DismissActionModel$ </ID>
-    <ID>TrailingCommaOnDeclarationSite:Downloader.kt:Downloader$ </ID>
-    <ID>TrailingCommaOnDeclarationSite:EngagementCloudNotificationService.kt:EngagementCloudNotificationService$ </ID>
-    <ID>TrailingCommaOnDeclarationSite:EngagementCloudNotificationService.kt:PayloadVersion$ </ID>
-    <ID>TrailingCommaOnDeclarationSite:OpenUrlActionModel.kt:OpenUrlActionModel$ </ID>
   </CurrentIssues>
 </SmellBaseline>
