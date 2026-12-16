@@ -43,7 +43,7 @@ internal class FollowUpChangeAppCodeStateMachineTests {
         }
         return StateMachine(
             states = listOf(applyConfigState, fetchMetaState),
-            name = StateMachineTypes.FollowUpChangeAppCodeStateMachine.name,
+            name = StateMachineTypes.FollowUpChangeAppCode.name,
             logger = mockLogger
         )
     }
@@ -77,7 +77,7 @@ internal class FollowUpChangeAppCodeStateMachineTests {
 
         val stateMachine = StateMachine(
             states = listOf(applyConfig, fetchMeta),
-            name = StateMachineTypes.FollowUpChangeAppCodeStateMachine.name,
+            name = StateMachineTypes.FollowUpChangeAppCode.name,
             logger = mockLogger
         )
 

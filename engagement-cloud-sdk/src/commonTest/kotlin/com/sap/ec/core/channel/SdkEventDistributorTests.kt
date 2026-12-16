@@ -3,6 +3,7 @@ package com.sap.ec.core.channel
 import com.sap.ec.api.SdkState
 import com.sap.ec.api.event.model.BadgeCountEvent
 import com.sap.ec.context.SdkContextApi
+import com.sap.ec.context.ServiceUrlsState
 import com.sap.ec.core.db.events.EventsDaoApi
 import com.sap.ec.core.log.LogEventRegistryApi
 import com.sap.ec.core.log.LogLevel
@@ -82,6 +83,7 @@ class SdkEventDistributorTests {
         )
         val logEventsFlow = MutableSharedFlow<SdkEvent.Internal.LogEvent>()
         every { mockLogEventRegistryApi.logEvents } returns logEventsFlow
+        every { mockSdkContext.currentServiceUrlsState } returns MutableStateFlow(ServiceUrlsState.AppCodeBased)
 
         val sdkEventDistributor = createEventDistributor(
             MutableStateFlow(true),
@@ -104,6 +106,101 @@ class SdkEventDistributorTests {
 
         emittedEvents.await() shouldBe listOf(logEvent)
         verifySuspend { mockEventsDao.insertEvent(logEvent) }
+
+        emittedLogEvents.await() shouldBe listOf(logEvent)
+    }
+
+    @Test
+    fun logEvents_shouldEmit_whenConnectionIsOnline_andServiceUrlsStateIsAppCodeBased() = runTest {
+        val logEvent = SdkEvent.Internal.Sdk.Log(
+            level = LogLevel.Info,
+            attributes = buildJsonObject { put("message", "test") }
+        )
+        every { mockSdkContext.currentServiceUrlsState } returns MutableStateFlow(ServiceUrlsState.AppCodeBased)
+        val sdkEventDistributor = createEventDistributor(MutableStateFlow(true), mockSdkContext)
+
+        val emittedLogEvents = backgroundScope.async {
+            sdkEventDistributor.logEvents.take(1).toList()
+        }
+
+        sdkEventDistributor.registerEvent(logEvent)
+
+        emittedLogEvents.await() shouldBe listOf(logEvent)
+    }
+
+    @OptIn(FlowPreview::class)
+    @Test
+    fun logEvents_shouldNotEmit_whenConnectionIsOnline_andServiceUrlsStateIsNotAppCodeBased() = runTest {
+        val logEvent = SdkEvent.Internal.Sdk.Log(
+            level = LogLevel.Info,
+            attributes = buildJsonObject { put("message", "test") }
+        )
+        every { mockSdkContext.currentServiceUrlsState } returns MutableStateFlow(ServiceUrlsState.Initialized)
+        val sdkEventDistributor = createEventDistributor(MutableStateFlow(true), mockSdkContext)
+
+        val emittedLogEvents = backgroundScope.async {
+            try {
+                sdkEventDistributor.logEvents.timeout(500.milliseconds).firstOrNull()
+            } catch (e: TimeoutCancellationException) {
+                null
+            }
+        }
+
+        sdkEventDistributor.registerEvent(logEvent)
+
+        emittedLogEvents.await() shouldBe null
+    }
+
+    @OptIn(FlowPreview::class)
+    @Test
+    fun logEvents_shouldNotEmit_whenConnectionIsOffline_andServiceUrlsStateIsAppCodeBased() = runTest {
+        val logEvent = SdkEvent.Internal.Sdk.Log(
+            level = LogLevel.Info,
+            attributes = buildJsonObject { put("message", "test") }
+        )
+        every { mockSdkContext.currentServiceUrlsState } returns MutableStateFlow(ServiceUrlsState.AppCodeBased)
+        val sdkEventDistributor = createEventDistributor(MutableStateFlow(false), mockSdkContext)
+
+        val emittedLogEvents = backgroundScope.async {
+            try {
+                sdkEventDistributor.logEvents.timeout(500.milliseconds).firstOrNull()
+            } catch (e: TimeoutCancellationException) {
+                null
+            }
+        }
+
+        sdkEventDistributor.registerEvent(logEvent)
+
+        emittedLogEvents.await() shouldBe null
+    }
+
+    @Test
+    fun logEvents_shouldEmit_whenServiceUrlsStateTransitionsToAppCodeBased_andConnectionIsOnline() = runTest {
+        val logEvent = SdkEvent.Internal.Sdk.Log(
+            level = LogLevel.Info,
+            attributes = buildJsonObject { put("message", "test") }
+        )
+        val serviceUrlsStateFlow = MutableStateFlow(ServiceUrlsState.Initialized)
+        every { mockSdkContext.currentServiceUrlsState } returns serviceUrlsStateFlow
+        val sdkEventDistributor = createEventDistributor(MutableStateFlow(true), mockSdkContext)
+
+        val emittedLogEventsBeforeStateChange = backgroundScope.async {
+            try {
+                sdkEventDistributor.logEvents.timeout(500.milliseconds).firstOrNull()
+            } catch (e: TimeoutCancellationException) {
+                null
+            }
+        }
+
+        sdkEventDistributor.registerEvent(logEvent)
+
+        emittedLogEventsBeforeStateChange.await() shouldBe null
+
+        val emittedLogEvents = backgroundScope.async {
+            sdkEventDistributor.logEvents.take(1).toList()
+        }
+
+        serviceUrlsStateFlow.value = ServiceUrlsState.AppCodeBased
 
         emittedLogEvents.await() shouldBe listOf(logEvent)
     }

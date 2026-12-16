@@ -9,7 +9,8 @@ import com.sap.ec.core.state.StateMachineApi
 import com.sap.ec.mobileengage.session.SessionApi
 
 internal class EnableOrganizer(
-    override val meStateMachine: StateMachineApi,
+    override val mobileEngageEnableStateMachine: StateMachineApi,
+    override val resetRemoteConfigStateMachine: StateMachineApi,
     override val sdkContext: SdkContextApi,
     private val ecSdkSession: SessionApi,
     private val sdkLogger: Logger
@@ -26,11 +27,15 @@ internal class EnableOrganizer(
     override suspend fun enable(config: SdkConfig) {
         sdkContext.setSdkState(SdkState.OnHold)
         sdkContext.setSdkConfig(config)
-        meStateMachine.activate()
+        mobileEngageEnableStateMachine.activate()
             .onFailure {
                 sdkContext.setSdkConfig(null)
                 sdkContext.setSdkState(SdkState.Initialized)
-                sdkLogger.debug("Enabling SDK failed during MeStateMachine activation. Failed with exception: ${it.message}")
+                sdkLogger.info("Enabling SDK failed during MobileEngageEnableStateMachine activation. Failed with exception: ${it.message}")
+                resetRemoteConfigStateMachine.activate()
+                    .onFailure { exception ->
+                        sdkLogger.info("ResetRemoteConfigStateMachine activation failed: ${exception.message}")
+                    }
             }.getOrThrow()
         sdkContext.setSdkState(SdkState.Active)
         ecSdkSession.startSession()

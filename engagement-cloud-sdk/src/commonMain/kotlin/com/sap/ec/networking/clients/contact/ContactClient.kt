@@ -111,7 +111,9 @@ internal class ContactClient(
             is SdkEvent.Internal.Sdk.UnlinkContact -> {
                 requestContext.isContactLinked = false
                 requestContext.linkedContactHash = null
-                ecSdkSession.restartSession()
+                if (event.shouldRestartSession) {
+                    ecSdkSession.restartSession()
+                }
             }
 
             else -> {}

@@ -462,7 +462,7 @@ sealed interface SdkEvent {
                 val name: String = APPLY_GLOBAL_REMOTE_CONFIG_EVENT_NAME,
                 override val applicationCode: String? = null,
                 override val targetUrl: Url? = null
-            ) : Sdk(), OperationalEvent, SetupFlowEvent {
+            ) : Sdk(), OperationalEvent {
                 override fun withUrl(url: Url): OperationalEvent {
                     return this
                 }
@@ -504,7 +504,8 @@ sealed interface SdkEvent {
                 override var nackCount: Int = 0,
                 val name: String = UNLINK_CONTACT_NAME,
                 override val applicationCode: String?,
-                override val targetUrl: Url? = null
+                override val targetUrl: Url? = null,
+                val shouldRestartSession: Boolean = true
             ) : Sdk(), OnlineSdkEvent, OperationalEvent {
                 override fun withUrl(url: Url): OperationalEvent {
                     return this.copy(targetUrl = url)

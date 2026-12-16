@@ -11,7 +11,7 @@ internal class SdkContext(
     override val sdkDispatcher: CoroutineDispatcher,
     override val mainDispatcher: CoroutineDispatcher,
     override var onContactLinkingFailed: (suspend () -> LinkContactData?)?,
-    override var defaultUrls: DefaultUrlsApi,
+    override val serviceUrls: ServiceUrls,
     override val features: MutableSet<Features>,
     private val sdkConfigStore: SdkConfigStoreApi<SdkConfig>
 ) : SdkContextApi {
@@ -41,6 +41,12 @@ internal class SdkContext(
     private suspend fun clearSdkConfig() {
         _cachedConfig = null
         sdkConfigStore.clear()
+    }
+
+    override val currentServiceUrlsState = MutableStateFlow(ServiceUrlsState.Initialized)
+
+    override suspend fun setServiceUrlsState(serviceUrlsState: ServiceUrlsState) {
+        currentServiceUrlsState.value = serviceUrlsState
     }
 }
 

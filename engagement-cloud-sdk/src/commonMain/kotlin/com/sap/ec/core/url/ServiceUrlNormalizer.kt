@@ -4,12 +4,12 @@ private const val SCHEME_SEPARATOR = "://"
 private const val DEFAULT_SCHEME = "https"
 private val LEADING_SCHEME = Regex("^[a-zA-Z][a-zA-Z0-9+.-]*$SCHEME_SEPARATOR")
 
-internal fun String.toNormalizedServiceUrl(): String? {
+internal fun String.toNormalizedServiceUrl(): String {
     val collapsed = trim().collapseRepeatedSchemes()
     val withScheme =
         if (LEADING_SCHEME.containsMatchIn(collapsed)) collapsed
         else "$DEFAULT_SCHEME$SCHEME_SEPARATOR$collapsed"
-    if (withScheme.substringAfter(SCHEME_SEPARATOR).trim('/').isBlank()) return null
+    if (withScheme.substringAfter(SCHEME_SEPARATOR).trim('/').isBlank()) return ""
     return withScheme.trimEnd('/')
 }
 

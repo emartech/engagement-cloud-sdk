@@ -31,7 +31,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 
-class UnlinkContactStateTests {
+class UnlinkContactOnDisableStateTests {
     private companion object {
         const val APPLICATION_CODE = "testAppCode"
         val testException = Exception("failed")
@@ -53,7 +53,7 @@ class UnlinkContactStateTests {
     private lateinit var mockOperationalEventDistributor: OperationalEventDistributorApi
     private lateinit var mockSdkContext: SdkContextApi
     private lateinit var mockRequestContext: RequestContextApi
-    private lateinit var unlinkContactState: UnlinkContactState
+    private lateinit var unlinkContactOnDisableState: UnlinkContactOnDisableState
     private lateinit var mockSdkEventWaiter: SdkEventWaiterApi
     private lateinit var eventSlot: SlotCapture<SdkEvent>
 
@@ -69,7 +69,7 @@ class UnlinkContactStateTests {
         mockOperationalEventDistributor = mock(MockMode.autofill)
         eventSlot = slot()
         everySuspend { mockOperationalEventDistributor.registerEvent(capture(eventSlot)) } returns mockSdkEventWaiter
-        unlinkContactState = UnlinkContactState(
+        unlinkContactOnDisableState = UnlinkContactOnDisableState(
             mockOperationalEventDistributor,
             mockRequestContext,
             mockSdkContext,
@@ -83,9 +83,10 @@ class UnlinkContactStateTests {
             everySuspend { mockSdkEventWaiter.await<Response>() } returns successResponse
             every { mockRequestContext.isContactLinked } returns true
 
-            val result = unlinkContactState.active()
+            val result = unlinkContactOnDisableState.active()
 
             (eventSlot.get() is SdkEvent.Internal.Sdk.UnlinkContact) shouldBe true
+            (eventSlot.get() as SdkEvent.Internal.Sdk.UnlinkContact).shouldRestartSession shouldBe false
 
             result shouldBe Result.success(Unit)
         }
@@ -95,7 +96,7 @@ class UnlinkContactStateTests {
         runTest {
             every { mockRequestContext.isContactLinked } returns false
 
-            val result = unlinkContactState.active()
+            val result = unlinkContactOnDisableState.active()
 
             verifySuspend(VerifyMode.exactly(0)) { mockOperationalEventDistributor.registerEvent(any()) }
             eventSlot.isAbsent shouldBe true
@@ -108,7 +109,7 @@ class UnlinkContactStateTests {
         every { mockRequestContext.isContactLinked } returns true
         everySuspend { mockSdkEventWaiter.await<Response>() } returns failedResponse
 
-        val result = unlinkContactState.active()
+        val result = unlinkContactOnDisableState.active()
 
         (eventSlot.get() is SdkEvent.Internal.Sdk.UnlinkContact) shouldBe true
 

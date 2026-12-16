@@ -2,6 +2,8 @@ package com.sap.ec.mobileengage.session
 
 import com.sap.ec.context.SdkContextApi
 import com.sap.ec.core.channel.SdkEventDistributorApi
+import com.sap.ec.core.channel.SdkEventWaiter
+import com.sap.ec.core.channel.SdkEventWaiterApi
 import com.sap.ec.core.lifecycle.LifecycleEvent
 import com.sap.ec.core.log.LogEntry
 import com.sap.ec.core.log.Logger
@@ -17,6 +19,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -80,11 +83,12 @@ internal class ECSdkSession(
         }
     }
 
-    override suspend fun endSession() {
+    override suspend fun endSession(): SdkEventWaiterApi {
+        var sdkEventWaiter: SdkEventWaiterApi? = null
         if (canEndSession()) {
             try {
                 val event = createSessionEndEvent()
-                sdkEventDistributor.registerEvent(event)
+                sdkEventWaiter = sdkEventDistributor.registerEvent(event)
             } catch (exception: Exception) {
                 currentCoroutineContext().ensureActive()
                 sdkLogger.error(
@@ -106,6 +110,11 @@ internal class ECSdkSession(
                 LogEntry("mobile-engage-session-end-not-possible")
             )
         }
+        return sdkEventWaiter ?: SdkEventWaiter(
+            sdkEventDistributor,
+            SdkEvent.Internal.Sdk.Answer.Response("", Result.success(Unit)),
+            MutableStateFlow(true)
+        )
     }
 
     override suspend fun restartSession() {

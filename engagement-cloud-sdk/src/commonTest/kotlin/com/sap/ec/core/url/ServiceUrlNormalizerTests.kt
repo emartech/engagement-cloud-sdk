@@ -47,11 +47,11 @@ class ServiceUrlNormalizerTests {
 
     @Test
     fun testNormalize_shouldReturnNull_whenBlank() {
-        "   ".toNormalizedServiceUrl() shouldBe null
+        "   ".toNormalizedServiceUrl() shouldBe ""
     }
 
     @Test
     fun testNormalize_shouldReturnNull_whenSchemeOnly() {
-        "https://".toNormalizedServiceUrl() shouldBe null
+        "https://".toNormalizedServiceUrl() shouldBe ""
     }
 }
