@@ -104,3 +104,11 @@ if (findProperty("ENABLE_PUBLISHING") == "true") {
         }
     }
 }
+
+kotlin {
+    // Explicit API mode (warning level for now), see COMPATIBILITY.md.
+    explicitApiWarning()
+
+    // No `abiValidation()` yet: with AGP built-in Kotlin the Android compilations expose no class files to KGP
+    // (Kotlin 2.4.21 / AGP 9.1), so the ABI tasks fail. Revisit with newer Kotlin/AGP versions.
+}

@@ -1,6 +1,7 @@
 import co.touchlab.kmmbridge.KmmBridgeExtension
 import co.touchlab.skie.configuration.DefaultArgumentInterop
 import co.touchlab.skie.configuration.EnumInterop
+import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 import org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest
 
 plugins {
@@ -36,6 +37,17 @@ kotlin {
 
     if (!isMac) {
         jvm()
+    }
+
+    // Explicit API mode (warning level for now), see COMPATIBILITY.md.
+    explicitApiWarning()
+
+    // Binary compatibility validation (official KGP feature), see COMPATIBILITY.md.
+    // macOS only: on other hosts a jvm() target is added above (d332fdf0, the reason isn't documented), which would
+    // change the dump.
+    if (isMac) {
+        @OptIn(ExperimentalAbiValidation::class)
+        abiValidation()
     }
 
     sourceSets {
