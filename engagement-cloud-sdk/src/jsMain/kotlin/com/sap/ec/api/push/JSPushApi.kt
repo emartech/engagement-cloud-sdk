@@ -4,7 +4,7 @@ package com.sap.ec.api.push
 @JsExport
 interface JSPushApi {
     suspend fun subscribe()
-    suspend fun unsubscribe()
+    suspend fun unsubscribeNow()
     suspend fun isSubscribed(): Boolean
     suspend fun getPermissionState(): String
 }

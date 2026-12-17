@@ -47,7 +47,7 @@ class JSPushTests {
     fun unsubscribe_shouldDelegateTo_jsPushWrapperApi() = runTest {
         everySuspend { mockJsPushWrapperApi.unsubscribe() } returns Result.success(Unit)
 
-        jsPush.unsubscribe()
+        jsPush.unsubscribeNow()
 
         verifySuspend { mockJsPushWrapperApi.unsubscribe() }
     }
