@@ -48,5 +48,6 @@ class RequestContext() : RequestContextApi {
     override fun clearTokens() {
         contactToken = null
         refreshToken = null
+        clientState = null
     }
 }

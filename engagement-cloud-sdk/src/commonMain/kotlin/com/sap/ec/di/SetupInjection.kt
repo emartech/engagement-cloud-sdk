@@ -29,6 +29,7 @@ import com.sap.ec.mobileengage.config.FollowUpChangeAppCodeOrganizerApi
 import com.sap.ec.networking.clients.EventBasedClientApi
 import com.sap.ec.networking.clients.reregistration.ReregistrationClient
 import com.sap.ec.recommendation.models.CartItem
+import com.sap.ec.reregistration.states.ClearLastSentPushTokenState
 import com.sap.ec.reregistration.states.ClearRequestContextTokensState
 import com.sap.ec.reregistration.states.LinkContactState
 import org.koin.core.parameter.parametersOf
@@ -107,6 +108,11 @@ internal object SetupInjection {
                 sdkContext = get()
             )
         }
+        single<State>(named(StateTypes.ClearLastSentPushToken)) {
+            ClearLastSentPushTokenState(
+                storage = get()
+            )
+        }
         single<State>(named(StateTypes.LinkContact)) {
             LinkContactState(
                 sdkContext = get(),
@@ -161,9 +167,12 @@ internal object SetupInjection {
         single<StateMachineApi>(named(StateMachineTypes.MobileEngageReregistration)) {
             StateMachine(
                 states = listOf(
+                    get<State>(named(StateTypes.ClearLinkedContact)),
+                    get<State>(named(StateTypes.ClearLastSentPushToken)),
                     get<State>(named(StateTypes.ClearRequestContextTokens)),
-                    get<State>(named(StateTypes.RegisterClient)),
+                    get<State>(named(StateTypes.ClearDeviceInfo)),
                     get<State>(named(StateTypes.ApplyAppCodeBasedRemoteConfig)),
+                    get<State>(named(StateTypes.RegisterClient)),
                     get<State>(named(StateTypes.RegisterPushToken)),
                     get<State>(named(StateTypes.LinkContact))
                 ),
@@ -174,10 +183,10 @@ internal object SetupInjection {
         single<StateMachineApi>(named(StateMachineTypes.FollowUpChangeAppCode)) {
             StateMachine(
                 states = listOf(
+                    get<State>(named(StateTypes.ClearLinkedContact)),
                     get<State>(named(InitStateTypes.ApplySDKDefaultRemoteConfig)),
                     get<State>(named(InitStateTypes.ApplyGlobalRemoteConfig)),
                     get<State>(named(StateTypes.ApplyAppCodeBasedRemoteConfig)),
-                    get<State>(named(StateTypes.ClearLinkedContact)),
                     get<State>(named(StateTypes.FetchEmbeddedMessagingMetaState)),
                 ),
                 name = StateMachineTypes.FollowUpChangeAppCode.name,
@@ -191,6 +200,7 @@ internal object SetupInjection {
                     get<State>(named(StateTypes.ClearPushTokenOnDisable)),
                     get<State>(named(StateTypes.ClearEvents)),
                     get<State>(named(StateTypes.ClearStoredConfig)),
+                    get<State>(named(StateTypes.ClearRequestContextTokens)),
                     get<State>(named(StateTypes.ClearDeviceInfo)),
                     get<State>(named(StateTypes.ClearRecommendationCart)),
                     get<State>(named(InitStateTypes.ApplySDKDefaultRemoteConfig)),
@@ -200,20 +210,23 @@ internal object SetupInjection {
                 logger = get { parametersOf(StateMachineTypes.MobileEngageDisable.name) }
             )
         }
-        single<StateMachineApi>(named(StateMachineTypes.ResetRemoteConfig)) {
+        single<StateMachineApi>(named(StateMachineTypes.ResetSdkContext)) {
             StateMachine(
                 states = listOf(
+                    get<State>(named(StateTypes.ClearStoredConfig)),
+                    get<State>(named(StateTypes.ClearRequestContextTokens)),
+                    get<State>(named(StateTypes.ClearDeviceInfo)),
                     get<State>(named(InitStateTypes.ApplySDKDefaultRemoteConfig)),
                     get<State>(named(InitStateTypes.ApplyGlobalRemoteConfig)),
                 ),
-                name = StateMachineTypes.ResetRemoteConfig.name,
-                logger = get { parametersOf(StateMachineTypes.ResetRemoteConfig.name) }
+                name = StateMachineTypes.ResetSdkContext.name,
+                logger = get { parametersOf(StateMachineTypes.ResetSdkContext.name) }
             )
         }
         single<EnableOrganizerApi> {
             EnableOrganizer(
                 mobileEngageEnableStateMachine = get(named(StateMachineTypes.MobileEngageEnable)),
-                resetRemoteConfigStateMachine = get(named(StateMachineTypes.ResetRemoteConfig)),
+                resetSdkContextStateMachine = get(named(StateMachineTypes.ResetSdkContext)),
                 sdkContext = get(),
                 ecSdkSession = get(),
                 sdkLogger = get { parametersOf(EnableOrganizer::class.simpleName) }
@@ -230,7 +243,7 @@ internal object SetupInjection {
         single<FollowUpChangeAppCodeOrganizerApi> {
             FollowUpChangeAppCodeOrganizer(
                 followUpChangeAppCodeStateMachine = get(named(StateMachineTypes.FollowUpChangeAppCode)),
-                resetRemoteConfigStateMachine = get(named(StateMachineTypes.ResetRemoteConfig)),
+                resetSdkContextStateMachine = get(named(StateMachineTypes.ResetSdkContext)),
                 sdkContext = get(),
                 ecSdkSession = get(),
                 logger = get { parametersOf(FollowUpChangeAppCodeOrganizer::class.simpleName) }
@@ -248,7 +261,7 @@ internal object SetupInjection {
 }
 
 internal enum class StateMachineTypes {
-    MobileEngageEnable, MobileEngageDisable, Init, MobileEngageReregistration, FollowUpChangeAppCode, ResetRemoteConfig
+    MobileEngageEnable, MobileEngageDisable, Init, MobileEngageReregistration, FollowUpChangeAppCode, ResetSdkContext
 }
 
 internal enum class StateTypes {
@@ -260,6 +273,7 @@ internal enum class StateTypes {
     RestoreSavedSdkEvents,
     ClearRequestContextTokens,
     ClearPushTokenOnDisable,
+    ClearLastSentPushToken,
     LinkContact,
     UnlinkContactOnDisable,
     ClearLinkedContact,

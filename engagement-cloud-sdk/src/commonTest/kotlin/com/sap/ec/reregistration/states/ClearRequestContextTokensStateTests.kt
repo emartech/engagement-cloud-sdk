@@ -21,6 +21,7 @@ class ClearRequestContextTokensStateTests {
         requestContext = mock(MockMode.autofill)
         every { requestContext.contactToken } returns "testContactToken"
         every { requestContext.refreshToken } returns "testRefreshToken"
+        every { requestContext.clientState } returns "testClientState"
         clearRequestContextTokensState =
             ClearRequestContextTokensState(requestContext, sdkLogger = mock(MockMode.autofill))
     }

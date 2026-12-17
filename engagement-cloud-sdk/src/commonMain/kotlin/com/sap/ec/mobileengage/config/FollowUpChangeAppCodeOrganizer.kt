@@ -8,7 +8,7 @@ import com.sap.ec.mobileengage.session.SessionApi
 
 internal class FollowUpChangeAppCodeOrganizer(
     override val followUpChangeAppCodeStateMachine: StateMachineApi,
-    override val resetRemoteConfigStateMachine: StateMachineApi,
+    override val resetSdkContextStateMachine: StateMachineApi,
     override val sdkContext: SdkContextApi,
     private val ecSdkSession: SessionApi,
     val logger: Logger
@@ -18,15 +18,11 @@ internal class FollowUpChangeAppCodeOrganizer(
         sdkContext.setSdkState(SdkState.OnHold)
         followUpChangeAppCodeStateMachine.activate()
             .onFailure {
-                sdkContext.setSdkConfig(null)
+                logger.error("Failed to activate ChangeAppCodeStateMachine during app code change", it)
                 sdkContext.setSdkState(SdkState.Initialized)
-                logger.error(
-                    "Failed to activate ChangeAppCodeStateMachine during app code change",
-                    it
-                )
-                resetRemoteConfigStateMachine.activate()
+                resetSdkContextStateMachine.activate()
                     .onFailure { exception ->
-                        logger.info("ResetRemoteConfigStateMachine activation failed: ${exception.message}")
+                        logger.info("ResetSdkContextStateMachine activation failed: ${exception.message}")
                     }
             }.getOrThrow()
         sdkContext.setSdkState(SdkState.Active)

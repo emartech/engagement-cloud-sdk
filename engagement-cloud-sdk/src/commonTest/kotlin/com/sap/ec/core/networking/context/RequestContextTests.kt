@@ -23,6 +23,7 @@ class RequestContextTests : KoinTest {
     companion object {
         const val CONTACT_TOKEN = "testContactToken"
         const val REFRESH_TOKEN = "testRefreshToken"
+        const val CLIENT_STATE = "testClientState"
     }
 
     @BeforeTest
@@ -45,14 +46,17 @@ class RequestContextTests : KoinTest {
     fun testClearTokens() {
         requestContext.contactToken = CONTACT_TOKEN
         requestContext.refreshToken = REFRESH_TOKEN
+        requestContext.clientState = CLIENT_STATE
 
         requestContext.contactToken shouldBe CONTACT_TOKEN
         requestContext.refreshToken shouldBe REFRESH_TOKEN
+        requestContext.clientState shouldBe CLIENT_STATE
 
         requestContext.clearTokens()
 
         requestContext.contactToken shouldBe null
         requestContext.refreshToken shouldBe null
+        requestContext.clientState shouldBe null
     }
 
     @Test

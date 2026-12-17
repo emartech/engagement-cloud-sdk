@@ -18,7 +18,7 @@ import kotlin.test.Test
 
 class FollowUpChangeAppCodeOrganizerTests {
     private lateinit var followUpChangeAppCodeStateMachine: StateMachineApi
-    private lateinit var resetRemoteConfigStateMachine: StateMachineApi
+    private lateinit var resetSdkContextStateMachine: StateMachineApi
     private lateinit var sdkContext: SdkContextApi
     private lateinit var session: SessionApi
     private lateinit var logger: Logger
@@ -27,14 +27,14 @@ class FollowUpChangeAppCodeOrganizerTests {
     @BeforeTest
     fun setUp() {
         followUpChangeAppCodeStateMachine = mock(MockMode.autofill)
-        resetRemoteConfigStateMachine = mock(MockMode.autofill)
-        everySuspend { resetRemoteConfigStateMachine.activate() } returns Result.success(Unit)
+        resetSdkContextStateMachine = mock(MockMode.autofill)
+        everySuspend { resetSdkContextStateMachine.activate() } returns Result.success(Unit)
         sdkContext = mock(MockMode.autofill)
         session = mock(MockMode.autofill)
         logger = mock(MockMode.autofill)
         followUpChangeAppCodeOrganizer = FollowUpChangeAppCodeOrganizer(
             followUpChangeAppCodeStateMachine,
-            resetRemoteConfigStateMachine,
+            resetSdkContextStateMachine,
             sdkContext,
             session,
             logger
@@ -69,10 +69,9 @@ class FollowUpChangeAppCodeOrganizerTests {
         verifySuspend(VerifyMode.order) {
             sdkContext.setSdkState(SdkState.OnHold)
             followUpChangeAppCodeStateMachine.activate()
-            sdkContext.setSdkConfig(null)
-            sdkContext.setSdkState(SdkState.Initialized)
             logger.error("Failed to activate ChangeAppCodeStateMachine during app code change", exception)
-            resetRemoteConfigStateMachine.activate()
+            sdkContext.setSdkState(SdkState.Initialized)
+            resetSdkContextStateMachine.activate()
         }
     }
 

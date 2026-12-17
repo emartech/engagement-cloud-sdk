@@ -30,7 +30,7 @@ class EnableOrganizerTests {
     private lateinit var testDispatcher: CoroutineDispatcher
 
     private lateinit var mockMEEnableStateMachine: StateMachineApi
-    private lateinit var mockResetRemoteConfigStateMachine: StateMachineApi
+    private lateinit var mockResetSdkContextStateMachine: StateMachineApi
     private lateinit var mockSdkConfigStore: SdkConfigStoreApi<SdkConfig>
     private lateinit var mockSession: SessionApi
     private lateinit var mockSdkContext: SdkContextApi
@@ -41,8 +41,8 @@ class EnableOrganizerTests {
         testDispatcher = StandardTestDispatcher()
         mockMEEnableStateMachine = mock(MockMode.autoUnit)
         everySuspend { mockMEEnableStateMachine.activate() } returns Result.success(Unit)
-        mockResetRemoteConfigStateMachine = mock(MockMode.autoUnit)
-        everySuspend { mockResetRemoteConfigStateMachine.activate() } returns Result.success(Unit)
+        mockResetSdkContextStateMachine = mock(MockMode.autoUnit)
+        everySuspend { mockResetSdkContextStateMachine.activate() } returns Result.success(Unit)
 
         mockSdkConfigStore = mock(MockMode.autoUnit)
         mockSession = mock(MockMode.autoUnit)
@@ -51,7 +51,7 @@ class EnableOrganizerTests {
 
         enableOrganizer = EnableOrganizer(
             mockMEEnableStateMachine,
-            mockResetRemoteConfigStateMachine,
+            mockResetSdkContextStateMachine,
             mockSdkContext,
             mockSession,
             SdkLogger("TestLoggerName", mock(MockMode.autofill), logConfigHolder = mock())
@@ -115,9 +115,8 @@ class EnableOrganizerTests {
                 mockSdkContext.setSdkState(SdkState.OnHold)
                 mockSdkContext.setSdkConfig(config)
                 mockMEEnableStateMachine.activate()
-                mockSdkContext.setSdkConfig(null)
                 mockSdkContext.setSdkState(SdkState.Initialized)
-                mockResetRemoteConfigStateMachine.activate()
+                mockResetSdkContextStateMachine.activate()
             }
 
             verifySuspend(VerifyMode.exactly(0)) { mockSdkContext.setSdkState(SdkState.Active) }
@@ -138,9 +137,8 @@ class EnableOrganizerTests {
                 mockSdkContext.setSdkState(SdkState.OnHold)
                 mockSdkContext.setSdkConfig(config)
                 mockMEEnableStateMachine.activate()
-                mockSdkContext.setSdkConfig(null)
                 mockSdkContext.setSdkState(SdkState.Initialized)
-                mockResetRemoteConfigStateMachine.activate()
+                mockResetSdkContextStateMachine.activate()
             }
 
             verifySuspend(VerifyMode.exactly(0)) { mockSdkContext.setSdkState(SdkState.Active) }
