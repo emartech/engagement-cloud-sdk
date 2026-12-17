@@ -20,6 +20,7 @@ plugins {
     alias(libs.plugins.agconnect) apply false
     alias(libs.plugins.mavenPublish) apply false
     alias(libs.plugins.dotenv)
+    id("ec.detekt.root")
 }
 
 val sdkVersion = System.getenv("VERSION_OVERRIDE") ?: "4.0.0-LOCAL"

@@ -1,0 +1,64 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ArgumentListWrapping:SdkTestScreen.kt:)</ID>
+    <ID>ArgumentListWrapping:SdkTestScreen.kt:onClose</ID>
+    <ID>ArgumentListWrapping:enableTracking.ios.kt:)</ID>
+    <ID>ArgumentListWrapping:enableTracking.js.kt:)</ID>
+    <ID>CommentSpacing:SdkTestScreenViewModel.kt:SdkTestScreenViewModel$//staging AppCode</ID>
+    <ID>EmptyFunctionBlock:trackPushToken.ios.kt:{ }</ID>
+    <ID>EmptyFunctionBlock:trackPushToken.js.kt:{ }</ID>
+    <ID>FinalNewline:App.kt:}</ID>
+    <ID>FinalNewline:enableTracking.android.kt:}</ID>
+    <ID>FinalNewline:enableTracking.ios.kt:}</ID>
+    <ID>FinalNewline:enableTracking.js.kt:}</ID>
+    <ID>FinalNewline:enableTracking.kt:)</ID>
+    <ID>FinalNewline:main.kt:}</ID>
+    <ID>FinalNewline:trackPushToken.android.kt:}</ID>
+    <ID>FinalNewline:trackPushToken.ios.kt:}</ID>
+    <ID>FinalNewline:trackPushToken.js.kt:}</ID>
+    <ID>FinalNewline:trackPushToken.kt:)</ID>
+    <ID>FunctionExpressionBody:SafeArea.android.kt:{</ID>
+    <ID>FunctionExpressionBody:SafeArea.ios.kt:{</ID>
+    <ID>FunctionExpressionBody:SafeArea.js.kt:{</ID>
+    <ID>FunctionExpressionBody:SdkTestScreenViewModelProvider.kt:{</ID>
+    <ID>FunctionNaming:MainViewController.kt:fun MainViewController</ID>
+    <ID>FunctionSignature:AppNavigation.kt: </ID>
+    <ID>FunctionSignature:AppNavigation.kt:onTabSelected</ID>
+    <ID>FunctionSignature:AppNavigation.kt:selectedTab</ID>
+    <ID>FunctionSignature:BottomNavigationBar.kt: </ID>
+    <ID>FunctionSignature:BottomNavigationBar.kt:onTabSelected</ID>
+    <ID>FunctionSignature:BottomNavigationBar.kt:selectedTab</ID>
+    <ID>FunctionSignature:SdkTestScreen.kt: </ID>
+    <ID>FunctionSignature:SdkTestScreen.kt:viewModel</ID>
+    <ID>ModifierMissing:AppNavigation.kt:@Composable fun AppNavigation</ID>
+    <ID>ModifierMissing:BottomNavigationBar.kt:@Composable fun BottomNavigationBar</ID>
+    <ID>ModifierMissing:SdkTestScreen.kt:@Composable fun SdkTestScreen</ID>
+    <ID>NoBlankLineBeforeRbrace:AppNavigation.kt: </ID>
+    <ID>NoTrailingSpaces:App.kt: </ID>
+    <ID>ParameterListSpacing:trackPushToken.ios.kt::</ID>
+    <ID>ParameterListSpacing:trackPushToken.js.kt::</ID>
+    <ID>ParameterNaming:AppNavigation.kt:onTabSelected: (NavigationTab) -> Unit</ID>
+    <ID>ParameterNaming:BottomNavigationBar.kt:onTabSelected: (NavigationTab) -> Unit</ID>
+    <ID>SpacingAroundColon:trackPushToken.ios.kt:String</ID>
+    <ID>SpacingAroundColon:trackPushToken.js.kt:String</ID>
+    <ID>SpacingAroundParens:enableTracking.js.kt: </ID>
+    <ID>TrailingCommaOnCallSite:App.kt: </ID>
+    <ID>TrailingCommaOnCallSite:AppNavigation.kt: </ID>
+    <ID>TrailingCommaOnCallSite:BottomNavigationBar.kt: </ID>
+    <ID>TrailingCommaOnCallSite:SdkTestScreen.kt: </ID>
+    <ID>TrailingCommaOnCallSite:SdkTestScreen.kt:)</ID>
+    <ID>TrailingCommaOnCallSite:SdkTestScreenViewModel.kt:SdkTestScreenViewModel$ </ID>
+    <ID>TrailingCommaOnCallSite:build.gradle.kts: </ID>
+    <ID>TrailingCommaOnCallSite:enableTracking.android.kt: </ID>
+    <ID>TrailingCommaOnCallSite:enableTracking.ios.kt:)</ID>
+    <ID>TrailingCommaOnDeclarationSite:AppNavigation.kt: </ID>
+    <ID>TrailingCommaOnDeclarationSite:BottomNavigationBar.kt: </ID>
+    <ID>TrailingCommaOnDeclarationSite:NavigationTab.kt:NavigationTab$ </ID>
+    <ID>TrailingCommaOnDeclarationSite:SdkTestScreen.kt: </ID>
+    <ID>Wrapping:SdkTestScreen.kt:}</ID>
+    <ID>Wrapping:enableTracking.ios.kt:}</ID>
+    <ID>Wrapping:enableTracking.js.kt:)</ID>
+  </CurrentIssues>
+</SmellBaseline>

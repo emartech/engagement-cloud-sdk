@@ -1,0 +1,165 @@
+# Overrides of Detekt's default config (`buildUponDefaultConfig = true`); every key not listed here keeps its default.
+# Each entry states the positive alternative, in a `reason:` (shown in the finding) or in the comment above it.
+# Plain analysis skips rules that need type resolution; the entries marked "typed" take effect with typed analysis.
+# Division of labour: ktlint owns layout and formatting, Detekt's built-in rule sets own naming and code smells.
+
+comments:
+  # KDoc is required only on the public API surface: document every public class, function and property there.
+  includes: ['**/com/sap/ec/api/**']
+  excludes: &testSources ['**/test/**', '**/*Test/**']
+  UndocumentedPublicClass:
+    active: true
+  UndocumentedPublicFunction:
+    active: true
+  UndocumentedPublicProperty:
+    active: true
+
+complexity:
+  CyclomaticComplexMethod:
+    # A `when` that maps values one-to-one reads as a table; count it as a single branch.
+    ignoreSimpleWhenEntries: true
+  LargeClass:
+    excludes: *testSources
+  LongMethod:
+    # Tests may spell out their arrange/act/assert in full.
+    excludes: *testSources
+  TooManyFunctions:
+    excludes: *testSources
+
+empty-blocks:
+  EmptyFunctionBlock:
+    # An empty override is an intentional no-op implementation of an interface member.
+    ignoreOverridden: true
+
+exceptions:
+  NotImplementedDeclaration:
+    # Ship finished code: implement the member, or throw UnsupportedOperationException with a message.
+    active: true
+    excludes: *testSources
+  TooGenericExceptionCaught:
+    excludes: *testSources
+  TooGenericExceptionThrown:
+    excludes: *testSources
+  ThrowingExceptionsWithoutMessageOrCause:
+    excludes: *testSources
+
+naming:
+  FunctionNaming:
+    # Composables are PascalCase by convention; tests may use backtick sentences.
+    ignoreAnnotated: ['Composable']
+    excludes: *testSources
+  VariableNaming:
+    excludes: *testSources
+
+potential-bugs:
+  MissingPackageDeclaration:
+    # Declare a package that matches the directory.
+    active: true
+  UnconditionalJumpStatementInLoop:
+    # A loop body that always returns, breaks or throws runs once: replace it with an `if`.
+    active: true
+
+style:
+  ForbiddenAnnotation:
+    # Typed. JsExport stays in the JS facade, so the exported surface is reviewed in one place.
+    # The excludes are the facade: the JS API packages plus the exported types they expose.
+    active: true
+    annotations:
+      - value: 'kotlin.js.JsExport'
+        reason: 'Export to JavaScript from the JS facade (jsMain com.sap.ec.api.*, JSEngagementCloud): wrap this type there and export the wrapper.'
+    excludes:
+      - '**/jsMain/kotlin/com/sap/ec/api/**'
+      - '**/jsMain/kotlin/com/sap/ec/JSEngagementCloud.kt'
+      - '**/jsMain/kotlin/com/sap/ec/core/device/notification/WebNotificationSettings.kt'
+      - '**/jsMain/kotlin/com/sap/ec/mobileengage/embeddedmessaging/ui/list/EmbeddedMessage.kt'
+      - '**/jsMain/kotlin/com/sap/ec/mobileengage/push/model/WebPushNotificationData.kt'
+      - '**/jsHtml/kotlin/com/sap/ec/mobileengage/embeddedmessaging/ui/CustomElements.kt'
+  ForbiddenImport:
+    # GlobalScope and the system clock. Tests and the one TimestampProvider implementation may use the clock directly.
+    active: true
+    forbiddenImports:
+      - value: 'kotlinx.coroutines.GlobalScope'
+        reason: 'Launch coroutines in an injected CoroutineScope (see CoroutineScopeTypes), so they are cancelled with their owner.'
+      - value: 'kotlin.time.Clock'
+        reason: 'Read the time from the injected InstantProvider, so tests control it.'
+      - value: 'kotlin.time.Clock.*'
+        reason: 'Read the time from the injected InstantProvider, so tests control it.'
+      - value: 'kotlinx.datetime.Clock'
+        reason: 'Read the time from the injected InstantProvider, so tests control it.'
+      - value: 'kotlinx.datetime.Clock.*'
+        reason: 'Read the time from the injected InstantProvider, so tests control it.'
+    excludes:
+      - '**/test/**'
+      - '**/*Test/**'
+      - '**/core/providers/TimestampProvider.kt'
+  MagicNumber:
+    excludes: ['**/test/**', '**/*Test/**', '**/*.kts']
+  MaxLineLength:
+    # ktlint's MaximumLineLength enforces the 140-column limit.
+    active: false
+  NewLineAtEndOfFile:
+    # ktlint's FinalNewline reports and fixes this.
+    active: false
+  StringShouldBeRawString:
+    excludes: *testSources
+  WildcardImport:
+    # ktlint's NoWildcardImports reports this.
+    active: false
+
+ktlint:
+  code_style: 'ktlint_official'
+  ArgumentListWrapping:
+    maxLineLength: &maxLineLength 140
+  BinaryExpressionWrapping:
+    maxLineLength: *maxLineLength
+  ClassSignature:
+    maxLineLength: *maxLineLength
+  ContextParameterListWrapping:
+    maxLineLength: *maxLineLength
+  ContextReceiverMapping:
+    maxLineLength: *maxLineLength
+  EnumEntryNameCase:
+    # Detekt's naming.EnumNaming reports this.
+    active: false
+  Filename:
+    # Detekt's naming.MatchingDeclarationName reports this and understands KMP platform suffixes.
+    active: false
+  FunctionExpressionBody:
+    maxLineLength: *maxLineLength
+  FunctionLiteral:
+    maxLineLength: *maxLineLength
+  FunctionReturnTypeSpacing:
+    maxLineLength: *maxLineLength
+  FunctionSignature:
+    maxLineLength: *maxLineLength
+  MaximumLineLength:
+    maxLineLength: *maxLineLength
+  NoConsecutiveBlankLines:
+    # Kept inactive: in Detekt 2.0.0-alpha.8 this rule crashes the whole run when a file ends in a blank line
+    # (KtlintRule.emitFinding finds no element at the EOF offset). Reactivate it after a Detekt upgrade fixes that.
+    active: false
+  PackageName:
+    # Detekt's naming.PackageNaming reports this.
+    active: false
+  ParameterListSpacing:
+    maxLineLength: *maxLineLength
+  ParameterListWrapping:
+    maxLineLength: *maxLineLength
+  ParameterWrapping:
+    maxLineLength: *maxLineLength
+  PropertyName:
+    # Detekt's naming rules (VariableNaming, TopLevelPropertyNaming, ObjectPropertyNaming) report this.
+    active: false
+  PropertyWrapping:
+    maxLineLength: *maxLineLength
+  StringTemplate:
+    # Reports only: in Detekt 2.0.0-alpha.8 its autocorrect crashes the whole detektFormat run (IntelliJ reports
+    # "Application was changed unexpectedly" on shutdown). Remove the redundant braces by hand.
+    autoCorrect: false
+  Wrapping:
+    maxLineLength: *maxLineLength
+
+Compose:
+  CompositionLocalAllowlist:
+    # Theme values and strings travel through these two locals; pass anything else as a parameter.
+    allowedCompositionLocals: 'LocalDesignValues,LocalStringResources'

@@ -7,6 +7,10 @@ updates:
     commit-message:
       prefix: "chore(dependabot)"
     open-pull-requests-limit: 3
+    # Detekt is pinned to an exact alpha release; its rule sets and the baselines move with it.
+    ignore:
+      - dependency-name: "dev.detekt*"
+      - dependency-name: "io.nlopez.compose.rules*"
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:

@@ -23,6 +23,7 @@ plugins {
     alias(libs.plugins.skie)
     alias(libs.plugins.sqlDelight)
     alias(libs.plugins.mavenPublish)
+    id("ec.detekt")
     alias(libs.plugins.kmmbridge) apply false
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.jetbrainsCompose)
@@ -100,8 +101,8 @@ kotlin {
                     "-Xir-dce",
                     "-Xir-minimized-member-names=true",
                     "-Xir-per-module-output-name=false",
-                    "-Xpartial-linkage=enable"
-                )
+                    "-Xpartial-linkage=enable",
+                ),
             )
         }
         generateTypeScriptDefinitions()
@@ -112,27 +113,31 @@ kotlin {
             customField("description", "SAP Engagement Cloud SDK for Web")
             customField("license", "Apache-2.0")
             customField(
-                "repository", mapOf(
+                "repository",
+                mapOf(
                     "type" to "git",
-                    "url" to "git+https://github.com/emartech/engagement-cloud-sdk.git"
-                )
+                    "url" to "git+https://github.com/emartech/engagement-cloud-sdk.git",
+                ),
             )
             customField(
-                "publishConfig", mapOf(
-                    "registry" to "https://registry.npmjs.org"
-                )
+                "publishConfig",
+                mapOf(
+                    "registry" to "https://registry.npmjs.org",
+                ),
             )
             customField(
                 "homepage",
-                "https://emartech.github.io/engagement-cloud-sdk/docs/index.html"
+                "https://emartech.github.io/engagement-cloud-sdk/docs/index.html",
             )
             customField(
-                "author", mapOf(
-                    "name" to "SAP"
-                )
+                "author",
+                mapOf(
+                    "name" to "SAP",
+                ),
             )
             customField(
-                "keywords", listOf(
+                "keywords",
+                listOf(
                     "sap",
                     "engagement-cloud",
                     "engagement cloud",
@@ -142,8 +147,8 @@ kotlin {
                     "in-app-messaging",
                     "in app messaging",
                     "analytics",
-                    "embedded messaging"
-                )
+                    "embedded messaging",
+                ),
             )
         }
     }
@@ -153,7 +158,7 @@ kotlin {
     listOf(
         iosX64(),
         iosArm64(),
-        iosSimulatorArm64()
+        iosSimulatorArm64(),
     ).forEach { iosTarget ->
         if (isMac) {
             iosTarget.binaries.framework {
@@ -278,7 +283,7 @@ kotlin {
                 implementation(libs.ktor.client.js)
                 implementation(libs.kotlin.wrapper.browser)
                 implementation(libs.cryptography.provider.webcrypto)
-                implementation(npm( "bowser", libs.versions.bowser.get()))
+                implementation(npm("bowser", libs.versions.bowser.get()))
             }
         }
 
@@ -304,7 +309,6 @@ kotlin {
             "canvas" -> jsMain.dependsOn(commonComposeMain)
             else -> error("Invalid js.variant: $jsVariant. Use 'html' or 'canvas'")
         }
-
     }
 }
 
@@ -346,9 +350,9 @@ tasks.withType<app.cash.sqldelight.gradle.SqlDelightTask>().configureEach {
                         .replace("public data class Events", "internal data class Events")
                         .replace(
                             "public interface SapEngagementCloudDB",
-                            "internal interface SapEngagementCloudDB"
+                            "internal interface SapEngagementCloudDB",
                         )
-                        .replace("public class EventsQueries", "internal class EventsQueries")
+                        .replace("public class EventsQueries", "internal class EventsQueries"),
                 )
             }
     }
@@ -487,7 +491,7 @@ tasks {
 }
 
 tasks.withType<ProcessResources> {
-    outputs.upToDateWhen { false }  // always run this task to ensure the file is updated with the correct version
+    outputs.upToDateWhen { false } // always run this task to ensure the file is updated with the correct version
     val sdkVersion = version.toString()
     val isSnapshot = sdkVersion.contains("-")
     filesMatching("**/engagement-cloud-sdk.js") {

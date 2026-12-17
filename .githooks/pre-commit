@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Runs detekt on the staged Kotlin files. Opt in with `make install-hooks`; skip once with SKIP_DETEKT=1.
+# Detekt reads the working tree, so for a partly staged file it checks the unstaged edits too. CI stays authoritative.
+set -euo pipefail
+
+[ "${SKIP_DETEKT:-0}" = "1" ] && exit 0
+
+files=$(git diff --cached --name-only --diff-filter=ACMR -- '*.kt' '*.kts' | tr '\n' ' ')
+[ -z "${files// /}" ] && exit 0
+
+if ! make --no-print-directory detekt-files FILES="$files"; then
+    echo "detekt found issues in the staged files. Fix them, or commit with SKIP_DETEKT=1 and let CI report them." >&2
+    exit 1
+fi

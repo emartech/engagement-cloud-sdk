@@ -1,4 +1,4 @@
-.PHONY: build build-pipeline build-android build-ios build-ios-all-archtypes build-js-html build-web check-env clean create-apks help lint pipeline-android pipeline-js pipeline-ios prepare-release prepare-local-spm publish-android publish-ios-spm publish-npm release release-locally stage-maven-central test test-android test-android-firebase test-ios test-sdk-loader test-web add-privacy-manifest-to-frameworks assemble-npm-package fix-npm-typescript-brand-fields
+.PHONY: build build-pipeline build-android build-ios build-ios-all-archtypes build-js-html build-web check-env clean create-apks detekt detekt-baseline detekt-files detekt-format detekt-format-files help install-hooks lint lint-android pipeline-android pipeline-js pipeline-ios prepare-release prepare-local-spm publish-android publish-ios-spm publish-npm release release-locally stage-maven-central test test-android test-android-firebase test-ios test-sdk-loader test-web uninstall-hooks add-privacy-manifest-to-frameworks assemble-npm-package fix-npm-typescript-brand-fields
 .DEFAULT_GOAL := help
 SHELL := /bin/bash
 
@@ -25,7 +25,14 @@ help:
 	@echo "  build-android               - Build Android artifacts"
 	@echo "  build-ios                   - Build iOS artifacts"
 	@echo "  build-js-html               - Build JS artifacts"
-	@echo "  lint                        - Run lint"
+	@echo "  lint                        - Run detekt and Android lint"
+	@echo "  lint-android                - Run Android lint only"
+	@echo "  detekt                      - Run detekt in every module (fails on findings not in the baseline)"
+	@echo "  detekt-files FILES=<paths>  - Run detekt on the given files only"
+	@echo "  detekt-format               - Apply the ktlint formatting rules to all Kotlin sources"
+	@echo "  detekt-format-files FILES=<paths> - Apply the ktlint formatting rules to the given files only"
+	@echo "  detekt-baseline             - Regenerate the baselines in config/detekt/baseline"
+	@echo "  install-hooks               - Run detekt on staged Kotlin files before each commit"
 	@echo "  test                        - Run all tests"
 	@echo "  prepare-local-spm           - Build local iOS frameworks for iosApp testing (no Privacy Manifest)"
 	@echo "  add-privacy-manifest-to-frameworks - Add Privacy Manifest to release XCFrameworks (run after building release frameworks)"
@@ -96,7 +103,35 @@ test-android-firebase: check-env
 		--test engagement-cloud-sdk/build/outputs/apk/androidTest/debug/engagement-cloud-sdk-debug-androidTest.apk \
 		--device model=Pixel3,version=30,locale=en,orientation=portrait
 
-lint: check-env
+# The detekt targets need no credentials, so they skip check-env.
+detekt:
+	@./gradlew detektAll --continue
+
+detekt-files:
+	@test -n "$(FILES)" || { echo "Usage: make detekt-files FILES=\"path/A.kt path/B.kt\""; exit 1; }
+	@./gradlew detektFiles --continue -Pdetekt.files="$(FILES)"
+
+detekt-format:
+	@./gradlew detektFormatAll
+
+detekt-format-files:
+	@test -n "$(FILES)" || { echo "Usage: make detekt-format-files FILES=\"path/A.kt path/B.kt\""; exit 1; }
+	@./gradlew detektFormatFiles -Pdetekt.files="$(FILES)"
+
+detekt-baseline:
+	@./gradlew detektBaselineAll
+
+# core.hooksPath is shared by all worktrees of this clone.
+install-hooks:
+	@git config core.hooksPath .githooks && echo "Git hooks enabled from .githooks (skip once with SKIP_DETEKT=1)."
+
+uninstall-hooks:
+	@git config --unset core.hooksPath || true
+
+lint: detekt lint-android
+
+# CI runs this alone: detekt has its own CI job.
+lint-android: check-env
 	@./gradlew \
 		:engagement-cloud-sdk-android-fcm:lintRelease \
 		:engagement-cloud-sdk-android-hms:lintRelease
