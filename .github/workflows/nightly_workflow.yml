@@ -10,6 +10,9 @@ permissions:
   actions: read
 
 env:
+  # Xcode used for the iOS frameworks and the committed Swift API baselines (see COMPATIBILITY.md). Must exist on the
+  # pinned macos-26-xlarge runner image. Ignored on Linux.
+  DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
   VERSION_OVERRIDE: 0.0.0-NIGHTLY
   USE_LOCAL_DEPENDENCY: ${{ vars.USE_LOCAL_DEPENDENCY }}
   RELEASE_MODE: ${{ vars.RELEASE_MODE }}
@@ -46,11 +49,11 @@ jobs:
       matrix:
         include:
           - platform: android
-            os: macos-latest-xlarge
+            os: macos-26-xlarge
           - platform: web
             os: ubuntu-latest
           - platform: ios
-            os: macos-latest-xlarge
+            os: macos-26-xlarge
 
     steps:
       - uses: actions/checkout@v7.0.1
@@ -108,11 +111,11 @@ jobs:
       matrix:
         include:
           - platform: android
-            os: macos-latest-xlarge
+            os: macos-26-xlarge
           - platform: web
             os: ubuntu-latest
           - platform: ios
-            os: macos-latest-xlarge
+            os: macos-26-xlarge
 
     steps:
       - uses: actions/checkout@v7.0.1

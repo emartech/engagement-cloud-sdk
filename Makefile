@@ -1,4 +1,4 @@
-.PHONY: api-check api-dump build build-pipeline build-android build-ios build-ios-all-archtypes build-js-html build-web check-env clean create-apks help lint pipeline-android pipeline-js pipeline-ios prepare-release prepare-local-spm publish-android publish-ios-spm publish-npm release release-locally stage-maven-central test test-android test-android-firebase test-ios test-sdk-loader test-web add-privacy-manifest-to-frameworks assemble-npm-package fix-npm-typescript-declarations
+.PHONY: api-check api-dump api-check-swift api-dump-swift build build-ios-debug build-pipeline build-android build-ios build-ios-all-archtypes build-js-html build-web check-env clean create-apks help lint pipeline-android pipeline-js pipeline-ios prepare-release prepare-local-spm publish-android publish-ios-spm publish-npm release release-locally stage-maven-central test test-android test-android-firebase test-ios test-sdk-loader test-web add-privacy-manifest-to-frameworks assemble-npm-package fix-npm-typescript-declarations
 .DEFAULT_GOAL := help
 SHELL := /bin/bash
 
@@ -28,6 +28,8 @@ help:
 	@echo "  lint                        - Run lint"
 	@echo "  api-check                   - Check public ABI against the committed dumps (see COMPATIBILITY.md)"
 	@echo "  api-dump                    - Update the committed public ABI dumps (see COMPATIBILITY.md)"
+	@echo "  api-check-swift             - Check the public Swift API of the iOS frameworks against the committed dumps (see COMPATIBILITY.md)"
+	@echo "  api-dump-swift              - Update the committed public Swift API dumps (see COMPATIBILITY.md)"
 	@echo "  test                        - Run all tests"
 	@echo "  prepare-local-spm           - Build local iOS frameworks for iosApp testing (no Privacy Manifest)"
 	@echo "  add-privacy-manifest-to-frameworks - Add Privacy Manifest to release XCFrameworks (run after building release frameworks)"
@@ -110,6 +112,52 @@ api-check: check-env
 
 api-dump: check-env
 	@./gradlew updateKotlinAbi -Pjs.variant=canvas
+
+# Swift API validation with Apple's swift-api-digester (Xcode toolchain). It reads the Swift/Obj-C interface that Swift
+# consumers see, including the SKIE-generated Swift and @ObjCName names. Needs macOS and the same Xcode version that
+# produced the committed dumps (see COMPATIBILITY.md). The target is the frameworks' minimum iOS version
+# (Kotlin/Native default, check `otool -l` LC_BUILD_VERSION after Kotlin upgrades). $(1) = Gradle module, $(2) = framework (= Swift module) name.
+SWIFT_API_TARGET := arm64-apple-ios15.0
+swift-digester = xcrun swift-api-digester -module $(2) -target $(SWIFT_API_TARGET) \
+	-sdk "$$(xcrun --sdk iphoneos --show-sdk-path)" -F $(1)/build/bin/iosArm64/debugFramework
+
+build-ios-debug: check-env
+	@./gradlew \
+		:engagement-cloud-sdk:linkDebugFrameworkIosArm64 \
+		:ios-notification-service:linkDebugFrameworkIosArm64
+
+# -diagnose-sdk only prints breakages as warnings and still exits 0 (-error-on-abi-breakage works only in -abi mode, which
+# skips the Obj-C header API), so a non-zero exit status or any output fails the check.
+define swift-api-check
+	@out=$$($(call swift-digester,$(1),$(2)) -diagnose-sdk -compiler-style-diags \
+		-baseline-path $(1)/api/ios/$(2).json 2>&1); status=$$?; \
+	if [ $$status -ne 0 ] || [ -n "$$out" ]; then \
+		echo "$$out"; \
+		echo "ERROR: Swift API check failed for $(2) (breaking change or digester error), see COMPATIBILITY.md"; \
+		exit 1; \
+	fi
+endef
+
+api-check-swift: build-ios-debug
+	$(call swift-api-check,engagement-cloud-sdk,EngagementCloudSDK)
+	$(call swift-api-check,ios-notification-service,EngagementCloudSDKNotificationService)
+
+# A successful dump prints nothing. If the module can't be loaded the digester still exits 0 and writes an empty
+# NO_MODULE dump, so any output or a non-zero exit status fails.
+define swift-api-dump
+	@out=$$($(call swift-digester,$(1),$(2)) -dump-sdk -avoid-location -avoid-tool-args \
+		-o $(1)/api/ios/$(2).json 2>&1); status=$$?; \
+	if [ $$status -ne 0 ] || [ -n "$$out" ]; then \
+		echo "$$out"; \
+		echo "ERROR: Swift API dump failed for $(2)"; \
+		exit 1; \
+	fi
+endef
+
+api-dump-swift: build-ios-debug
+	@mkdir -p engagement-cloud-sdk/api/ios ios-notification-service/api/ios
+	$(call swift-api-dump,engagement-cloud-sdk,EngagementCloudSDK)
+	$(call swift-api-dump,ios-notification-service,EngagementCloudSDKNotificationService)
 
 prepare-local-spm: check-env
 	@./gradlew \
