@@ -39,7 +39,7 @@ internal class RecommendationNetworkClient(
             if (contactToken.isNullOrEmpty()) {
                 sdkLogger.error("Contact token is missing")
                 return@executeWithTokenRefresh Result.failure(
-                    SdkException.ContactTokenNotFoundException(
+                    SdkException.MissingContactTokenException(
                         "Contact token is missing"
                     )
                 )

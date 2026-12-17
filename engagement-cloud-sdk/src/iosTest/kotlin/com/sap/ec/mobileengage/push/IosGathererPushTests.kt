@@ -106,7 +106,7 @@ class IosGathererPushTests {
     @Test
     fun testRegisterNotificationDelegate_shouldDelegateToInternal() {
         val options =
-            NotificationCenterDelegateRegistrationOptions(includeEngagementCloudMessages = true)
+            NotificationCenterDelegateRegistrationOptions(forwardEngagementCloudMessages = true)
         every { mockIosPushInternal.registerNotificationCenterDelegate(any(), any()) } returns Unit
 
         iosGathererPush.registerNotificationCenterDelegate(

@@ -5,6 +5,3 @@ enum class PushType {
     Push
 }
 
-data class PushInformation(
-    val campaignId: String,
-    val pushType: PushType)

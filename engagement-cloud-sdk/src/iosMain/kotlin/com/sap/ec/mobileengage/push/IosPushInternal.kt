@@ -279,7 +279,7 @@ internal class IosPushInternal(
         ): List<UNUserNotificationCenterDelegateProtocol> {
             val isEcNotification = isEngagementCloudNotification(userInfo)
             return registeredDelegates
-                .filter { !isEcNotification || it.options.includeEngagementCloudMessages }
+                .filter { !isEcNotification || it.options.forwardEngagementCloudMessages }
                 .map { it.delegate }
         }
     }

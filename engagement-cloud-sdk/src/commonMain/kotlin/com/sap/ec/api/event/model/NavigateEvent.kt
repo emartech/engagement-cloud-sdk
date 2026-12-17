@@ -5,7 +5,7 @@ import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
 data class NavigateEvent(
-    val location: String
+    val location: CharSequence
 ) : TrackedEvent {
     @OptIn(ExperimentalTime::class)
     override fun toSdkEvent(
@@ -16,7 +16,7 @@ data class NavigateEvent(
             SdkEvent.External.NavigateEvent(
                 id = uuid,
                 timestamp = timestamp,
-                location = location
+                location = location.toString()
             )
         )
     }

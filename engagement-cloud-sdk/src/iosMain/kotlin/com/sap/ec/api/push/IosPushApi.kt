@@ -21,7 +21,7 @@ interface IosPushApi {
      * Registers a notification delegate with configuration options.
      *
      * @param delegate The delegate implementing [UNUserNotificationCenterDelegateProtocol].
-     * @param options Configuration options. Use [NotificationCenterDelegateRegistrationOptions.includeEngagementCloudMessages]
+     * @param options Configuration options. Use [NotificationCenterDelegateRegistrationOptions.forwardEngagementCloudMessages]
      * to control whether the delegate receives Engagement Cloud notifications.
      */
     fun registerNotificationCenterDelegate(
